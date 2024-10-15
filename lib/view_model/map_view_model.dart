@@ -1,0 +1,188 @@
+import 'dart:io';
+
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:provider/provider.dart';
+import 'package:survey_app/helper/api_helper.dart';
+import 'package:survey_app/helper/dependency.dart';
+import 'package:survey_app/helper/dialog_helper.dart';
+import 'package:survey_app/helper/map_helper.dart';
+import 'package:survey_app/model/get_all_form_data.dart';
+import 'package:survey_app/model/template_model.dart';
+import 'package:survey_app/view_model/auth_view_model.dart';
+
+class SurveyViewModel extends ChangeNotifier {
+  LatLng _currentLocation = const LatLng(0, 0);
+  List<EnterPriseData> list = [];
+  Template? templateData;
+  Placemark _getCurrentAddress = const Placemark();
+  GetAllSurveyModel? getAllSurveyModel;
+
+  get currentLocation => _currentLocation;
+
+  get getCurrentAddress => _getCurrentAddress;
+
+  getCurrentLocation() async {
+    var currentPosition = await MapHelper().getCurrentLocation();
+    _currentLocation = currentPosition;
+    _getCurrentAddress = (await MapHelper().getAddressFromLatLng(
+        _currentLocation.latitude, _currentLocation.longitude))!;
+    notifyListeners();
+  }
+
+  // Method to update the data of a specific ent object
+  void updateSurveyData(int index, String key, dynamic value, {bool? isUpdateUI=false}) {
+    list[index].formPostData![key] = value;
+    if (isUpdateUI==true) {
+      notifyListeners();
+    }
+  }
+
+  emptySurveyData(index) {
+    list[index].formPostData!.clear();
+    notifyListeners();
+  }
+
+  addInEnterpriseName(index) {
+    list[index].formPostData?.forEach((e, _) {
+      if (e.contains("name_or_business_name")) {
+        list[index].companyName =
+            list[index].formPostData!["name_or_business_name"];
+      }
+    });
+    notifyListeners();
+  }
+
+  emptyData() {
+    list = [];
+    notifyListeners();
+  }
+
+  addEnterPrise() {
+    list.add(EnterPriseData(
+        companyName: "${tr("enterprise")} ${list.length + 1}",
+        formPostData: {}));
+    notifyListeners();
+  }
+
+  getTemplateData(context) async {
+    try {
+      var res = await ApiHelper().getTemplates();
+      templateData = res;
+      notifyListeners();
+      return true;
+    } on ApiFailure catch (e) {
+      // toast(getCtx(context)!, e.toString(), isError: true);
+      debugPrint("getTemplateData error ${e.message.toString()}");
+      if (e.code == 403) {
+        await getCtx()!.read<AuthViewModel>().refreshToken();
+        getTemplateData(context);
+      } else {
+        toast(getCtx(context)!, e.toString(), isError: true);
+        return false;
+      }
+    } catch (e) {
+      // toast(getCtx(context)!, e.toString(), isError: true);
+      debugPrint("getTemplateData ${e.toString()}");
+      return false;
+    }
+  }
+
+  getSurveyData(context) async {
+    try {
+      var res = await ApiHelper().getAllSurvey();
+      getAllSurveyModel = res;
+      notifyListeners();
+      return true;
+    } on ApiFailure catch (e) {
+      // toast(getCtx(context)!, e.toString(), isError: true);
+      debugPrint("getSurveyData error ${e.message.toString()}");
+      if (e.code == 403) {
+        await getCtx()!.read<AuthViewModel>().refreshToken();
+        getSurveyData(context);
+      } else {
+        toast(getCtx(context)!, e.toString(), isError: true);
+        return false;
+      }
+    } catch (e) {
+      // toast(getCtx(context)!, e.toString(), isError: true);
+      debugPrint("getSurveyData ${e.toString()}");
+      return false;
+    }
+  }
+
+  uploadFile(context, File file, index, key) async {
+    try {
+      var res = await ApiHelper().uploadFile(file);
+      updateSurveyData(index, key, res["message"]["file_url"]);
+      notifyListeners();
+      return true;
+    } on ApiFailure catch (e) {
+      // toast(getCtx(context)!, e.toString(), isError: true);
+      debugPrint("uploadFile error ${e.message.toString()}");
+      if (e.code == 403) {
+        await getCtx()!.read<AuthViewModel>().refreshToken();
+        uploadFile(context, file, index, key);
+      } else {
+        toast(getCtx(context)!, e.toString(), isError: true);
+        return false;
+      }
+    } catch (e) {
+      // toast(getCtx(context)!, e.toString(), isError: true);
+      debugPrint("uploadFile ${e.toString()}");
+      return false;
+    }
+  }
+
+  Future<void> createSurvey() async {
+    try {
+      final ctx = getCtx(); // Store the context once
+      if (ctx == null) return;
+
+      showLoader(ctx);
+
+      for (var e in list) {
+        if ((e.formPostData ?? {}).isNotEmpty) {
+          // Assign current location
+          e.formPostData!["latitude"] = _currentLocation.latitude;
+          e.formPostData!["longitude"] = _currentLocation.longitude;
+
+          try {
+            await ApiHelper().createSurvey(e.formPostData ?? {});
+          } on ApiFailure catch (e) {
+            debugPrint("uploadFile error: ${e.message}");
+
+            if (e.code == 403) {
+              // Token refresh logic
+              await ctx.read<AuthViewModel>().refreshToken();
+              await createSurvey(); // Reattempt after refreshing token
+              return; // Avoid proceeding further after retry
+            } else {
+              toast(ctx, e.toString(), isError: true);
+              return; // Exit on error
+            }
+          } catch (e) {
+            toast(ctx, e.toString(), isError: true);
+            debugPrint("uploadFile error: ${e.toString()}");
+            return; // Exit on exception
+          }
+        }
+      }
+
+      list.clear(); // Clear list after successful operations
+      notifyListeners();
+
+      hideLoading(ctx);
+      toast(ctx, "Survey Created Successfully", isError: false);
+    } catch (e) {
+      final ctx = getCtx();
+      if (ctx != null) {
+        hideLoading(ctx);
+        toast(ctx, "An error occurred: ${e.toString()}", isError: true);
+      }
+    }
+  }
+
+}

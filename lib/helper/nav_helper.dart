@@ -1,0 +1,119 @@
+import 'dart:collection';
+
+import 'package:flutter/material.dart';
+import 'package:survey_app/view/add_survey_screen.dart';
+import 'package:survey_app/view/dashboard.dart';
+import 'package:survey_app/view/data_form_screen.dart';
+import 'package:survey_app/view/enterprise_detail_screen.dart';
+import 'package:survey_app/view/landing_screem.dart';
+import 'package:survey_app/view/login_screen.dart';
+import 'package:survey_app/view/sign_up_screen.dart';
+import 'package:survey_app/view/web_view.dart';
+
+import 'dependency.dart';
+import 'nav_observer.dart';
+
+const String landingScreen = "/landingScreen";
+const String loginScreen = "/loginScreen";
+const String signupScreen = "/SignupScreen";
+const String homeScreen = "/homeScreen";
+const String addSurvey = "/addSurvey";
+const String enterpriseDetails = "/enterpriseDetailScreen";
+const String webView = "/webViewScreen";
+const String dataFormScreen = "/dataFormScreen";
+
+// Custom transition builder function
+Route<Object?> _customPageRoute(Widget page, {required String name}) {
+  return PageRouteBuilder(
+    pageBuilder: (context, animation, secondaryAnimation) => page,
+    settings: RouteSettings(name: name),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      const begin = Offset(1.0, 0.0); // Slide in from right
+      const end = Offset.zero;
+      const curve = Curves.easeInOut;
+
+      var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+      var offsetAnimation = animation.drive(tween);
+
+      return SlideTransition(
+        position: offsetAnimation,
+        child: child,
+      );
+    },
+    transitionDuration: const Duration(milliseconds: 300), // Animation duration
+  );
+}
+
+Route<Object?>? generateRoute(RouteSettings settings) {
+  return getRoute(settings.name);
+}
+
+Route<Object?>? getRoute(String? name,
+    {LinkedHashMap? args, Function? result}) {
+  switch (name) {
+    case landingScreen:
+      return _customPageRoute(const LandingScreen(), name: name!);
+    case loginScreen:
+      return _customPageRoute(LoginScreen(), name: name!);
+    case signupScreen:
+      return _customPageRoute(SignUpScreen(), name: name!);
+    case homeScreen:
+      return _customPageRoute(DashboardScreen(), name: name!);
+    case addSurvey:
+      return _customPageRoute(AddSurveyScreen(), name: name!);
+    case enterpriseDetails:
+      return _customPageRoute(EnterpriseDetailScreen(args), name: name!);
+    case webView:
+      return _customPageRoute(WebViewScreen(args), name: name!);
+    case dataFormScreen:
+      return _customPageRoute( DataFormScreen(args), name: name!);
+    // case roomScreen:
+    //   return _customPageRoute(
+    //     ChangeNotifierProvider(
+    //       create: (_) => RoomViewModel(roomId: args?["roomId"] ?? "", data: args?["room"]),
+    //       child: RoomScreen(args),
+    //     ),
+    //     name: name!,
+    //   );
+    // case profileScreen:
+    //   return _customPageRoute(const ProfileScreen(), name: name!);
+  }
+  return null;
+}
+
+openScreen(String routeName,
+    {bool forceNew = false,
+    bool requiresAsInitial = false,
+    LinkedHashMap? args,
+    Function? result,
+    BuildContext? ctx}) async {
+  final route = getRoute(routeName, args: args, result: result);
+  final context = ctx ?? NavObserver.navKey.currentContext;
+  if (route != null && context != null) {
+    if (requiresAsInitial) {
+      // ignore: use_build_context_synchronously
+      await Navigator.pushAndRemoveUntil(
+          getCtx(context)!, route, (route) => false);
+    } else if (forceNew || !NavObserver.instance.containsRoute(route)) {
+      // ignore: use_build_context_synchronously
+      return await Navigator.push(getCtx(context)!, route);
+    } else {
+      // ignore: use_build_context_synchronously
+      Navigator.popUntil(getCtx(context)!, (route) {
+        if (route.settings.name == routeName) {
+          if (args != null) {
+            (route.settings.arguments as Map)["result"] = args;
+          }
+          return true;
+        }
+        return false;
+      });
+    }
+  }
+}
+
+void back([LinkedHashMap? args]) {
+  if (NavObserver.navKey.currentContext != null) {
+    Navigator.pop(NavObserver.navKey.currentContext!, args);
+  }
+}
