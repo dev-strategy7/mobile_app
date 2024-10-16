@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/helper/dependency.dart';
@@ -44,8 +45,7 @@ class ProfileScreen extends StatelessWidget {
                         onPressed: () {
                           logout(context);
                         },
-                        child: Text(
-                          "Logout",
+                        child: Text(tr("logout"),
                           style: getTextTheme(context)
                               .titleMedium
                               ?.copyWith(color: Colors.white),

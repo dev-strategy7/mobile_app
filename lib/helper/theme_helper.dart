@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 // Light Theme
 final ThemeData lightTheme = ThemeData(
   brightness: Brightness.light,
+  primaryColorDark: Colors.white,
+  primaryColorLight: const Color(0xffCBBD93),
   primaryColor: const Color(0xffCBBD93),
   scaffoldBackgroundColor: Colors.white,
   appBarTheme: const AppBarTheme(
@@ -17,6 +19,7 @@ final ThemeData lightTheme = ThemeData(
     titleLarge: TextStyle(fontWeight: FontWeight.bold),
     bodySmall: TextStyle(color: Colors.black),
     bodyMedium: TextStyle(color: Colors.black),
+    bodyLarge: TextStyle(color: Colors.black),
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: Color(0xffCBBD93),
@@ -31,6 +34,8 @@ final ThemeData lightTheme = ThemeData(
 final ThemeData darkTheme = ThemeData(
   brightness: Brightness.dark,
   primaryColor: Colors.teal,
+  primaryColorDark: Colors.white,
+  primaryColorLight: Colors.black,
   scaffoldBackgroundColor: Colors.black,
   appBarTheme: const AppBarTheme(
     backgroundColor: Colors.teal,
@@ -44,6 +49,7 @@ final ThemeData darkTheme = ThemeData(
     titleLarge: TextStyle(fontWeight: FontWeight.bold),
     bodySmall: TextStyle(color: Colors.white),
     bodyMedium: TextStyle(color: Colors.white),
+    bodyLarge: TextStyle(color: Colors.white),
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: Colors.teal,

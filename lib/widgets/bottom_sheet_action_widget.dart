@@ -22,38 +22,48 @@ class BottomSheetActionWidget extends StatelessWidget {
           child: Divider(
             color:Theme.of(context).primaryColor,
         ),),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Expanded(
-              child: MyButton(
+        Padding(
+          padding:
+          EdgeInsets.symmetric(horizontal:Responsive.padding(context, 2), ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Expanded(
+                child: MyButton(
 
-                borderRadius: BorderRadius.circular(Responsive.padding(context, 10)),
-                gradient: LinearGradient(colors: [Colors.white,Colors.white]),
-                  borderColor: Theme.of(context).primaryColor,
-                  onPressed: onCancel,
-                  child: Text(
-                    tr("cancel"),
-                    style: getTextTheme(context).bodyLarge?.copyWith(
-                        color: Colors.black,
-                        fontSize: Responsive.fontSize(context, 4)),
-                  )),
-            ),
-            SizedBox(width: Responsive.boxW(context, 4),),
-            Expanded(
-              child: MyButton(
                   borderRadius: BorderRadius.circular(Responsive.padding(context, 10)),
-                  // gradient: LinearGradient(colors: [Colors.green,Colors.green]),
-                  onPressed: onSave,
-                  child: Text(
-                    tr("save"),
-                    style: getTextTheme(context).bodyLarge?.copyWith(
-                          color: Colors.white,
-                          fontSize: Responsive.fontSize(context, 4),
-                        ),
-                  )),
-            ),
-          ],
+                  gradient: LinearGradient(colors: [Colors.white,Colors.white]),
+                    borderColor: Theme.of(context).primaryColor,
+                    onPressed: onCancel,
+                    child: Padding(
+                      padding:  EdgeInsets.all(Responsive.fontSize(context, 2)),
+                      child: Text(
+                        tr("cancel"),
+                        style: getTextTheme(context).bodyLarge?.copyWith(
+                            color: Colors.black,
+                            fontSize: Responsive.fontSize(context, 3)),
+                      ),
+                    )),
+              ),
+              SizedBox(width: Responsive.boxW(context, 4),),
+              Expanded(
+                child: MyButton(
+                    borderRadius: BorderRadius.circular(Responsive.padding(context, 10)),
+                    // gradient: LinearGradient(colors: [Colors.green,Colors.green]),
+                    onPressed: onSave,
+                    child: Padding(
+                      padding:  EdgeInsets.all(Responsive.fontSize(context, 2)),
+                      child: Text(
+                        tr("save"),
+                        style: getTextTheme(context).bodyLarge?.copyWith(
+                              color: Colors.white,
+                              fontSize: Responsive.fontSize(context, 3),
+                            ),
+                      ),
+                    )),
+              ),
+            ],
+          ),
         ),
         SizedBox(height: Responsive.boxW(context, 4),),
 

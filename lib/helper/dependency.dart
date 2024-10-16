@@ -1,11 +1,15 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:translator/translator.dart';
 
 import 'nav_observer.dart';
 
 /// get current Context
 BuildContext? getCtx([BuildContext? context]) =>
     NavObserver.navKey.currentContext ?? context;
-TextTheme getTextTheme(context)=>Theme.of(context).textTheme;
+
+TextTheme getTextTheme(context) => Theme.of(context).textTheme;
 
 void hideKeyboard(BuildContext buildContext) {
   FocusScopeNode currentFocus = FocusScope.of(buildContext);
@@ -13,6 +17,7 @@ void hideKeyboard(BuildContext buildContext) {
     FocusManager.instance.primaryFocus?.unfocus();
   }
 }
+
 bool isEmailValid(String email) {
   String pattern =
       r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$';
@@ -20,7 +25,7 @@ bool isEmailValid(String email) {
   return regex.hasMatch(email);
 }
 
-enum FieldType{
+enum FieldType {
   textField,
   dropdown,
   phone,
@@ -28,37 +33,73 @@ enum FieldType{
   int,
   date,
   attach,
-  location
-}
-FieldType getFieldType(String type) {
-  if(type=="data"||type=="smalltext"){
-    return FieldType.textField;
-  }
-  else if(type=="phone"){
-    return FieldType.phone;
-  }
-  else if(type=="select"){
-    return FieldType.dropdown;
-  }
-  else if(type=="check"){
-    return FieldType.check;
-  }
-  else if(type=="date"){
-    return FieldType.date;
-  }
-  else if(type=="attach"){
-    return FieldType.attach;
-  }
-  return FieldType.textField;
-  
+  location,
+  currency
 }
 
-TextInputType getInputType(String type){
-  if(type=="data"||type=="smalltext"){
+FieldType getFieldType(String type) {
+  if (type == "data" || type == "smalltext") {
+    return FieldType.textField;
+  } else if (type == "phone") {
+    return FieldType.phone;
+  } else if (type == "select") {
+    return FieldType.dropdown;
+  } else if (type == "check") {
+    return FieldType.check;
+  } else if (type == "date") {
+    return FieldType.date;
+  } else if (type == "attach") {
+    return FieldType.attach;
+  } else if (type == "currency") {
+    return FieldType.currency;
+  } else if (type == "int") {
+    return FieldType.int;
+  }
+  return FieldType.textField;
+}
+
+TextInputType getInputType(String type) {
+  if (type == "data" || type == "smalltext") {
     return TextInputType.text;
-  }else if(type=="phone"){
+  } else if (type == "phone") {
     return TextInputType.phone;
   }
   return TextInputType.text;
 }
 
+// Custom TextInputFormatter to handle currency formatting
+class CurrencyInputFormatter extends TextInputFormatter {
+  final NumberFormat currencyFormatter;
+
+  CurrencyInputFormatter(this.currencyFormatter);
+
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    String newText = newValue.text.replaceAll(',', '').replaceAll('\$', '');
+    if (newText.isNotEmpty) {
+      double value = double.tryParse(newText) ?? 0.0;
+      String formatted = currencyFormatter.format(value);
+
+      return TextEditingValue(
+        text: formatted,
+        selection: TextSelection.collapsed(offset: formatted.length),
+      );
+    }
+    return newValue;
+  }
+}
+
+getTranslatedString(String input) async {
+  var locale = getCtx()?.locale.toString() ?? "";
+  print("locale:$locale");
+  final translator = GoogleTranslator();
+
+  return await translator
+      .translate(input, from: 'en', to: locale.contains("fr") ? "fr" : "en")
+      .then((value) {
+    print(value);
+  });
+
+  return input;
+}

@@ -15,7 +15,7 @@ void main() async {
   SharedPreferenceHelper.init();
   runApp(
     EasyLocalization(
-        supportedLocales: const [Locale('en', 'US'),],
+        supportedLocales: const [Locale('en', 'US'),Locale('fr', 'FR'),],
         path: 'language', // <-- change the path of the translation files
         fallbackLocale: const Locale('en', 'US'),
         child: const MyApp()

@@ -20,7 +20,7 @@ class CustomContainerWidget extends StatelessWidget {
           Flexible(
             child: Text(
               text,
-              style: TextStyle(fontSize: Responsive.fontSize(context, 4)),
+              style: TextStyle(fontSize: Responsive.fontSize(context, 3)),
             ),
           ),
           Icon(

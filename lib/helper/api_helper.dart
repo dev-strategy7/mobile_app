@@ -250,14 +250,21 @@ class ApiHelper {
         var body = json.decode(response.body);
         if (body is Map && body.containsKey('error')) {
           throw ApiFailure(statusCode, (body["error"] ?? "").toString());
-        } else {
+        }
+        else if (body is Map && body.containsKey('exception')) {
+          throw ApiFailure(statusCode, (body["exception"] ?? "").toString());
+        }else {
           throw ApiFailure(statusCode, (body?["error"] ?? "").toString());
         }
       } else {
         var body = json.decode(response.body);
         if (body is Map && body.containsKey('error')) {
           throw ApiFailure(statusCode, (body["error"] ?? "").toString());
-        } else {
+        } else if (body is Map && body.containsKey('exception')) {
+          throw ApiFailure(statusCode, (body["exception"] ?? "").toString());
+        }
+
+        else {
           throw ApiFailure(statusCode, "Something went wrong");
         }
       }

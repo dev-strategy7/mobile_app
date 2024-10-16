@@ -19,7 +19,7 @@ class SurveyViewModel extends ChangeNotifier {
   Template? templateData;
   Placemark _getCurrentAddress = const Placemark();
   GetAllSurveyModel? getAllSurveyModel;
-
+bool isLoading=false;
   get currentLocation => _currentLocation;
 
   get getCurrentAddress => _getCurrentAddress;
@@ -92,11 +92,16 @@ class SurveyViewModel extends ChangeNotifier {
 
   getSurveyData(context) async {
     try {
+      isLoading=true;
+      notifyListeners();
       var res = await ApiHelper().getAllSurvey();
       getAllSurveyModel = res;
+      isLoading=false;
       notifyListeners();
       return true;
     } on ApiFailure catch (e) {
+      isLoading=false;
+      notifyListeners();
       // toast(getCtx(context)!, e.toString(), isError: true);
       debugPrint("getSurveyData error ${e.message.toString()}");
       if (e.code == 403) {
@@ -107,6 +112,9 @@ class SurveyViewModel extends ChangeNotifier {
         return false;
       }
     } catch (e) {
+      isLoading=false;
+      notifyListeners();
+      // toast(getCtx(conte
       // toast(getCtx(context)!, e.toString(), isError: true);
       debugPrint("getSurveyData ${e.toString()}");
       return false;
@@ -116,7 +124,7 @@ class SurveyViewModel extends ChangeNotifier {
   uploadFile(context, File file, index, key) async {
     try {
       var res = await ApiHelper().uploadFile(file);
-      updateSurveyData(index, key, res["message"]["file_url"]);
+      updateSurveyData(index, key, res["message"]["file_url"],isUpdateUI: true);
       notifyListeners();
       return true;
     } on ApiFailure catch (e) {
@@ -152,7 +160,7 @@ class SurveyViewModel extends ChangeNotifier {
           try {
             await ApiHelper().createSurvey(e.formPostData ?? {});
           } on ApiFailure catch (e) {
-            debugPrint("uploadFile error: ${e.message}");
+            debugPrint("createSurvey error: ${e.message}");
 
             if (e.code == 403) {
               // Token refresh logic
@@ -160,12 +168,12 @@ class SurveyViewModel extends ChangeNotifier {
               await createSurvey(); // Reattempt after refreshing token
               return; // Avoid proceeding further after retry
             } else {
-              toast(ctx, e.toString(), isError: true);
+              toast(ctx, e.message.toString(), isError: true);
               return; // Exit on error
             }
           } catch (e) {
             toast(ctx, e.toString(), isError: true);
-            debugPrint("uploadFile error: ${e.toString()}");
+            debugPrint("createSurvey error: ${e.toString()}");
             return; // Exit on exception
           }
         }

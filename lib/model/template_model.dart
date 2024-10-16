@@ -45,8 +45,7 @@ class Template {
             break;
           case 'head_office__owner_tab':
             dataRangeDict['tax_payer']!['end'] = i;
-            dataRangeDict['head_office']!['start'] = i + 1;
-;
+            dataRangeDict['head_office']!['start'] = i + 1; {}
             break;
           case 'activities_tab':
             dataRangeDict['head_office']!['end'] = i;

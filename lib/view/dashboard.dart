@@ -1,10 +1,15 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:survey_app/helper/dependency.dart';
+import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/view/profile_screen.dart';
 
 import 'home_screen.dart';
 import 'survey_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
+  const DashboardScreen({super.key});
+
   @override
   _DashboardScreenState createState() => _DashboardScreenState();
 }
@@ -33,28 +38,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Survey App"),
-      ),
-      body: _screens[_currentIndex], // Display the current screen
-      bottomNavigationBar: BottomNavigationBar(
-       selectedItemColor: Theme.of(context).primaryColor,
-        currentIndex: _currentIndex,
-        onTap: _onTabTapped,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
+        title:  Text("Survey App",style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 4),),),
+        actions: [
+          Padding(
+            padding:  EdgeInsets.only(right:  Responsive.boxW(getCtx()!, 2),),
+            child: PopupMenuButton<Map<String, String>>(
+              onSelected: (Map<String, String> locale) {
 
-          BottomNavigationBarItem(
-            icon: Icon(Icons.add_chart_sharp),
-            label: 'Surveys',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Profile',
+                context.setLocale(Locale(locale['languageCode']!, locale['countryCode']!));
+              },
+              itemBuilder: (BuildContext context) => const <PopupMenuEntry<Map<String, String>>>[
+                 PopupMenuItem<Map<String, String>>(
+                  value:  {'languageCode': 'en', 'countryCode': 'US'},
+                  child: Text('English'),
+                ),
+                 PopupMenuItem<Map<String, String>>(
+                  value:  {'languageCode': 'fr', 'countryCode': 'FR'},
+                  child: Text('Français'),
+                ),
+              ],
+              child: const Icon(Icons.translate),
+            ),
           ),
         ],
+      ),
+      body: _screens[_currentIndex], // Display the current screen
+      bottomNavigationBar: Container(
+          height: MediaQuery.of(context).size.shortestSide > 600 ? 80 : 70, // Custom height for tablets
+          child: BottomNavigationBar(
+         selectedItemColor: Theme.of(context).primaryColor,
+          currentIndex: _currentIndex,
+          onTap: _onTabTapped,
+          items:  [
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.home),
+              label: tr("home"),
+            ),
+
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.add_chart_sharp),
+              label: tr("surveys"),
+            ),
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.person),
+              label: tr("profile"),
+            ),
+          ],
+        ),
       ),
     );
   }

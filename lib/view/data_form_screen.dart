@@ -1,8 +1,11 @@
 import 'dart:collection';
 import 'dart:io';
 
+import 'package:country_code_picker/country_code_picker.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
@@ -16,6 +19,8 @@ import 'package:survey_app/widgets/textfield_widget.dart';
 class DataFormScreen extends StatelessWidget {
   int index = 0;
   int enterPriseIndex = 0;
+  Map<String, TextEditingController> _controllers = {};
+  String? countrycode;
 
   DataFormScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
@@ -42,16 +47,33 @@ class DataFormScreen extends StatelessWidget {
       }).toList();
       return Scaffold(
         appBar: AppBar(
-          title: Text(formData?.fieldName ?? ""),
+          title: Text(
+            "${(formData?.fieldName??"").contains("tax") ? tr("form1") : (formData?.fieldName??"").contains("head") ? tr("form2") : (formData?.fieldName??"").contains("activity") ? tr("form3") : tr("form4")} ",
+            style: getTextTheme(context).bodyLarge?.copyWith(
+                  fontSize: Responsive.fontSize(getCtx()!, 4),
+                ),
+          ),
         ),
         body: Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: EdgeInsets.symmetric(
+                horizontal: Responsive.padding(context, 2),
+                vertical: Responsive.padding(context, 4)),
             child: ListView.builder(
               shrinkWrap: true,
               itemCount: filteredFields.length,
               itemBuilder: (context, index) {
                 var data = filteredFields[index];
-                return buildField(data, provider);
+                for (var field in filteredFields) {
+
+                    _controllers[field.fieldName ?? ""] =
+                        TextEditingController();
+
+                }
+                return Padding(
+                  padding: EdgeInsets.symmetric(
+                      vertical: Responsive.padding(context, 2)),
+                  child: buildField(data, provider),
+                );
               },
             )),
         floatingActionButton: FloatingActionButton(
@@ -88,7 +110,7 @@ class DataFormScreen extends StatelessWidget {
                 }
               }
               if ((field.fieldType ?? "").toLowerCase().contains("phone")) {
-                if (fieldValue.length<10) {
+                if (fieldValue.length < 10) {
                   isValid = false;
                   errorMessage = "Please enter valid Phone number";
                   break;
@@ -120,6 +142,8 @@ class DataFormScreen extends StatelessWidget {
         return buildTextField(field, isNumber: true, provider);
       case FieldType.phone:
         return buildTextField(field, provider, isPhone: true);
+      case FieldType.currency:
+        return buildTextField(field, provider, isCurrency: true);
       case FieldType.dropdown:
         return buildDropdown(field, provider);
       case FieldType.check:
@@ -127,7 +151,8 @@ class DataFormScreen extends StatelessWidget {
       case FieldType.date:
         return buildDatePicker(field, provider);
       case FieldType.attach:
-        return buildAttachField(field); // Placeholder for attachment logic
+        return buildAttachField(
+            field, provider); // Placeholder for attachment logic
       case FieldType.location:
         return buildLocationField(field); // Placeholder for location logic
       default:
@@ -136,48 +161,125 @@ class DataFormScreen extends StatelessWidget {
   }
 
   Widget buildTextField(Fields field, SurveyViewModel provider,
-      {bool isNumber = false, bool isPhone = false}) {
-    var initialData;
+      {bool isNumber = false, bool isPhone = false, bool isCurrency = false}) {
+
+    _controllers[field.fieldName]?.text =
+        provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+            "";
+    List<TextInputFormatter> inputFormatters = [];
     if ((field.options ?? []).isNotEmpty) {
       if (!field.label!.toLowerCase().contains("email")) {
-        initialData = field.options![0];
-        getCtx()?.read<SurveyViewModel>().updateSurveyData(
-            enterPriseIndex, field.fieldName ?? "", initialData);
+        inputFormatters.add(
+          FilteringTextInputFormatter.allow(
+              RegExp(r'^[a-zA-Z0-9]*$')), // Allow only alphanumeric characters
+        );
       }
     }
+    // Define input formatters based on the field type or other conditions
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: TextFieldWidget(
-        initialValue: initialData ??
-            provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""],
-        labelText: field.label ?? "",
-        inputFormat: [],
-        inputType: isNumber
-            ? TextInputType.number
-            : (isPhone ? TextInputType.phone : TextInputType.text),
-        onChange: (value) {
+    if (isNumber) {
+      // For number input, allow only digits
+      inputFormatters.add(FilteringTextInputFormatter.digitsOnly);
+    }
+    if (isCurrency) {
+      // For currency input, format the text with commas and a currency symbol
+      final currencyFormatter =
+          NumberFormat.currency(locale: 'en_US', symbol: '', decimalDigits: 0);
+      inputFormatters.add(CurrencyInputFormatter(currencyFormatter));
+    }
 
-          getCtx()
-              ?.read<SurveyViewModel>()
-              .updateSurveyData(enterPriseIndex, field.fieldName ?? "", isPhone?"+91$value":value);
-        },
-      ),
+    if (isPhone) {
+      // For phone number input, allow only digits and a "+" for country code
+      inputFormatters.add(FilteringTextInputFormatter.allow(RegExp(r'[0-9+]')));
+      // Optionally, limit the length of the phone number
+      // inputFormatters.add(LengthLimitingTextInputFormatter(10));
+    }
+    if(field.fieldType?.toLowerCase()=="int"){
+      inputFormatters.add(FilteringTextInputFormatter.digitsOnly);
+    }
+
+    if (field.label!.toLowerCase().contains("email")) {
+      // For email input, you can define specific input formatters if needed
+      // Or simply allow full keyboard input (no restrictions)
+    }
+    return Row(
+      children: [
+        Visibility(
+          visible: isPhone,
+          child: CountryCodePicker(
+            boxDecoration: BoxDecoration(
+                border: Border.all(color: Theme.of(getCtx()!).primaryColor),
+                borderRadius:
+                    BorderRadius.circular(Responsive.padding(getCtx()!, 3))),
+            textStyle: getTextTheme(getCtx()!)
+                .bodyLarge
+                ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
+            onChanged: (country) {
+              countrycode = country.dialCode;
+            },
+            onInit: (country) {
+              countrycode = country?.dialCode;
+            },
+            // Initial selection and favorite can be one of code ('IT') OR dial_code('+39')
+            // optional. Shows only country name and flag
+            showCountryOnly: false,
+            // optional. Shows only country name and flag when popup is closed.
+            showOnlyCountryWhenClosed: false,
+            // optional. aligns the flag and the Text left
+            alignLeft: false,
+          ),
+        ),
+        Expanded(
+          child: TextFieldWidget(
+            controller: _controllers[field.fieldName],
+            labelText: field.label ?? "",
+            inputFormat: inputFormatters,
+            inputType: isNumber
+                ? TextInputType.number
+                : (isPhone ? TextInputType.phone : TextInputType.text),
+            onChange: (value) {
+              if(isPhone) {
+                if(countrycode !=null) {
+                  getCtx()?.read<SurveyViewModel>().updateSurveyData(
+                      enterPriseIndex,
+                      field.fieldName ?? "",
+                      "$countrycode$value");
+                }else{
+                  toast(getCtx()!, "Please select country code",isError: true);
+                }
+              }else{
+                getCtx()?.read<SurveyViewModel>().updateSurveyData(
+                    enterPriseIndex,
+                    field.fieldName ?? "",
+                      value);
+              }
+            },
+          ),
+        ),
+      ],
     );
   }
 
   Widget buildDropdown(Fields field, SurveyViewModel provider) {
-    return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
-        child: MyDropdown(
-            selectedItem: provider
-                .list[enterPriseIndex].formPostData![field.fieldName ?? ""],
-            hint: field.label,
-            items: getItems(field.options ?? []),
-            onChanged: (value) {
-              getCtx()?.read<SurveyViewModel>().updateSurveyData(
-                  enterPriseIndex, field.fieldName ?? "", value ?? "");
-            }));
+    return MyDropdown(
+        selectedItem:
+            provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""],
+        hint: field.label,
+        items: getItems(field.options ?? []),
+        onChanged: (value) {
+          getCtx()?.read<SurveyViewModel>().updateSurveyData(
+              enterPriseIndex, field.fieldName ?? "", value ?? "");
+          if (field.fieldName == "ncc_taxpayer_account_number") {
+            var tanValue = value == "NCC Forgotten"
+                ? "11111111A"
+                : value == "Non Existent NCC"
+                    ? "0000000A"
+                    : "";
+            getCtx()?.read<SurveyViewModel>().updateSurveyData(
+                enterPriseIndex, "ncc_tan", tanValue,
+                isUpdateUI: true);
+          }
+        });
   }
 
   getItems(List<String> item) {
@@ -190,14 +292,19 @@ class DataFormScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: CheckboxListTile(
-        title: Text(field.label ?? ""),
+        title: Text(
+          field.label ?? "",
+          style: getTextTheme(getCtx()!)
+              .bodyLarge
+              ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
+        ),
         value: provider
                 .list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
             false,
         onChanged: (bool? value) {
-          getCtx()
-              ?.read<SurveyViewModel>()
-              .updateSurveyData(enterPriseIndex, field.fieldName ?? "", value,isUpdateUI: true);
+          getCtx()?.read<SurveyViewModel>().updateSurveyData(
+              enterPriseIndex, field.fieldName ?? "", value,
+              isUpdateUI: true);
         },
       ),
     );
@@ -211,10 +318,18 @@ class DataFormScreen extends StatelessWidget {
           side: BorderSide(color: Theme.of(getCtx()!).primaryColor),
           borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
         ),
-        title: Text(field.label ?? ""),
-        subtitle: Text(provider
-                .list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
-            "Select Date"),
+        title: Text(
+          field.label ?? "",
+          style: getTextTheme(getCtx()!).bodyLarge?.copyWith(
+              fontSize: Responsive.fontSize(getCtx()!, 3), color: Colors.grey),
+        ),
+        subtitle: Text(
+          provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+              "Select Date",
+          style: getTextTheme(getCtx()!)
+              .bodyLarge
+              ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
+        ),
         trailing: const Icon(Icons.calendar_today),
         onTap: () async {
           DateTime? pickedDate = await showDatePicker(
@@ -225,39 +340,59 @@ class DataFormScreen extends StatelessWidget {
           );
           if (pickedDate != null) {
             getCtx()?.read<SurveyViewModel>().updateSurveyData(
-                enterPriseIndex, field.fieldName ?? "", pickedDate.toString(),isUpdateUI: true);
+                enterPriseIndex, field.fieldName ?? "", pickedDate.toString(),
+                isUpdateUI: true);
           }
         },
       ),
     );
   }
 
-  Widget buildAttachField(Fields field) {
+  Widget buildAttachField(Fields field, SurveyViewModel provider) {
     // Logic for attachment
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 1)),
       child: ListTile(
+        contentPadding: EdgeInsets.symmetric(horizontal: Responsive.padding(getCtx()!, 2),vertical: Responsive.padding(getCtx()!, DeviceType.isMobile(getCtx()!)? 0:2)),
         shape: RoundedRectangleBorder(
           side: BorderSide(color: Theme.of(getCtx()!).primaryColor),
           borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
-
         ),
-        title: Text(field.label ?? ""),
+        title: Text(
+          provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+              field.label ??
+              "",
+          style: getTextTheme(getCtx()!)
+              .bodyLarge
+              ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
+        ),
         trailing: const Icon(Icons.attach_file),
         onTap: () async {
           FilePickerResult? result = await FilePicker.platform.pickFiles(
             allowMultiple: false,
             compressionQuality: 20,
             type: FileType.custom,
-            allowedExtensions: ['jpg', 'png', 'jpeg', 'mp4', 'pdf', 'doc', 'docx'],
+            allowedExtensions: [
+              'jpg',
+              'png',
+              'jpeg',
+              'mp4',
+              'pdf',
+              'doc',
+              'docx'
+            ],
           );
 
-          PlatformFile? platformFile = result?.files.first;
+          if (result != null) {
+            PlatformFile? platformFile = result?.files.first;
 
-          // Convert PlatformFile to File
-          File file = File(platformFile?.path??"");
+            // Convert PlatformFile to File
+            File file = File(platformFile?.path ?? "");
 
-          getCtx()?.read<SurveyViewModel>().uploadFile(getCtx(), file, index, key);
+            getCtx()
+                ?.read<SurveyViewModel>()
+                .uploadFile(getCtx(), file, index, key);
+          }
           // Handle file attachment logic here
         },
       ),

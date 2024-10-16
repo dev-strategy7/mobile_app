@@ -8,6 +8,7 @@ import 'package:survey_app/view/enterprise_detail_screen.dart';
 import 'package:survey_app/view/landing_screem.dart';
 import 'package:survey_app/view/login_screen.dart';
 import 'package:survey_app/view/sign_up_screen.dart';
+import 'package:survey_app/view/survey_detail_screen.dart';
 import 'package:survey_app/view/web_view.dart';
 
 import 'dependency.dart';
@@ -21,6 +22,7 @@ const String addSurvey = "/addSurvey";
 const String enterpriseDetails = "/enterpriseDetailScreen";
 const String webView = "/webViewScreen";
 const String dataFormScreen = "/dataFormScreen";
+const String surveyDetailScreen = "/surveyDetailScreen";
 
 // Custom transition builder function
 Route<Object?> _customPageRoute(Widget page, {required String name}) {
@@ -67,6 +69,8 @@ Route<Object?>? getRoute(String? name,
       return _customPageRoute(WebViewScreen(args), name: name!);
     case dataFormScreen:
       return _customPageRoute( DataFormScreen(args), name: name!);
+    case surveyDetailScreen:
+      return _customPageRoute(SurveyDetailScreen(args), name: name!);
     // case roomScreen:
     //   return _customPageRoute(
     //     ChangeNotifierProvider(

@@ -1,10 +1,14 @@
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/helper/nav_helper.dart';
+import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:survey_app/model/get_all_form_data.dart';
 import 'package:survey_app/model/loc_data.dart';
+import 'package:survey_app/view/survey_detail_screen.dart';
 import 'package:survey_app/view_model/auth_view_model.dart';
 
 Widget buildBottomSheet(BuildContext context, LocationData locationData) {
@@ -58,14 +62,14 @@ void logout(BuildContext context) {
     context: context,
     builder: (BuildContext context) {
       return AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to log out?'),
+        title:  Text(tr("logout")),
+        content:Text(tr("logout_confirm")),
         actions: <Widget>[
           TextButton(
             onPressed: () {
               Navigator.of(context).pop(); // Close the dialog
             },
-            child: const Text('Cancel'),
+            child: Text(tr("cancel")),
           ),
           TextButton(
             onPressed: () {
@@ -109,3 +113,4 @@ Widget buildLoader(BuildContext context) {
     ),
   );
 }
+

@@ -51,6 +51,8 @@ dependencies:
   app_links: ^6.3.2
   webview_flutter: ^4.9.0
   loading_animation_widget: ^1.3.0
+  translator:
+  country_code_picker:
 
 dev_dependencies:
   flutter_test:

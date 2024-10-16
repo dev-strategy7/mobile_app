@@ -1,7 +1,12 @@
+import 'dart:collection';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:survey_app/model/get_all_form_data.dart';
+import 'package:survey_app/helper/dependency.dart';
+import 'package:survey_app/helper/nav_helper.dart';
+import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/view_model/map_view_model.dart';
+import 'package:survey_app/widgets/shimmer.dart';
 
 class SurveyScreen extends StatelessWidget {
   const SurveyScreen({super.key});
@@ -10,27 +15,50 @@ class SurveyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     context.read<SurveyViewModel>().getSurveyData(context);
     return Scaffold(
-      body: Selector<SurveyViewModel, GetAllSurveyModel?>(
-          selector: (context, data) => data.getAllSurveyModel,
-          builder: (context, data, _) {
-            return (data?.data ?? []).isNotEmpty
+      body: Consumer<SurveyViewModel>(builder: (context, surveyData, _) {
+        var data = surveyData.getAllSurveyModel?.data ?? [];
+        return surveyData.isLoading
+            ? ListView.builder(
+            shrinkWrap: true,
+            itemCount: 10,
+            itemBuilder: (context, index) {
+                return Padding(
+                  padding:
+                  EdgeInsets.all(Responsive.fontSize(context, 2)),
+                  child: CustomShimmerWidget(
+                      width: Responsive.screenW(context, 95),
+                      height: Responsive.screenH(context, 4)),
+                );
+              }
+            )
+            : (surveyData.getAllSurveyModel?.data ?? []).isNotEmpty
                 ? ListView.builder(
                     shrinkWrap: true,
-                    itemCount: data?.data?.length,
+                    itemCount: data.length,
                     itemBuilder: (context, index) {
-                      var surveyData = data?.data![index];
+                      var surveyData = data[index];
                       return Padding(
-                        padding: const EdgeInsets.all(12),
+                        padding:
+                            EdgeInsets.all(Responsive.fontSize(context, 2)),
                         child: ListTile(
+                          onTap: () {
+                            openScreen(surveyDetailScreen,
+                                args: LinkedHashMap.from({"data": surveyData}));
+                          },
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
-                              side: const BorderSide(color: Colors.black26)),
-                          title: Text(surveyData?.nameOrBusinessName ?? ""),
+                              side:  BorderSide(color: Theme.of(context).primaryColorLight)),
+                          title: Text(
+                            surveyData.nameOrBusinessName ?? "",
+                            style: getTextTheme(context).bodyLarge?.copyWith(
+                                  fontSize: Responsive.fontSize(getCtx()!, 3),
+                                ),
+                          ),
                         ),
                       );
                     })
                 : const Text("No Survey Available");
-          }),
+      }),
     );
   }
 }

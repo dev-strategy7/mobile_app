@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 
 class TextFieldWidget extends StatelessWidget {
@@ -118,19 +119,14 @@ class TextFieldWidget extends StatelessWidget {
       autofillHints: autofillHints,
       textAlign: textAlign ?? TextAlign.start,
       inputFormatters: inputFormat,
-      style: TextStyle(
-        fontSize: textFontSize ?? Responsive.fontSize(context, 3),
-        fontFamily: "openSans",
-        color: textFontColor ??  Colors.black,
-        fontWeight: textFontWeight ?? FontWeight.w400,
-      ),
+      style: getTextTheme(context).bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 3)),
       decoration: InputDecoration(
         hoverColor: hoverColor,
         prefixIcon: prefix,
         suffixIcon: suffix,
         suffixIconColor: isValid ? Theme.of(context).primaryColor :  Colors.red,
         contentPadding: contentPadding ??  EdgeInsets.symmetric(
-          vertical: Responsive.fontSize(context, 4),
+          vertical: Responsive.fontSize(context, 3),
           horizontal: Responsive.boxW(context, 2),
         ),
         fillColor: fillColor,
@@ -144,21 +140,22 @@ class TextFieldWidget extends StatelessWidget {
           borderSide: BorderSide(color: enableColor ?? Colors.red),
           borderRadius: BorderRadius.circular(borderRadius ?? 10),
         ),
-        label: Padding(
-            padding: const EdgeInsets.only(left: 5.0),
-            child: centerLabel
-                ? label
-                : Text(
-                    labelText,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: labelStyle ?? Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 4),color: Colors.grey),
-                  )),
+        // label: Padding(
+        //     padding: const EdgeInsets.only(left: 5.0),
+        //     child: centerLabel
+        //         ? label
+        //         : Text(
+        //             labelText,
+        //             maxLines: 1,
+        //             overflow: TextOverflow.ellipsis,
+        //             style: labelStyle ?? Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 3),color: Colors.grey),
+        //           )),
+        labelText: labelText,
         floatingLabelBehavior: FloatingLabelBehavior.auto,
         labelStyle: TextStyle(
           letterSpacing: letterSpace,
           fontFamily: labelFontFamily ?? "openSans",
-          color: color ?? Theme.of(context).primaryColor,
+          color: color ?? Colors.grey,
           fontSize: fontSize ?? Responsive.fontSize(context, 3),
           fontWeight: fontWeight ?? FontWeight.w400,
         ),
@@ -183,6 +180,8 @@ class TextFieldWidget extends StatelessWidget {
           borderSide: BorderSide(color: Theme.of(context).primaryColor, width: borderSize ?? 1),
           borderRadius: BorderRadius.circular(borderRadius ?? 10),
         ),
+        floatingLabelStyle: getTextTheme(context).bodyMedium?.copyWith(color: Colors.red,fontSize: Responsive.fontSize(context, 3)),
+        focusColor: Colors.red
       ),
     );
   }

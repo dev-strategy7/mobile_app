@@ -1,8 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:survey_app/helper/dependency.dart';
+import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:survey_app/view_model/auth_view_model.dart';
 import 'package:survey_app/widgets/elevated_button.dart';
 import 'package:survey_app/widgets/textfield_widget.dart';
 
@@ -10,7 +13,7 @@ class SignUpScreen extends StatelessWidget {
   SignUpScreen({super.key});
 
   final userName = TextEditingController();
-  final password = TextEditingController();
+  final email = TextEditingController();
   final GlobalKey<FormState> _key = GlobalKey();
   final passVisible = ValueNotifier(false);
 
@@ -92,55 +95,55 @@ class SignUpScreen extends StatelessWidget {
                             height: Responsive.boxH(context, 1),
                           ),
                           TextFieldWidget(
-                            controller: userName,
+                            controller: email,
                             labelText: tr("enterMailId"),
                             validate: (value) {
                               if (value!.isEmpty) {
                                 return tr("emailError");
                               }
-                              if (isEmailValid(value)) {
+                              if (!isEmailValid(value)) {
                                 return tr("emailValidError");
                               }
                               return null;
                             },
                           ),
-                          SizedBox(
-                            height: Responsive.boxH(context, 2),
-                          ),
-                          Text(
-                            tr("password"),
-                            style: getTextTheme(context).bodyLarge?.copyWith(
-                                fontSize: Responsive.fontSize(context, 3)),
-                          ),
-                          SizedBox(
-                            height: Responsive.boxH(context, 1),
-                          ),
-                          ValueListenableBuilder(
-                              valueListenable: passVisible,
-                              builder: (context, bool isVisible, _) {
-                                return TextFieldWidget(
-                                  maxLine: 1,
-                                  obscure: isVisible,
-                                  controller: password,
-                                  labelText: tr("enterPassword"),
-                                  validate: (value) {
-                                    if (value!.isEmpty) {
-                                      return tr("passError");
-                                    }
-                                    return null;
-                                  },
-                                  suffix: IconButton(
-                                      onPressed: () {
-                                        passVisible.value = !passVisible.value;
-                                      },
-                                      icon: Icon(
-                                        !isVisible
-                                            ? Icons.visibility
-                                            : Icons.visibility_off,
-                                        size: Responsive.boxW(context, 7),
-                                      )),
-                                );
-                              }),
+                          // SizedBox(
+                          //   height: Responsive.boxH(context, 2),
+                          // ),
+                          // Text(
+                          //   tr("password"),
+                          //   style: getTextTheme(context).bodyLarge?.copyWith(
+                          //       fontSize: Responsive.fontSize(context, 3)),
+                          // ),
+                          // SizedBox(
+                          //   height: Responsive.boxH(context, 1),
+                          // ),
+                          // ValueListenableBuilder(
+                          //     valueListenable: passVisible,
+                          //     builder: (context, bool isVisible, _) {
+                          //       return TextFieldWidget(
+                          //         maxLine: 1,
+                          //         obscure: isVisible,
+                          //         controller: password,
+                          //         labelText: tr("enterPassword"),
+                          //         validate: (value) {
+                          //           if (value!.isEmpty) {
+                          //             return tr("passError");
+                          //           }
+                          //           return null;
+                          //         },
+                          //         suffix: IconButton(
+                          //             onPressed: () {
+                          //               passVisible.value = !passVisible.value;
+                          //             },
+                          //             icon: Icon(
+                          //               !isVisible
+                          //                   ? Icons.visibility
+                          //                   : Icons.visibility_off,
+                          //               size: Responsive.boxW(context, 7),
+                          //             )),
+                          //       );
+                          //     }),
                           SizedBox(
                             height: Responsive.boxH(context, 3),
                           ),
@@ -149,8 +152,23 @@ class SignUpScreen extends StatelessWidget {
                             child: MyButton(
                                 borderRadius: BorderRadius.circular(
                                     Responsive.boxW(context, 2.5)),
-                                onPressed: () {
-                                  _key.currentState!.validate();
+                                onPressed: () async {
+                                  if (_key.currentState!.validate()) {
+                                    var body = {
+                                      "email": email.text,
+                                      "full_name": userName.text,
+                                      "redirect_to": ""
+                                    };
+                                    showLoader(context);
+                                    var res = await context
+                                        .read<AuthViewModel>()
+                                        .signUp(body);
+                                    hideLoading(context);
+                                    if (res) {
+                                      openScreen(loginScreen,
+                                          requiresAsInitial: true);
+                                    }
+                                  }
                                 },
                                 child: Padding(
                                   padding: EdgeInsets.all(

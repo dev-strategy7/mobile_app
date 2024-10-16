@@ -31,7 +31,7 @@ class AddSurveyScreen extends StatelessWidget {
           builder: (context, int value, _) {
             return Scaffold(
               appBar: AppBar(
-                title: Text(tr("addSurvey")),
+                title: Text(tr("addSurvey"),style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 4),),),
                 centerTitle: true,
               ),
               body: Column(
@@ -87,8 +87,8 @@ class AddSurveyScreen extends StatelessWidget {
             child: Column(
               children: [
                 /// Building Name
-                const TextFieldWidget(
-                  labelText: "Enter building name",
+                 TextFieldWidget(
+                  labelText: tr("enter_build_name"),
                 ),
                 SizedBox(
                   height: Responsive.boxH(context, 3),
@@ -105,6 +105,9 @@ class AddSurveyScreen extends StatelessWidget {
                         color: Colors.black),
                   ),
                 ),
+                SizedBox(
+                  height: Responsive.boxH(context, 3),
+                ),
                 TextButton(
                   onPressed: () {
                     context.read<SurveyViewModel>().addEnterPrise();
@@ -112,10 +115,11 @@ class AddSurveyScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       const Icon(Icons.add, color: Colors.green),
-                      SizedBox(width: Responsive.boxW(context, 1)),
+                      SizedBox(width: Responsive.boxW(context, 1.5)),
                       Text(
                         tr("addCompany"),
-                        style: getTextTheme(context).bodyLarge,
+                        style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(context, 3)),
+
                       ),
                     ],
                   ),

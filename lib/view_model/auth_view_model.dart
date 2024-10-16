@@ -38,16 +38,20 @@ UserData? userData;
   }
 
   signUp(body) async {
+
     try {
       await ApiHelper().signup(body);
       toast(getCtx()!, "Account create Successfully Please login",
           isError: false);
+      return true;
     } on ApiFailure catch (e) {
-      toast(getCtx()!, e.toString(), isError: true);
+      toast(getCtx()!, e.message.toString(), isError: true);
       debugPrint("login Api error ${e.message.toString()}");
+      return false;
     } catch (e) {
       toast(getCtx()!, e.toString(), isError: true);
       debugPrint("login error ${e.toString()}");
+      return false;
     }
   }
 getUserData() async {
@@ -57,7 +61,11 @@ getUserData() async {
     notifyListeners();
 
   } on ApiFailure catch (e) {
-    toast(getCtx()!, e.toString(), isError: true);
+    // toast(getCtx()!, e.toString(), isError: true);
+    if (e.code == 403||e.code == 401) {
+      await refreshToken();
+      getUserData();
+    }
     debugPrint("login Api error ${e.message.toString()}");
   } catch (e) {
     toast(getCtx()!, e.toString(), isError: true);
