@@ -23,7 +23,7 @@ class Data {
   Data({this.name, this.email});
 
   Data.fromJson(Map<String, dynamic> json) {
-    name = json['name'];
+    name = json['full_name'];
     email = json['email'];
   }
 

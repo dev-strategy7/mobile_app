@@ -94,8 +94,7 @@ class MyMapState extends State<MyMap> {
     //     ),
     //   );
     // }
-initMapLoad();
-
+    initMapLoad();
   }
 
   @override
@@ -137,21 +136,15 @@ initMapLoad();
                 userAgentPackageName: 'com.example.app',
               ),
               // TileLayer(
-              //   urlTemplate: 'https://842006cdf2134d211be68b027bf07ef7.serveo.net/geoserver/ERPNext/wms?service=WMS&version=1.1.0&request=GetMap&layers=ERPNext%3Aindia_st&bbox=68.35859%2C6.733651%2C97.46212%2C37.03473&width=737&height=768&srs=EPSG%3A404000&styles=&format=image%2Fpng',
+              //   urlTemplate: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
               //   userAgentPackageName: 'com.example.app',
-              //   additionalOptions: {
-              //     'transparent': 'true',
-              //   },
               // ),
-              // PolylineLayer(
-              //   polylines: [
-              //     Polyline(
-              //       points: [  LatLng(8.4, 68.7),
-              //         LatLng(37.6, 97.25),],
-              //       color: Colors.blue,
-              //     ),
-              //   ],
-              // ),
+              TileLayer(
+                urlTemplate: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+                subdomains: ['a', 'b', 'c', 'd'],
+                userAgentPackageName: 'com.example.app',
+              ),
+
               MarkerLayer(markers: [
                 Marker(
                   point: currentLocation ?? const LatLng(0, 0),
@@ -173,7 +166,7 @@ initMapLoad();
               IconButton(
                   onPressed: () {
                     if (currentLocation != null) {
-                     initMapLoad();
+                      initMapLoad();
                       _mapController.move(currentLocation!, 17);
                       _mapController.rotate(0);
                     } else {
@@ -194,12 +187,13 @@ initMapLoad();
                     showLoader(context);
                     context.read<SurveyViewModel>().getCurrentLocation();
                     context.read<SurveyViewModel>().emptyData();
-                   var res= await    context.read<SurveyViewModel>().getTemplateData(context);
-                   hideLoading(getCtx(context)!);
-                    if(res) {
+                    var res = await context
+                        .read<SurveyViewModel>()
+                        .getTemplateData(context);
+                    hideLoading(getCtx(context)!);
+                    if (res) {
                       openScreen(addSurvey);
                     }
-
                   },
                   icon: Container(
                       decoration: BoxDecoration(
@@ -216,7 +210,7 @@ initMapLoad();
   }
 
   void initMapLoad() {
-    MapHelper(). checkLocationPermission().then((_) async {
+    MapHelper().checkLocationPermission().then((_) async {
       LatLng? currentPosition = await MapHelper().getCurrentLocation();
       if (currentPosition != null) {
         setState(() {

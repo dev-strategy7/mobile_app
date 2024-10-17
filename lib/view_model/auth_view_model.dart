@@ -40,8 +40,8 @@ UserData? userData;
   signUp(body) async {
 
     try {
-      await ApiHelper().signup(body);
-      toast(getCtx()!, "Account create Successfully Please login",
+      var res=await ApiHelper().signup(body);
+      toast(getCtx()!, res["message"][1],
           isError: false);
       return true;
     } on ApiFailure catch (e) {

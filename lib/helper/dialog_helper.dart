@@ -11,6 +11,8 @@ import 'package:survey_app/model/loc_data.dart';
 import 'package:survey_app/view/survey_detail_screen.dart';
 import 'package:survey_app/view_model/auth_view_model.dart';
 
+import 'dependency.dart';
+
 Widget buildBottomSheet(BuildContext context, LocationData locationData) {
   return ListTile(
     title: Text(locationData.data.buildingName),
@@ -43,8 +45,9 @@ void toast(BuildContext context, String text, {bool isError = false}) {
         backgroundColor: isError ? Colors.red : null,
         content: Text(
           text,
-          style: TextStyle(color: isError ? Colors.white : null),
-        ),
+          style: getTextTheme(context).bodyLarge?.copyWith(color: isError ? Colors.white : null,
+            fontSize: Responsive.fontSize(context, 3)
+        ),),
         behavior: SnackBarBehavior.floating,
         shape:
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(50.0)),

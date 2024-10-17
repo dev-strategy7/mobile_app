@@ -66,7 +66,7 @@ class ApiHelper {
     }
   }
 
-  Future<void> signup(body) async {
+  signup(body) async {
     try {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.signUpConstant}", body,
@@ -248,6 +248,13 @@ class ApiHelper {
         return "$method completed Successfully";
       } else if (statusCode == 400 || statusCode == 401) {
         var body = json.decode(response.body);
+        if (body is Map && body.containsKey('message')) {
+          if(body.containsKey('message') is List) {
+            throw ApiFailure(statusCode, (body["message"][1] ?? "").toString());
+          }else{
+            throw ApiFailure(statusCode, (body["message"] ?? "").toString());
+          }
+        }
         if (body is Map && body.containsKey('error')) {
           throw ApiFailure(statusCode, (body["error"] ?? "").toString());
         }
@@ -262,6 +269,13 @@ class ApiHelper {
           throw ApiFailure(statusCode, (body["error"] ?? "").toString());
         } else if (body is Map && body.containsKey('exception')) {
           throw ApiFailure(statusCode, (body["exception"] ?? "").toString());
+        }
+        if (body is Map && body.containsKey('message')) {
+          if(body.containsKey('message') is List) {
+            throw ApiFailure(statusCode, (body["message"][1] ?? "").toString());
+          }else{
+            throw ApiFailure(statusCode, (body["message"] ?? "").toString());
+          }
         }
 
         else {
