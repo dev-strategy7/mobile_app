@@ -11,4 +11,5 @@ class ApiConstant {
   static const uploadFile = '/api/method/upload_file';
   static const geoSpatialData='/api/method/strategy_custom_app.strategy_custom_app.api.geoserver_layers.geospatial_data';
   static const cadastralParcel='/api/resource/Cadastral Parcel?fields=["*"]';
+  // static const cadastralParcelCompleted= '/api/resource/Cadastral Parcel?fields=["*"]';
 }

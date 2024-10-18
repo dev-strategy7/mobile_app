@@ -21,6 +21,7 @@ class SurveyViewModel extends ChangeNotifier {
   Template? templateData;
   var geoSpatialData;
   CadestralSurveyData? cadastralParcel;
+  CadestralSurveyData? completedCadastralParcel;
   Placemark _getCurrentAddress = const Placemark();
   GetAllSurveyModel? getAllSurveyModel;
   bool isLoading=false;
@@ -82,12 +83,15 @@ class SurveyViewModel extends ChangeNotifier {
     }
   }
 
-  Future<CadestralSurveyData?> getCadastralSurveyData()async{
+  Future<CadestralSurveyData?> getCadastralSurveyData({String? filter})async{
     try {
-      var res = await ApiHelper().getSurveyData();
+      String? filters;
+      if(filter !=null) {
+         // filters='&filters=[["status", "in", [$filter]]]';
+      }
+      var res = await ApiHelper().getSurveyData(filters);
       cadastralParcel = res;
       notifyListeners();
-      // debugPrint(res.toString());
     }
     on ApiFailure catch (e) {
       debugPrint("cadastralParcel error ${e.message.toString()}");
@@ -101,6 +105,8 @@ class SurveyViewModel extends ChangeNotifier {
       debugPrint("cadastralParcel ${error.toString()}");
     }
   }
+
+
   addEnterPrise() {
     list.add(EnterPriseData(
         companyName: "${tr("enterprise")} ${list.length + 1}",

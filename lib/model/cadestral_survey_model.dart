@@ -1,13 +1,13 @@
 class CadestralSurveyData {
-  List<Data>? data;
+  List<CadastralSurveyData>? data;
 
   CadestralSurveyData({this.data});
 
   CadestralSurveyData.fromJson(Map<String, dynamic> json) {
     if (json['data'] != null) {
-      data = <Data>[];
+      data = <CadastralSurveyData>[];
       json['data'].forEach((v) {
-        data!.add(Data.fromJson(v));
+        data!.add(CadastralSurveyData.fromJson(v));
       });
     }
   }
@@ -21,7 +21,7 @@ class CadestralSurveyData {
   }
 }
 
-class Data {
+class CadastralSurveyData {
   String? name;
   String? owner;
   String? creation;
@@ -33,15 +33,15 @@ class Data {
   String? ilots;
   String? lots;
   String? cadastralParcel;
-  Null cadastralParcelAddress;
-  Null user;
+  String?  cadastralParcelAddress;
+  String?  user;
   String? latitude;
-  Null createdDatetime;
+  String?  createdDatetime;
   String? longitude;
   String? status;
   String? survey;
 
-  Data(
+  CadastralSurveyData(
       {this.name,
         this.owner,
         this.creation,
@@ -61,7 +61,7 @@ class Data {
         this.status,
         this.survey});
 
-  Data.fromJson(Map<String, dynamic> json) {
+  CadastralSurveyData.fromJson(Map<String, dynamic> json) {
     name = json['name'];
     owner = json['owner'];
     creation = json['creation'];
