@@ -79,10 +79,10 @@ class ApiHelper {
     }
   }
 
-  getSurveyData()async{
+  getSurveyData(String ?queryData)async{
     try{
       var res=await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.cadastralParcel}",
+          "$baseUrl${ApiConstant.cadastralParcel}${queryData??""}",
           {},
           method:Method.get );
       return CadestralSurveyData.fromJson(res);
@@ -90,7 +90,17 @@ class ApiHelper {
       rethrow;
     }
   }
-
+  // getCompletedSurveyData(String? queryString)async{
+  //   try{
+  //     var res=await ApiHelper.makeReq(
+  //         "$baseUrl${ApiConstant.cadastralParcel}",
+  //         {},
+  //         method:Method.get );
+  //     return CadestralSurveyData.fromJson(res);
+  //   }catch(e){
+  //     rethrow;
+  //   }
+  // }
   signup(body) async {
     try {
       var res = await ApiHelper.makeReq(

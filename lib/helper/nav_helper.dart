@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:flutter/material.dart';
 import 'package:survey_app/view/add_survey_screen.dart';
+import 'package:survey_app/view/cadastral_page.dart';
 import 'package:survey_app/view/dashboard.dart';
 import 'package:survey_app/view/data_form_screen.dart';
 import 'package:survey_app/view/enterprise_detail_screen.dart';
@@ -25,6 +26,7 @@ const String enterpriseDetails = "/enterpriseDetailScreen";
 const String webView = "/webViewScreen";
 const String dataFormScreen = "/dataFormScreen";
 const String surveyDetailScreen = "/surveyDetailScreen";
+const String cadastralPage= "/cadastralPage";
 
 // Custom transition builder function
 Route<Object?> _customPageRoute(Widget page, {required String name}) {
@@ -65,6 +67,8 @@ Route<Object?>? getRoute(String? name,
       return _customPageRoute(DashboardScreen(), name: name!);
     case newScreen:
       return _customPageRoute(NewScreen(), name: name!);
+    case cadastralPage:
+      return _customPageRoute( CadastralPage(args), name: name!);
     case addSurvey:
       return _customPageRoute(AddSurveyScreen(args), name: name!);
     case enterpriseDetails:

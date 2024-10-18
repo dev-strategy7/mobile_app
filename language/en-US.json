@@ -80,6 +80,7 @@
   "profile": "Profile",
   "logout": "Logout",
   "followUps": "Follow ups",
-  "logout_confirm": "Are you sure you want to log out?"
+  "logout_confirm": "Are you sure you want to log out?",
+  "no_completed_data": "No completed survey data"
 
 }

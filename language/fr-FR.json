@@ -79,7 +79,8 @@
   "surveys": "Enquêtes",
   "profile": "Profil",
   "logout": "Déconnexion",
-  "logout_confirm": "Êtes-vous sûr de vouloir vous déconnecter ?"
+  "logout_confirm": "Êtes-vous sûr de vouloir vous déconnecter ?",
+  "no_completed_data":"Aucune donnée d'enquête complétée."
 
 }
 
