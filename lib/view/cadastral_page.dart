@@ -7,7 +7,7 @@ import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
 
 class CadastralPage extends StatelessWidget {
-  CadastralSurveyData data=CadastralSurveyData();
+  CadastralData data=CadastralData();
    CadastralPage(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
      if (args != null) {
        if (args.containsKey("data")) {

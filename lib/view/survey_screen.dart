@@ -8,12 +8,13 @@ import 'package:provider/provider.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/view_model/map_view_model.dart';
 import 'package:survey_app/widgets/custom_container_widget.dart';
 
 class SurveyScreen extends StatelessWidget {
-  const SurveyScreen({super.key});
-  static const List<dynamic> completed_data=[];
+   SurveyScreen({super.key});
+   List<CadastralData> completed_data=[];
   @override
   Widget build(BuildContext context) {
 
@@ -22,9 +23,10 @@ class SurveyScreen extends StatelessWidget {
       body: Consumer<SurveyViewModel>(
         builder: (BuildContext context, data, Widget? child) {
           if( (data.cadastralParcel?.data??[]).isNotEmpty){
+            completed_data.clear();
             for(int i=0;i<(data.cadastralParcel?.data!.length??0);i++){
               if(data.cadastralParcel?.data![i].status?.toLowerCase()=="completed"){
-                completed_data.add(data.cadastralParcel?.data![i]);
+                completed_data.add(data.cadastralParcel?.data![i]??CadastralData());
               }
             }
           }
@@ -43,7 +45,7 @@ class SurveyScreen extends StatelessWidget {
                     onTap: (){
                       openScreen(cadastralPage,args: LinkedHashMap.from({"data":completed_data[index]}));
                     },
-                    child: CustomContainerWidget(text: completed_data[index].cadastralParcel??"")),
+                    child: CustomContainerWidget(text: completed_data[index].name??"")),
               );
             },):SizedBox(
             height: MediaQuery.of(context).size.height, // Take full available height

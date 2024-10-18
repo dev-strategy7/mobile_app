@@ -45,7 +45,7 @@ void toast(BuildContext context, String text, {bool isError = false}) {
         backgroundColor: isError ? Colors.red : null,
         content: Text(
           text,
-          style: getTextTheme(context).bodyLarge?.copyWith(color: isError ? Colors.white : null,
+          style: getTextTheme(context).bodyLarge?.copyWith(color: isError ? Colors.white : Colors.white,
             fontSize: Responsive.fontSize(context, 3)
         ),),
         behavior: SnackBarBehavior.floating,

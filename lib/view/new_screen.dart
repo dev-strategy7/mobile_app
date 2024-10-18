@@ -25,33 +25,36 @@ class NewScreen extends StatelessWidget {
             shrinkWrap: true ,
             itemBuilder: (BuildContext context, int index) {
               var status=getSurveyStatus(((data.cadastralParcel?.data![index].status??"").toLowerCase()));
-              return   Padding(
-                padding:EdgeInsets.only(top:Responsive.padding(context,4)),
-                child: InkWell(
-                  onTap: () async {
-                    showLoader(context);
-                    context.read<SurveyViewModel>().getCurrentLocation();
-                    context.read<SurveyViewModel>().emptyData();
-                    var res = await context
-                        .read<SurveyViewModel>()
-                        .getTemplateData(context);
-                    hideLoading(getCtx(context)!);
-                    if(res) {
-                      openScreen(addSurvey,args: LinkedHashMap.from({"data":data.cadastralParcel?.data![index]}));
-                    }
-                  },
-                  child: CustomContainerWidget(
-                      text: data.cadastralParcel?.data![index].cadastralParcel??"",
-                      child: Container(
-                        margin: EdgeInsets.only(right: 8),
-                        decoration: BoxDecoration(
-                            color: getSurveyStatusColor(status),
-                          borderRadius: BorderRadius.circular(5)
-                        ),
-                        height: 10,
-                        width: 10,
+              return   Visibility(
+                visible: status!=SurveyStatus.completed,
+                child: Padding(
+                  padding:EdgeInsets.only(top:Responsive.padding(context,4)),
+                  child: InkWell(
+                    onTap: () async {
+                      showLoader(context);
+                      context.read<SurveyViewModel>().getCurrentLocation();
+                      context.read<SurveyViewModel>().emptyData();
+                      var res = await context
+                          .read<SurveyViewModel>()
+                          .getTemplateData(context);
+                      hideLoading(getCtx(context)!);
+                      if(res) {
+                        openScreen(addSurvey,args: LinkedHashMap.from({"data":data.cadastralParcel?.data![index]}));
+                      }
+                    },
+                    child: CustomContainerWidget(
+                        text: data.cadastralParcel?.data![index].cadastralParcel??data.cadastralParcel?.data![index].name??"",
+                        child: Container(
+                          margin: EdgeInsets.only(right: 8),
+                          decoration: BoxDecoration(
+                              color: getSurveyStatusColor(status),
+                            borderRadius: BorderRadius.circular(5)
+                          ),
+                          height: 10,
+                          width: 10,
 
-                      )),
+                        )),
+                  ),
                 ),
               );
             },):Text("");

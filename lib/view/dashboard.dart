@@ -22,7 +22,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final List<Widget> _screens = [
     const HomeScreen(),
     NewScreen(),
-    const SurveyScreen(),
+     SurveyScreen(),
     const ProfileScreen(),
   ];
 

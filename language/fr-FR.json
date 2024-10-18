@@ -80,7 +80,7 @@
   "profile": "Profil",
   "logout": "Déconnexion",
   "logout_confirm": "Êtes-vous sûr de vouloir vous déconnecter ?",
-  "no_completed_data":"Aucune donnée d'enquête complétée."
-
+  "no_completed_data":"Aucune donnée d'enquête complétée.",
+  "followUps": "suivis"
 }
 
