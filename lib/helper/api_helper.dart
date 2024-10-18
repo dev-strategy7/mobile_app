@@ -67,11 +67,11 @@ class ApiHelper {
     }
   }
 
-  geoSpatialData()async{
+  geoSpatialData(body)async{
     try{
       var res=await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.geoSpatialData}",
-          {},
+          body,
           method:Method.get );
       return res;
   }catch(e){

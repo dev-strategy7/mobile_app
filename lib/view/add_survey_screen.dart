@@ -2,12 +2,16 @@ import 'dart:collection';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
+import 'package:survey_app/helper/map_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/view_model/map_view_model.dart';
 import 'package:survey_app/widgets/bottom_sheet_action_widget.dart';
 import 'package:survey_app/widgets/custom_container_widget.dart';
@@ -17,7 +21,15 @@ import 'package:survey_app/widgets/textfield_widget.dart';
 import 'add_files.dart';
 
 class AddSurveyScreen extends StatelessWidget {
-  AddSurveyScreen({super.key});
+  AddSurveyScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
+    if (args != null) {
+      if (args.containsKey("data")) {
+        cadastralData = args["data"];
+      }
+    }
+  }
+
+  CadastralData cadastralData = CadastralData();
 
   final _currentScreenNotifier = ValueNotifier(0);
   final _currentLocation = TextEditingController();
@@ -29,9 +41,16 @@ class AddSurveyScreen extends StatelessWidget {
       child: ValueListenableBuilder(
           valueListenable: _currentScreenNotifier,
           builder: (context, int value, _) {
+            var status =
+                getSurveyStatus((cadastralData.status ?? "").toLowerCase());
             return Scaffold(
               appBar: AppBar(
-                title: Text(tr("addSurvey"),style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 4),),),
+                title: Text(
+                  tr("addSurvey"),
+                  style: getTextTheme(context).bodyLarge?.copyWith(
+                        fontSize: Responsive.fontSize(getCtx()!, 4),
+                      ),
+                ),
                 centerTitle: true,
               ),
               body: Column(
@@ -39,14 +58,103 @@ class AddSurveyScreen extends StatelessWidget {
                   Expanded(
                     child: Column(
                       children: [
-                        CustomTabWidget(
-                          onChange: (value) {
-                            _currentScreenNotifier.value = value;
-                          },
+                        Expanded(
+                          flex: 2,
+                          child: FlutterMap(
+                            options: MapOptions(
+                              initialCenter: LatLng(
+                                double.parse(cadastralData.latitude ?? "0"),
+                                double.parse(cadastralData.longitude ?? "0"),
+                              ),
+                              interactionOptions: InteractionOptions(
+                                  flags: InteractiveFlag.none),
+                              // Set fallback if initialPosition is null
+                              initialZoom: 19,
+                              keepAlive: true,
+                              minZoom: 2,
+                            ),
+                            children: [
+                              TileLayer(
+                                urlTemplate:
+                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                userAgentPackageName: 'com.example.app',
+                              ),
+                              MarkerLayer(markers: [
+                                Marker(
+                                    point: LatLng(
+                                      double.parse(
+                                          cadastralData.latitude ?? "0"),
+                                      double.parse(
+                                          cadastralData.longitude ?? "0"),
+                                    ),
+                                    child: CircleAvatar(
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                            color: getSurveyStatusColor(status),
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
+                                        height: 20,
+                                        width: 20,
+                                      ),
+                                    ))
+                              ])
+                            ],
+                          ),
                         ),
+
+                        Expanded(
+                          flex: 1,
+                          child: CustomTabWidget(
+                            onChange: (value) {
+                              _currentScreenNotifier.value = value;
+                            },
+                          ),
+                        ),
+                        Padding(
+                          padding:  EdgeInsets.all(Responsive.padding(context, 2)),
+                          child: Row(children: [
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  Container(
+                                    decoration: BoxDecoration(
+                                        color: getSurveyStatusColor(status),
+                                        borderRadius:
+                                        BorderRadius.circular(10)),
+                                    height: 20,
+                                    width: 20,
+                                  ),
+                                  SizedBox(width: Responsive.boxW(context, 2),),
+                                  Text(cadastralData.cadastralParcel??"",style: getTextTheme(context).bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 3)),),
+                              
+                                ],
+                              ),
+                            ),
+                             Padding(
+                              padding:  EdgeInsets.only(right:  Responsive.boxW(getCtx()!, 2),),
+                              child: PopupMenuButton<String>(
+                                onSelected: (String value) {
+                                  context.read<SurveyViewModel>().updateSurveyData(0, "status", value);
+                                },
+                                itemBuilder: (BuildContext context) => const <PopupMenuEntry<String>>[
+                                  PopupMenuItem<String>(
+                                    value:  'Completed',
+                                    child: Text('Completed'),
+                                  ),
+                                  PopupMenuItem<String>(
+                                    value:  "Pending",
+                                    child: Text('Pending'),
+                                  ),
+                                ],
+                                child: const Icon(Icons.more_vert_rounded),
+                              ),
+                            ),
+                          ],),
+                        ),
+                        SizedBox(height: Responsive.boxW(context, 2),),
                         value == 1
-                            ? const Flexible(child: FilePickerWidget())
-                            : Flexible(child: detailsWidget(context))
+                            ? const Flexible(flex: 3, child: FilePickerWidget())
+                            : Flexible(flex: 3, child: detailsWidget(context))
                       ],
                     ),
                   ),
@@ -55,16 +163,17 @@ class AddSurveyScreen extends StatelessWidget {
                   }, onSave: () async {
                     var vm = context.read<SurveyViewModel>();
                     if ((vm.list ?? []).isNotEmpty) {
-                      if((vm.list.firstOrNull?.formPostData??{}).isNotEmpty) {
-
-                        await vm.createSurvey();
+                      if ((vm.list.firstOrNull?.formPostData ?? {})
+                          .isNotEmpty) {
+                        await vm.createSurvey(cadastralData);
                         back();
-                      }else{
-                        toast(context, "Please add all required field",isError: true);
-
+                      } else {
+                        toast(context, "Please add all required field",
+                            isError: true);
                       }
-                    }else{
-                      toast(context, "Please add atleast 1 enterprise",isError: true);
+                    } else {
+                      toast(context, "Please add atleast 1 enterprise",
+                          isError: true);
                     }
                   })
                 ],
@@ -87,23 +196,31 @@ class AddSurveyScreen extends StatelessWidget {
             child: Column(
               children: [
                 /// Building Name
-                 TextFieldWidget(
+                TextFieldWidget(
+                  initialValue: cadastralData.cadastralParcel,
                   labelText: tr("enter_build_name"),
                 ),
                 SizedBox(
                   height: Responsive.boxH(context, 3),
                 ),
-                TextFieldWidget(
-                  labelText: tr("addressCadastral"),
-                  textFontSize: Responsive.fontSize(context, 4),
-                  controller: _currentLocation,
-                  suffix: IconButton(
-                    onPressed: () {
-                      context.read<SurveyViewModel>().getCurrentLocation();
-                    },
-                    icon: const Icon(Icons.location_searching,
-                        color: Colors.black),
-                  ),
+                FutureBuilder(
+                  future: MapHelper().getAddressFromLatLng(double.parse(cadastralData.latitude??"0"), double.parse(cadastralData.latitude??"0")),
+                  builder: (context,data) {
+                    print(data.data);
+                 _currentLocation.text= "${data.data?.name},${data.data?.street},${data.data?.isoCountryCode},${data.data?.postalCode}";
+                    return TextFieldWidget(
+                      labelText: tr("addressCadastral"),
+                      textFontSize: Responsive.fontSize(context, 4),
+                      controller: _currentLocation,
+                      suffix: IconButton(
+                        onPressed: () {
+                          context.read<SurveyViewModel>().getCurrentLocation();
+                        },
+                        icon: const Icon(Icons.location_searching,
+                            color: Colors.black),
+                      ),
+                    );
+                  }
                 ),
                 SizedBox(
                   height: Responsive.boxH(context, 3),
@@ -118,8 +235,8 @@ class AddSurveyScreen extends StatelessWidget {
                       SizedBox(width: Responsive.boxW(context, 1.5)),
                       Text(
                         tr("addCompany"),
-                        style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(context, 3)),
-
+                        style: getTextTheme(context).bodyLarge?.copyWith(
+                            fontSize: Responsive.fontSize(context, 3)),
                       ),
                     ],
                   ),

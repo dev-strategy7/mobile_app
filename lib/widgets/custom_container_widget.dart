@@ -3,8 +3,9 @@ import 'package:survey_app/helper/responsive_helper.dart';
 
 class CustomContainerWidget extends StatelessWidget {
   final String text;
+  final Widget?child;
 
-  const CustomContainerWidget({super.key, required this.text});
+  const CustomContainerWidget({super.key, required this.text, this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +18,8 @@ class CustomContainerWidget extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Flexible(
+          child??const SizedBox(),
+          Expanded(
             child: Text(
               text,
               style: TextStyle(fontSize: Responsive.fontSize(context, 3)),

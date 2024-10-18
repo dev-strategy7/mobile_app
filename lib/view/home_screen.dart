@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -70,6 +71,7 @@ class MyMapState extends State<MyMap> {
   @override
   void initState() {
     super.initState();
+    getDataFromServer();
     var data = LocData.fromJson(mockData);
     // for (var e in data.data) {
     //   markers.add(
@@ -121,14 +123,15 @@ class MyMapState extends State<MyMap> {
                 // Set fallback if initialPosition is null
                 initialZoom: 17,
                 keepAlive: true,
-                minZoom: 3,
+                minZoom: 2,
                 onLongPress: (position, latLong) async {
                   debugPrint("object$position");
                   debugPrint("objec111t$latLong");
-                  var place = await MapHelper().getAddressFromLatLng(
-                      latLong.latitude, latLong.longitude);
-                  debugPrint(
-                      "place ${place?.name}, ${place?.locality}, ${place?.street}, ${place?.administrativeArea}, ${place?.subAdministrativeArea}, ${place?.country}, ${place?.postalCode},");
+                  var body = {
+                    "long": latLong.longitude.toString(),
+                    "lat": latLong.latitude.toString()
+                  };
+                  context.read<SurveyViewModel>().getGeoSpatialData(body);
                 }),
             children: [
               TileLayer(
@@ -139,11 +142,11 @@ class MyMapState extends State<MyMap> {
               //   urlTemplate: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
               //   userAgentPackageName: 'com.example.app',
               // ),
-              TileLayer(
-                urlTemplate: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-                subdomains: ['a', 'b', 'c', 'd'],
-                userAgentPackageName: 'com.example.app',
-              ),
+              // TileLayer(
+              //   urlTemplate: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+              //   subdomains: ['a', 'b', 'c', 'd'],
+              //   userAgentPackageName: 'com.example.app',
+              // ),
 
               MarkerLayer(markers: [
                 Marker(
@@ -226,6 +229,46 @@ class MyMapState extends State<MyMap> {
         currentLocation = LatLng(location.latitude, location.longitude);
       });
     });
+  }
+
+  Future<void> getDataFromServer() async {
+    var vm = getCtx()!.read<SurveyViewModel>();
+    await vm.getCadastralSurveyData();
+    vm.cadastralParcel?.data?.forEach((element) {
+      var status = getSurveyStatus((element.status ?? "").toLowerCase());
+      markers.add(Marker(
+        point: LatLng(double.parse(element.latitude ?? "0.0"),
+            double.parse(element.longitude ?? "0.0")),
+        child: InkWell(
+          onTap: () async {
+            showLoader(context);
+            context.read<SurveyViewModel>().getCurrentLocation();
+            context.read<SurveyViewModel>().emptyData();
+            var res = await context
+                .read<SurveyViewModel>()
+                .getTemplateData(context);
+            hideLoading(getCtx(context)!);
+            if(res) {
+              openScreen(addSurvey,args: LinkedHashMap.from({"data":element}));
+            }
+          },
+          child: CircleAvatar(
+            radius: 15, // Adjust the size
+            backgroundColor: Colors.white, // Marke
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: getSurveyStatusColor(status),
+              ),
+
+              height: 20,
+              width: 20,
+            ),
+          ),
+        ),
+      ));
+    });
+    setState(() {});
   }
 }
 

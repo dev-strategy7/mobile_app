@@ -63,9 +63,9 @@ class SurveyViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  getGeoSpatialData()async {
+  getGeoSpatialData(body)async {
     try {
-      var res = await ApiHelper().geoSpatialData();
+      var res = await ApiHelper().geoSpatialData(body);
       geoSpatialData = res;
       notifyListeners();
     }
@@ -185,7 +185,7 @@ class SurveyViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> createSurvey() async {
+  Future<void> createSurvey(CadastralData cadastral,) async {
     try {
       final ctx = getCtx(); // Store the context once
       if (ctx == null) return;
@@ -195,8 +195,9 @@ class SurveyViewModel extends ChangeNotifier {
       for (var e in list) {
         if ((e.formPostData ?? {}).isNotEmpty) {
           // Assign current location
-          e.formPostData!["latitude"] = _currentLocation.latitude;
-          e.formPostData!["longitude"] = _currentLocation.longitude;
+          e.formPostData!["latitude"] = cadastral.latitude;
+          e.formPostData!["longitude"] = cadastral.longitude;
+          e.formPostData!["cadastral_parent"] = cadastral.cadastralParcel;
 
           try {
             await ApiHelper().createSurvey(e.formPostData ?? {});
@@ -206,7 +207,7 @@ class SurveyViewModel extends ChangeNotifier {
             if (e.code == 403) {
               // Token refresh logic
               await ctx.read<AuthViewModel>().refreshToken();
-              await createSurvey(); // Reattempt after refreshing token
+              await createSurvey(cadastral); // Reattempt after refreshing token
               return; // Avoid proceeding further after retry
             } else {
               toast(ctx, e.message.toString(), isError: true);
@@ -220,7 +221,8 @@ class SurveyViewModel extends ChangeNotifier {
         }
       }
 
-      list.clear(); // Clear list after successful operations
+      list.clear();
+      await getCadastralSurveyData();// Clear list after successful operations
       notifyListeners();
 
       hideLoading(ctx);

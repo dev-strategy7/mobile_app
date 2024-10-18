@@ -42,11 +42,13 @@ FieldType getFieldType(String type) {
     return FieldType.textField;
   } else if (type == "phone") {
     return FieldType.phone;
-  } else if (type == "select") {
+  } else if (type == "select" || type == "autocomplete") {
     return FieldType.dropdown;
   } else if (type == "check") {
     return FieldType.check;
   } else if (type == "date") {
+    return FieldType.date;
+  } else if (type == "datetime") {
     return FieldType.date;
   } else if (type == "attach") {
     return FieldType.attach;
@@ -63,6 +65,8 @@ TextInputType getInputType(String type) {
     return TextInputType.text;
   } else if (type == "phone") {
     return TextInputType.phone;
+  } else if (type == "currency") {
+    TextInputType.number;
   }
   return TextInputType.text;
 }
@@ -102,4 +106,32 @@ getTranslatedString(String input) async {
   });
 
   return input;
+}
+
+enum SurveyStatus { todo, pending, completed, issue }
+
+getSurveyStatus(String status) {
+  switch (status) {
+    case "todo":
+      return SurveyStatus.todo;
+    case "pending":
+      return SurveyStatus.pending;
+    case "completed":
+      return SurveyStatus.completed;
+    case "issue":
+      return SurveyStatus.issue;
+  }
+}
+
+getSurveyStatusColor(SurveyStatus status) {
+  switch (status) {
+    case SurveyStatus.todo:
+      return Colors.grey;
+    case SurveyStatus.pending:
+      return Colors.orange;
+    case SurveyStatus.completed:
+      return Colors.green;
+    case SurveyStatus.issue:
+      return Colors.red;
+  }
 }

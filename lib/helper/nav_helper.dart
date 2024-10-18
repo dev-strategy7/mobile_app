@@ -66,7 +66,7 @@ Route<Object?>? getRoute(String? name,
     case newScreen:
       return _customPageRoute(NewScreen(), name: name!);
     case addSurvey:
-      return _customPageRoute(AddSurveyScreen(), name: name!);
+      return _customPageRoute(AddSurveyScreen(args), name: name!);
     case enterpriseDetails:
       return _customPageRoute(EnterpriseDetailScreen(args), name: name!);
     case webView:

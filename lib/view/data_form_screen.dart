@@ -48,7 +48,7 @@ class DataFormScreen extends StatelessWidget {
       return Scaffold(
         appBar: AppBar(
           title: Text(
-            "${(formData?.fieldName??"").contains("tax") ? tr("form1") : (formData?.fieldName??"").contains("head") ? tr("form2") : (formData?.fieldName??"").contains("activity") ? tr("form3") : tr("form4")} ",
+            "${(formData?.fieldName ?? "").contains("tax") ? tr("form1") : (formData?.fieldName ?? "").contains("head") ? tr("form2") : (formData?.fieldName ?? "").contains("activity") ? tr("form3") : tr("form4")} ",
             style: getTextTheme(context).bodyLarge?.copyWith(
                   fontSize: Responsive.fontSize(getCtx()!, 4),
                 ),
@@ -64,15 +64,51 @@ class DataFormScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 var data = filteredFields[index];
                 for (var field in filteredFields) {
-
-                    _controllers[field.fieldName ?? ""] =
-                        TextEditingController();
-
+                  _controllers[field.fieldName ?? ""] = TextEditingController();
                 }
                 return Padding(
                   padding: EdgeInsets.symmetric(
                       vertical: Responsive.padding(context, 2)),
-                  child: buildField(data, provider),
+                  child: Column(
+                    children: [
+                      Visibility(
+                        visible: data.fieldType?.toLowerCase() != "check",
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                data.label ?? "",
+                                style: getTextTheme(context)
+                                    .titleMedium
+                                    ?.copyWith(
+                                        fontSize:
+                                            Responsive.fontSize(context, 3)),
+                              ),
+                            ),
+                            Visibility(
+                              visible: data.required == 1,
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                    left: Responsive.padding(context, 1)),
+                                child: Text(
+                                  '*',
+                                  style: TextStyle(
+                                    color: Colors.red,
+                                    fontSize: Responsive.fontSize(context, 3),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(
+                        height: Responsive.boxH(context, 1),
+                      ),
+                      buildField(data, provider),
+                    ],
+                  ),
                 );
               },
             )),
@@ -140,10 +176,11 @@ class DataFormScreen extends StatelessWidget {
         return buildTextField(field, provider);
       case FieldType.int:
         return buildTextField(field, isNumber: true, provider);
+
       case FieldType.phone:
         return buildTextField(field, provider, isPhone: true);
       case FieldType.currency:
-        return buildTextField(field, provider, isCurrency: true);
+        return buildTextField(field, provider, isCurrency: true,isNumber: true);
       case FieldType.dropdown:
         return buildDropdown(field, provider);
       case FieldType.check:
@@ -162,10 +199,26 @@ class DataFormScreen extends StatelessWidget {
 
   Widget buildTextField(Fields field, SurveyViewModel provider,
       {bool isNumber = false, bool isPhone = false, bool isCurrency = false}) {
+    if (isPhone) {
+      String phoneNumberData = provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ?? "";
 
-    _controllers[field.fieldName]?.text =
-        provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
-            "";
+// Check if the string contains ' - '
+      if (phoneNumberData.contains('-')) {
+        // Split the country code and phone number
+        List<String> parts = phoneNumberData.split('-');
+        countrycode = parts[0].trim(); // "+91"
+        _controllers[field.fieldName]?.text = parts[1].trim(); // "37262873"
+      } else {
+        // If no hyphen, treat the entire string as phone number (or handle differently)
+        countrycode = "+225"; // Or assign a default value like "+91"
+        _controllers[field.fieldName]?.text = phoneNumberData.trim(); // Set the whole string as the phone number
+      }//
+
+    } else {
+      _controllers[field.fieldName]?.text =
+          provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+              "";
+    }
     List<TextInputFormatter> inputFormatters = [];
     if ((field.options ?? []).isNotEmpty) {
       if (!field.label!.toLowerCase().contains("email")) {
@@ -194,7 +247,7 @@ class DataFormScreen extends StatelessWidget {
       // Optionally, limit the length of the phone number
       // inputFormatters.add(LengthLimitingTextInputFormatter(10));
     }
-    if(field.fieldType?.toLowerCase()=="int"){
+    if (field.fieldType?.toLowerCase() == "int") {
       inputFormatters.add(FilteringTextInputFormatter.digitsOnly);
     }
 
@@ -207,6 +260,7 @@ class DataFormScreen extends StatelessWidget {
         Visibility(
           visible: isPhone,
           child: CountryCodePicker(
+            initialSelection: "+225",
             boxDecoration: BoxDecoration(
                 border: Border.all(color: Theme.of(getCtx()!).primaryColor),
                 borderRadius:
@@ -238,20 +292,18 @@ class DataFormScreen extends StatelessWidget {
                 ? TextInputType.number
                 : (isPhone ? TextInputType.phone : TextInputType.text),
             onChange: (value) {
-              if(isPhone) {
-                if(countrycode !=null) {
+              if (isPhone) {
+                if (countrycode != null) {
                   getCtx()?.read<SurveyViewModel>().updateSurveyData(
                       enterPriseIndex,
                       field.fieldName ?? "",
-                      "$countrycode$value");
-                }else{
-                  toast(getCtx()!, "Please select country code",isError: true);
+                      "$countrycode-$value");
+                } else {
+                  toast(getCtx()!, "Please select country code", isError: true);
                 }
-              }else{
+              } else {
                 getCtx()?.read<SurveyViewModel>().updateSurveyData(
-                    enterPriseIndex,
-                    field.fieldName ?? "",
-                      value);
+                    enterPriseIndex, field.fieldName ?? "", value);
               }
             },
           ),
@@ -289,24 +341,21 @@ class DataFormScreen extends StatelessWidget {
   }
 
   Widget buildCheckbox(Fields field, SurveyViewModel provider) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: CheckboxListTile(
-        title: Text(
-          field.label ?? "",
-          style: getTextTheme(getCtx()!)
-              .bodyLarge
-              ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
-        ),
-        value: provider
-                .list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
-            false,
-        onChanged: (bool? value) {
-          getCtx()?.read<SurveyViewModel>().updateSurveyData(
-              enterPriseIndex, field.fieldName ?? "", value,
-              isUpdateUI: true);
-        },
+    return CheckboxListTile(
+      title: Text(
+        field.label ?? "",
+        style: getTextTheme(getCtx()!)
+            .bodyLarge
+            ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
       ),
+      value:
+          provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+              false,
+      onChanged: (bool? value) {
+        getCtx()?.read<SurveyViewModel>().updateSurveyData(
+            enterPriseIndex, field.fieldName ?? "", value,
+            isUpdateUI: true);
+      },
     );
   }
 
@@ -334,6 +383,7 @@ class DataFormScreen extends StatelessWidget {
         onTap: () async {
           DateTime? pickedDate = await showDatePicker(
             context: getCtx()!,
+            locale: Locale(getCtx()!.locale.languageCode ?? ""),
             initialDate: DateTime.now(),
             firstDate: DateTime(1900),
             lastDate: DateTime.now(),
@@ -353,7 +403,10 @@ class DataFormScreen extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 1)),
       child: ListTile(
-        contentPadding: EdgeInsets.symmetric(horizontal: Responsive.padding(getCtx()!, 2),vertical: Responsive.padding(getCtx()!, DeviceType.isMobile(getCtx()!)? 0:2)),
+        contentPadding: EdgeInsets.symmetric(
+            horizontal: Responsive.padding(getCtx()!, 2),
+            vertical: Responsive.padding(
+                getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
         shape: RoundedRectangleBorder(
           side: BorderSide(color: Theme.of(getCtx()!).primaryColor),
           borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),

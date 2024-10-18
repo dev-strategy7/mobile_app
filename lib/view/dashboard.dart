@@ -78,7 +78,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
             BottomNavigationBarItem(
               icon: const Icon(Icons.edit),
-              label: tr("edit"),
+              label: tr("followUps"),
             ),
             BottomNavigationBarItem(
               icon: const Icon(Icons.add_chart_sharp),
