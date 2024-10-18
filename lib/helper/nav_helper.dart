@@ -7,6 +7,7 @@ import 'package:survey_app/view/data_form_screen.dart';
 import 'package:survey_app/view/enterprise_detail_screen.dart';
 import 'package:survey_app/view/landing_screem.dart';
 import 'package:survey_app/view/login_screen.dart';
+import 'package:survey_app/view/new_screen.dart';
 import 'package:survey_app/view/sign_up_screen.dart';
 import 'package:survey_app/view/survey_detail_screen.dart';
 import 'package:survey_app/view/web_view.dart';
@@ -18,6 +19,7 @@ const String landingScreen = "/landingScreen";
 const String loginScreen = "/loginScreen";
 const String signupScreen = "/SignupScreen";
 const String homeScreen = "/homeScreen";
+const String newScreen = "/newScreen";
 const String addSurvey = "/addSurvey";
 const String enterpriseDetails = "/enterpriseDetailScreen";
 const String webView = "/webViewScreen";
@@ -61,6 +63,8 @@ Route<Object?>? getRoute(String? name,
       return _customPageRoute(SignUpScreen(), name: name!);
     case homeScreen:
       return _customPageRoute(DashboardScreen(), name: name!);
+    case newScreen:
+      return _customPageRoute(NewScreen(), name: name!);
     case addSurvey:
       return _customPageRoute(AddSurveyScreen(), name: name!);
     case enterpriseDetails:

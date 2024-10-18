@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:http/http.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/helper/api_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/map_helper.dart';
+import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/get_all_form_data.dart';
 import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/view_model/auth_view_model.dart';
@@ -17,11 +19,12 @@ class SurveyViewModel extends ChangeNotifier {
   LatLng _currentLocation = const LatLng(0, 0);
   List<EnterPriseData> list = [];
   Template? templateData;
+  var geoSpatialData;
+  CadestralSurveyData? cadastralParcel;
   Placemark _getCurrentAddress = const Placemark();
   GetAllSurveyModel? getAllSurveyModel;
-bool isLoading=false;
+  bool isLoading=false;
   get currentLocation => _currentLocation;
-
   get getCurrentAddress => _getCurrentAddress;
 
   getCurrentLocation() async {
@@ -60,6 +63,44 @@ bool isLoading=false;
     notifyListeners();
   }
 
+  getGeoSpatialData()async {
+    try {
+      var res = await ApiHelper().geoSpatialData();
+      geoSpatialData = res;
+      notifyListeners();
+    }
+      on ApiFailure catch (e) {
+      debugPrint("getGeoSpatialData error ${e.message.toString()}");
+      if (e.code == 403) {
+        await getCtx()!.read<AuthViewModel>().refreshToken();
+        getCtx();
+      } else {
+       getCtx();
+      }
+    }catch(error){
+      debugPrint("getGeoSpatialData ${error.toString()}");
+    }
+  }
+
+  Future<CadestralSurveyData?> getCadastralSurveyData()async{
+    try {
+      var res = await ApiHelper().getSurveyData();
+      cadastralParcel = res;
+      notifyListeners();
+      // debugPrint(res.toString());
+    }
+    on ApiFailure catch (e) {
+      debugPrint("cadastralParcel error ${e.message.toString()}");
+      if (e.code == 403) {
+        await getCtx()!.read<AuthViewModel>().refreshToken();
+        getCtx();
+      } else {
+        getCtx();
+      }
+    }catch(error){
+      debugPrint("cadastralParcel ${error.toString()}");
+    }
+  }
   addEnterPrise() {
     list.add(EnterPriseData(
         companyName: "${tr("enterprise")} ${list.length + 1}",

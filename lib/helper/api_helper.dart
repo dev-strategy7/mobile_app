@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:survey_app/model/auth_model.dart';
+import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/get_all_form_data.dart';
 import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/model/user_model.dart';
@@ -62,6 +63,30 @@ class ApiHelper {
       return res;
       // return LoginResponse.fromJson(res);
     } catch (e) {
+      rethrow;
+    }
+  }
+
+  geoSpatialData()async{
+    try{
+      var res=await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.geoSpatialData}",
+          {},
+          method:Method.get );
+      return res;
+  }catch(e){
+      rethrow;
+    }
+  }
+
+  getSurveyData()async{
+    try{
+      var res=await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.cadastralParcel}",
+          {},
+          method:Method.get );
+      return CadestralSurveyData.fromJson(res);
+    }catch(e){
       rethrow;
     }
   }

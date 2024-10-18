@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:survey_app/view/new_screen.dart';
 import 'package:survey_app/view/profile_screen.dart';
 
 import 'home_screen.dart';
@@ -20,6 +21,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // List of widgets for each screen/tab
   final List<Widget> _screens = [
     const HomeScreen(),
+    NewScreen(),
     const SurveyScreen(),
     const ProfileScreen(),
   ];
@@ -44,7 +46,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             padding:  EdgeInsets.only(right:  Responsive.boxW(getCtx()!, 2),),
             child: PopupMenuButton<Map<String, String>>(
               onSelected: (Map<String, String> locale) {
-
                 context.setLocale(Locale(locale['languageCode']!, locale['countryCode']!));
               },
               itemBuilder: (BuildContext context) => const <PopupMenuEntry<Map<String, String>>>[
@@ -63,10 +64,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       body: _screens[_currentIndex], // Display the current screen
-      bottomNavigationBar: Container(
+      bottomNavigationBar: SizedBox(
           height: MediaQuery.of(context).size.shortestSide > 600 ? 80 : 70, // Custom height for tablets
           child: BottomNavigationBar(
-         selectedItemColor: Theme.of(context).primaryColor,
+            type: BottomNavigationBarType.fixed,
+            selectedItemColor: Theme.of(context).primaryColor,
           currentIndex: _currentIndex,
           onTap: _onTabTapped,
           items:  [
@@ -74,7 +76,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
               icon: const Icon(Icons.home),
               label: tr("home"),
             ),
-
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.edit),
+              label: tr("edit"),
+            ),
             BottomNavigationBarItem(
               icon: const Icon(Icons.add_chart_sharp),
               label: tr("surveys"),

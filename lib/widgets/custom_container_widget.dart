@@ -27,6 +27,7 @@ class CustomContainerWidget extends StatelessWidget {
             Icons.arrow_forward_ios,
             size: Responsive.padding(context, 5),
             color: Colors.black,
+
           ),
         ],
       ),

@@ -9,4 +9,6 @@ class ApiConstant {
   static const createSurvey = '/api/resource/Survey%20Form';
   static const getAllSurvey = '/api/resource/Survey%20Form?fields="*"';
   static const uploadFile = '/api/method/upload_file';
+  static const geoSpatialData='/api/method/strategy_custom_app.strategy_custom_app.api.geoserver_layers.geospatial_data';
+  static const cadastralParcel='/api/resource/Cadastral Parcel?fields=["*"]';
 }
