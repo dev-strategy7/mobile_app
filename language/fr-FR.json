@@ -83,10 +83,8 @@
   "no_completed_data":"Aucune donnée d'enquête complétée.",
   "followUps": "suivis",
   "rccmTradeAndPersonalPropertyCreditRegister":"Registre du Commerce et du Crédit Mobilier",
-
   "nccTan": "Ncc Tan",
   "uniqueLandIdentifierOfIvoryCoast": "Identifiant unique du terrain de la Côte d'Ivoire",
-
   "ncc": "Ncc",
   "telephoneOfTheOwner": "Téléphone du propriétaire",
   "activityType": "Type d'activité",
@@ -94,7 +92,13 @@
   "numberOfEstablishments": "Nombre d'établissements",
   "photosAndDocuments": "Photos et documents",
   "cadastralParcel": "Parcelle cadastrale",
-  "noEnterpriseData": "Aucune donnée d'entreprise"
+  "noEnterpriseData": "Aucune donnée d'entreprise",
+  "enterprise_creation_time": "Heure de création de l'entreprise",
+  "pada": "Pada",
+  "ownerEmail": "Email du propriétaire",
+  "shareholderOrPartner": "Actionnaire ou Partenaire",
+  "ownerNameAndSurname": "Nom et Prénom du propriétaire",
+  "legalPerson": "Personne morale"
 
 
 

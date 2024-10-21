@@ -185,26 +185,26 @@ class MyMapState extends State<MyMap> {
                       padding: EdgeInsets.all(Responsive.padding(context, 4)),
                       child: const Icon(Icons.location_searching,
                           color: Colors.blue))),
-              IconButton(
-                  onPressed: () async {
-                    showLoader(context);
-                    context.read<SurveyViewModel>().getCurrentLocation();
-                    context.read<SurveyViewModel>().emptyData();
-                    var res = await context
-                        .read<SurveyViewModel>()
-                        .getTemplateData(context);
-                    hideLoading(getCtx(context)!);
-                    if (res) {
-                      openScreen(addSurvey);
-                    }
-                  },
-                  icon: Container(
-                      decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(
-                              Responsive.padding(context, 8))),
-                      padding: EdgeInsets.all(Responsive.padding(context, 4)),
-                      child: const Icon(Icons.add, color: Colors.blue)))
+              // IconButton(
+              //     onPressed: () async {
+              //       showLoader(context);
+              //       context.read<SurveyViewModel>().getCurrentLocation();
+              //       context.read<SurveyViewModel>().emptyData();
+              //       var res = await context
+              //           .read<SurveyViewModel>()
+              //           .getTemplateData(context);
+              //       hideLoading(getCtx(context)!);
+              //       if (res) {
+              //         openScreen(addSurvey);
+              //       }
+              //     },
+              //     icon: Container(
+              //         decoration: BoxDecoration(
+              //             color: Colors.white,
+              //             borderRadius: BorderRadius.circular(
+              //                 Responsive.padding(context, 8))),
+              //         padding: EdgeInsets.all(Responsive.padding(context, 4)),
+              //         child: const Icon(Icons.add, color: Colors.blue)))
             ],
           ),
         ],

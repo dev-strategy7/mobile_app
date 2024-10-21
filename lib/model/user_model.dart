@@ -19,11 +19,13 @@ class UserData {
 class Data {
   String? name;
   String? email;
+  String? fullName;
 
   Data({this.name, this.email});
 
   Data.fromJson(Map<String, dynamic> json) {
-    name = json['full_name'];
+    name = json['name'];
+    fullName = json['full_name'];
     email = json['email'];
   }
 

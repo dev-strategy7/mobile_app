@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
-import 'package:http/http.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/helper/api_helper.dart';
@@ -43,9 +42,10 @@ class SurveyViewModel extends ChangeNotifier {
   }
 
   // Method to update the data of a specific ent object
-  void updateSurveyData(int index, String key, dynamic value, {bool? isUpdateUI=false}) {
+  void updateSurveyData(int index, String key, dynamic value,
+      {bool? isUpdateUI = false}) {
     list[index].formPostData![key] = value;
-    if (isUpdateUI==true) {
+    if (isUpdateUI == true) {
       notifyListeners();
     }
   }
@@ -81,38 +81,36 @@ class SurveyViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  getGeoSpatialData(body)async {
+  getGeoSpatialData(body) async {
     try {
       var res = await ApiHelper().geoSpatialData(body);
       geoSpatialData = res;
       notifyListeners();
-    }
-      on ApiFailure catch (e) {
+    } on ApiFailure catch (e) {
       debugPrint("getGeoSpatialData error ${e.message.toString()}");
       if (e.code == 403) {
         await getCtx()!.read<AuthViewModel>().refreshToken();
         getCtx();
       } else {
-       getCtx();
+        getCtx();
       }
-    }catch(error){
+    } catch (error) {
       debugPrint("getGeoSpatialData ${error.toString()}");
     }
   }
 
-  Future<CadestralSurveyData?> getCadastralSurveyData({String? filter})async{
+  Future<CadestralSurveyData?> getCadastralSurveyData({String? filter}) async {
     try {
-      isLoading=true;
+      isLoading = true;
       notifyListeners();
       String? filters;
-      if(filter !=null) {
-         // filters='&filters=[["status", "in", [$filter]]]';
+      if (filter != null) {
+        // filters='&filters=[["status", "in", [$filter]]]';
       }
       var res = await ApiHelper().getSurveyData(filters);
       cadastralParcel = res;
       notifyListeners();
-    }
-    on ApiFailure catch (e) {
+    } on ApiFailure catch (e) {
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 403) {
         await getCtx()!.read<AuthViewModel>().refreshToken();
@@ -120,10 +118,10 @@ class SurveyViewModel extends ChangeNotifier {
       } else {
         getCtx();
       }
-    }catch(error){
+    } catch (error) {
       debugPrint("cadastralParcel ${error.toString()}");
-    }finally {
-      isLoading=false;
+    } finally {
+      isLoading = false;
       notifyListeners();
     }
   }
@@ -194,15 +192,15 @@ class SurveyViewModel extends ChangeNotifier {
 
   getSurveyData(context) async {
     try {
-      isLoading=true;
+      isLoading = true;
       notifyListeners();
       var res = await ApiHelper().getAllSurvey();
       getAllSurveyModel = res;
-      isLoading=false;
+      isLoading = false;
       notifyListeners();
       return true;
     } on ApiFailure catch (e) {
-      isLoading=false;
+      isLoading = false;
       notifyListeners();
       // toast(getCtx(context)!, e.toString(), isError: true);
       debugPrint("getSurveyData error ${e.message.toString()}");
@@ -214,7 +212,7 @@ class SurveyViewModel extends ChangeNotifier {
         return false;
       }
     } catch (e) {
-      isLoading=false;
+      isLoading = false;
       notifyListeners();
       // toast(getCtx(conte
       // toast(getCtx(context)!, e.toString(), isError: true);
@@ -226,7 +224,8 @@ class SurveyViewModel extends ChangeNotifier {
   uploadFile(context, File file, index, key) async {
     try {
       var res = await ApiHelper().uploadFile(file);
-      updateSurveyData(index, key, res["message"]["file_url"],isUpdateUI: true);
+      updateSurveyData(index, key, res["message"]["file_url"],
+          isUpdateUI: true);
       notifyListeners();
       return true;
     } on ApiFailure catch (e) {
@@ -246,7 +245,10 @@ class SurveyViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> createSurvey(CadastralData cadastral,) async {
+  Future<void> createSurvey(
+    CadastralData cadastral,
+      String status,
+  ) async {
     try {
       final ctx = getCtx(); // Store the context once
       if (ctx == null) return;
@@ -258,7 +260,7 @@ class SurveyViewModel extends ChangeNotifier {
           // Assign current location
           e.formPostData!["latitude"] = cadastral.latitude;
           e.formPostData!["longitude"] = cadastral.longitude;
-          e.formPostData!["cadastral_parent"] = cadastral.cadastralParcel;
+          e.formPostData!["cadastral_parent"] = cadastral.name;
 
           try {
             await ApiHelper().createSurvey(e.formPostData ?? {});
@@ -268,7 +270,7 @@ class SurveyViewModel extends ChangeNotifier {
             if (e.code == 403) {
               // Token refresh logic
               await ctx.read<AuthViewModel>().refreshToken();
-              await createSurvey(cadastral); // Reattempt after refreshing token
+              await createSurvey(cadastral,status); // Reattempt after refreshing token
               return; // Avoid proceeding further after retry
             } else {
               toast(ctx, e.message.toString(), isError: true);
@@ -282,8 +284,9 @@ class SurveyViewModel extends ChangeNotifier {
         }
       }
 
+    await  createCadPlot(data: cadastral,status: status);
       list.clear();
-      await getCadastralSurveyData();// Clear list after successful operations
+      await getCadastralSurveyData(); // Clear list after successful operations
       notifyListeners();
 
       hideLoading(ctx);
@@ -297,4 +300,50 @@ class SurveyViewModel extends ChangeNotifier {
     }
   }
 
+  Future<void> createCadPlot({CadastralData? data,String? status}) async {
+    final ctx = getCtx();
+    try {
+ // Store the context once
+      if (ctx == null) return;
+      var body = {
+        "section": data?.section??"",
+        "ilots": "",
+        "lots": data?.lots,
+        "cadastral_parcel": data?.cadastralParcel,
+        "cadastral_parcel_address": data?.cadastralParcelAddress,
+        "user":ctx.read<AuthViewModel>().userData?.data?.name??"",
+        "latitude": data?.latitude,
+        "created_datetime": data?. createdDatetime,
+        "longitude": data?.longitude,
+        "status": status,
+        "survey":
+            "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[${data?.latitude},${data?.longitude}]}}]}"
+      };
+
+      showLoader(ctx);
+
+      await ApiHelper().createCadPlot(body,data?.name??"");
+      notifyListeners();
+      hideLoading(ctx);
+
+    } on ApiFailure catch (e) {
+      debugPrint("createSurvey error: ${e.message}");
+
+      if (e.code == 403) {
+        // Token refresh logic
+        await ctx?.read<AuthViewModel>().refreshToken();
+        await createCadPlot(data: data,status:status); // Reattempt after refreshing token
+        return; // Avoid proceeding further after retry
+      } else {
+        toast(ctx!, e.message.toString(), isError: true);
+        return; // Exit on error
+      }
+    }catch (e) {
+      final ctx = getCtx();
+      if (ctx != null) {
+        hideLoading(ctx);
+        toast(ctx, "An error occurred: ${e.toString()}", isError: true);
+      }
+    }
+  }
 }

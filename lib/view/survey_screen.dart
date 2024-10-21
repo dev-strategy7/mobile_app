@@ -40,14 +40,17 @@ class SurveyScreen extends StatelessWidget {
 
           return data.isLoading == true
               ? ListView.builder(
-              padding: EdgeInsets.only(
-                  top: Responsive.padding(context, 4)),
+
                   shrinkWrap: true,
                   itemCount: 10,
                   itemBuilder: (context, index) {
-                    return CustomShimmerWidget(
-                        width: Responsive.boxW(context, 95),
-                        height: Responsive.boxW(context, 1));
+                    return Padding(
+                      padding: EdgeInsets.only(
+                          top: Responsive.padding(context, 4),left:Responsive.padding(context, 5),right: Responsive.padding(context, 5) ),
+                      child: CustomShimmerWidget(
+                          width: Responsive.boxW(context, 95),
+                          height: Responsive.boxW(context, 10)),
+                    );
                   })
               : (completed_data ?? []).isNotEmpty
                   ? ListView.builder(

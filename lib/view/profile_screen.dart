@@ -31,7 +31,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     SizedBox(height: Responsive.boxH(context, 4)),
                     Text(
-                      data.data?.name??"",
+                      data.data?.fullName??"",
                       style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(context, 6)),
                     ),
                     SizedBox(height: Responsive.boxH(context, 1)),

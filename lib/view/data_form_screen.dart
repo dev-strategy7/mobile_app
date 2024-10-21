@@ -372,7 +372,7 @@ class DataFormScreen extends StatelessWidget {
 
   getItems(List<String> item) {
     return item
-        .map((data) => DropdownMenuItem(value: data, child: Text(data)))
+        .map((data) => DropdownMenuItem(value: data, child: Text(data))).toSet()
         .toList();
   }
 

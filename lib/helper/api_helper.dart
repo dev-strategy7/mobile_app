@@ -39,15 +39,15 @@ class ApiHelper {
       rethrow;
     }
   }
-  uploadFile(File file){
+  uploadFile(File file)async{
       try {
-        var res =  makeReqWithoutSSLChecking(
+        var res = await makeReqWithoutSSLChecking(
           "$baseUrl${ApiConstant.uploadFile}",
           {"is_private":0},
           method: Method.post,
           isMultipart: true,
           files: [File(file.path),],
-        );;
+        );
         return res;
         // return LoginResponse.fromJson(res);
       } catch (e) {
@@ -61,6 +61,19 @@ class ApiHelper {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.createSurvey}", body,
           method: Method.post);
+      return res;
+      // return LoginResponse.fromJson(res);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  createCadPlot(Map body,String name) async {
+    // Encode the body manual
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.createCadastral}/$name", body,
+          method: Method.put);
       return res;
       // return LoginResponse.fromJson(res);
     } catch (e) {

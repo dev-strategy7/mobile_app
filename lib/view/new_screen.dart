@@ -43,7 +43,7 @@ class NewScreen extends StatelessWidget {
                       }
                     },
                     child: CustomContainerWidget(
-                        text: data.cadastralParcel?.data![index].cadastralParcel??data.cadastralParcel?.data![index].name??"",
+                        text: data.cadastralParcel?.data![index].name??data.cadastralParcel?.data![index].cadastralParcel??"",
                         child: Container(
                           margin: EdgeInsets.only(right: 8),
                           decoration: BoxDecoration(
