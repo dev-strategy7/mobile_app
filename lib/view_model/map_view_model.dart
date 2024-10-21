@@ -101,16 +101,19 @@ class SurveyViewModel extends ChangeNotifier {
 
   Future<CadestralSurveyData?> getCadastralSurveyData({String? filter}) async {
     try {
-      isLoading = true;
-      notifyListeners();
+      // isLoading = true;
+      // notifyListeners();
       String? filters;
       if (filter != null) {
         // filters='&filters=[["status", "in", [$filter]]]';
       }
       var res = await ApiHelper().getSurveyData(filters);
       cadastralParcel = res;
+      isLoading = false;
       notifyListeners();
     } on ApiFailure catch (e) {
+      isLoading = false;
+      notifyListeners();
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 403) {
         await getCtx()!.read<AuthViewModel>().refreshToken();
@@ -161,10 +164,15 @@ class SurveyViewModel extends ChangeNotifier {
   }
 
   addEnterPrise() {
-    list.add(EnterPriseData(
-        companyName: "${tr("enterprise")} ${list.length + 1}",
-        formPostData: {}));
-    notifyListeners();
+    try {
+      list.add(EnterPriseData(
+          companyName: "${tr("enterprise")} ${list.length + 1}",
+          formPostData: {}));
+      notifyListeners();
+    }catch(e
+    ){
+      print(e.toString());
+    }
   }
 
   getTemplateData(context) async {
