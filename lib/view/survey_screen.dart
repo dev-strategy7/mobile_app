@@ -40,6 +40,8 @@ class SurveyScreen extends StatelessWidget {
 
           return data.isLoading == true
               ? ListView.builder(
+              padding: EdgeInsets.only(
+                  top: Responsive.padding(context, 4)),
                   shrinkWrap: true,
                   itemCount: 10,
                   itemBuilder: (context, index) {
@@ -60,6 +62,9 @@ class SurveyScreen extends StatelessWidget {
                               top: Responsive.padding(context, 4)),
                           child: InkWell(
                               onTap: () {
+                                getCtx()!
+                                    .read<SurveyViewModel>()
+                                    .getEnterPriseData(filter: completed_data[index].name);
                                 openScreen(cadastralPage,
                                     args: LinkedHashMap.from(
                                         {"data": completed_data[index]}));
