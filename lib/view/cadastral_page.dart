@@ -7,6 +7,7 @@ import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
 
 class CadastralPage extends StatelessWidget {
+
   CadastralData data=CadastralData();
    CadastralPage(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
      if (args != null) {
@@ -18,7 +19,7 @@ class CadastralPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-      return Scaffold(
+    return Scaffold(
         appBar: AppBar(),
         body: Padding(
           padding: EdgeInsets.all( Responsive.padding(context,7)),
@@ -33,8 +34,8 @@ class CadastralPage extends StatelessWidget {
                 _buildKeyValueRow('modifiedBy', data.modifiedBy),
                 _buildKeyValueRow('docstatus', data.docstatus?.toString()),
                 _buildKeyValueRow('idx', data.idx?.toString()),
-                _buildKeyValueRow('Section', data.section), //not there
-                _buildKeyValueRow('Ilots', data.ilots),// not
+                _buildKeyValueRow('Section', data.section), //
+                _buildKeyValueRow('Ilots', data.ilots),//
                 _buildKeyValueRow('Lots', data.lots), //
                 _buildKeyValueRow('Cadastral Parcel', data.cadastralParcel), //
                 _buildKeyValueRow('addressCadastral', data.cadastralParcelAddress),
@@ -52,30 +53,41 @@ class CadastralPage extends StatelessWidget {
     }
   }
 
-   Widget _buildKeyValueRow(String title, String? value) {
-     if (value == null || value.isEmpty)
-       return const SizedBox.shrink(); // Return empty space if no value
-     return Padding(
-       padding: const EdgeInsets.symmetric(vertical: 4.0),
-       child: Row(crossAxisAlignment: CrossAxisAlignment.start,
-         children: [
-           Expanded(
-             child: Text(tr(title),
-                 style: getTextTheme(getCtx()!).bodyLarge?.copyWith(
-                     fontSize: Responsive.fontSize(getCtx()!, 4),
-                     fontWeight: FontWeight.bold)),
-           ),
-           Text(": ",
-               style: getTextTheme(getCtx()!).bodyLarge?.copyWith(
-                   fontSize: Responsive.fontSize(getCtx()!, 4),
-                   fontWeight: FontWeight.bold)),
-           Expanded(
-             child: Text(value,
-                 style: getTextTheme(getCtx()!).bodyLarge?.copyWith(
-                   fontSize: Responsive.fontSize(getCtx()!, 4),
-                 )),
-           ),
-         ],
-       ),
-     );
-   }
+Widget _buildKeyValueRow(String title, String? value) {
+  if (value == null || value.isEmpty) return SizedBox.shrink();
+
+  return Container(
+    width: double.infinity,
+    // margin: EdgeInsets.symmetric(vertical: Responsive.boxH(getCtx()!, 1)),
+    child: Card(
+      elevation: 2,
+      // color:  Theme.of(getCtx()!).cardTheme.color,
+      color: Colors.white70 ,
+      margin:  EdgeInsets.symmetric(vertical: Responsive.boxH(getCtx()!,1)),
+      child: Padding(
+        padding:  EdgeInsets.symmetric(horizontal:Responsive.padding(getCtx()!,5),vertical: Responsive.padding(getCtx()!, 2)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr(title),
+              style: getTextTheme(getCtx()!).bodyLarge?.copyWith(
+                fontSize: Responsive.fontSize(getCtx()!, 4),
+                fontWeight: FontWeight.bold,
+                color: Colors.blueGrey[800],
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              value,
+              style: getTextTheme(getCtx()!).bodyLarge?.copyWith(
+                fontSize: Responsive.fontSize(getCtx()!, 4),
+                color: Colors.black87,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
