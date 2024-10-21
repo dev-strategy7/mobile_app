@@ -51,69 +51,94 @@ class CadastralPage extends StatelessWidget {
                   shrinkWrap: true,
                   itemBuilder:(BuildContext context,int index){
                     EnterPrise enterPrise=data.enterPriseData?.data?[index]??EnterPrise();
-                return ExpansionTile(
-                  collapsedShape:RoundedRectangleBorder(
-                    side: BorderSide(color: Colors.black),
-                      borderRadius: BorderRadius.circular(Responsive.boxH(context, 2),
+                return Padding(
+                  padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 2)),
+                  child: ExpansionTile(
+                    collapsedShape:RoundedRectangleBorder(
+                      side: BorderSide(color: Colors.black),
+                        borderRadius: BorderRadius.circular(Responsive.boxH(context, 2),
 
-                    )
+                      )
+                    ),
+                      shape:RoundedRectangleBorder(
+                          side: BorderSide(color: Colors.transparent),
+                          // borderRadius: BorderRadius.circular(Responsive.boxH(context, 2),
+
+                          ),
+                      title: Text(enterPrise.name??""),
+                  children:[
+                        _buildKeyValueRow('name', enterPrise.name),
+                        _buildKeyValueRow('owner',enterPrise.owner),
+                        // _buildKeyValueRow('creation', enterPrise.creation),
+                        // _buildKeyValueRow('modified',enterPrise. modified),
+                        _buildKeyValueRow('modifiedBy', enterPrise.modifiedBy),
+                        // _buildKeyValueRow('docstatus', enterPrise.docstatus?.toString()),
+                        // _buildKeyValueRow('idx', enterPrise.idx?.toString()),
+                        _buildKeyValueRow('nameOrBusinessName', enterPrise.nameOrBusinessName), //
+                        _buildKeyValueRow('acronym', enterPrise.acronym),//
+                        _buildKeyValueRow('enterprise_creation_time', formatDate(DateTime.parse(enterPrise.enterpriseCreationTime??""))), //
+                        _buildKeyValueRow('legalPerson', enterPrise.legalPerson), //
+                        _buildKeyValueRow('legalEntity', enterPrise.legalEntity),
+                        _buildKeyValueRow('legalForm', enterPrise.legalForm),//
+                        _buildKeyValueRow('rccmTradeAndPersonalPropertyCreditRegister',enterPrise.rccmTradeAndPersonalPropertyCreditRegister),
+                        _buildKeyValueRow('telephone', enterPrise.telephone),//
+                        _buildKeyValueRow('email', enterPrise.email),//
+                        _buildKeyValueRow('postalAddress', enterPrise.postalAddress),
+                        _buildKeyValueRow('nccTaxpayerAccountNumber', enterPrise.nccTaxpayerAccountNumber),
+                        _buildKeyValueRow('managerTelephone', enterPrise.managerTelephone),
+                        _buildKeyValueRow('nccTan', enterPrise.nccTan),
+                        _buildKeyValueRow('uniqueLandIdentifierOfIvoryCoast', enterPrise.uniqueLandIdentifierOfIvoryCoast),
+                        _buildKeyValueRow('pada', enterPrise.pada),
+                        _buildKeyValueRow('naturePremises', enterPrise.natureOfPremises),
+                        _buildKeyValueRow('annualRentalValue', enterPrise.annualRentalValue),
+                        _buildKeyValueRow('occupationType', enterPrise.occupationType),
+                        _buildKeyValueRow('shareholderOrPartner', enterPrise.shareholderOrPartner),
+                        _buildKeyValueRow('ownerNameAndSurname', enterPrise.ownerNameAndSurname),
+                        _buildKeyValueRow('ncc', enterPrise.ncc),
+                        _buildKeyValueRow('shareholderOwner', enterPrise.shareholderOwner),
+                        _buildKeyValueRow('telephoneOfTheOwner', enterPrise.telephoneOfTheOwner),
+                        _buildKeyValueRow('ownerEmail', enterPrise.ownerEmail),
+                        _buildKeyValueRow('shareCapital', enterPrise.shareCapital),
+                        _buildKeyValueRow('startOfActivity', enterPrise.startOfActivity),
+                        _buildKeyValueRow('activityType', enterPrise.activityType),
+                        _buildKeyValueRow('mainActivity', enterPrise.mainActivity),
+                        _buildKeyValueRow('detailsOfTheMainActivity', enterPrise.detailsOfTheMainActivity),
+                        _buildKeyValueRow('secondaryActivities', enterPrise.secondaryActivities),
+                        _buildKeyValueRow('detailsOfSecondaryActivities', enterPrise.detailsOfSecondaryActivities),
+                        _buildKeyValueRow('numberOfEstablishments', enterPrise.numberOfEstablishments),
+                        _buildKeyValueRow('numberOfEmployees', enterPrise.numberOfEmployees),
+                        _buildKeyValueRow('turnover', enterPrise.turnover),
+                        _buildKeyValueRow('taxRegime', enterPrise.taxRegime),
+                        _buildKeyValueRow('form4', enterPrise.observations),
+                        _buildKeyValueRow('photosAndDocuments', enterPrise.photosAndDocuments),
+                        _buildKeyValueRow('secondaryEstablishments', enterPrise.secondaryEstablishments),
+                        _buildKeyValueRow('cadastralParcel', enterPrise.cadastralParent),
+                  ]),
+                );
+
+              }): SizedBox(
+                height: MediaQuery.of(context)
+                    .size
+                    .height, // Take full available height
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    // Center vertically
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    // Center horizontally
+                    children: [
+                      Text(
+                        tr('noEnterpriseData'),
+                        textAlign:
+                        TextAlign.center, // Align text in the center
+                        style: getTextTheme(context).bodyMedium?.copyWith(
+                            fontSize: Responsive.fontSize(context,
+                                3)), // Customize font size if needed
+                      ),
+                    ],
                   ),
-                    shape:RoundedRectangleBorder(
-                        side: BorderSide(color: Colors.transparent),
-                        // borderRadius: BorderRadius.circular(Responsive.boxH(context, 2),
-
-                        ),
-                    title: Text(enterPrise.name??""),
-                children:[
-                      _buildKeyValueRow('name', enterPrise.name),
-                      _buildKeyValueRow('owner',enterPrise.owner),
-                      _buildKeyValueRow('creation', enterPrise.creation),
-                      _buildKeyValueRow('modified',enterPrise. modified),
-                      _buildKeyValueRow('modifiedBy', enterPrise.modifiedBy),
-                      _buildKeyValueRow('docstatus', enterPrise.docstatus?.toString()),
-                      _buildKeyValueRow('idx', enterPrise.idx?.toString()),
-                      _buildKeyValueRow('nameOrBusinessName', enterPrise.nameOrBusinessName), //
-                      _buildKeyValueRow('acronym', enterPrise.acronym),//
-                      _buildKeyValueRow('enterprise_creation_time', enterPrise.enterpriseCreationTime), //
-                      _buildKeyValueRow('legalPerson', enterPrise.legalPerson), //
-                      _buildKeyValueRow('legalEntity', enterPrise.legalEntity),
-                      _buildKeyValueRow('legalForm', enterPrise.legalForm),//
-                      _buildKeyValueRow('rccmTradeAndPersonalPropertyCreditRegister',enterPrise.rccmTradeAndPersonalPropertyCreditRegister),
-                      _buildKeyValueRow('telephone', enterPrise.telephone),//
-                      _buildKeyValueRow('email', enterPrise.email),//
-                      _buildKeyValueRow('postalAddress', enterPrise.postalAddress),
-                      _buildKeyValueRow('nccTaxpayerAccountNumber', enterPrise.nccTaxpayerAccountNumber),
-                      _buildKeyValueRow('managerTelephone', enterPrise.managerTelephone),
-                      _buildKeyValueRow('nccTan', enterPrise.nccTan),
-                      _buildKeyValueRow('uniqueLandIdentifierOfIvoryCoast', enterPrise.uniqueLandIdentifierOfIvoryCoast),
-                      _buildKeyValueRow('pada', enterPrise.pada),
-                      _buildKeyValueRow('naturePremises', enterPrise.natureOfPremises),
-                      _buildKeyValueRow('annualRentalValue', enterPrise.annualRentalValue),
-                      _buildKeyValueRow('occupationType', enterPrise.occupationType),
-                      _buildKeyValueRow('shareholderOrPartner', enterPrise.shareholderOrPartner),
-                      _buildKeyValueRow('ownerNameAndSurname', enterPrise.ownerNameAndSurname),
-                      _buildKeyValueRow('ncc', enterPrise.ncc),
-                      _buildKeyValueRow('shareholderOwner', enterPrise.shareholderOwner),
-                      _buildKeyValueRow('telephoneOfTheOwner', enterPrise.telephoneOfTheOwner),
-                      _buildKeyValueRow('ownerEmail', enterPrise.ownerEmail),
-                      _buildKeyValueRow('shareCapital', enterPrise.shareCapital),
-                      _buildKeyValueRow('startOfActivity', enterPrise.startOfActivity),
-                      _buildKeyValueRow('activityType', enterPrise.activityType),
-                      _buildKeyValueRow('mainActivity', enterPrise.mainActivity),
-                      _buildKeyValueRow('detailsOfTheMainActivity', enterPrise.detailsOfTheMainActivity),
-                      _buildKeyValueRow('secondaryActivities', enterPrise.secondaryActivities),
-                      _buildKeyValueRow('detailsOfSecondaryActivities', enterPrise.detailsOfSecondaryActivities),
-                      _buildKeyValueRow('numberOfEstablishments', enterPrise.numberOfEstablishments),
-                      _buildKeyValueRow('numberOfEmployees', enterPrise.numberOfEmployees),
-                      _buildKeyValueRow('turnover', enterPrise.turnover),
-                      _buildKeyValueRow('taxRegime', enterPrise.taxRegime),
-                      _buildKeyValueRow('form4', enterPrise.observations),
-                      _buildKeyValueRow('photosAndDocuments', enterPrise.photosAndDocuments),
-                      _buildKeyValueRow('secondaryEstablishments', enterPrise.secondaryEstablishments),
-                      _buildKeyValueRow('cadastralParcel', enterPrise.cadastralParent),
-                ]);
-
-              }):Text("NO Data");
+                ),
+              );
 
             },
 
