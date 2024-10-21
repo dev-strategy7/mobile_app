@@ -1,3 +1,5 @@
+import 'package:survey_app/model/template_model.dart';
+
 class ApiConstant {
   static const getTokenConstant =
       "/api/method/frappe.integrations.oauth2.get_token";
@@ -11,5 +13,5 @@ class ApiConstant {
   static const uploadFile = '/api/method/upload_file';
   static const geoSpatialData='/api/method/strategy_custom_app.strategy_custom_app.api.geoserver_layers.geospatial_data';
   static const cadastralParcel='/api/resource/Cadastral Parcel?fields=["*"]';
-  // static const cadastralParcelCompleted= '/api/resource/Cadastral Parcel?fields=["*"]';
+  static const EnterPrise='/api/resource/Enterprise';
 }

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:survey_app/model/auth_model.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
+import 'package:survey_app/model/enterprise_data_model.dart';
 import 'package:survey_app/model/get_all_form_data.dart';
 import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/model/user_model.dart';
@@ -90,17 +91,17 @@ class ApiHelper {
       rethrow;
     }
   }
-  // getCompletedSurveyData(String? queryString)async{
-  //   try{
-  //     var res=await ApiHelper.makeReq(
-  //         "$baseUrl${ApiConstant.cadastralParcel}",
-  //         {},
-  //         method:Method.get );
-  //     return CadestralSurveyData.fromJson(res);
-  //   }catch(e){
-  //     rethrow;
-  //   }
-  // }
+  getEnterPrise( queryString)async{
+    try{
+      var res=await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.EnterPrise}",
+     queryString,
+          method:Method.get );
+      return EnterPriseDetailData.fromJson(res);
+    }catch(e){
+      rethrow;
+    }
+  }
   signup(body) async {
     try {
       var res = await ApiHelper.makeReq(

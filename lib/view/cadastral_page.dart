@@ -2,9 +2,13 @@ import 'dart:collection';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
+import 'package:survey_app/model/enterprise_data_model.dart';
+import 'package:survey_app/view_model/map_view_model.dart';
+import 'package:survey_app/widgets/shimmer.dart';
 
 class CadastralPage extends StatelessWidget {
 
@@ -19,34 +23,100 @@ class CadastralPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
+
     return Scaffold(
         appBar: AppBar(),
         body: Padding(
           padding: EdgeInsets.all( Responsive.padding(context,7)),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                _buildKeyValueRow('name', data.name),
-                _buildKeyValueRow('owner', data.owner),
-                _buildKeyValueRow('creation', data.creation),
-                _buildKeyValueRow('modified',data. modified),
-                _buildKeyValueRow('modifiedBy', data.modifiedBy),
-                _buildKeyValueRow('docstatus', data.docstatus?.toString()),
-                _buildKeyValueRow('idx', data.idx?.toString()),
-                _buildKeyValueRow('Section', data.section), //
-                _buildKeyValueRow('Ilots', data.ilots),//
-                _buildKeyValueRow('Lots', data.lots), //
-                _buildKeyValueRow('Cadastral Parcel', data.cadastralParcel), //
-                _buildKeyValueRow('addressCadastral', data.cadastralParcelAddress),
-                _buildKeyValueRow('User', data.user),//
-                _buildKeyValueRow('latitude',data.latitude),
-                _buildKeyValueRow('Created DateTime', data.createdDatetime),//
-                _buildKeyValueRow('Longitude', data.longitude),//
-                _buildKeyValueRow('status', data.status),
-                _buildKeyValueRow('surveys', data.survey),
-              ],
-            ),
+
+          child: Consumer<SurveyViewModel>(
+
+            builder: (BuildContext context,data, Widget? child) {
+
+              return  data.isEnterPriseLoading == true
+                  ? ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: 10,
+                  itemBuilder: (context, index) {
+                    return Padding(
+                      padding: EdgeInsets.only(
+                          top: Responsive.padding(context, 4),left:Responsive.padding(context, 5),right: Responsive.padding(context, 5) ),
+                      child: CustomShimmerWidget(
+                          width: Responsive.boxW(context, 95),
+                          height: Responsive.boxW(context, 10 )),
+                    );
+                  })
+                  :data.enterPriseData!.data!.isNotEmpty ? ListView.builder(
+                itemCount: data.enterPriseData!.data?.length,
+                  shrinkWrap: true,
+                  itemBuilder:(BuildContext context,int index){
+                    EnterPrise enterPrise=data.enterPriseData?.data?[index]??EnterPrise();
+                return ExpansionTile(
+                  collapsedShape:RoundedRectangleBorder(
+                    side: BorderSide(color: Colors.black),
+                      borderRadius: BorderRadius.circular(Responsive.boxH(context, 2),
+
+                    )
+                  ),
+                    shape:RoundedRectangleBorder(
+                        side: BorderSide(color: Colors.transparent),
+                        // borderRadius: BorderRadius.circular(Responsive.boxH(context, 2),
+
+                        ),
+                    title: Text(enterPrise.name??""),
+                children:[
+                      _buildKeyValueRow('name', enterPrise.name),
+                      _buildKeyValueRow('owner',enterPrise.owner),
+                      _buildKeyValueRow('creation', enterPrise.creation),
+                      _buildKeyValueRow('modified',enterPrise. modified),
+                      _buildKeyValueRow('modifiedBy', enterPrise.modifiedBy),
+                      _buildKeyValueRow('docstatus', enterPrise.docstatus?.toString()),
+                      _buildKeyValueRow('idx', enterPrise.idx?.toString()),
+                      _buildKeyValueRow('nameOrBusinessName', enterPrise.nameOrBusinessName), //
+                      _buildKeyValueRow('acronym', enterPrise.acronym),//
+                      _buildKeyValueRow('enterprise_creation_time', enterPrise.enterpriseCreationTime), //
+                      _buildKeyValueRow('legalPerson', enterPrise.legalPerson), //
+                      _buildKeyValueRow('legalEntity', enterPrise.legalEntity),
+                      _buildKeyValueRow('legalForm', enterPrise.legalForm),//
+                      _buildKeyValueRow('rccmTradeAndPersonalPropertyCreditRegister',enterPrise.rccmTradeAndPersonalPropertyCreditRegister),
+                      _buildKeyValueRow('telephone', enterPrise.telephone),//
+                      _buildKeyValueRow('email', enterPrise.email),//
+                      _buildKeyValueRow('postalAddress', enterPrise.postalAddress),
+                      _buildKeyValueRow('nccTaxpayerAccountNumber', enterPrise.nccTaxpayerAccountNumber),
+                      _buildKeyValueRow('managerTelephone', enterPrise.managerTelephone),
+                      _buildKeyValueRow('nccTan', enterPrise.nccTan),
+                      _buildKeyValueRow('uniqueLandIdentifierOfIvoryCoast', enterPrise.uniqueLandIdentifierOfIvoryCoast),
+                      _buildKeyValueRow('pada', enterPrise.pada),
+                      _buildKeyValueRow('naturePremises', enterPrise.natureOfPremises),
+                      _buildKeyValueRow('annualRentalValue', enterPrise.annualRentalValue),
+                      _buildKeyValueRow('occupationType', enterPrise.occupationType),
+                      _buildKeyValueRow('shareholderOrPartner', enterPrise.shareholderOrPartner),
+                      _buildKeyValueRow('ownerNameAndSurname', enterPrise.ownerNameAndSurname),
+                      _buildKeyValueRow('ncc', enterPrise.ncc),
+                      _buildKeyValueRow('shareholderOwner', enterPrise.shareholderOwner),
+                      _buildKeyValueRow('telephoneOfTheOwner', enterPrise.telephoneOfTheOwner),
+                      _buildKeyValueRow('ownerEmail', enterPrise.ownerEmail),
+                      _buildKeyValueRow('shareCapital', enterPrise.shareCapital),
+                      _buildKeyValueRow('startOfActivity', enterPrise.startOfActivity),
+                      _buildKeyValueRow('activityType', enterPrise.activityType),
+                      _buildKeyValueRow('mainActivity', enterPrise.mainActivity),
+                      _buildKeyValueRow('detailsOfTheMainActivity', enterPrise.detailsOfTheMainActivity),
+                      _buildKeyValueRow('secondaryActivities', enterPrise.secondaryActivities),
+                      _buildKeyValueRow('detailsOfSecondaryActivities', enterPrise.detailsOfSecondaryActivities),
+                      _buildKeyValueRow('numberOfEstablishments', enterPrise.numberOfEstablishments),
+                      _buildKeyValueRow('numberOfEmployees', enterPrise.numberOfEmployees),
+                      _buildKeyValueRow('turnover', enterPrise.turnover),
+                      _buildKeyValueRow('taxRegime', enterPrise.taxRegime),
+                      _buildKeyValueRow('form4', enterPrise.observations),
+                      _buildKeyValueRow('photosAndDocuments', enterPrise.photosAndDocuments),
+                      _buildKeyValueRow('secondaryEstablishments', enterPrise.secondaryEstablishments),
+                      _buildKeyValueRow('cadastralParcel', enterPrise.cadastralParent),
+                ]);
+
+              }):Text("NO Data");
+
+            },
+
           ),
         ),
       );

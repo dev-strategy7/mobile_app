@@ -145,6 +145,18 @@ class DataFormScreen extends StatelessWidget {
                   break;
                 }
               }
+              var nccTaxpayerAccountNumber=provider
+                  .list[enterPriseIndex].formPostData!["ncc_taxpayer_account_number"];
+              if(field.fieldName=="ncc_tan" && nccTaxpayerAccountNumber=="Existing NCC") {
+                if (!(fieldValue.length ==8 && fieldValue[0].toUpperCase() == provider
+                    .list[enterPriseIndex].formPostData![field.fieldName ?? ""]
+                    .toString()[0])) {
+                  isValid = false;
+                  errorMessage =
+                  "Ncc Tan field should be 8 characters and first character should be capital";
+                  break;
+                }
+              }
               if ((field.fieldType ?? "").toLowerCase().contains("phone")) {
                 if (fieldValue.length < 10) {
                   isValid = false;
@@ -180,7 +192,8 @@ class DataFormScreen extends StatelessWidget {
       case FieldType.phone:
         return buildTextField(field, provider, isPhone: true);
       case FieldType.currency:
-        return buildTextField(field, provider, isCurrency: true,isNumber: true);
+        return buildTextField(field, provider,
+            isCurrency: true, isNumber: true);
       case FieldType.dropdown:
         return buildDropdown(field, provider);
       case FieldType.check:
@@ -199,8 +212,12 @@ class DataFormScreen extends StatelessWidget {
 
   Widget buildTextField(Fields field, SurveyViewModel provider,
       {bool isNumber = false, bool isPhone = false, bool isCurrency = false}) {
+
+
     if (isPhone) {
-      String phoneNumberData = provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ?? "";
+      String phoneNumberData =
+          provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+              "";
 
 // Check if the string contains ' - '
       if (phoneNumberData.contains('-')) {
@@ -211,22 +228,26 @@ class DataFormScreen extends StatelessWidget {
       } else {
         // If no hyphen, treat the entire string as phone number (or handle differently)
         countrycode = "+225"; // Or assign a default value like "+91"
-        _controllers[field.fieldName]?.text = phoneNumberData.trim(); // Set the whole string as the phone number
-      }//
-
+        _controllers[field.fieldName]?.text =
+            phoneNumberData.trim(); // Set the whole string as the phone number
+      } //
     } else {
       _controllers[field.fieldName]?.text =
           provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
               "";
     }
+
     List<TextInputFormatter> inputFormatters = [];
     if ((field.options ?? []).isNotEmpty) {
       if (!field.label!.toLowerCase().contains("email")) {
         inputFormatters.add(
           FilteringTextInputFormatter.allow(
-              RegExp(r'^[a-zA-Z0-9]*$')), // Allow only alphanumeric characters
+              RegExp(r'^[a-zA-Z0-9]*')), // Allow only alphanumeric characters
         );
       }
+    }
+    if(field.fieldName=="unique_land_identifier_of_ivory_coast"){
+      inputFormatters.add(LengthLimitingTextInputFormatter(20));
     }
     // Define input formatters based on the field type or other conditions
 
@@ -292,6 +313,7 @@ class DataFormScreen extends StatelessWidget {
                 ? TextInputType.number
                 : (isPhone ? TextInputType.phone : TextInputType.text),
             onChange: (value) {
+
               if (isPhone) {
                 if (countrycode != null) {
                   getCtx()?.read<SurveyViewModel>().updateSurveyData(
@@ -305,6 +327,7 @@ class DataFormScreen extends StatelessWidget {
                 getCtx()?.read<SurveyViewModel>().updateSurveyData(
                     enterPriseIndex, field.fieldName ?? "", value);
               }
+
             },
           ),
         ),
@@ -318,9 +341,10 @@ class DataFormScreen extends StatelessWidget {
             provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""],
         hint: field.label,
         items: getItems(field.options ?? []),
-        onChanged: (value) {
+        onChanged: (value) async {
           getCtx()?.read<SurveyViewModel>().updateSurveyData(
               enterPriseIndex, field.fieldName ?? "", value ?? "");
+
           if (field.fieldName == "ncc_taxpayer_account_number") {
             var tanValue = value == "NCC Forgotten"
                 ? "11111111A"
@@ -330,6 +354,18 @@ class DataFormScreen extends StatelessWidget {
             getCtx()?.read<SurveyViewModel>().updateSurveyData(
                 enterPriseIndex, "ncc_tan", tanValue,
                 isUpdateUI: true);
+          }
+          // Check if the field name is "legalperson" and the value is "Yes"
+          if (field.fieldName == "legal_person" )  {
+            if( value == "Yes"){
+              await provider.setMandatoryField(
+                  "rccm_trade_and_personal_property_credit_register", true);
+            }
+            else{
+              await provider.setMandatoryField(
+                  "rccm_trade_and_personal_property_credit_register", false);
+            }
+
           }
         });
   }
@@ -360,6 +396,7 @@ class DataFormScreen extends StatelessWidget {
   }
 
   Widget buildDatePicker(Fields field, SurveyViewModel provider) {
+    String? dateString = provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: ListTile(
@@ -373,8 +410,9 @@ class DataFormScreen extends StatelessWidget {
               fontSize: Responsive.fontSize(getCtx()!, 3), color: Colors.grey),
         ),
         subtitle: Text(
-          provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
-              "Select Date",
+          dateString != null && dateString.isNotEmpty
+              ? formatDate(DateTime.parse(dateString)) // Use DateFormat to parse the date string
+              : "Select Date",
           style: getTextTheme(getCtx()!)
               .bodyLarge
               ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
@@ -389,6 +427,7 @@ class DataFormScreen extends StatelessWidget {
             lastDate: DateTime.now(),
           );
           if (pickedDate != null) {
+
             getCtx()?.read<SurveyViewModel>().updateSurveyData(
                 enterPriseIndex, field.fieldName ?? "", pickedDate.toString(),
                 isUpdateUI: true);
