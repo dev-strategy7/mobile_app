@@ -85,6 +85,8 @@ class SurveyViewModel extends ChangeNotifier {
 
   Future<CadestralSurveyData?> getCadastralSurveyData({String? filter})async{
     try {
+      isLoading=true;
+      notifyListeners();
       String? filters;
       if(filter !=null) {
          // filters='&filters=[["status", "in", [$filter]]]';
@@ -103,6 +105,9 @@ class SurveyViewModel extends ChangeNotifier {
       }
     }catch(error){
       debugPrint("cadastralParcel ${error.toString()}");
+    }finally {
+      isLoading=false;
+      notifyListeners();
     }
   }
 
