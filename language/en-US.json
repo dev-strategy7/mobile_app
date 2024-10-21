@@ -81,6 +81,24 @@
   "logout": "Logout",
   "followUps": "Follow ups",
   "logout_confirm": "Are you sure you want to log out?",
-  "no_completed_data": "No completed survey data"
+  "no_completed_data": "No completed survey data",
+  "enterprise_creation_time": "Enterprise Creation Time",
+  "legalPerson": "Legal Person",
+  "rccmTradeAndPersonalPropertyCreditRegister": "Rccm Trade And Personal Property Credit Register",
+  "nccTan": "Ncc Tan",
+  "uniqueLandIdentifierOfIvoryCoast": "Unique Land Identifier Of Ivory Coast",
+  "pada":"Pada",
+  "shareholderOrPartner": "Shareholder Or Partner",
+  "ownerNameAndSurname": "OwnerName And Surname",
+  "ncc": "Ncc",
+  "shareholderOwner": "Shareholder Owner",
+  "telephoneOfTheOwner": "Telephone Of The Owner",
+  "ownerEmail": "Owner Email",
+  "activityType": "Activity Type",
+  "detailsOfSecondaryActivities":"Details Of Secondary Activities",
+  "numberOfEstablishments": "Number Of Establishments",
+  "photosAndDocuments": "Photos And Documents",
+  "cadastralParcel": "Cadastral Parcel"
+
 
 }

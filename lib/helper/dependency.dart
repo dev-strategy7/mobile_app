@@ -134,4 +134,21 @@ getSurveyStatusColor(SurveyStatus status) {
     case SurveyStatus.issue:
       return Colors.red;
   }
+
+}
+
+
+/// Function to format a DateTime object into a string representing just the date.
+String formatDate(DateTime dateTime) {
+  return DateFormat('yyyy-MM-dd').format(dateTime); // Adjust format as needed
+}
+
+/// Function to format a DateTime object into a string representing just the time with AM/PM.
+String formatTime(DateTime dateTime) {
+  return DateFormat('hh:mm a').format(dateTime); // 12-hour format with AM/PM
+}
+
+/// Function to format a DateTime object into a string representing both date and time with AM/PM.
+String formatDateTime(DateTime dateTime) {
+  return '${formatDate(dateTime)} ${formatTime(dateTime)}'; // Combine date and time formats
 }

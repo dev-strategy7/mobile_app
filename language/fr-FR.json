@@ -81,6 +81,22 @@
   "logout": "Déconnexion",
   "logout_confirm": "Êtes-vous sûr de vouloir vous déconnecter ?",
   "no_completed_data":"Aucune donnée d'enquête complétée.",
-  "followUps": "suivis"
+  "followUps": "suivis",
+  "rccmTradeAndPersonalPropertyCreditRegister":"Registre du Commerce et du Crédit Mobilier",
+
+  "nccTan": "Ncc Tan",
+  "uniqueLandIdentifierOfIvoryCoast": "Identifiant unique du terrain de la Côte d'Ivoire",
+
+  "ncc": "Ncc",
+  "telephoneOfTheOwner": "Téléphone du propriétaire",
+  "activityType": "Type d'activité",
+  "detailsOfSecondaryActivities": "Détails des activités secondaires",
+  "numberOfEstablishments": "Nombre d'établissements",
+  "photosAndDocuments": "Photos et documents",
+  "cadastralParcel": "Parcelle cadastrale"
+
+
+
+
 }
 

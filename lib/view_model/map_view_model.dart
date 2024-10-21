@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -11,6 +12,9 @@ import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/map_helper.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
+import 'package:survey_app/model/enterprise_data_model.dart';
+import 'package:survey_app/model/geo_spatial_data.dart';
+
 import 'package:survey_app/model/get_all_form_data.dart';
 import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/view_model/auth_view_model.dart';
@@ -19,12 +23,14 @@ class SurveyViewModel extends ChangeNotifier {
   LatLng _currentLocation = const LatLng(0, 0);
   List<EnterPriseData> list = [];
   Template? templateData;
-  var geoSpatialData;
+  GeoSpatialData? geoSpatialData;
   CadestralSurveyData? cadastralParcel;
   CadestralSurveyData? completedCadastralParcel;
+  EnterPriseDetailData? enterPriseData;
   Placemark _getCurrentAddress = const Placemark();
   GetAllSurveyModel? getAllSurveyModel;
   bool isLoading=false;
+  bool isEnterPriseLoading=false;
   get currentLocation => _currentLocation;
   get getCurrentAddress => _getCurrentAddress;
 
@@ -43,6 +49,17 @@ class SurveyViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+   setMandatoryField( String fieldName,bool isRequired){
+    templateData?.data?.fields?.forEach((element){
+      if(element.fieldName==fieldName){
+        element.required=isRequired?1:0;
+      }
+
+    });
+    notifyListeners();
+
+  }
+
 
   emptySurveyData(index) {
     list[index].formPostData!.clear();
@@ -111,6 +128,39 @@ class SurveyViewModel extends ChangeNotifier {
     }
   }
 
+  Future<EnterPriseData?> getEnterPriseData({String? filter})async {
+    try {
+      isEnterPriseLoading = true;
+      notifyListeners();
+       Map<String, String> ?queryParameters ;
+      if (filter != null) {
+        // Filters and Fields
+            queryParameters = {
+          'fields': jsonEncode(['*']),  // Request all fields
+          'filters': jsonEncode([
+            ['cadastral_parent', '=', filter]
+          ])
+        };
+      }
+      var res = await ApiHelper().getEnterPrise(queryParameters);
+      enterPriseData = res;
+      notifyListeners();
+    }
+    on ApiFailure catch (e) {
+      debugPrint("Enterprise error ${e.message.toString()}");
+      if (e.code == 403) {
+        await getCtx()!.read<AuthViewModel>().refreshToken();
+        getCtx();
+      } else {
+        getCtx();
+      }
+    } catch (error) {
+      debugPrint("EnterPrise ${error.toString()}");
+    } finally {
+      isEnterPriseLoading = false;
+      notifyListeners();
+    }
+  }
 
   addEnterPrise() {
     list.add(EnterPriseData(
