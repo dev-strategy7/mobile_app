@@ -9,29 +9,31 @@ class CustomContainerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(Responsive.padding(context, 3)),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey,),
-        borderRadius: BorderRadius.circular(Responsive.padding(context, 2)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          child??const SizedBox(),
-          Expanded(
-            child: Text(
-              text,
-              style: TextStyle(fontSize: Responsive.fontSize(context, 3)),
+    return Card(
+      child: Container(
+        padding: EdgeInsets.all(Responsive.padding(context, 3)),
+        decoration: BoxDecoration(
+          // border: Border.all(color: Colors.grey,),
+          borderRadius: BorderRadius.circular(Responsive.padding(context, 2)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            child??const SizedBox(),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(fontSize: Responsive.fontSize(context, 3)),
+              ),
             ),
-          ),
-          Icon(
-            Icons.arrow_forward_ios,
-            size: Responsive.padding(context, 5),
-            color: Colors.black,
+            Icon(
+              Icons.arrow_forward_ios,
+              size: Responsive.padding(context, 5),
+              color: Theme.of(context).colorScheme.primary,
 
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
