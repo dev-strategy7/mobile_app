@@ -476,14 +476,17 @@ class DataFormScreen extends StatelessWidget {
           );
 
           if (result != null) {
-            PlatformFile? platformFile = result?.files.first;
+            PlatformFile? platformFile = result.files.first;
 
             // Convert PlatformFile to File
-            File file = File(platformFile?.path ?? "");
-
-            getCtx()
-                ?.read<SurveyViewModel>()
-                .uploadFile(getCtx(), file, index, key);
+            if (platformFile.path != null) {
+              File file = File(platformFile.path!);
+              getCtx()?.read<SurveyViewModel>().uploadFile(getCtx(), file, enterPriseIndex, field.fieldName);
+            } else {
+              // Handle the case where path is null
+              print("Error: PlatformFile path is null.");
+              // Optionally, show a dialog or alert to the user
+            }
           }
           // Handle file attachment logic here
         },
