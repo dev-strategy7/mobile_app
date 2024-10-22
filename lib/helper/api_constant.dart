@@ -5,7 +5,8 @@ class ApiConstant {
       "/api/method/frappe.integrations.oauth2.get_token";
   static const signUpConstant =
       "/api/method/frappe.core.doctype.user.user.sign_up";
-  static const getTemplateConstant = "/api/resource/DocType/Enterprise";
+  // static const getTemplateConstant = "/api/resource/DocType/Enterprise";
+  static const getTemplateConstant = "/api/method/frappe.desk.form.load.getdoctype";
   static const getUserDetail = '/api/method/frappe.auth.get_logged_user?fields="*"';
   static const getUserDetailData = '/api/resource/User/';
   static const createSurvey = '/api/resource/Enterprise';

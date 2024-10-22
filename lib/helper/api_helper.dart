@@ -139,12 +139,12 @@ class ApiHelper {
     }
   }
 
-  Future<Template> getTemplates() async {
+  Future<Template> getTemplates(queryParameters) async {
     // Encode the body manually
 
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.getTemplateConstant}", {},
+          "$baseUrl${ApiConstant.getTemplateConstant}", queryParameters,
           method: Method.get);
       return Template.fromJson(res);
       // return LoginResponse.fromJson(res);

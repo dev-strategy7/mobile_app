@@ -50,7 +50,7 @@ class SurveyViewModel extends ChangeNotifier {
     }
   }
    setMandatoryField( String fieldName,bool isRequired){
-    templateData?.data?.fields?.forEach((element){
+    templateData?.data?.docs![0].fields?.forEach((element){
       if(element.fieldName==fieldName){
         element.required=isRequired?1:0;
       }
@@ -177,7 +177,11 @@ class SurveyViewModel extends ChangeNotifier {
 
   getTemplateData(context) async {
     try {
-      var res = await ApiHelper().getTemplates();
+      var queryParameters = {
+        'doctype': "Enterprise",  // Request all fields
+        'with_parent': "1"
+      };
+      var res = await ApiHelper().getTemplates(queryParameters);
       templateData = res;
       notifyListeners();
       return true;
