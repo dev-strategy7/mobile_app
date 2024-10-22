@@ -15,4 +15,5 @@ class ApiConstant {
   static const geoSpatialData='/api/method/strategy_custom_app.strategy_custom_app.api.geoserver_layers.geospatial_data';
   static const cadastralParcel='/api/resource/Cadastral Parcel?fields=["*"]';
   static const EnterPrise='/api/resource/Enterprise';
+  static const language='/api/resource/User/Administrator';
 }

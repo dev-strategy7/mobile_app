@@ -93,6 +93,18 @@ class ApiHelper {
     }
   }
 
+  updateUser(body)async{
+    try{
+      var res=await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.language}",
+          body,
+          method:Method.put);
+      return res;
+    }catch(e){
+      rethrow;
+    }
+  }
+
   getSurveyData(String ?queryData)async{
     try{
       var res=await ApiHelper.makeReq(

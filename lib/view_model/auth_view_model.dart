@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:survey_app/helper/api_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
@@ -33,6 +35,22 @@ UserData? userData;
       toast(getCtx()!, e.toString(), isError: true);
       debugPrint("login error ${e.toString()}");
 
+      return false;
+    }
+  }
+
+  changeLanguage(body)async{
+    var data={
+      "language":body
+    };
+    try {
+      var res= await ApiHelper().updateUser(data);
+      return res;
+    } on ApiFailure catch (e) {
+      debugPrint("Language Api error ${e.message.toString()}");
+      return false;
+    } catch (e) {
+      debugPrint("Language error ${e.toString()}");
       return false;
     }
   }

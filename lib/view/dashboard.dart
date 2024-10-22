@@ -1,9 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/view/new_screen.dart';
 import 'package:survey_app/view/profile_screen.dart';
+import 'package:survey_app/view_model/auth_view_model.dart';
 
 import 'home_screen.dart';
 import 'survey_screen.dart';
@@ -47,6 +49,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: PopupMenuButton<Map<String, String>>(
               onSelected: (Map<String, String> locale) {
                 context.setLocale(Locale(locale['languageCode']!, locale['countryCode']!));
+                context
+                    .read<AuthViewModel>()
+                    .changeLanguage(locale['languageCode']);
               },
               itemBuilder: (BuildContext context) => const <PopupMenuEntry<Map<String, String>>>[
                  PopupMenuItem<Map<String, String>>(
