@@ -266,8 +266,9 @@ class AddSurveyScreen extends StatelessWidget {
     return Consumer<SurveyViewModel>(
       builder: (context, data, _) {
         Placemark place = (data.getCurrentAddress);
-        _currentLocation.text =
-            "${place.name},${place.street},${place.country},${place.postalCode}";
+        // _currentLocation.text =
+        //     "${place.name},${place.street},${place.country},${place.postalCode}";
+        _currentLocation.text="${cadastralData.latitude??""},${cadastralData.longitude??""}";
         return Padding(
           padding:
               EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
@@ -277,38 +278,52 @@ class AddSurveyScreen extends StatelessWidget {
                 /// Building Name
                 TextFieldWidget(
                   initialValue: cadastralData.cadastralParcel,
-                  labelText: tr("enter_build_name"),
+                  labelText: tr("cadastralParcel"),
                 ),
                 SizedBox(
                   height: Responsive.boxH(context, 3),
                 ),
-                FutureBuilder(
-                    future: MapHelper().getAddressFromLatLng(
-                        double.parse(cadastralData.latitude ?? "0"),
-                        double.parse(cadastralData.latitude ?? "0")),
-                    builder: (context, data) {
-                      print(data.data);
-                      _currentLocation.text = [
-                        data.data?.name,
-                        data.data?.street,
-                        data.data?.isoCountryCode,
-                        data.data?.postalCode
-                      ].where((element) => element != null && element.isNotEmpty).join(", ");
-                      return TextFieldWidget(
-                        labelText: tr("addressCadastral"),
-                        textFontSize: Responsive.fontSize(context, 4),
-                        controller: _currentLocation,
-                        suffix: IconButton(
-                          onPressed: () {
-                            context
-                                .read<SurveyViewModel>()
-                                .getCurrentLocation();
-                          },
-                          icon: const Icon(Icons.location_searching,
-                              color: Colors.black),
-                        ),
-                      );
-                    }),
+                // FutureBuilder(
+                //     future: MapHelper().getAddressFromLatLng(
+                //         double.parse(cadastralData.latitude ?? "0"),
+                //         double.parse(cadastralData.latitude ?? "0")),
+                //     builder: (context, data) {
+                //       print(data.data);
+                //       _currentLocation.text = [
+                //         data.data?.name,
+                //         data.data?.street,
+                //         data.data?.isoCountryCode,
+                //         data.data?.postalCode
+                //       ].where((element) => element != null && element.isNotEmpty).join(", ");
+                //       return TextFieldWidget(
+                //         labelText: tr("addressCadastral"),
+                //         textFontSize: Responsive.fontSize(context, 4),
+                //         controller: _currentLocation,
+                //         suffix: IconButton(
+                //           onPressed: () {
+                //             context
+                //                 .read<SurveyViewModel>()
+                //                 .getCurrentLocation();
+                //           },
+                //           icon: const Icon(Icons.location_searching,
+                //               color: Colors.black),
+                //         ),
+                //       );
+                //     }),
+              TextFieldWidget(
+                labelText: tr("addressCadastral"),
+                textFontSize: Responsive.fontSize(context, 4),
+                controller: _currentLocation,
+                // suffix: IconButton(
+                //   onPressed: () {
+                //     context
+                //         .read<SurveyViewModel>()
+                //         .getCurrentLocation();
+                //   },
+                //   icon: const Icon(Icons.location_searching,
+                //       color: Colors.black),
+                // ),
+              ),
                 SizedBox(
                   height: Responsive.boxH(context, 3),
                 ),
