@@ -92,9 +92,9 @@ class _FilePickerWidgetState extends State<FilePickerWidget> {
         final file = files[index];
         final filePath = file.path;
         final extension = file.extension;
-
+    
         if (filePath == null) return const Text("Invalid file");
-
+    
         return Padding(
           padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4),vertical: Responsive.padding(context, 2)),
           child: ListTile(
@@ -107,7 +107,7 @@ class _FilePickerWidgetState extends State<FilePickerWidget> {
               onPressed: () {
                 setState(() {
                   pickedFiles?.remove(files[index]);
-
+    
                 });
               },
             ),
@@ -148,39 +148,40 @@ class _FilePickerWidgetState extends State<FilePickerWidget> {
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 3,
-      child: Stack(alignment: Alignment.bottomRight,
-        children: [
-          SizedBox(
-            height: Responsive.screenH(context, 70),
-            child: Column(
-              children: [
-                 TabBar(
-                  tabs: [
-                    Tab(text: tr("videos")),
-                    Tab(text: tr('photos')),
-                    Tab(text: tr('others')),
-                  ],
-                ),
-                SizedBox(
-                  height: 400, // Set a fixed height for the TabBarView
-                  child: TabBarView(
-                    children: [
-                      _buildFileList(getFilesByType('Videos')),
-                      _buildFileList(getFilesByType('Photos')),
-                      _buildFileList(getFilesByType('Others')),
+      child: SafeArea(
+        child: Stack(alignment: Alignment.bottomRight,
+          children: [
+            SizedBox(
+              height: Responsive.screenH(context, 70),
+              child: Column(
+                children: [
+                   TabBar(
+                    tabs: [
+                      Tab(text: tr("videos")),
+                      Tab(text: tr('photos')),
+                      Tab(text: tr('others')),
                     ],
+                   ),
+                  Expanded(
+                    child: TabBarView(
+                        children: [
+                          _buildFileList(getFilesByType('Videos')),
+                          _buildFileList(getFilesByType('Photos')),
+                          _buildFileList(getFilesByType('Others')),
+                        ],
+                      ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: FloatingActionButton(onPressed: (){
-              pickFiles();
-            },child: Icon(Icons.add),),
-          )
-        ],
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: FloatingActionButton(onPressed: (){
+                pickFiles();
+              },child: Icon(Icons.add),),
+            )
+          ],
+        ),
       ),
     );
   }

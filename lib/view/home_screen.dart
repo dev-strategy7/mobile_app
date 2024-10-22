@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
@@ -11,6 +12,7 @@ import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/map_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/loc_data.dart';
 import 'package:survey_app/view_model/map_view_model.dart';
 
@@ -131,7 +133,11 @@ class MyMapState extends State<MyMap> {
                     "long": latLong.longitude.toString(),
                     "lat": latLong.latitude.toString()
                   };
-                  context.read<SurveyViewModel>().getGeoSpatialData(body);
+                 var geoRes=await context.read<SurveyViewModel>().getGeoSpatialData(body);
+
+                 if(geoRes?.message?.cadastralParcel == null){
+                  toast(context, tr("Cadastral Data Not Found"),isError: true);
+                 }
                 }),
             children: [
               TileLayer(

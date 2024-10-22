@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
@@ -10,6 +11,8 @@ import 'package:survey_app/helper/api_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/map_helper.dart';
+import 'package:survey_app/helper/nav_helper.dart';
+import 'package:survey_app/model/cadastral_cad_plot_model.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/enterprise_data_model.dart';
 import 'package:survey_app/model/geo_spatial_data.dart';
@@ -24,6 +27,8 @@ class SurveyViewModel extends ChangeNotifier {
   Template? templateData;
   GeoSpatialData? geoSpatialData;
   CadestralSurveyData? cadastralParcel;
+  CadastralData?cadastralData;
+  CadastralCadPlot? cadastralCadPlot;
   CadestralSurveyData? completedCadastralParcel;
   EnterPriseDetailData? enterPriseData;
   Placemark _getCurrentAddress = const Placemark();
@@ -32,6 +37,8 @@ class SurveyViewModel extends ChangeNotifier {
   bool isEnterPriseLoading=false;
   get currentLocation => _currentLocation;
   get getCurrentAddress => _getCurrentAddress;
+  var long='';
+  var lat='';
 
   getCurrentLocation() async {
     var currentPosition = await MapHelper().getCurrentLocation();
@@ -81,11 +88,19 @@ class SurveyViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  getGeoSpatialData(body) async {
+  Future<GeoSpatialData?> getGeoSpatialData(body) async {
     try {
-      var res = await ApiHelper().geoSpatialData(body);
+      long=body["long"];
+      lat=body["lat"];
+      var res = await ApiHelper().geoMapSpatialData(body);
       geoSpatialData = res;
       notifyListeners();
+      if(geoSpatialData!=null ){
+        if(geoSpatialData?.message?.cadastralParcel?.isNotEmpty ?? false){
+          await createGeoCadPlot(data:geoSpatialData);
+        }
+      }
+      return geoSpatialData;
     } on ApiFailure catch (e) {
       debugPrint("getGeoSpatialData error ${e.message.toString()}");
       if (e.code == 403) {
@@ -97,6 +112,7 @@ class SurveyViewModel extends ChangeNotifier {
     } catch (error) {
       debugPrint("getGeoSpatialData ${error.toString()}");
     }
+
   }
 
   Future<CadestralSurveyData?> getCadastralSurveyData({String? filter}) async {
@@ -330,7 +346,7 @@ class SurveyViewModel extends ChangeNotifier {
 
       showLoader(ctx);
 
-      await ApiHelper().createCadPlot(body,data?.name??"");
+      await ApiHelper().updateCadPlot(body,data?.name??"");
       notifyListeners();
       hideLoading(ctx);
 
@@ -354,4 +370,66 @@ class SurveyViewModel extends ChangeNotifier {
       }
     }
   }
+
+  Future<void> createGeoCadPlot({GeoSpatialData? data}) async {
+    final ctx = getCtx();
+    try {
+      // Store the context once
+      if (ctx == null) return;
+      var body = {
+        "section": data?.message?.section??"",
+        "ilots": "",
+        "lots": data?.message?.lots,
+        "cadastral_parcel": data?.message?.cadastralParcel,
+        "cadastral_parcel_address": data?.message?.address,
+        "user":ctx.read<AuthViewModel>().userData?.data?.name??"",
+        // "latitude": data?.latitude,
+        // "created_datetime": data?.message?.createdDatetime,
+        // "longitude": data?.longitude,
+        "status": "Pending",
+        "survey":
+        "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\"}}]}"
+      };
+
+      showLoader(ctx);
+      var res=await ApiHelper().createCadPlot(body);
+      cadastralCadPlot=res;
+      print(cadastralCadPlot);
+      notifyListeners();
+      if(cadastralCadPlot!=null){
+        CadastralData cadastralData=CadastralData(name:cadastralCadPlot?.data?.name,owner:cadastralCadPlot?.data?.owner,
+          creation:cadastralCadPlot?.data?.creation,modified: cadastralCadPlot?.data?.modified,modifiedBy: cadastralCadPlot?.data?.modifiedBy,docstatus: cadastralCadPlot?.data?.docstatus,
+            idx: cadastralCadPlot?.data?.idx,section: cadastralCadPlot?.data?.section,ilots: cadastralCadPlot?.data?.ilots
+            ,lots: cadastralCadPlot?.data?.lots, cadastralParcel: cadastralCadPlot?.data?.cadastralParcel,cadastralParcelAddress: cadastralCadPlot?.data?.cadastralParcelAddress,
+          user:cadastralCadPlot?.data?.user,latitude: lat,createdDatetime: cadastralCadPlot?.data?.createdDatetime,longitude: long,
+          status: cadastralCadPlot?.data?.status,survey: cadastralCadPlot?.data?.survey
+        );
+        await openScreen(addSurvey,args: LinkedHashMap.from({"data":cadastralData}));
+      }
+
+      hideLoading(ctx);
+
+    } on ApiFailure catch (e) {
+      debugPrint("createSurvey error: ${e.message}");
+
+      if (e.code == 403) {
+        // Token refresh logic
+        await ctx?.read<AuthViewModel>().refreshToken();
+        await createGeoCadPlot(data: data); // Reattempt after refreshing token
+        return; // Avoid proceeding further after retry
+      } else {
+        toast(ctx!, e.message.toString(), isError: true);
+        return; // Exit on error
+      }
+    }catch (e) {
+      final ctx = getCtx();
+      if (ctx != null) {
+        hideLoading(ctx);
+        toast(ctx, "An error occurred: ${e.toString()}", isError: true);
+      }
+    }
+  }
 }
+
+
+

@@ -98,7 +98,8 @@
   "ownerEmail": "Email du propriétaire",
   "shareholderOrPartner": "Actionnaire ou Partenaire",
   "ownerNameAndSurname": "Nom et Prénom du propriétaire",
-  "legalPerson": "Personne morale"
+  "legalPerson": "Personne morale",
+  "dataNotFound": "Données cadastrales non trouvées"
 
 
 

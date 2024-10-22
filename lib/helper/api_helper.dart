@@ -5,8 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:survey_app/model/auth_model.dart';
+import 'package:survey_app/model/cadastral_cad_plot_model.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/enterprise_data_model.dart';
+import 'package:survey_app/model/geo_spatial_data.dart';
 import 'package:survey_app/model/get_all_form_data.dart';
 import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/model/user_model.dart';
@@ -68,7 +70,7 @@ class ApiHelper {
     }
   }
 
-  createCadPlot(Map body,String name) async {
+  updateCadPlot(Map body,String name) async {
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
@@ -80,14 +82,26 @@ class ApiHelper {
       rethrow;
     }
   }
+  Future<CadastralCadPlot>createCadPlot(Map body) async {
+    // Encode the body manual
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.createCadastral}", body,
+          method: Method.post);
+      return CadastralCadPlot.fromJson(res);
+      // return LoginResponse.fromJson(res);
+    } catch (e) {
+      rethrow;
+    }
+  }
 
-  geoSpatialData(body)async{
+  Future<GeoSpatialData?>geoMapSpatialData(body)async{
     try{
       var res=await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.geoSpatialData}",
           body,
           method:Method.get );
-      return res;
+      return GeoSpatialData.fromJson(res);
   }catch(e){
       rethrow;
     }
