@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:country_code_picker/country_code_picker.dart';
@@ -239,7 +240,7 @@ class DataFormScreen extends StatelessWidget {
 
     List<TextInputFormatter> inputFormatters = [];
     if ((field.options ?? []).isNotEmpty) {
-      if (!field.label!.toLowerCase().contains("email")) {
+      if (!field.fieldName!.toLowerCase().contains("email")) {
         inputFormatters.add(
           FilteringTextInputFormatter.allow(
               RegExp(r'^[a-zA-Z0-9]*')), // Allow only alphanumeric characters
@@ -357,7 +358,7 @@ class DataFormScreen extends StatelessWidget {
           }
           // Check if the field name is "legalperson" and the value is "Yes"
           if (field.fieldName == "legal_person" )  {
-            if( value == "Yes"){
+            if( value == "Yes"||value == "Oui"){
               await provider.setMandatoryField(
                   "rccm_trade_and_personal_property_credit_register", true);
             }
@@ -375,6 +376,7 @@ class DataFormScreen extends StatelessWidget {
         .map((data) => DropdownMenuItem(value: data, child: Text(data))).toSet()
         .toList();
   }
+
 
   Widget buildCheckbox(Fields field, SurveyViewModel provider) {
     return CheckboxListTile(
@@ -412,7 +414,7 @@ class DataFormScreen extends StatelessWidget {
         subtitle: Text(
           dateString != null && dateString.isNotEmpty
               ? formatDate(DateTime.parse(dateString)) // Use DateFormat to parse the date string
-              : "Select Date",
+              : tr("selectDate"),
           style: getTextTheme(getCtx()!)
               .bodyLarge
               ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),

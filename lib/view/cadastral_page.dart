@@ -76,7 +76,7 @@ class CadastralPage extends StatelessWidget {
                         // _buildKeyValueRow('idx', enterPrise.idx?.toString()),
                         _buildKeyValueRow('nameOrBusinessName', enterPrise.nameOrBusinessName), //
                         _buildKeyValueRow('acronym', enterPrise.acronym),//
-                        _buildKeyValueRow('enterprise_creation_time', formatDate(DateTime.parse(enterPrise.enterpriseCreationTime??""))), //
+                        _buildKeyValueRow('enterprise_creation_time', enterPrise.enterpriseCreationTime??""), //
                         _buildKeyValueRow('legalPerson', enterPrise.legalPerson), //
                         _buildKeyValueRow('legalEntity', enterPrise.legalEntity),
                         _buildKeyValueRow('legalForm', enterPrise.legalForm),//
