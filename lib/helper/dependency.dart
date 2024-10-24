@@ -123,7 +123,7 @@ SurveyStatus getSurveyStatus(String status) {
     case "en attente":
       return SurveyStatus.pending;
     case "completed":
-    case "terminé":
+    case "complété":
       return SurveyStatus.completed;
     case "issue":
     case "problème":

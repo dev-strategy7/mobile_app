@@ -27,11 +27,13 @@ class SurveyScreen extends StatelessWidget {
         builder: (BuildContext context, data, Widget? child) {
           if ((data.cadastralParcel?.data ?? []).isNotEmpty) {
             completed_data.clear();
+
             for (int i = 0;
                 i < (data.cadastralParcel?.data!.length ?? 0);
                 i++) {
-              if (data.cadastralParcel?.data![i].status?.toLowerCase() ==
-                  "completed") {
+              var status=getSurveyStatus((data.cadastralParcel?.data![i].status??"").toLowerCase());
+              if (status ==
+                  SurveyStatus.completed) {
                 completed_data
                     .add(data.cadastralParcel?.data![i] ?? CadastralData());
               }
