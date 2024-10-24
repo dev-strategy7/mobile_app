@@ -12,6 +12,11 @@ import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:survey_app/main.dart';
+import 'package:survey_app/model/enterprise_activity_type_model.dart';
+import 'package:survey_app/model/enterprise_legal_form_model.dart';
+import 'package:survey_app/model/enterprise_main_activity_model.dart';
+import 'package:survey_app/model/enterprise_tax_regime_model.dart';
 import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/view_model/map_view_model.dart';
 import 'package:survey_app/widgets/dropdown_custom.dart';
@@ -33,12 +38,33 @@ class DataFormScreen extends StatelessWidget {
       }
     }
   }
+getLegalForm()async{
+EnterPriseLegalForm? libelList;
+  EnterPriseLegalForm? surveyData=  await getCtx()?.read<SurveyViewModel>().enterPriseLegalForm();
+  // if (surveyData != null && surveyData.data != null) {
+  //   libelList = surveyData.data!.map((data) => data.libel ?? '').toList();
+  //   return libelList;
+  // }
+  return surveyData;
+}
 
+getMainActivity()async{
+  EnterPriseMainActivity? mainActivity=await getCtx()?.read<SurveyViewModel>().enterPriseMainActivity();
+    return mainActivity;
+}
+getActivityType()async{
+    EnterPriseActivityType? activityType=await getCtx()?.read<SurveyViewModel>().enterPriseActivity();
+    return activityType;
+}
+getTax()async{
+    EnterPriseTaxRegime? taxRegime=await getCtx()?.read<SurveyViewModel>().enterPriseTax();
+    return taxRegime;
+}
   // To store the form values dynamically
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SurveyViewModel>(builder: (context, provider, _) {
+    return Consumer<SurveyViewModel>(builder: (context, provider, _)  {
       var formData = provider.templateData?.customTemplateData![index];
       var filteredFields = (formData?.fields ?? []).where((data) {
         return !((data.fieldType ?? "").toLowerCase().contains("break")) &&
@@ -182,7 +208,7 @@ class DataFormScreen extends StatelessWidget {
     });
   }
 
-  Widget buildField(Fields field, SurveyViewModel provider) {
+  buildField(Fields field, SurveyViewModel provider) {
     var fieldType = getFieldType((field.fieldType ?? "").toLowerCase().trim());
     switch (fieldType) {
       case FieldType.textField:
@@ -197,6 +223,8 @@ class DataFormScreen extends StatelessWidget {
             isCurrency: true, isNumber: true);
       case FieldType.dropdown:
         return buildDropdown(field, provider);
+      case FieldType.link:
+        return buildLinkDropdown(field, provider);
       case FieldType.check:
         return buildCheckbox(field, provider);
       case FieldType.date:
@@ -346,34 +374,104 @@ class DataFormScreen extends StatelessWidget {
           getCtx()?.read<SurveyViewModel>().updateSurveyData(
               enterPriseIndex, field.fieldName ?? "", value ?? "");
 
-          if (field.fieldName == "ncc_taxpayer_account_number") {
-            var tanValue = value == "NCC Forgotten"
-                ? "11111111A"
-                : value == "Non Existent NCC"
-                    ? "0000000A"
-                    : "";
-            getCtx()?.read<SurveyViewModel>().updateSurveyData(
-                enterPriseIndex, "ncc_tan", tanValue,
-                isUpdateUI: true);
-          }
-          // Check if the field name is "legalperson" and the value is "Yes"
-          if (field.fieldName == "legal_person" )  {
-            if( value == "Yes"||value == "Oui"){
-              await provider.setMandatoryField(
-                  "rccm_trade_and_personal_property_credit_register", true);
-            }
-            else{
-              await provider.setMandatoryField(
-                  "rccm_trade_and_personal_property_credit_register", false);
-            }
+            // if(field.fieldName=="legal_form"){
+            //   var index=field.options?.indexOf(value!);
+            //   print(index);
+            //   // getCtx()?.read<SurveyViewModel>().taxRegimeEnterPrise(field);
+            // }
 
+            if (field.fieldName == "ncc_taxpayer_account_number") {
+              var tanValue = value == "NCC Forgotten"
+                  ? "11111111A"
+                  : value == "Non Existent NCC"
+                  ? "0000000A"
+                  : "";
+              getCtx()?.read<SurveyViewModel>().updateSurveyData(
+                  enterPriseIndex, "ncc_tan", tanValue,
+                  isUpdateUI: true);
+            }
+            // Check if the field name is "legalperson" and the value is "Yes"
+            if (field.fieldName == "legal_person") {
+              if (value == "Yes" || value == "Oui") {
+                await provider.setMandatoryField(
+                    "rccm_trade_and_personal_property_credit_register", true);
+              }
+              else {
+                await provider.setMandatoryField(
+                    "rccm_trade_and_personal_property_credit_register", false);
+              }
+            }
+          });
+    }
+
+  Widget buildLinkDropdown(Fields field,SurveyViewModel provider)  {
+    // Fetch the SurveyViewModel provider and the enterprise legal form data
+    return FutureBuilder<EnterPriseLegalForm>(
+        future: getLegalForm(),
+        builder: (BuildContext context, AsyncSnapshot<EnterPriseLegalForm> snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            // Show loading indicator while waiting for data
+            return const Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
+            // Handle error case
+            return Center(child: Text('Error: ${snapshot.error}'));
+          } else if (!snapshot.hasData || snapshot.data!.data!.isEmpty) {
+            // Handle case where no data is returned
+            return const Center(child: Text('No legal forms available'));
+          } else {
+            // Successfully fetched data
+
+            return MyDropdown(
+                selectedItem:
+                provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""],
+                hint: field.label,
+                items: getFormItems(snapshot.data?.data??[]),
+                onChanged: (value) async {
+                  getCtx()?.read<SurveyViewModel>().updateSurveyData(
+                      enterPriseIndex, field.fieldName ?? "", value ?? "");
+
+                  // if(field.fieldName=="legal_form"){
+                  //   var index=field.options?.indexOf(value!);
+                  //   print(index);
+                  //   // getCtx()?.read<SurveyViewModel>().taxRegimeEnterPrise(field);
+                  // }
+
+                  if (field.fieldName == "ncc_taxpayer_account_number") {
+                    var tanValue = value == "NCC Forgotten"
+                        ? "11111111A"
+                        : value == "Non Existent NCC"
+                        ? "0000000A"
+                        : "";
+                    getCtx()?.read<SurveyViewModel>().updateSurveyData(
+                        enterPriseIndex, "ncc_tan", tanValue,
+                        isUpdateUI: true);
+                  }
+                  // Check if the field name is "legalperson" and the value is "Yes"
+                  if (field.fieldName == "legal_person") {
+                    if (value == "Yes" || value == "Oui") {
+                      await provider.setMandatoryField(
+                          "rccm_trade_and_personal_property_credit_register", true);
+                    }
+                    else {
+                      await provider.setMandatoryField(
+                          "rccm_trade_and_personal_property_credit_register", false);
+                    }
+                  }
+                });
           }
-        });
+        }
+    );
+
   }
 
   getItems(List<String> item) {
     return item
         .map((data) => DropdownMenuItem(value: data, child: Text(data))).toSet()
+        .toList();
+  }
+  getFormItems(List<EnterPriseLegalFormData> item) {
+    return item
+        .map((data) => DropdownMenuItem(value: data.name, child: Text(data.libel??""))).toSet()
         .toList();
   }
 

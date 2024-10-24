@@ -12,7 +12,6 @@ import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/map_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/loc_data.dart';
 import 'package:survey_app/view_model/map_view_model.dart';
 

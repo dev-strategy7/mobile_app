@@ -14,7 +14,11 @@ import 'package:survey_app/helper/map_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/model/cadastral_cad_plot_model.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
+import 'package:survey_app/model/enterprise_activity_type_model.dart';
 import 'package:survey_app/model/enterprise_data_model.dart';
+import 'package:survey_app/model/enterprise_legal_form_model.dart';
+import 'package:survey_app/model/enterprise_main_activity_model.dart';
+import 'package:survey_app/model/enterprise_tax_regime_model.dart';
 import 'package:survey_app/model/geo_spatial_data.dart';
 
 import 'package:survey_app/model/get_all_form_data.dart';
@@ -179,6 +183,49 @@ class SurveyViewModel extends ChangeNotifier {
     }
   }
 
+ Future<EnterPriseLegalForm>enterPriseLegalForm() async {
+    try{
+      var fields='?fields=["name", "libel", "code"]';
+      var res=await ApiHelper().enterPriseLegal(fields);
+      return EnterPriseLegalForm.fromJson(res);
+    }catch
+    (e){
+     rethrow;
+    }
+  }
+  Future<EnterPriseTaxRegime> enterPriseTax()async{
+    try{
+      var fields='?fields=["name", "libelle_regime", "code_regime"]';
+      var res=await ApiHelper().enterPriseTaxRegime(fields);
+      return EnterPriseTaxRegime.fromJson(res);
+    }catch
+    (e){
+     rethrow;
+    }
+  }
+  Future<EnterPriseActivityType> enterPriseActivity()async{
+    try{
+      var fields='?fields=["name", "libel", "activity_type_id"]';
+
+      var res=await ApiHelper().enterPriseActivityType(fields);
+      return EnterPriseActivityType.fromJson(res);
+    }catch
+    (e){
+     rethrow;
+    }
+  }
+  Future<EnterPriseMainActivity> enterPriseMainActivity()async{
+    try{
+      var fields='?fields=["name", "libel", "activity_id"]';
+
+      var res=await ApiHelper().enterPriseMainActivity(fields);
+      return EnterPriseMainActivity.fromJson(res);
+    }catch
+    (e){
+     rethrow;
+    }
+  }
+
   addEnterPrise() {
     try {
       list.add(EnterPriseData(
@@ -334,18 +381,18 @@ class SurveyViewModel extends ChangeNotifier {
  // Store the context once
       if (ctx == null) return;
       var body = {
-        "section": data?.section??"",
-        "ilots": "",
-        "lots": data?.lots,
-        "cadastral_parcel": data?.cadastralParcel,
-        "cadastral_parcel_address": data?.cadastralParcelAddress,
-        "user":ctx.read<AuthViewModel>().userData?.data?.name??"",
-        "latitude": data?.latitude,
-        "created_datetime": data?. createdDatetime,
-        "longitude": data?.longitude,
+        // "section": data?.section??"",
+        // "ilots": "",
+        // "lots": data?.lots,
+        // "cadastral_parcel": data?.cadastralParcel,
+        // "cadastral_parcel_address": data?.cadastralParcelAddress,
+        // "user":ctx.read<AuthViewModel>().userData?.data?.name??"",
+        // "latitude": data?.latitude,
+        // "created_datetime": data?. createdDatetime,
+        // "longitude": data?.longitude,
         "status": status,
-        "survey":
-            "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[${data?.latitude},${data?.longitude}]}}]}"
+        // "survey":
+        //     "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[${data?.latitude},${data?.longitude}]}}]}"
       };
 
       showLoader(ctx);

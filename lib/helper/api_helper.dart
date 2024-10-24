@@ -69,6 +69,55 @@ class ApiHelper {
       rethrow;
     }
   }
+  enterPriseTaxRegime(String? fields) async {
+    // Encode the body manual
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.enterPriseTaxRegime}${fields??""}", {},
+          method: Method.get);
+      return res;
+      // return LoginResponse.fromJson(res);
+    } catch (e) {
+      rethrow;
+    }
+  }
+  enterPriseActivityType(String? fields) async {
+    // Encode the body manual
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.enterPriseActivityType}${fields??""}", {},
+          method: Method.get);
+      return res;
+      // return LoginResponse.fromJson(res);
+    } catch (e) {
+      rethrow;
+    }
+  }
+  enterPriseMainActivity(String? fields) async {
+    // Encode the body manual
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.enterPriseMainActivity}${fields??""}", {},
+          method: Method.get);
+      return res;
+      // return LoginResponse.fromJson(res);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  enterPriseLegal(String? fields) async {
+    // Encode the body manual
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.enterPriseLegalForm}${fields??""}", {},
+          method: Method.get);
+      return res;
+      // return LoginResponse.fromJson(res);
+    } catch (e) {
+      rethrow;
+    }
+  }
 
   updateCadPlot(Map body,String name) async {
     // Encode the body manual

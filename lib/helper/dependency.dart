@@ -34,7 +34,8 @@ enum FieldType {
   date,
   attach,
   location,
-  currency
+  currency,
+  link
 }
 
 FieldType getFieldType(String type) {
@@ -56,6 +57,9 @@ FieldType getFieldType(String type) {
     return FieldType.currency;
   } else if (type == "int") {
     return FieldType.int;
+  }
+  else if(type=="link"){
+    return FieldType.link;
   }
   return FieldType.textField;
 }
@@ -110,18 +114,25 @@ getTranslatedString(String input) async {
 
 enum SurveyStatus { todo, pending, completed, issue }
 
-getSurveyStatus(String status) {
-  switch (status) {
+SurveyStatus getSurveyStatus(String status) {
+  switch (status.toLowerCase()) {
     case "todo":
+    case "à faire":
       return SurveyStatus.todo;
     case "pending":
+    case "en attente":
       return SurveyStatus.pending;
     case "completed":
+    case "terminé":
       return SurveyStatus.completed;
     case "issue":
+    case "problème":
       return SurveyStatus.issue;
+    default:
+      throw Exception("Unknown status: $status"); // Optional: handle unknown statuses
   }
 }
+
 
 getSurveyStatusColor(SurveyStatus status) {
   switch (status) {
