@@ -32,7 +32,7 @@ class BottomSheetActionWidget extends StatelessWidget {
                 child: MyButton(
 
                   borderRadius: BorderRadius.circular(Responsive.padding(context, 10)),
-                  gradient: LinearGradient(colors: [Colors.white,Colors.white]),
+                  gradient: const LinearGradient(colors: [Colors.white,Colors.white]),
                     borderColor: Theme.of(context).primaryColor,
                     onPressed: onCancel,
                     child: Padding(

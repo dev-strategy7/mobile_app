@@ -175,7 +175,7 @@ class _FilePickerWidgetState extends State<FilePickerWidget> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding:  EdgeInsets.all(Responsive.padding(context, 2)),
               child: FloatingActionButton(onPressed: (){
                 pickFiles();
               },child: Icon(Icons.add),),

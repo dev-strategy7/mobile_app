@@ -3,7 +3,6 @@ import 'dart:collection';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/helper/dependency.dart';
@@ -20,6 +19,8 @@ import 'package:survey_app/widgets/textfield_widget.dart';
 import 'add_files.dart';
 
 class AddSurveyScreen extends StatelessWidget {
+
+
   AddSurveyScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
       if (args.containsKey("data")) {
@@ -106,10 +107,10 @@ class AddSurveyScreen extends StatelessWidget {
                                   Marker(
                                     point: LatLng(
                                       double.parse(
-                                          (userLocation.latitude ?? "0")
+                                          (userLocation.latitude)
                                               .toString()),
                                       double.parse(
-                                          (userLocation.longitude ?? "0")
+                                          (userLocation.longitude)
                                               .toString()),
                                     ),
                                     child: const Icon(Icons.location_pin,
@@ -143,7 +144,7 @@ class AddSurveyScreen extends StatelessWidget {
                                                   color: surveyStatus.value.isNotEmpty
                                                       ? getSurveyStatusColor(
                                                           surveyStatus.value ==
-                                                                  "Completed"
+                                                                  "Complété"
                                                               ? SurveyStatus
                                                                   .completed
                                                               : SurveyStatus
@@ -180,15 +181,13 @@ class AddSurveyScreen extends StatelessWidget {
                                         child: PopupMenuButton<String>(
                                           style: const ButtonStyle(),
                                           onSelected: (String value) {
-                                            // context
-                                            //     .read<SurveyViewModel>()
-                                            //     .updateSurveyData(0, "status", value);
+
                                             surveyStatus.value = value;
                                           },
                                           itemBuilder: (BuildContext context) =>
                                               <PopupMenuEntry<String>>[
                                             PopupMenuItem<String>(
-                                              value: 'Completed',
+                                              value: 'Complété',
                                               child: Row(
                                                 children: [
                                                   Container(
@@ -207,7 +206,7 @@ class AddSurveyScreen extends StatelessWidget {
                                                     width: 8,
                                                   ),
                                                   Text(
-                                                    'Completed',
+                                                    tr('completed'),
                                                     style: getTextTheme(context)
                                                         .bodyMedium
                                                         ?.copyWith(
@@ -220,7 +219,7 @@ class AddSurveyScreen extends StatelessWidget {
                                               ),
                                             ),
                                             PopupMenuItem<String>(
-                                              value: "Pending",
+                                              value: "En attente",
                                               child: Row(
                                                 children: [
                                                   Container(
@@ -239,7 +238,7 @@ class AddSurveyScreen extends StatelessWidget {
                                                     width: 8,
                                                   ),
                                                   Text(
-                                                    'Pending',
+                                                    tr('pending'),
                                                     style: getTextTheme(context)
                                                         .bodyMedium
                                                         ?.copyWith(
@@ -303,68 +302,88 @@ class AddSurveyScreen extends StatelessWidget {
   }
 
   Consumer<SurveyViewModel> detailsWidget(BuildContext context) {
+
     return Consumer<SurveyViewModel>(
       builder: (context, data, _) {
-        Placemark place = (data.getCurrentAddress);
-        // _currentLocation.text =
-        //     "${place.name},${place.street},${place.country},${place.postalCode}";
         _currentLocation.text =
             "${cadastralData.latitude ?? ""},${cadastralData.longitude ?? ""}";
+        List<String> locationParts = _currentLocation.text.split(',');
+
         return Padding(
           padding:
               EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
+
           child: SingleChildScrollView(
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 /// Building Name
-                TextFieldWidget(
-                  initialValue: cadastralData.cadastralParcel,
-                  labelText: tr("cadastralParcel"),
+                Padding(
+                  padding:  EdgeInsets.symmetric(vertical:Responsive.padding(context,3)),
+                  child: TextFieldWidget(
+                    initialValue: cadastralData.cadastralParcel,
+                    labelText: tr("cadastralParcel"),
+                  ),
                 ),
                 SizedBox(
                   height: Responsive.boxH(context, 3),
                 ),
-                // FutureBuilder(
-                //     future: MapHelper().getAddressFromLatLng(
-                //         double.parse(cadastralData.latitude ?? "0"),
-                //         double.parse(cadastralData.latitude ?? "0")),
-                //     builder: (context, data) {
-                //       print(data.data);
-                //       _currentLocation.text = [
-                //         data.data?.name,
-                //         data.data?.street,
-                //         data.data?.isoCountryCode,
-                //         data.data?.postalCode
-                //       ].where((element) => element != null && element.isNotEmpty).join(", ");
-                //       return TextFieldWidget(
-                //         labelText: tr("addressCadastral"),
-                //         textFontSize: Responsive.fontSize(context, 4),
-                //         controller: _currentLocation,
-                //         suffix: IconButton(
-                //           onPressed: () {
-                //             context
-                //                 .read<SurveyViewModel>()
-                //                 .getCurrentLocation();
-                //           },
-                //           icon: const Icon(Icons.location_searching,
-                //               color: Colors.black),
-                //         ),
-                //       );
-                //     }),
+
+                Text(tr("addressCadastral"),style: getTextTheme(context).bodySmall?.copyWith(fontSize: Responsive.fontSize(context,3),color: Colors.red),textAlign: TextAlign.start,),
+                SizedBox(height: Responsive.boxH(context, 1)),
                 TextFieldWidget(
+                  enable: false,
                   labelText: tr("addressCadastral"),
                   textFontSize: Responsive.fontSize(context, 4),
-                  controller: _currentLocation,
-                  // suffix: IconButton(
-                  //   onPressed: () {
-                  //     context
-                  //         .read<SurveyViewModel>()
-                  //         .getCurrentLocation();
-                  //   },
-                  //   icon: const Icon(Icons.location_searching,
-                  //       color: Colors.black),
-                  // ),
+
+                  suffix:  Padding(
+                 padding:  EdgeInsets.only(left:Responsive.padding(context, 2),top: Responsive.padding(context, 2)),
+                 child: Row(
+                    children: [
+                      // Box for longitude
+
+                      Column(
+                        children: [
+                          Text(tr("latitude"),style: getTextTheme(context).bodySmall?.copyWith(fontSize: Responsive.fontSize(context,3),),textAlign: TextAlign.start,),
+                          Container(
+                            margin: EdgeInsets.all(Responsive.padding(context,1)),
+                            padding: EdgeInsets.all(Responsive.padding(context,1)),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8.0),
+                              color: Colors.grey[300],
+                            ),
+                            child: Text(
+                              locationParts[0].trim(), // Longitude
+                              style: TextStyle(fontSize: 16.0),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(width: 10.0), // Space between the two boxes
+                      // Box for latitude
+                      Column(
+                        children: [
+                          Text(tr("longitude"),style: getTextTheme(context).bodySmall?.copyWith(fontSize: Responsive.fontSize(context,3),),textAlign: TextAlign.start,),
+
+                          Container(
+                            margin: EdgeInsets.all(Responsive.padding(context,1)),
+                            padding: EdgeInsets.all(Responsive.padding(context,1)),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8.0),
+                              color: Colors.grey[300],
+                            ),
+                            child: Text(
+                              locationParts[1].trim(), // Latitude
+                              style: TextStyle(fontSize: 16.0),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  ),
                 ),
+
+
                 SizedBox(
                   height: Responsive.boxH(context, 3),
                 ),

@@ -62,18 +62,12 @@ class CadastralPage extends StatelessWidget {
                     ),
                       shape:RoundedRectangleBorder(
                           side: BorderSide(color: Colors.transparent),
-                          // borderRadius: BorderRadius.circular(Responsive.boxH(context, 2),
-
                           ),
                       title: Text(enterPrise.name??""),
                   children:[
                         _buildKeyValueRow('name', enterPrise.name),
                         _buildKeyValueRow('owner',enterPrise.owner),
-                        // _buildKeyValueRow('creation', enterPrise.creation),
-                        // _buildKeyValueRow('modified',enterPrise. modified),
                         _buildKeyValueRow('modifiedBy', enterPrise.modifiedBy),
-                        // _buildKeyValueRow('docstatus', enterPrise.docstatus?.toString()),
-                        // _buildKeyValueRow('idx', enterPrise.idx?.toString()),
                         _buildKeyValueRow('nameOrBusinessName', enterPrise.nameOrBusinessName), //
                         _buildKeyValueRow('acronym', enterPrise.acronym),//
                         _buildKeyValueRow('enterprise_creation_time', enterPrise.enterpriseCreationTime??""), //
@@ -153,7 +147,6 @@ Widget _buildKeyValueRow(String title, String? value) {
 
   return Container(
     width: double.infinity,
-    // margin: EdgeInsets.symmetric(vertical: Responsive.boxH(getCtx()!, 1)),
     child: Card(
       elevation: 2,
       // color:  Theme.of(getCtx()!).cardTheme.color,

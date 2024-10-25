@@ -1,7 +1,5 @@
-import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
@@ -11,16 +9,11 @@ import 'package:survey_app/helper/api_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/map_helper.dart';
-import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/model/cadastral_cad_plot_model.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
-import 'package:survey_app/model/enterprise_activity_type_model.dart';
 import 'package:survey_app/model/enterprise_data_model.dart';
 import 'package:survey_app/model/enterprise_legal_form_model.dart';
-import 'package:survey_app/model/enterprise_main_activity_model.dart';
-import 'package:survey_app/model/enterprise_tax_regime_model.dart';
 import 'package:survey_app/model/geo_spatial_data.dart';
-
 import 'package:survey_app/model/get_all_form_data.dart';
 import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/view_model/auth_view_model.dart';
@@ -49,6 +42,11 @@ class SurveyViewModel extends ChangeNotifier {
     _currentLocation = currentPosition;
     _getCurrentAddress = (await MapHelper().getAddressFromLatLng(
         _currentLocation.latitude, _currentLocation.longitude))!;
+    notifyListeners();
+  }
+
+  changeCurrentLocation(currentLocation){
+    _currentLocation = currentLocation;
     notifyListeners();
   }
 
@@ -148,6 +146,29 @@ class SurveyViewModel extends ChangeNotifier {
       notifyListeners();
     }
   }
+  // Future<CadestralSurveyData?> getCadastralSurveyData({String? filter}) async {
+  //   try {
+  //     isLoading = true;
+  //     notifyListeners();
+  //     String? filters;
+  //     if (filter != null) {
+  //       // Construct filters if needed
+  //       // filters = '&filters=[["status", "in", [$filter]]]';
+  //     }
+  //     var res = await ApiHelper().getSurveyData(filters);
+  //     cadastralParcel = res;
+  //   } on ApiFailure catch (e) {
+  //     debugPrint("cadastralParcel error ${e.message.toString()}");
+  //     if (e.code == 403) {
+  //       await getCtx()!.read<AuthViewModel>().refreshToken();
+  //     }
+  //   } catch (error) {
+  //     debugPrint("cadastralParcel ${error.toString()}");
+  //   } finally {
+  //     isLoading = false; // This ensures that isLoading is always set to false
+  //     notifyListeners(); // Notify listeners after the loading state changes
+  //   }
+  // }
 
   Future<EnterPriseData?> getEnterPriseData({String? filter})async {
     try {
@@ -193,33 +214,33 @@ class SurveyViewModel extends ChangeNotifier {
      rethrow;
     }
   }
-  Future<EnterPriseTaxRegime> enterPriseTax()async{
+  Future<EnterPriseLegalForm> enterPriseTax()async{
     try{
       var fields='?fields=["name", "libelle_regime", "code_regime"]';
       var res=await ApiHelper().enterPriseTaxRegime(fields);
-      return EnterPriseTaxRegime.fromJson(res);
+      return EnterPriseLegalForm.fromJson(res);
     }catch
     (e){
      rethrow;
     }
   }
-  Future<EnterPriseActivityType> enterPriseActivity()async{
+  Future<EnterPriseLegalForm> enterPriseActivity()async{
     try{
       var fields='?fields=["name", "libel", "activity_type_id"]';
 
       var res=await ApiHelper().enterPriseActivityType(fields);
-      return EnterPriseActivityType.fromJson(res);
+      return EnterPriseLegalForm.fromJson(res);
     }catch
     (e){
      rethrow;
     }
   }
-  Future<EnterPriseMainActivity> enterPriseMainActivity()async{
+  Future<EnterPriseLegalForm> enterPriseMainActivity()async{
     try{
       var fields='?fields=["name", "libel", "activity_id"]';
 
       var res=await ApiHelper().enterPriseMainActivity(fields);
-      return EnterPriseMainActivity.fromJson(res);
+      return EnterPriseLegalForm.fromJson(res);
     }catch
     (e){
      rethrow;
@@ -234,7 +255,7 @@ class SurveyViewModel extends ChangeNotifier {
       notifyListeners();
     }catch(e
     ){
-      print(e.toString());
+      rethrow;
     }
   }
 
@@ -289,7 +310,6 @@ class SurveyViewModel extends ChangeNotifier {
     } catch (e) {
       isLoading = false;
       notifyListeners();
-      // toast(getCtx(conte
       // toast(getCtx(context)!, e.toString(), isError: true);
       debugPrint("getSurveyData ${e.toString()}");
       return false;
@@ -395,11 +415,11 @@ class SurveyViewModel extends ChangeNotifier {
         //     "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[${data?.latitude},${data?.longitude}]}}]}"
       };
 
-      showLoader(ctx);
+      // showLoader(ctx);
 
       await ApiHelper().updateCadPlot(body,data?.name??"");
       notifyListeners();
-      hideLoading(ctx);
+      // hideLoading(ctx);
 
     } on ApiFailure catch (e) {
       debugPrint("createSurvey error: ${e.message}");
@@ -422,11 +442,11 @@ class SurveyViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> createGeoCadPlot({GeoSpatialData? data}) async {
+  Future<CadastralData?> createGeoCadPlot({GeoSpatialData? data}) async {
     final ctx = getCtx();
     try {
       // Store the context once
-      if (ctx == null) return;
+      if (ctx == null)  return null;
       var body = {
         "section": data?.message?.section??"",
         "ilots": "",
@@ -434,29 +454,26 @@ class SurveyViewModel extends ChangeNotifier {
         "cadastral_parcel": data?.message?.cadastralParcel,
         "cadastral_parcel_address": data?.message?.address,
         "user":ctx.read<AuthViewModel>().userData?.data?.name??"",
-        // "latitude": data?.latitude,
-        // "created_datetime": data?.message?.createdDatetime,
-        // "longitude": data?.longitude,
-        "status": "Pending",
+        "latitude": lat,
+        "longitude": long,
+        "status": "À faire",
         "survey":
-        "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\"}}]}"
+        "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[${lat},${long}]}}]}"
       };
 
       showLoader(ctx);
       var res=await ApiHelper().createCadPlot(body);
-      cadastralCadPlot=res;
-      print(cadastralCadPlot);
+      cadastralData=res.data as CadastralData?;
       notifyListeners();
-      if(cadastralCadPlot!=null){
-        CadastralData cadastralData=CadastralData(name:cadastralCadPlot?.data?.name,owner:cadastralCadPlot?.data?.owner,
-          creation:cadastralCadPlot?.data?.creation,modified: cadastralCadPlot?.data?.modified,modifiedBy: cadastralCadPlot?.data?.modifiedBy,docstatus: cadastralCadPlot?.data?.docstatus,
-            idx: cadastralCadPlot?.data?.idx,section: cadastralCadPlot?.data?.section,ilots: cadastralCadPlot?.data?.ilots
-            ,lots: cadastralCadPlot?.data?.lots, cadastralParcel: cadastralCadPlot?.data?.cadastralParcel,cadastralParcelAddress: cadastralCadPlot?.data?.cadastralParcelAddress,
-          user:cadastralCadPlot?.data?.user,latitude: lat,createdDatetime: cadastralCadPlot?.data?.createdDatetime,longitude: long,
-          status: cadastralCadPlot?.data?.status,survey: cadastralCadPlot?.data?.survey
-        );
-        await openScreen(addSurvey,args: LinkedHashMap.from({"data":cadastralData}));
-      }
+      // if(cadastralData!=null){
+      //   CadastralData cadastralData=CadastralData(name:cadastralCadPlot?.data?.name,owner:cadastralCadPlot?.data?.owner,
+      //     creation:cadastralCadPlot?.data?.creation,modified: cadastralCadPlot?.data?.modified,modifiedBy: cadastralCadPlot?.data?.modifiedBy,docstatus: cadastralCadPlot?.data?.docstatus,
+      //       idx: cadastralCadPlot?.data?.idx,section: cadastralCadPlot?.data?.section,ilots: cadastralCadPlot?.data?.ilots
+      //       ,lots: cadastralCadPlot?.data?.lots, cadastralParcel: cadastralCadPlot?.data?.cadastralParcel,cadastralParcelAddress: cadastralCadPlot?.data?.cadastralParcelAddress,
+      //     user:cadastralCadPlot?.data?.user,latitude: lat,createdDatetime: cadastralCadPlot?.data?.createdDatetime,longitude: long,
+      //     status: cadastralCadPlot?.data?.status,survey: cadastralCadPlot?.data?.survey
+      //   );
+      // }
 
       hideLoading(ctx);
 
@@ -467,10 +484,8 @@ class SurveyViewModel extends ChangeNotifier {
         // Token refresh logic
         await ctx?.read<AuthViewModel>().refreshToken();
         await createGeoCadPlot(data: data); // Reattempt after refreshing token
-        return; // Avoid proceeding further after retry
       } else {
-        toast(ctx!, e.message.toString(), isError: true);
-        return; // Exit on error
+       toast(ctx!, e.message.toString(), isError: true);
       }
     }catch (e) {
       final ctx = getCtx();

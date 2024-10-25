@@ -7,7 +7,6 @@ import 'package:survey_app/helper/api_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/service/auth_service.dart';
 import 'package:survey_app/view_model/auth_view_model.dart';
 import 'package:survey_app/widgets/elevated_button.dart';
 
@@ -33,12 +32,17 @@ class LoginScreen extends StatelessWidget {
                 SizedBox(
                   height: Responsive.boxH(context, 15),
                 ),
-                Text(
-                  "Survey App",
-                  style: getTextTheme(context).titleLarge?.copyWith(
-                      fontSize: Responsive.fontSize(context, 10),
-                      color: Colors.black),
-                  textAlign: TextAlign.center,
+                // Text(
+                //   "Survey App",
+                //   style: getTextTheme(context).titleLarge?.copyWith(
+                //       fontSize: Responsive.fontSize(context, 10),
+                //       color: Colors.black),
+                //   textAlign: TextAlign.center,
+                // ),
+               Image.asset(
+                  'assets/images/logo.png', // Update the path to your image
+                  fit: BoxFit.cover,
+                  height: 40, // Set the height of the image
                 ),
                 SizedBox(
                   height: Responsive.boxH(context, 6),
@@ -200,7 +204,6 @@ class LoginScreen extends StatelessWidget {
         "redirect_uri": environment.redirectUrl,
         "client_id": environment.clientId
       };
-      print(body.toString());
      var loginData=await  getCtx()!.read<AuthViewModel>().login(body);
      if(loginData){
        getCtx()!.read<AuthViewModel>().getUserData();

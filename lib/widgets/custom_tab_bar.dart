@@ -60,20 +60,7 @@ class _CustomTabWidgetState extends State<CustomTabWidget> {
         ],
       ),
     );
-    Container(
-      margin: EdgeInsets.all(Responsive.padding(context, 6)),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Responsive.padding(context, 12)),
-        border: Border.all(color: Colors.black.withOpacity(0.2)),
-      ),
-      child: Row(
-        children: [
-          _buildTab(context, "details", 0),
-          const VerticalDivider(thickness: 2),
-          _buildTab(context, "files", 1),
-        ],
-      ),
-    );
+
   }
 
   // Build a tab with tap detection

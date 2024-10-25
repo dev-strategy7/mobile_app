@@ -56,21 +56,11 @@ class AuthService {
           {"url": authorizationUrl},
         ));
     if (result != null) {
-      print("result:${result["uri"]}]");
       Uri data = result["uri"];
       // Listen for the redirect (deep link) with the authorization code
-      var body = {
-        "grant_type": "authorization_code",
-        "code": data.queryParameters["code"],
-        "redirect_uri": redirectUrl.toString(),
-        "client_id": identifier
-      };
-      // getCtx()!.read<AuthViewModel>().login(body);
 
-      print("result:${data.queryParameters}]");
       // Exchange the authorization code for an access token and return the client
       _client = await grant.handleAuthorizationResponse(data.queryParameters);
-      print("_client:${_client!.credentials}");
       await _saveCredentials(_client!.credentials);
     }
     return _client;
@@ -110,12 +100,9 @@ class AuthService {
 
   /// Listen for OAuth redirect URI
   Future<Uri> _listenForRedirect() async {
-    final appLink = await appLinks.getInitialLink();
-    print("initialLik: $appLink");
     Completer<Uri> completer = Completer<Uri>();
     appLinks.uriLinkStream.listen(
       (link) {
-        print("link:  $link");
         if (link != null &&
             link.toString().startsWith(redirectUrl.toString())) {
           completer.complete(link);

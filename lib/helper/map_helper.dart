@@ -1,13 +1,26 @@
+import 'package:flutter/cupertino.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 class MapHelper {
-  Future<void> checkLocationPermission() async {
+  Future<bool> checkLocationPermission() async {
     LocationPermission permission = await Geolocator.checkPermission();
+
+    // Request permission if not already granted
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
     }
+
+    // Check if permission is permanently denied
+    if (permission == LocationPermission.deniedForever) {
+      debugPrint('Location permissions are permanently denied.');
+      return false;
+    }
+
+    // Return true if permission is granted
+    return permission == LocationPermission.whileInUse ||
+        permission == LocationPermission.always;
   }
 
   Future<LatLng> getCurrentLocation() async {
@@ -29,14 +42,10 @@ class MapHelper {
       // Select the first placemark
       Placemark place = placemarks[0];
 
-      // Construct the full address from the Placemark object
-      String fullAddress = "${place.name}, ${place.locality}, "
-          "${place.administrativeArea}, ${place.country}, ${place.postalCode}";
-
       return place;
     } catch (e) {
-      print(e);
+      rethrow;
     }
-    return null;
+
   }
 }

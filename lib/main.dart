@@ -17,7 +17,7 @@ void main() async {
     EasyLocalization(
         supportedLocales: const [Locale('en', 'US'),Locale('fr', 'FR'),],
         path: 'language', // <-- change the path of the translation files
-        fallbackLocale: const Locale('en', 'US'),
+        fallbackLocale: const Locale('fr', 'FR'),
         child: const MyApp()
     ),
   );
@@ -31,13 +31,8 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  ThemeMode _themeMode = ThemeMode.system;
+  final ThemeMode _themeMode = ThemeMode.system;
 
-  void _toggleThemeMode() {
-    setState(() {
-      _themeMode = _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
-    });
-  }
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {

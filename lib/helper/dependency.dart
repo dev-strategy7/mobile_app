@@ -100,16 +100,13 @@ class CurrencyInputFormatter extends TextInputFormatter {
 
 getTranslatedString(String input) async {
   var locale = getCtx()?.locale.toString() ?? "";
-  print("locale:$locale");
   final translator = GoogleTranslator();
 
   return await translator
       .translate(input, from: 'en', to: locale.contains("fr") ? "fr" : "en")
       .then((value) {
-    print(value);
   });
 
-  return input;
 }
 
 enum SurveyStatus { todo, pending, completed, issue }

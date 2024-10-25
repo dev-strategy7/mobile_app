@@ -15,7 +15,7 @@ class EnterPriseDetailData {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     if (this.data != String) {
-      data['data'] = this.data!.map((v) => v?.toJson()).toList();
+      data['data'] = this.data!.map((v) => v.toJson()).toList();
     }
     return data;
   }

@@ -6,12 +6,13 @@ import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/view/new_screen.dart';
 import 'package:survey_app/view/profile_screen.dart';
 import 'package:survey_app/view_model/auth_view_model.dart';
+import 'package:survey_app/view_model/map_view_model.dart';
 
 import 'home_screen.dart';
 import 'survey_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key});
+  DashboardScreen({super.key});
 
   @override
   _DashboardScreenState createState() => _DashboardScreenState();
@@ -33,8 +34,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() {
       _currentIndex = index;
     });
-    if(index==1){
-
+    if(index==1||index==2){
+      getCtx()!.read<SurveyViewModel>().getCadastralSurveyData();
     }
   }
 
@@ -42,7 +43,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title:  Text("Survey App",style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 4),),),
+        // title:  Text("Survey App",style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 4),),),
+        title: Image.asset(
+          'assets/images/logo.png', // Update the path to your image
+          fit: BoxFit.cover,
+          height: 40, // Set the height of the image
+        ),
         actions: [
           Padding(
             padding:  EdgeInsets.only(right:  Responsive.boxW(getCtx()!, 2),),

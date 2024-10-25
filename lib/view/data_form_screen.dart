@@ -1,7 +1,5 @@
 import 'dart:collection';
-import 'dart:convert';
 import 'dart:io';
-
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
@@ -12,14 +10,11 @@ import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/main.dart';
-import 'package:survey_app/model/enterprise_activity_type_model.dart';
 import 'package:survey_app/model/enterprise_legal_form_model.dart';
-import 'package:survey_app/model/enterprise_main_activity_model.dart';
-import 'package:survey_app/model/enterprise_tax_regime_model.dart';
 import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/view_model/map_view_model.dart';
 import 'package:survey_app/widgets/dropdown_custom.dart';
+import 'package:survey_app/widgets/dropdown_custom_widget.dart';
 import 'package:survey_app/widgets/textfield_widget.dart';
 
 class DataFormScreen extends StatelessWidget {
@@ -38,9 +33,21 @@ class DataFormScreen extends StatelessWidget {
       }
     }
   }
-getLegalForm()async{
-EnterPriseLegalForm? libelList;
-  EnterPriseLegalForm? surveyData=  await getCtx()?.read<SurveyViewModel>().enterPriseLegalForm();
+getLegalForm(field)async{
+EnterPriseLegalForm? surveyData;
+
+if(field=="legal_form"){
+   surveyData=  await getCtx()?.read<SurveyViewModel>().enterPriseLegalForm();
+}
+else if(field=="tax_regime"){
+  surveyData=  await getCtx()?.read<SurveyViewModel>().enterPriseTax();
+}
+else if(field=="main_activity"){
+  surveyData=await getCtx()?.read<SurveyViewModel>().enterPriseMainActivity();
+}
+else if(field=="activity_type"){
+  surveyData=await getCtx()?.read<SurveyViewModel>().enterPriseActivity();
+}
   // if (surveyData != null && surveyData.data != null) {
   //   libelList = surveyData.data!.map((data) => data.libel ?? '').toList();
   //   return libelList;
@@ -48,18 +55,7 @@ EnterPriseLegalForm? libelList;
   return surveyData;
 }
 
-getMainActivity()async{
-  EnterPriseMainActivity? mainActivity=await getCtx()?.read<SurveyViewModel>().enterPriseMainActivity();
-    return mainActivity;
-}
-getActivityType()async{
-    EnterPriseActivityType? activityType=await getCtx()?.read<SurveyViewModel>().enterPriseActivity();
-    return activityType;
-}
-getTax()async{
-    EnterPriseTaxRegime? taxRegime=await getCtx()?.read<SurveyViewModel>().enterPriseTax();
-    return taxRegime;
-}
+
   // To store the form values dynamically
 
   @override
@@ -70,7 +66,9 @@ getTax()async{
         return !((data.fieldType ?? "").toLowerCase().contains("break")) &&
             !((data.fieldName ?? "").toLowerCase().contains("latitude")) &&
             !((data.fieldName ?? "").toLowerCase().contains("longitude")) &&
-            !((data.fieldName ?? "").toLowerCase().contains("status"));
+            !((data.fieldName ?? "").toLowerCase().contains("status"))
+            &&
+            !((data.fieldName ?? "").toLowerCase().contains("cadastral_parent"));
       }).toList();
       return Scaffold(
         appBar: AppBar(
@@ -199,7 +197,6 @@ getTax()async{
             } else {
               // If form is valid, proceed with saving
               back();
-              print(provider.list[enterPriseIndex]);
             }
           },
           child: const Icon(Icons.save),
@@ -224,7 +221,7 @@ getTax()async{
       case FieldType.dropdown:
         return buildDropdown(field, provider);
       case FieldType.link:
-        return buildLinkDropdown(field, provider);
+        return LinkDropdown( field: field, provider: provider,enterPriseIndex: enterPriseIndex,);
       case FieldType.check:
         return buildCheckbox(field, provider);
       case FieldType.date:
@@ -374,18 +371,13 @@ getTax()async{
           getCtx()?.read<SurveyViewModel>().updateSurveyData(
               enterPriseIndex, field.fieldName ?? "", value ?? "");
 
-            // if(field.fieldName=="legal_form"){
-            //   var index=field.options?.indexOf(value!);
-            //   print(index);
-            //   // getCtx()?.read<SurveyViewModel>().taxRegimeEnterPrise(field);
-            // }
-
             if (field.fieldName == "ncc_taxpayer_account_number") {
-              var tanValue = value == "NCC Forgotten"
+              var tanValue = value?.toLowerCase() == "ncc oublié"
                   ? "11111111A"
-                  : value == "Non Existent NCC"
+                  : value?.toLowerCase() == "ncc inexistant"
                   ? "0000000A"
                   : "";
+
               getCtx()?.read<SurveyViewModel>().updateSurveyData(
                   enterPriseIndex, "ncc_tan", tanValue,
                   isUpdateUI: true);
@@ -406,9 +398,9 @@ getTax()async{
 
   Widget buildLinkDropdown(Fields field,SurveyViewModel provider)  {
     // Fetch the SurveyViewModel provider and the enterprise legal form data
-    return FutureBuilder<EnterPriseLegalForm>(
-        future: getLegalForm(),
-        builder: (BuildContext context, AsyncSnapshot<EnterPriseLegalForm> snapshot) {
+    return FutureBuilder(
+        future: getLegalForm(field.fieldName),
+        builder: (BuildContext context, AsyncSnapshot snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             // Show loading indicator while waiting for data
             return const Center(child: CircularProgressIndicator());
@@ -417,7 +409,7 @@ getTax()async{
             return Center(child: Text('Error: ${snapshot.error}'));
           } else if (!snapshot.hasData || snapshot.data!.data!.isEmpty) {
             // Handle case where no data is returned
-            return const Center(child: Text('No legal forms available'));
+            return  Center(child: Text(tr("noLegalFormsAvailable")));
           } else {
             // Successfully fetched data
 
@@ -429,12 +421,6 @@ getTax()async{
                 onChanged: (value) async {
                   getCtx()?.read<SurveyViewModel>().updateSurveyData(
                       enterPriseIndex, field.fieldName ?? "", value ?? "");
-
-                  // if(field.fieldName=="legal_form"){
-                  //   var index=field.options?.indexOf(value!);
-                  //   print(index);
-                  //   // getCtx()?.read<SurveyViewModel>().taxRegimeEnterPrise(field);
-                  // }
 
                   if (field.fieldName == "ncc_taxpayer_account_number") {
                     var tanValue = value == "NCC Forgotten"
@@ -521,7 +507,7 @@ getTax()async{
         onTap: () async {
           DateTime? pickedDate = await showDatePicker(
             context: getCtx()!,
-            locale: Locale(getCtx()!.locale.languageCode ?? ""),
+            locale: Locale(getCtx()!.locale.languageCode),
             initialDate: DateTime.now(),
             firstDate: DateTime(1900),
             lastDate: DateTime.now(),

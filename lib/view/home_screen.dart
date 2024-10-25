@@ -12,7 +12,6 @@ import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/map_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/model/loc_data.dart';
 import 'package:survey_app/view_model/map_view_model.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -23,28 +22,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  // late SimpleMapController controller;
-  // GeoPoint? initialPosition;
 
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   checkLocationPermission().then((_) {
-  //     getCurrentLocation().then((geoPoint) {
-  //       setState(() {
-  //         initialPosition = geoPoint;
-  //         controller = SimpleMapController(
-  //           initPosition: initialPosition!,
-  //           markerHome: const MarkerIcon(icon: Icon(Icons.location_pin)),
-  //         );
-  //
-  //         controller.listenerMapLongTapping.addListener(() {
-  //           debugPrint(controller.listenerMapLongTapping);
-  //         });
-  //       });
-  //     });
-  //   });
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +43,7 @@ class MyMapState extends State<MyMap> {
   final _mapController = MapController();
   LatLng? currentLocation;
   bool isMapLoaded = false;
-
+  late LatLng updatedPosition;
   late StreamSubscription<Position> positionStream;
   List<Marker> markers = [];
 
@@ -73,31 +51,8 @@ class MyMapState extends State<MyMap> {
   void initState() {
     super.initState();
     getDataFromServer();
-    var data = LocData.fromJson(mockData);
-    // for (var e in data.data) {
-    //   markers.add(
-    //     Marker(
-    //       point: LatLng(e.latitude, e.longitude),
-    //       child: InkWell(
-    //         onTap: () {
-    //           showCustomSheet(context, e);
-    //         },
-    //         child: ClipOval(
-    //           child: Container(
-    //             height: 10,
-    //             width: 10,
-    //             color: e.status == "pending"
-    //                 ? Colors.orange
-    //                 : e.status == "completed"
-    //                     ? Colors.green
-    //                     : Colors.grey,
-    //           ),
-    //         ),
-    //       ),
-    //     ),
-    //   );
-    // }
     initMapLoad();
+
   }
 
   @override
@@ -137,21 +92,17 @@ class MyMapState extends State<MyMap> {
                  if(geoRes?.message?.cadastralParcel == null){
                   toast(context, tr("Cadastral Data Not Found"),isError: true);
                  }
+                 else{
+                   var cadData=context.read<SurveyViewModel>().cadastralData;
+                   await openScreen(addSurvey,args: LinkedHashMap.from({"data":cadData}));
+                 }
                 }),
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.example.app',
               ),
-              // TileLayer(
-              //   urlTemplate: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-              //   userAgentPackageName: 'com.example.app',
-              // ),
-              // TileLayer(
-              //   urlTemplate: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
-              //   subdomains: ['a', 'b', 'c', 'd'],
-              //   userAgentPackageName: 'com.example.app',
-              // ),
+
 
               MarkerLayer(markers: [
                 Marker(
@@ -190,26 +141,7 @@ class MyMapState extends State<MyMap> {
                       padding: EdgeInsets.all(Responsive.padding(context, 4)),
                       child: const Icon(Icons.location_searching,
                           color: Colors.blue))),
-              // IconButton(
-              //     onPressed: () async {
-              //       showLoader(context);
-              //       context.read<SurveyViewModel>().getCurrentLocation();
-              //       context.read<SurveyViewModel>().emptyData();
-              //       var res = await context
-              //           .read<SurveyViewModel>()
-              //           .getTemplateData(context);
-              //       hideLoading(getCtx(context)!);
-              //       if (res) {
-              //         openScreen(addSurvey);
-              //       }
-              //     },
-              //     icon: Container(
-              //         decoration: BoxDecoration(
-              //             color: Colors.white,
-              //             borderRadius: BorderRadius.circular(
-              //                 Responsive.padding(context, 8))),
-              //         padding: EdgeInsets.all(Responsive.padding(context, 4)),
-              //         child: const Icon(Icons.add, color: Colors.blue)))
+
             ],
           ),
         ],
@@ -232,9 +164,49 @@ class MyMapState extends State<MyMap> {
       }
       positionStream = Geolocator.getPositionStream().listen((location) {
         currentLocation = LatLng(location.latitude, location.longitude);
+        context.read<SurveyViewModel>().changeCurrentLocation(currentLocation);
       });
+
+
     });
   }
+  //  initMapLoad() async {
+  //   // Check location permissions and services
+  //   bool permissionGranted = await MapHelper().checkLocationPermission();
+  //   if (!permissionGranted) {
+  //     debugPrint("Location permission not granted.");
+  //     return;
+  //   }
+  //
+  //   // Obtain the initial current location and update map view
+  //   LatLng? initialPosition = await MapHelper().getCurrentLocation();
+  //   if (initialPosition != null) {
+  //     setState(() {
+  //       currentLocation = initialPosition;
+  //       _mapController.move(currentLocation!, 17); //
+  //       _mapController.move(updatedPosition, 17);// Move to initial position
+  //     });
+  //   } else {
+  //     debugPrint("Error: Could not get initial location.");
+  //     return;
+  //   }
+  //
+  //   // Listen to location changes and update map marker position
+  //   positionStream = Geolocator.getPositionStream().listen((Position location) {
+  //     toast(context, "${location.latitude},${location.longitude}");
+  //      updatedPosition = LatLng(location.latitude, location.longitude);
+  //
+  //     setState(() {
+  //       currentLocation = updatedPosition;
+  //       context.read<SurveyViewModel>().changeCurrentLocation(updatedPosition);
+  //     });
+  //
+  //     // Smoothly move the camera to the new location
+  //     // if ( _mapController.ready) {
+  //     //   _mapController.move(updatedPosition, 17);
+  //     // }
+  //   });
+  // }
 
   Future<void> getDataFromServer() async {
     var vm = getCtx()!.read<SurveyViewModel>();
@@ -242,6 +214,7 @@ class MyMapState extends State<MyMap> {
     vm.cadastralParcel?.data?.forEach((element) {
       var status = getSurveyStatus((element.status ?? "").toLowerCase());
       markers.add(Marker(
+
         point: LatLng(double.parse(element.latitude ?? "0.0"),
             double.parse(element.longitude ?? "0.0")),
         child: InkWell(

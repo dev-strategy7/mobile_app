@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:survey_app/model/auth_model.dart';
-import 'package:survey_app/model/cadastral_cad_plot_model.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/enterprise_data_model.dart';
 import 'package:survey_app/model/geo_spatial_data.dart';
@@ -131,13 +130,13 @@ class ApiHelper {
       rethrow;
     }
   }
-  Future<CadastralCadPlot>createCadPlot(Map body) async {
+  Future<CadestralSurveyData>createCadPlot(Map body) async {
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.createCadastral}", body,
           method: Method.post);
-      return CadastralCadPlot.fromJson(res);
+      return CadestralSurveyData.fromJson(res);
       // return LoginResponse.fromJson(res);
     } catch (e) {
       rethrow;
@@ -182,7 +181,7 @@ class ApiHelper {
   getEnterPrise( queryString)async{
     try{
       var res=await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.EnterPrise}",
+          "$baseUrl${ApiConstant.enterPrise}",
      queryString,
           method:Method.get );
       return EnterPriseDetailData.fromJson(res);

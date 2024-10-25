@@ -1,4 +1,3 @@
-import 'package:survey_app/model/template_model.dart';
 
 class ApiConstant {
   static const getTokenConstant =
@@ -15,7 +14,7 @@ class ApiConstant {
   static const uploadFile = '/api/method/upload_file';
   static const geoSpatialData='/api/method/strategy_custom_app.strategy_custom_app.api.geoserver_layers.geospatial_data';
   static const cadastralParcel='/api/resource/Cadastral Parcel?fields=["*"]';
-  static const EnterPrise='/api/resource/Enterprise';
+  static const enterPrise='/api/resource/Enterprise';
   static const language='/api/resource/User/Administrator';
   static const enterPriseTaxRegime='/api/resource/Enterprise Tax Regime';
   static const enterPriseLegalForm='/api/resource/Enterprise Legal Form';

@@ -100,6 +100,10 @@
   "photosAndDocuments": "Photos And Documents",
   "cadastralParcel": "Cadastral Parcel",
   "noEnterpriseData": "No Enterprise Data",
-  "selectDate": "Select Date"
+  "selectDate": "Select Date",
+  "noLegalFormsAvailable": "No legal forms available",
+  "completed": "Completed",
+  "pending": "Pending",
+  "noCadastralParcelFound": "No Cadastral Parcel Found"
 
 }

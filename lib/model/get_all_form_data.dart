@@ -7,7 +7,7 @@ class GetAllSurveyModel {
     if (json['data'] != null) {
       data = <GetAllSurveyData>[];
       json['data'].forEach((v) {
-        data!.add(new GetAllSurveyData.fromJson(v));
+        data!.add(GetAllSurveyData.fromJson(v));
       });
     }
   }

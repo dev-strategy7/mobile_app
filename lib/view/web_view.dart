@@ -62,7 +62,6 @@ class _WebViewScreenState extends State<WebViewScreen> {
                     .contains("callback?code=")) {
               back(
                   LinkedHashMap.from({"uri": Uri.parse(changedUrl.url ?? "")}));
-              print("object${changedUrl.url}");
             }
           },
           onWebResourceError: (WebResourceError error) {

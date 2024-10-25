@@ -30,9 +30,9 @@
   "cancel": "Annuler",
   "save": "Enregistrer",
   "form1": "Identification du contribuable",
-  "form2": "Siège social et propriétaire des lieux",
+  "form2": "Siège social / Propriétaire",
   "form3": "Activités (Description et chiffre d'affaires)",
-  "form4": "Détails supplémentaires",
+  "form4": "Informations complémentaires",
   "owner": "Propriétaire",
   "creation": "Date de création",
   "modified": "Date de modification",
@@ -100,7 +100,12 @@
   "shareholderOrPartner": "Actionnaire ou Partenaire",
   "ownerNameAndSurname": "Nom et Prénom du propriétaire",
   "legalPerson": "Personne morale",
-  "dataNotFound": "Données cadastrales non trouvées"
+  "dataNotFound": "Données cadastrales non trouvées",
+  "noLegalFormsAvailable": "Aucune forme juridique disponible",
+  "completed": "complété",
+  "pending": "En attente",
+  "noCadastralParcelFound": "Aucune parcelle cadastrale trouvée."
+
 
 
 

@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:survey_app/helper/api_helper.dart';
@@ -17,7 +16,6 @@ UserData? userData;
       _isLoading=true;
       notifyListeners();
       var res = await ApiHelper().getToken(body);
-      print("dddddllll${res.toJson()}");
       SharedPreferenceHelper().setToken(res.accessToken ?? "");
       SharedPreferenceHelper().setRefreshToken(res.refreshToken ?? "");
       _isLoading=false;
@@ -100,7 +98,6 @@ getUserData() async {
         "client_id": environment.clientId
       };
       var res = await ApiHelper().getToken(body);
-      print("dddddllll${res.toJson()}");
       SharedPreferenceHelper().setToken(res.accessToken ?? "");
       SharedPreferenceHelper().setRefreshToken(res.refreshToken ?? "");
     } on ApiFailure catch (e) {
