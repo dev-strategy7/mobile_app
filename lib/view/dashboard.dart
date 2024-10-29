@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:survey_app/bloc/auth_cubit.dart';
+import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/view/new_screen.dart';
@@ -35,7 +37,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _currentIndex = index;
     });
     if(index==1||index==2){
-      getCtx()!.read<SurveyViewModel>().getCadastralSurveyData();
+      getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
     }
   }
 
@@ -56,7 +58,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               onSelected: (Map<String, String> locale) {
                 context.setLocale(Locale(locale['languageCode']!, locale['countryCode']!));
                 context
-                    .read<AuthViewModel>()
+                    .read<AuthCubit>()
                     .changeLanguage(locale['languageCode']);
               },
               itemBuilder: (BuildContext context) => const <PopupMenuEntry<Map<String, String>>>[

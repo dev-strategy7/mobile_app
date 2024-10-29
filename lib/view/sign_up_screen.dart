@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
+import 'package:survey_app/bloc/auth_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
@@ -149,41 +151,50 @@ class SignUpScreen extends StatelessWidget {
                           ),
                           Align(
                             alignment: Alignment.center,
-                            child: MyButton(
-                                borderRadius: BorderRadius.circular(
-                                    Responsive.boxW(context, 2.5)),
-                                onPressed: () async {
-                                  if (_key.currentState!.validate()) {
-                                    var body = {
-                                      "email": email.text,
-                                      "full_name": userName.text,
-                                      "redirect_to": ""
-                                    };
-                                    showLoader(context);
-                                    var res = await context
-                                        .read<AuthViewModel>()
-                                        .signUp(body);
-                                    hideLoading(context);
-                                    if (res) {
-                                      openScreen(loginScreen,
-                                          requiresAsInitial: true);
+                            child: BlocListener<AuthCubit, AuthState>(
+                              listenWhen: (oldState, latestState) =>
+                                  oldState.authState != latestState.authState,
+                              listener: (context, state) {
+                                if (state.authState == Auth.loading) {
+                                  showLoader(context);
+                                } else if (state.authState == Auth.authenticated||state.authState == Auth.error) {
+                                  hideLoading(context);
+                                }
+                              },
+                              child: MyButton(
+                                  borderRadius: BorderRadius.circular(
+                                      Responsive.boxW(context, 2.5)),
+                                  onPressed: () async {
+                                    if (_key.currentState!.validate()) {
+                                      var body = {
+                                        "email": email.text,
+                                        "full_name": userName.text,
+                                        "redirect_to": ""
+                                      };
+                                      var res = await context
+                                          .read<AuthCubit>()
+                                          .signUp(body);
+                                      if (res) {
+                                        openScreen(loginScreen,
+                                            requiresAsInitial: true);
+                                      }
                                     }
-                                  }
-                                },
-                                child: Padding(
-                                  padding: EdgeInsets.all(
-                                      Responsive.padding(context, 2)),
-                                  child: Text(
-                                    tr("createAccount"),
-                                    style: getTextTheme(context)
-                                        .bodyLarge
-                                        ?.copyWith(
-                                            color: Colors.white,
-                                            fontSize: Responsive.fontSize(
-                                                context, 3)),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                )),
+                                  },
+                                  child: Padding(
+                                    padding: EdgeInsets.all(
+                                        Responsive.padding(context, 2)),
+                                    child: Text(
+                                      tr("createAccount"),
+                                      style: getTextTheme(context)
+                                          .bodyLarge
+                                          ?.copyWith(
+                                              color: Colors.white,
+                                              fontSize: Responsive.fontSize(
+                                                  context, 3)),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  )),
+                            ),
                           ),
                           SizedBox(
                             height: Responsive.boxH(context, 2),

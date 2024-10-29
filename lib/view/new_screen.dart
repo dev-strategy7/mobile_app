@@ -3,13 +3,14 @@ import 'dart:collection';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
+import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
-import 'package:survey_app/view_model/map_view_model.dart';
 import 'package:survey_app/widgets/custom_container_widget.dart';
 import 'package:survey_app/widgets/shimmer.dart';
 
@@ -20,8 +21,9 @@ class NewScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Consumer<SurveyViewModel>(
-        builder: (BuildContext context, data, Widget? child) {
+      body: BlocBuilder<SurveyCubit, SurveyState>(
+
+        builder: (context, data) {
           if ((data.cadastralParcel?.data ?? []).isNotEmpty) {
             notCompletedData.clear();
 
@@ -37,65 +39,58 @@ class NewScreen extends StatelessWidget {
           }
 
           return
-            // data.isLoading
-            //   ? ListView.builder(
-            //   shrinkWrap: true,
-            //   itemCount: 10,
-            //   itemBuilder: (context, index) {
-            //     return Padding(
-            //       padding: EdgeInsets.only(
-            //           top: Responsive.padding(context, 4),
-            //           left: Responsive.padding(context, 5),
-            //           right: Responsive.padding(context, 5)),
-            //       child: CustomShimmerWidget(
-            //           width: Responsive.boxW(context, 95),
-            //           height: Responsive.boxW(context, 10)),
-            //     );
-            //   })
-            //   :
-        Stack(alignment: Alignment.center,
-            children: [
-              (notCompletedData).isNotEmpty? ListView.builder(
-                padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context,5)),
-                itemCount: notCompletedData.length,
-                shrinkWrap: true ,
-                itemBuilder: (BuildContext context, int index) {
-                  var status=getSurveyStatus(((notCompletedData[index].status??"").toLowerCase()));
-                  return   Padding(
-                    padding:EdgeInsets.only(top:Responsive.padding(context,4)),
-                    child: InkWell(
-                      onTap: () async {
-                        showLoader(context);
-                        context.read<SurveyViewModel>().getCurrentLocation();
-                        context.read<SurveyViewModel>().emptyData();
-                        var res = await context
-                            .read<SurveyViewModel>()
-                            .getTemplateData(context);
-                        hideLoading(getCtx(context)!);
-                        if(res) {
-                          openScreen(addSurvey,args: LinkedHashMap.from({"data":notCompletedData[index]}));
-                        }
-                      },
-                      child: CustomContainerWidget(
-                          text: notCompletedData[index].name??notCompletedData[index].cadastralParcel??"",
-                          child: Container(
-                            margin: const EdgeInsets.only(right: 8),
-                            decoration: BoxDecoration(
-                                color: getSurveyStatusColor(status),
-                              borderRadius: BorderRadius.circular(5)
-                            ),
-                            height: 10,
-                            width: 10,
+            data.cadState==ProcessState.loading
+              ? ListView.builder(
+              shrinkWrap: true,
+              itemCount: 10,
+              itemBuilder: (context, index) {
+                return Padding(
+                  padding: EdgeInsets.only(
+                      top: Responsive.padding(context, 4),
+                      left: Responsive.padding(context, 5),
+                      right: Responsive.padding(context, 5)),
+                  child: CustomShimmerWidget(
+                      width: Responsive.boxW(context, 95),
+                      height: Responsive.boxW(context, 10)),
+                );
+              })
+              :
+        (notCompletedData).isNotEmpty? ListView.builder(
+          padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context,5)),
+          itemCount: notCompletedData.length,
+          shrinkWrap: true ,
+          itemBuilder: (BuildContext context, int index) {
+            var status=getSurveyStatus(((notCompletedData[index].status??"").toLowerCase()));
+            return   Padding(
+              padding:EdgeInsets.only(top:Responsive.padding(context,4)),
+              child: InkWell(
+                onTap: () async {
+                  showLoader(context);
+                  context.read<SurveyCubit>().getCurrentLocation();
+                  context.read<SurveyCubit>().emptyData();
+                  var res = await context
+                      .read<SurveyCubit>()
+                      .getTemplateData(context);
+                  hideLoading(getCtx(context)!);
+                  if(res) {
+                    openScreen(addSurvey,args: LinkedHashMap.from({"data":notCompletedData[index]}));
+                  }
+                },
+                child: CustomContainerWidget(
+                    text: notCompletedData[index].name??notCompletedData[index].cadastralParcel??"",
+                    child: Container(
+                      margin: const EdgeInsets.only(right: 8),
+                      decoration: BoxDecoration(
+                          color: getSurveyStatusColor(status),
+                        borderRadius: BorderRadius.circular(5)
+                      ),
+                      height: 10,
+                      width: 10,
 
-                          )),
-                    ),
-                  );
-                },): Text(tr("noCadastralParcelFound")),
-              Visibility(
-                  visible: data.isLoading,
-                  child: CircularProgressIndicator())
-            ],
-          );
+                    )),
+              ),
+            );
+          },): Text(tr("noCadastralParcelFound"));
         },
       ),
     );

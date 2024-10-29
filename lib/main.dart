@@ -1,6 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
+import 'package:survey_app/bloc/auth_cubit.dart';
+import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/view_model/auth_view_model.dart';
 import 'package:survey_app/view_model/map_view_model.dart';
 
@@ -38,8 +41,9 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context)=>SurveyViewModel()),
-        ChangeNotifierProvider(create: (context)=>AuthViewModel()),
+
+        BlocProvider(create: (context)=> SurveyCubit()),
+        BlocProvider(create: (context)=> AuthCubit())
       ],
       child: MaterialApp(
         navigatorObservers: [NavObserver.instance],

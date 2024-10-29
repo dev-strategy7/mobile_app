@@ -2,15 +2,16 @@ import 'dart:collection';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:provider/provider.dart';
+import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
-import 'package:survey_app/view_model/map_view_model.dart';
 import 'package:survey_app/widgets/bottom_sheet_action_widget.dart';
 import 'package:survey_app/widgets/custom_container_widget.dart';
 import 'package:survey_app/widgets/custom_tab_bar.dart';
@@ -19,8 +20,6 @@ import 'package:survey_app/widgets/textfield_widget.dart';
 import 'add_files.dart';
 
 class AddSurveyScreen extends StatelessWidget {
-
-
   AddSurveyScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
       if (args.containsKey("data")) {
@@ -54,10 +53,9 @@ class AddSurveyScreen extends StatelessWidget {
                 ),
                 centerTitle: true,
               ),
-              body: Consumer<SurveyViewModel>(builder: (context, data, _) {
-                LatLng userLocation = (data.currentLocation);
-                // _currentLocation.text =
-                //     "${place.name},${place.street},${place.country},${place.postalCode}";
+              body:BlocBuilder<SurveyCubit, SurveyState>(
+                  builder: (context, data) {
+                LatLng userLocation = (data.currentLocation)??LatLng(0, 0);
 
                 return Column(
                   children: [
@@ -66,58 +64,65 @@ class AddSurveyScreen extends StatelessWidget {
                         children: [
                           Expanded(
                             flex: 2,
-                            child: FlutterMap(
-                              options: MapOptions(
-                                initialCenter: LatLng(
-                                  double.parse(cadastralData.latitude ?? "0"),
-                                  double.parse(cadastralData.longitude ?? "0"),
-                                ),
-                                interactionOptions: const InteractionOptions(
-                                    flags: InteractiveFlag.none),
-                                // Set fallback if initialPosition is null
-                                initialZoom: 19,
-                                keepAlive: true,
-                                minZoom: 2,
-                              ),
-                              children: [
-                                TileLayer(
-                                  urlTemplate:
-                                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                  userAgentPackageName: 'com.example.app',
-                                ),
-                                MarkerLayer(markers: [
-                                  Marker(
-                                      point: LatLng(
-                                        double.parse(
-                                            cadastralData.latitude ?? "0"),
-                                        double.parse(
-                                            cadastralData.longitude ?? "0"),
-                                      ),
-                                      child: CircleAvatar(
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                              color:
-                                                  getSurveyStatusColor(status),
-                                              borderRadius:
-                                                  BorderRadius.circular(10)),
-                                          height: 20,
-                                          width: 20,
-                                        ),
-                                      )),
-                                  Marker(
-                                    point: LatLng(
-                                      double.parse(
-                                          (userLocation.latitude)
-                                              .toString()),
-                                      double.parse(
-                                          (userLocation.longitude)
-                                              .toString()),
+                            child: StreamBuilder<Position>(
+                                stream: data.currentPosition,
+                                builder: (context, snapshot) {
+                                  final Position? position =snapshot.hasData?snapshot.data:null;
+                                  if (!snapshot.hasData) {
+                                    // toast(context, 'Location not available');
+                                  }else{
+
+                                  }
+                                  return FlutterMap(
+                                  options: MapOptions(
+                                    initialCenter: LatLng(
+                                      double.parse((cadastralData.latitude ).toString()),
+                                      double.parse((cadastralData?.longitude ).toString()),
                                     ),
-                                    child: const Icon(Icons.location_pin,
-                                        color: Colors.red),
+                                    interactionOptions: const InteractionOptions(
+                                        flags: InteractiveFlag.none),
+                                    // Set fallback if initialPosition is null
+                                    initialZoom: 17,
+                                    keepAlive: true,
+                                    minZoom: 2,
                                   ),
-                                ])
-                              ],
+                                  children: [
+                                    TileLayer(
+                                      urlTemplate:
+                                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                      userAgentPackageName: 'com.example.app',
+                                    ),
+                                    MarkerLayer(markers: [
+                                      Marker(
+                                          point:  LatLng(
+                                            double.parse((cadastralData.latitude ).toString()),
+                                            double.parse((cadastralData?.longitude ).toString()),
+                                          ),
+                                          child: CircleAvatar(
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                  color:
+                                                      getSurveyStatusColor(status),
+                                                  borderRadius:
+                                                      BorderRadius.circular(10)),
+                                              height: 20,
+                                              width: 20,
+                                            ),
+                                          )),
+                                      Marker(
+                                        point: LatLng(
+                                          double.parse(
+                                              (position?.latitude??userLocation.latitude).toString()),
+                                          double.parse(
+                                              (position?.longitude??userLocation.longitude).toString()),
+                                        ),
+                                        child: const Icon(Icons.location_pin,
+                                            color: Colors.red),
+                                      ),
+                                    ])
+                                  ],
+                                );
+                              }
                             ),
                           ),
                           Expanded(
@@ -141,16 +146,18 @@ class AddSurveyScreen extends StatelessWidget {
                                           children: [
                                             Container(
                                               decoration: BoxDecoration(
-                                                  color: surveyStatus.value.isNotEmpty
-                                                      ? getSurveyStatusColor(
-                                                          surveyStatus.value ==
-                                                                  "Complété"
-                                                              ? SurveyStatus
-                                                                  .completed
-                                                              : SurveyStatus
-                                                                  .pending)
-                                                      : getSurveyStatusColor(
-                                                          status),
+                                                  color:
+                                                      surveyStatus
+                                                              .value.isNotEmpty
+                                                          ? getSurveyStatusColor(
+                                                              surveyStatus.value ==
+                                                                      "Complété"
+                                                                  ? SurveyStatus
+                                                                      .completed
+                                                                  : SurveyStatus
+                                                                      .inProgress)
+                                                          : getSurveyStatusColor(
+                                                              status),
                                                   borderRadius:
                                                       BorderRadius.circular(
                                                           10)),
@@ -181,7 +188,6 @@ class AddSurveyScreen extends StatelessWidget {
                                         child: PopupMenuButton<String>(
                                           style: const ButtonStyle(),
                                           onSelected: (String value) {
-
                                             surveyStatus.value = value;
                                           },
                                           itemBuilder: (BuildContext context) =>
@@ -227,7 +233,7 @@ class AddSurveyScreen extends StatelessWidget {
                                                         color:
                                                             getSurveyStatusColor(
                                                                 SurveyStatus
-                                                                    .pending),
+                                                                    .inProgress),
                                                         borderRadius:
                                                             BorderRadius
                                                                 .circular(10)),
@@ -272,12 +278,11 @@ class AddSurveyScreen extends StatelessWidget {
                     BottomSheetActionWidget(onCancel: () {
                       back();
                     }, onSave: () async {
-                      var vm = context.read<SurveyViewModel>();
-                      if ((vm.list ?? []).isNotEmpty) {
-                        if ((vm.list.firstOrNull?.formPostData ?? {})
+                      if ((data.list ?? []).isNotEmpty) {
+                        if ((data.list?.firstOrNull?.formPostData ?? {})
                             .isNotEmpty) {
                           if (surveyStatus.value.isNotEmpty) {
-                            await vm.createSurvey(
+                            await context.read<SurveyCubit>().createSurvey(
                                 cadastralData, surveyStatus.value);
                             back();
                           } else {
@@ -301,10 +306,9 @@ class AddSurveyScreen extends StatelessWidget {
     );
   }
 
-  Consumer<SurveyViewModel> detailsWidget(BuildContext context) {
-
-    return Consumer<SurveyViewModel>(
-      builder: (context, data, _) {
+  detailsWidget(BuildContext context) {
+    return BlocBuilder<SurveyCubit, SurveyState>(
+      builder: (context, data) {
         _currentLocation.text =
             "${cadastralData.latitude ?? ""},${cadastralData.longitude ?? ""}";
         List<String> locationParts = _currentLocation.text.split(',');
@@ -312,13 +316,14 @@ class AddSurveyScreen extends StatelessWidget {
         return Padding(
           padding:
               EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
-
           child: SingleChildScrollView(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 /// Building Name
                 Padding(
-                  padding:  EdgeInsets.symmetric(vertical:Responsive.padding(context,3)),
+                  padding: EdgeInsets.symmetric(
+                      vertical: Responsive.padding(context, 3)),
                   child: TextFieldWidget(
                     initialValue: cadastralData.cadastralParcel,
                     labelText: tr("cadastralParcel"),
@@ -328,68 +333,99 @@ class AddSurveyScreen extends StatelessWidget {
                   height: Responsive.boxH(context, 3),
                 ),
 
-                Text(tr("addressCadastral"),style: getTextTheme(context).bodySmall?.copyWith(fontSize: Responsive.fontSize(context,3),color: Colors.red),textAlign: TextAlign.start,),
+                Text(
+                  tr("addressCadastral"),
+                  style: getTextTheme(context).bodySmall?.copyWith(
+                      fontSize: Responsive.fontSize(context, 3),
+                      color: Colors.red),
+                  textAlign: TextAlign.start,
+                ),
                 SizedBox(height: Responsive.boxH(context, 1)),
                 TextFieldWidget(
                   enable: false,
                   labelText: tr("addressCadastral"),
                   textFontSize: Responsive.fontSize(context, 4),
+                  suffix: Padding(
+                    padding: EdgeInsets.only(
+                        left: Responsive.padding(context, 2),
+                        top: Responsive.padding(context, 2)),
+                    child: Row(
+                      children: [
+                        // Box for longitude
 
-                  suffix:  Padding(
-                 padding:  EdgeInsets.only(left:Responsive.padding(context, 2),top: Responsive.padding(context, 2)),
-                 child: Row(
-                    children: [
-                      // Box for longitude
-
-                      Column(
-                        children: [
-                          Text(tr("latitude"),style: getTextTheme(context).bodySmall?.copyWith(fontSize: Responsive.fontSize(context,3),),textAlign: TextAlign.start,),
-                          Container(
-                            margin: EdgeInsets.all(Responsive.padding(context,1)),
-                            padding: EdgeInsets.all(Responsive.padding(context,1)),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8.0),
-                              color: Colors.grey[300],
+                        Column(
+                          children: [
+                            Text(
+                              tr("latitude"),
+                              style: getTextTheme(context).bodySmall?.copyWith(
+                                    fontSize: Responsive.fontSize(context, 3),
+                                  ),
+                              textAlign: TextAlign.start,
                             ),
-                            child: Text(
-                              locationParts[0].trim(), // Longitude
-                              style: TextStyle(fontSize: 16.0),
+                            Container(
+                              margin: EdgeInsets.all(
+                                  Responsive.padding(context, 1)),
+                              padding: EdgeInsets.all(
+                                  Responsive.padding(context, 1)),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8.0),
+                                color: Colors.grey[300],
+                              ),
+                              child: Text(
+                                double.parse(locationParts[0].trim())
+                                    .toStringAsFixed(4), // Latitude
+                                style: getTextTheme(context)
+                                    .bodySmall
+                                    ?.copyWith(
+                                        fontSize:
+                                            Responsive.fontSize(context, 3)),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(width: 10.0), // Space between the two boxes
-                      // Box for latitude
-                      Column(
-                        children: [
-                          Text(tr("longitude"),style: getTextTheme(context).bodySmall?.copyWith(fontSize: Responsive.fontSize(context,3),),textAlign: TextAlign.start,),
-
-                          Container(
-                            margin: EdgeInsets.all(Responsive.padding(context,1)),
-                            padding: EdgeInsets.all(Responsive.padding(context,1)),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8.0),
-                              color: Colors.grey[300],
+                          ],
+                        ),
+                        SizedBox(width: 10.0), // Space between the two boxes
+                        // Box for latitude
+                        Column(
+                          children: [
+                            Text(
+                              tr("longitude"),
+                              style: getTextTheme(context).bodySmall?.copyWith(
+                                    fontSize: Responsive.fontSize(context, 3),
+                                  ),
+                              textAlign: TextAlign.start,
                             ),
-                            child: Text(
-                              locationParts[1].trim(), // Latitude
-                              style: TextStyle(fontSize: 16.0),
+                            Container(
+                              margin: EdgeInsets.all(
+                                  Responsive.padding(context, 1)),
+                              padding: EdgeInsets.all(
+                                  Responsive.padding(context, 1)),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8.0),
+                                color: Colors.grey[300],
+                              ),
+                              child: Text(
+                                double.parse(locationParts[1].trim())
+                                    .toStringAsFixed(4), // Latitude
+                                style: getTextTheme(context)
+                                    .bodySmall
+                                    ?.copyWith(
+                                        fontSize:
+                                            Responsive.fontSize(context, 3)),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-
 
                 SizedBox(
                   height: Responsive.boxH(context, 3),
                 ),
                 TextButton(
                   onPressed: () {
-                    context.read<SurveyViewModel>().addEnterPrise();
+                    context.read<SurveyCubit>().addEnterPrise();
                   },
                   child: Row(
                     children: [
@@ -405,7 +441,7 @@ class AddSurveyScreen extends StatelessWidget {
                 ),
                 ListView.builder(
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: data.list.length,
+                  itemCount: data.list?.length,
                   shrinkWrap: true,
                   // Ensure ListView adapts to its content size
                   itemBuilder: (context, index) {
@@ -417,15 +453,15 @@ class AddSurveyScreen extends StatelessWidget {
                           onTap: () {
                             openScreen(enterpriseDetails,
                                 args: LinkedHashMap.from({
-                                  "enterPriseData": data.list[index],
+                                  "enterPriseData": data.list![index],
                                   "index": index
                                 }));
                           },
                           child: CustomContainerWidget(
-                              text: data.list[index].companyName ?? "")),
+                              text: data.list![index].companyName ?? "")),
                     );
                   },
-                ),
+                )
               ],
             ),
           ),

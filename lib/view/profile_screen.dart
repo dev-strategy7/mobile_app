@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
+import 'package:survey_app/bloc/auth_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
@@ -17,9 +19,9 @@ class ProfileScreen extends StatelessWidget {
       body: Padding(
         padding: EdgeInsets.all(Responsive.padding(context, 4)),
         child: SizedBox(
-          child: Selector<AuthViewModel,UserData>(
-            selector: (context,provider)=>provider.userData??UserData(),
-            builder: (context,data,_) {
+          child: BlocBuilder<AuthCubit, AuthState>(
+            builder: (context, state) {
+              var data = state.userData?.data;
               return Center(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -31,13 +33,17 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     SizedBox(height: Responsive.boxH(context, 4)),
                     Text(
-                      data.data?.fullName??"",
-                      style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(context, 6)),
+                      data?.fullName ?? "",
+                      style: getTextTheme(context)
+                          .bodyLarge
+                          ?.copyWith(fontSize: Responsive.fontSize(context, 6)),
                     ),
                     SizedBox(height: Responsive.boxH(context, 1)),
                     Text(
-                      data.data?.email??"",
-                      style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(context, 4)),
+                      data?.email ?? "",
+                      style: getTextTheme(context)
+                          .bodyLarge
+                          ?.copyWith(fontSize: Responsive.fontSize(context, 4)),
                     ),
                     const Spacer(),
                     MyButton(
@@ -45,7 +51,8 @@ class ProfileScreen extends StatelessWidget {
                         onPressed: () {
                           logout(context);
                         },
-                        child: Text(tr("logout"),
+                        child: Text(
+                          tr("logout"),
                           style: getTextTheme(context)
                               .titleMedium
                               ?.copyWith(color: Colors.white),
@@ -53,7 +60,7 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
               );
-            }
+            },
           ),
         ),
       ),

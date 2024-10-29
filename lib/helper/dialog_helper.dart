@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:provider/provider.dart';
+import 'package:survey_app/bloc/auth_cubit.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/model/loc_data.dart';
@@ -75,7 +76,7 @@ void logout(BuildContext context) {
           TextButton(
             onPressed: () {
               // Add your logout logic here
-              context.read<AuthViewModel>().logout();
+              context.read<AuthCubit>().logout();
            openScreen(loginScreen,requiresAsInitial: true);
 
             },
@@ -90,7 +91,7 @@ void logout(BuildContext context) {
 void showLoader(BuildContext context) {
   SchedulerBinding.instance.addPostFrameCallback((_) {
     showDialog(
-      context: context,
+      context: getCtx(context)!,
       barrierDismissible: false,
       // Prevent users from dismissing the dialog by tapping outside
       builder: (BuildContext context) {

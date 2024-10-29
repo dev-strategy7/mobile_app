@@ -13,12 +13,15 @@ class ApiConstant {
   static const getAllSurvey = '/api/resource/Survey%20Form?fields="*"';
   static const uploadFile = '/api/method/upload_file';
   static const geoSpatialData='/api/method/strategy_custom_app.strategy_custom_app.api.geoserver_layers.geospatial_data';
-  static const cadastralParcel='/api/resource/Cadastral Parcel?fields=["*"]';
+  static const cadastralParcel='/api/resource/Cadastral Parcel';
   static const enterPrise='/api/resource/Enterprise';
   static const language='/api/resource/User/Administrator';
   static const enterPriseTaxRegime='/api/resource/Enterprise Tax Regime';
   static const enterPriseLegalForm='/api/resource/Enterprise Legal Form';
   static const enterPriseMainActivity='/api/resource/Enterprise Main Activity';
   static const enterPriseActivityType='/api/resource/Enterprise Activity Type';
+  static const getCount='/api/method/frappe.desk.reportview.get_count';
+  static const secondaryActivities='/api/resource/DocType/';
+  // static const establishments='/api/resource/DocType/Enterprise Establishment';
 
 }

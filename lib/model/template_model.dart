@@ -43,7 +43,7 @@ class Template {
             dataRangeDict['tax_payer']!['start'] = i + 1;
 
             break;
-          case 'head_office__owner_tab':
+          case 'registered_office_and_property_owner':
             dataRangeDict['tax_payer']!['end'] = i;
             dataRangeDict['head_office']!['start'] = i + 1; {}
             break;
@@ -51,7 +51,7 @@ class Template {
             dataRangeDict['head_office']!['end'] = i;
             dataRangeDict['activity']!['start'] = i + 1;
             break;
-          case 'observations':
+          case 'additional_details_tab':
             dataRangeDict['activity']!['end'] = i;
             dataRangeDict['observation']!['start'] = i + 1;
             break;
@@ -77,8 +77,15 @@ class TemplateDocs {
 
   TemplateDocs.fromJson(json) {
     if (json != null) {
-      docs = <TemplateData>[];
-      json.forEach((v) { docs!.add( TemplateData.fromJson(v)); });
+      if(json  is Map){
+        docs = <TemplateData>[];
+        docs?.add(TemplateData.fromJson(json["data"]));
+      }else{
+        docs = <TemplateData>[];
+        json.forEach((v) { docs!.add( TemplateData.fromJson(v)); });
+      }
+
+
     }
   }
 
@@ -147,8 +154,12 @@ class Fields {
   Fields.fromJson(Map<String, dynamic> json,data) {
     String labelKey = json['label']??"";
     // Map the label to the corresponding message in __messages if exists
-     label = data['__messages'][labelKey] ?? labelKey;
-    fieldName = json['fieldname'];
+    label = (data['__messages'] != null && data['__messages'][labelKey] != null)
+        ? data['__messages'][labelKey]
+        : labelKey;
+
+    fieldName = json['fieldname'] ?? 'defaultFieldName'; // Provide a default if fieldname is null
+
 
     fieldType = json['fieldtype'];
     hidden = json['hidden'];

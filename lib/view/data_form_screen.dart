@@ -5,16 +5,18 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/model/enterprise_legal_form_model.dart';
 import 'package:survey_app/model/template_model.dart';
-import 'package:survey_app/view_model/map_view_model.dart';
 import 'package:survey_app/widgets/dropdown_custom.dart';
 import 'package:survey_app/widgets/dropdown_custom_widget.dart';
+import 'package:survey_app/widgets/table_widget.dart';
 import 'package:survey_app/widgets/textfield_widget.dart';
 
 class DataFormScreen extends StatelessWidget {
@@ -22,6 +24,7 @@ class DataFormScreen extends StatelessWidget {
   int enterPriseIndex = 0;
   Map<String, TextEditingController> _controllers = {};
   String? countrycode;
+  int tableCount = 0;
 
   DataFormScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
@@ -33,42 +36,49 @@ class DataFormScreen extends StatelessWidget {
       }
     }
   }
-getLegalForm(field)async{
-EnterPriseLegalForm? surveyData;
 
-if(field=="legal_form"){
-   surveyData=  await getCtx()?.read<SurveyViewModel>().enterPriseLegalForm();
-}
-else if(field=="tax_regime"){
-  surveyData=  await getCtx()?.read<SurveyViewModel>().enterPriseTax();
-}
-else if(field=="main_activity"){
-  surveyData=await getCtx()?.read<SurveyViewModel>().enterPriseMainActivity();
-}
-else if(field=="activity_type"){
-  surveyData=await getCtx()?.read<SurveyViewModel>().enterPriseActivity();
-}
-  // if (surveyData != null && surveyData.data != null) {
-  //   libelList = surveyData.data!.map((data) => data.libel ?? '').toList();
-  //   return libelList;
-  // }
-  return surveyData;
-}
+  Future<List<Fields>?> getTable(Fields field) async {
+    TemplateDocs? tableData;
+    tableData = await getCtx()
+        ?.read<SurveyCubit>()
+        .enterPriseSecondaryActivities(getCtx(), field.options![0]);
+    return tableData?.docs![0].fields;
+  }
 
+  getLegalForm(field) async {
+    EnterPriseLegalForm? surveyData;
+
+    if (field == "legal_form") {
+      surveyData = await getCtx()?.read<SurveyCubit>().enterPriseLegalForm();
+    } else if (field == "tax_regime") {
+      surveyData = await getCtx()?.read<SurveyCubit>().enterPriseTax();
+    } else if (field == "main_activity") {
+      surveyData = await getCtx()?.read<SurveyCubit>().enterPriseMainActivity();
+    } else if (field == "activity_type") {
+      surveyData = await getCtx()?.read<SurveyCubit>().enterPriseActivity();
+    }
+    // if (surveyData != null && surveyData.data != null) {
+    //   libelList = surveyData.data!.map((data) => data.libel ?? '').toList();
+    //   return libelList;
+    // }
+    return surveyData;
+  }
 
   // To store the form values dynamically
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SurveyViewModel>(builder: (context, provider, _)  {
+    return BlocBuilder<SurveyCubit, SurveyState>(builder: (context, provider) {
       var formData = provider.templateData?.customTemplateData![index];
+
       var filteredFields = (formData?.fields ?? []).where((data) {
         return !((data.fieldType ?? "").toLowerCase().contains("break")) &&
             !((data.fieldName ?? "").toLowerCase().contains("latitude")) &&
             !((data.fieldName ?? "").toLowerCase().contains("longitude")) &&
-            !((data.fieldName ?? "").toLowerCase().contains("status"))
-            &&
-            !((data.fieldName ?? "").toLowerCase().contains("cadastral_parent"));
+            !((data.fieldName ?? "").toLowerCase().contains("status")) &&
+            !((data.fieldName ?? "")
+                .toLowerCase()
+                .contains("cadastral_parent"));
       }).toList();
       return Scaffold(
         appBar: AppBar(
@@ -147,10 +157,10 @@ else if(field=="activity_type"){
 
             for (Fields field in formData?.fields ?? []) {
               if (field.required == 1 &&
-                  (provider.list[enterPriseIndex]
+                  (provider.list![enterPriseIndex]
                               .formPostData![field.fieldName ?? ""] ==
                           null ||
-                      provider.list[enterPriseIndex]
+                      provider.list![enterPriseIndex]
                           .formPostData![field.fieldName ?? ""]
                           .toString()
                           .isEmpty)) {
@@ -158,35 +168,41 @@ else if(field=="activity_type"){
                 errorMessage = "${field.label} is required!";
                 break;
               }
-              var fieldValue = provider
-                  .list[enterPriseIndex].formPostData![field.fieldName ?? ""]
-                  .toString()
-                  .toLowerCase();
+              if (provider.list![enterPriseIndex].formPostData!
+                  .containsKey(field.fieldName)) {
+                var fieldValue = provider
+                    .list![enterPriseIndex].formPostData![field.fieldName ?? ""]
+                    .toString()
+                    .toLowerCase();
 
-              if ((field.fieldName ?? "").toLowerCase().contains("email")) {
-                if (!isEmailValid(fieldValue)) {
-                  isValid = false;
-                  errorMessage = "Please enter valid mail";
-                  break;
+                if ((field.fieldName ?? "").toLowerCase().contains("email")) {
+                  if (!isEmailValid(fieldValue)) {
+                    isValid = false;
+                    errorMessage = "Please enter valid mail";
+                    break;
+                  }
                 }
-              }
-              var nccTaxpayerAccountNumber=provider
-                  .list[enterPriseIndex].formPostData!["ncc_taxpayer_account_number"];
-              if(field.fieldName=="ncc_tan" && nccTaxpayerAccountNumber=="Existing NCC") {
-                if (!(fieldValue.length ==8 && fieldValue[0].toUpperCase() == provider
-                    .list[enterPriseIndex].formPostData![field.fieldName ?? ""]
-                    .toString()[0])) {
-                  isValid = false;
-                  errorMessage =
-                  "Ncc Tan field should be 8 characters and first character should be capital";
-                  break;
+                var nccTaxpayerAccountNumber = provider.list![enterPriseIndex]
+                    .formPostData!["ncc_taxpayer_account_number"];
+                if (field.fieldName == "ncc_tan" &&
+                    nccTaxpayerAccountNumber == "Existing NCC") {
+                  if (!(fieldValue.length == 8 &&
+                      fieldValue[0].toUpperCase() ==
+                          provider.list![enterPriseIndex]
+                              .formPostData![field.fieldName ?? ""]
+                              .toString()[0])) {
+                    isValid = false;
+                    errorMessage =
+                        "Ncc Tan field should be 8 characters and first character should be capital";
+                    break;
+                  }
                 }
-              }
-              if ((field.fieldType ?? "").toLowerCase().contains("phone")) {
-                if (fieldValue.length < 10) {
-                  isValid = false;
-                  errorMessage = "Please enter valid Phone number";
-                  break;
+                if ((field.fieldType ?? "").toLowerCase().contains("phone")) {
+                  if (fieldValue.length < 10) {
+                    isValid = false;
+                    errorMessage = "Please enter valid Phone number";
+                    break;
+                  }
                 }
               }
             }
@@ -205,14 +221,15 @@ else if(field=="activity_type"){
     });
   }
 
-  buildField(Fields field, SurveyViewModel provider) {
+  buildField(Fields field, SurveyState provider) {
     var fieldType = getFieldType((field.fieldType ?? "").toLowerCase().trim());
     switch (fieldType) {
       case FieldType.textField:
         return buildTextField(field, provider);
       case FieldType.int:
         return buildTextField(field, isNumber: true, provider);
-
+      // case FieldType.table:
+      //   return buildTableField(field, provider);
       case FieldType.phone:
         return buildTextField(field, provider, isPhone: true);
       case FieldType.currency:
@@ -221,7 +238,11 @@ else if(field=="activity_type"){
       case FieldType.dropdown:
         return buildDropdown(field, provider);
       case FieldType.link:
-        return LinkDropdown( field: field, provider: provider,enterPriseIndex: enterPriseIndex,);
+        return LinkDropdown(
+          field: field,
+          provider: provider,
+          enterPriseIndex: enterPriseIndex,
+        );
       case FieldType.check:
         return buildCheckbox(field, provider);
       case FieldType.date:
@@ -236,14 +257,17 @@ else if(field=="activity_type"){
     }
   }
 
-  Widget buildTextField(Fields field, SurveyViewModel provider,
+  Widget buildTableField(Fields field, SurveyState provider) {
+
+   return TableFieldWidget(field: field, provider: provider, enterPriseIndex: enterPriseIndex,);
+  }
+
+  Widget buildTextField(Fields field, SurveyState provider,
       {bool isNumber = false, bool isPhone = false, bool isCurrency = false}) {
-
-
     if (isPhone) {
-      String phoneNumberData =
-          provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
-              "";
+      String phoneNumberData = provider
+              .list![enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+          "";
 
 // Check if the string contains ' - '
       if (phoneNumberData.contains('-')) {
@@ -258,9 +282,9 @@ else if(field=="activity_type"){
             phoneNumberData.trim(); // Set the whole string as the phone number
       } //
     } else {
-      _controllers[field.fieldName]?.text =
-          provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
-              "";
+      _controllers[field.fieldName]?.text = provider
+              .list![enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+          "";
     }
 
     List<TextInputFormatter> inputFormatters = [];
@@ -272,9 +296,10 @@ else if(field=="activity_type"){
         );
       }
     }
-    if(field.fieldName=="unique_land_identifier_of_ivory_coast"){
+    if (field.fieldName == "unique_land_identifier_of_ivory_coast") {
       inputFormatters.add(LengthLimitingTextInputFormatter(20));
     }
+
     // Define input formatters based on the field type or other conditions
 
     if (isNumber) {
@@ -339,10 +364,9 @@ else if(field=="activity_type"){
                 ? TextInputType.number
                 : (isPhone ? TextInputType.phone : TextInputType.text),
             onChange: (value) {
-
               if (isPhone) {
                 if (countrycode != null) {
-                  getCtx()?.read<SurveyViewModel>().updateSurveyData(
+                  getCtx()?.read<SurveyCubit>().updateSurveyData(
                       enterPriseIndex,
                       field.fieldName ?? "",
                       "$countrycode-$value");
@@ -350,10 +374,10 @@ else if(field=="activity_type"){
                   toast(getCtx()!, "Please select country code", isError: true);
                 }
               } else {
-                getCtx()?.read<SurveyViewModel>().updateSurveyData(
-                    enterPriseIndex, field.fieldName ?? "", value);
+                getCtx()?.read<SurveyCubit>().updateSurveyData(
+                    enterPriseIndex, field.fieldName ?? "", value,
+                   );
               }
-
             },
           ),
         ),
@@ -361,43 +385,42 @@ else if(field=="activity_type"){
     );
   }
 
-  Widget buildDropdown(Fields field, SurveyViewModel provider) {
+  Widget buildDropdown(Fields field, SurveyState provider) {
     return MyDropdown(
-        selectedItem:
-            provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""],
+        selectedItem: provider
+            .list![enterPriseIndex].formPostData![field.fieldName ?? ""],
         hint: field.label,
         items: getItems(field.options ?? []),
         onChanged: (value) async {
-          getCtx()?.read<SurveyViewModel>().updateSurveyData(
+          getCtx()?.read<SurveyCubit>().updateSurveyData(
               enterPriseIndex, field.fieldName ?? "", value ?? "");
 
-            if (field.fieldName == "ncc_taxpayer_account_number") {
-              var tanValue = value?.toLowerCase() == "ncc oublié"
-                  ? "11111111A"
-                  : value?.toLowerCase() == "ncc inexistant"
-                  ? "0000000A"
-                  : "";
+          if (field.fieldName == "ncc_taxpayer_account_number") {
+            var tanValue = value?.toLowerCase() == "ncc oublié"
+                ? "11111111A"
+                : value?.toLowerCase() == "ncc inexistant"
+                    ? "0000000A"
+                    : "";
 
-              getCtx()?.read<SurveyViewModel>().updateSurveyData(
-                  enterPriseIndex, "ncc_tan", tanValue,
-                  isUpdateUI: true);
+            getCtx()?.read<SurveyCubit>().updateSurveyData(
+                enterPriseIndex, "ncc_tan", tanValue,
+                isUpdateUI: true);
+          }
+          // Check if the field name is "legalperson" and the value is "Yes"
+          if (field.fieldName == "legal_person") {
+            if (value == "Yes" || value == "Oui") {
+              await getCtx()?.read<SurveyCubit>().setMandatoryField(
+                  "rccm_trade_and_personal_property_credit_register", true);
+            } else {
+              await getCtx()?.read<SurveyCubit>().setMandatoryField(
+                  "rccm_trade_and_personal_property_credit_register", false);
             }
-            // Check if the field name is "legalperson" and the value is "Yes"
-            if (field.fieldName == "legal_person") {
-              if (value == "Yes" || value == "Oui") {
-                await provider.setMandatoryField(
-                    "rccm_trade_and_personal_property_credit_register", true);
-              }
-              else {
-                await provider.setMandatoryField(
-                    "rccm_trade_and_personal_property_credit_register", false);
-              }
-            }
-          });
-    }
+          }
+        });
+  }
 
-  Widget buildLinkDropdown(Fields field,SurveyViewModel provider)  {
-    // Fetch the SurveyViewModel provider and the enterprise legal form data
+  Widget buildLinkDropdown(Fields field, SurveyState provider) {
+    // Fetch the SurveyCubit provider and the enterprise legal form data
     return FutureBuilder(
         future: getLegalForm(field.fieldName),
         builder: (BuildContext context, AsyncSnapshot snapshot) {
@@ -409,60 +432,62 @@ else if(field=="activity_type"){
             return Center(child: Text('Error: ${snapshot.error}'));
           } else if (!snapshot.hasData || snapshot.data!.data!.isEmpty) {
             // Handle case where no data is returned
-            return  Center(child: Text(tr("noLegalFormsAvailable")));
+            return Center(child: Text(tr("noLegalFormsAvailable")));
           } else {
             // Successfully fetched data
 
             return MyDropdown(
-                selectedItem:
-                provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""],
+                selectedItem: provider.list![enterPriseIndex]
+                    .formPostData![field.fieldName ?? ""],
                 hint: field.label,
-                items: getFormItems(snapshot.data?.data??[]),
+                items: getFormItems(snapshot.data?.data ?? []),
                 onChanged: (value) async {
-                  getCtx()?.read<SurveyViewModel>().updateSurveyData(
+                  getCtx()?.read<SurveyCubit>().updateSurveyData(
                       enterPriseIndex, field.fieldName ?? "", value ?? "");
 
                   if (field.fieldName == "ncc_taxpayer_account_number") {
                     var tanValue = value == "NCC Forgotten"
                         ? "11111111A"
                         : value == "Non Existent NCC"
-                        ? "0000000A"
-                        : "";
-                    getCtx()?.read<SurveyViewModel>().updateSurveyData(
+                            ? "0000000A"
+                            : "";
+                    getCtx()?.read<SurveyCubit>().updateSurveyData(
                         enterPriseIndex, "ncc_tan", tanValue,
                         isUpdateUI: true);
                   }
                   // Check if the field name is "legalperson" and the value is "Yes"
                   if (field.fieldName == "legal_person") {
                     if (value == "Yes" || value == "Oui") {
-                      await provider.setMandatoryField(
-                          "rccm_trade_and_personal_property_credit_register", true);
-                    }
-                    else {
-                      await provider.setMandatoryField(
-                          "rccm_trade_and_personal_property_credit_register", false);
+                      await getCtx()?.read<SurveyCubit>().setMandatoryField(
+                          "rccm_trade_and_personal_property_credit_register",
+                          true);
+                    } else {
+                      await getCtx()?.read<SurveyCubit>().setMandatoryField(
+                          "rccm_trade_and_personal_property_credit_register",
+                          false);
                     }
                   }
                 });
           }
-        }
-    );
-
+        });
   }
 
   getItems(List<String> item) {
     return item
-        .map((data) => DropdownMenuItem(value: data, child: Text(data))).toSet()
+        .map((data) => DropdownMenuItem(value: data, child: Text(data)))
+        .toSet()
         .toList();
   }
+
   getFormItems(List<EnterPriseLegalFormData> item) {
     return item
-        .map((data) => DropdownMenuItem(value: data.name, child: Text(data.libel??""))).toSet()
+        .map((data) =>
+            DropdownMenuItem(value: data.name, child: Text(data.libel ?? "")))
+        .toSet()
         .toList();
   }
 
-
-  Widget buildCheckbox(Fields field, SurveyViewModel provider) {
+  Widget buildCheckbox(Fields field, SurveyState provider) {
     return CheckboxListTile(
       title: Text(
         field.label ?? "",
@@ -470,19 +495,20 @@ else if(field=="activity_type"){
             .bodyLarge
             ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
       ),
-      value:
-          provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
-              false,
+      value: provider
+              .list![enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+          false,
       onChanged: (bool? value) {
-        getCtx()?.read<SurveyViewModel>().updateSurveyData(
+        getCtx()?.read<SurveyCubit>().updateSurveyData(
             enterPriseIndex, field.fieldName ?? "", value,
             isUpdateUI: true);
       },
     );
   }
 
-  Widget buildDatePicker(Fields field, SurveyViewModel provider) {
-    String? dateString = provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""];
+  Widget buildDatePicker(Fields field, SurveyState provider) {
+    String? dateString =
+        provider.list![enterPriseIndex].formPostData![field.fieldName ?? ""];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: ListTile(
@@ -497,7 +523,8 @@ else if(field=="activity_type"){
         ),
         subtitle: Text(
           dateString != null && dateString.isNotEmpty
-              ? formatDate(DateTime.parse(dateString)) // Use DateFormat to parse the date string
+              ? formatDate(DateTime.parse(
+                  dateString)) // Use DateFormat to parse the date string
               : tr("selectDate"),
           style: getTextTheme(getCtx()!)
               .bodyLarge
@@ -513,8 +540,7 @@ else if(field=="activity_type"){
             lastDate: DateTime.now(),
           );
           if (pickedDate != null) {
-
-            getCtx()?.read<SurveyViewModel>().updateSurveyData(
+            getCtx()?.read<SurveyCubit>().updateSurveyData(
                 enterPriseIndex, field.fieldName ?? "", pickedDate.toString(),
                 isUpdateUI: true);
           }
@@ -523,7 +549,7 @@ else if(field=="activity_type"){
     );
   }
 
-  Widget buildAttachField(Fields field, SurveyViewModel provider) {
+  Widget buildAttachField(Fields field, SurveyState provider) {
     // Logic for attachment
     return Padding(
       padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 1)),
@@ -537,7 +563,8 @@ else if(field=="activity_type"){
           borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
         ),
         title: Text(
-          provider.list[enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+          provider.list![enterPriseIndex]
+                  .formPostData![field.fieldName ?? ""] ??
               field.label ??
               "",
           style: getTextTheme(getCtx()!)
@@ -567,7 +594,9 @@ else if(field=="activity_type"){
             // Convert PlatformFile to File
             if (platformFile.path != null) {
               File file = File(platformFile.path!);
-              getCtx()?.read<SurveyViewModel>().uploadFile(getCtx(), file, enterPriseIndex, field.fieldName);
+              getCtx()
+                  ?.read<SurveyCubit>()
+                  .uploadFile(getCtx(), file, enterPriseIndex, field.fieldName);
             } else {
               // Handle the case where path is null
               print("Error: PlatformFile path is null.");

@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/model/enterprise_legal_form_model.dart';
 import 'package:survey_app/model/template_model.dart';
@@ -10,7 +11,7 @@ import 'dropdown_custom.dart';
 
 class LinkDropdown extends StatefulWidget {
   final Fields field;
-  final SurveyViewModel provider;
+  final SurveyState provider;
   final int enterPriseIndex;
   const LinkDropdown({required this.field, required this.provider,required this.enterPriseIndex,  super.key});
 
@@ -43,11 +44,11 @@ class _LinkDropdownState extends State<LinkDropdown> {
           // Successfully fetched data, build the dropdown
           return MyDropdown(
               selectedItem:
-              widget.provider.list[widget.enterPriseIndex].formPostData![widget.field.fieldName ?? ""],
+              widget.provider.list![widget.enterPriseIndex].formPostData![widget.field.fieldName ?? ""],
               hint: widget.field.label,
               items: getFormItems(snapshot.data?.data??[]),
               onChanged: (value) async {
-                getCtx()?.read<SurveyViewModel>().updateSurveyData(
+                getCtx()?.read<SurveyCubit>().updateSurveyData(
                     widget.enterPriseIndex, widget.field.fieldName ?? "", value ?? "");
 
                 if (widget.field.fieldName == "ncc_taxpayer_account_number") {
@@ -56,18 +57,18 @@ class _LinkDropdownState extends State<LinkDropdown> {
                       : value == "Non Existent NCC"
                       ? "0000000A"
                       : "";
-                  getCtx()?.read<SurveyViewModel>().updateSurveyData(
+                  getCtx()?.read<SurveyCubit>().updateSurveyData(
                       widget.enterPriseIndex, "ncc_tan", tanValue,
                       isUpdateUI: true);
                 }
                 // Check if the field name is "legalperson" and the value is "Yes"
                 if (widget.field.fieldName == "legal_person") {
                   if (value == "Yes" || value == "Oui") {
-                    await widget.provider.setMandatoryField(
+                    await getCtx()?.read<SurveyCubit>().setMandatoryField(
                         "rccm_trade_and_personal_property_credit_register", true);
                   }
                   else {
-                    await widget.provider.setMandatoryField(
+                    await getCtx()?.read<SurveyCubit>().setMandatoryField(
                         "rccm_trade_and_personal_property_credit_register", false);
                   }
                 }
@@ -80,16 +81,16 @@ class _LinkDropdownState extends State<LinkDropdown> {
 
     if(field=="legal_form"){
 
-      surveyData=   getCtx()?.read<SurveyViewModel>().enterPriseLegalForm();
+      surveyData=   getCtx()?.read<SurveyCubit>().enterPriseLegalForm();
     }
     else if(field=="tax_regime"){
-      surveyData=   getCtx()?.read<SurveyViewModel>().enterPriseTax();
+      surveyData=   getCtx()?.read<SurveyCubit>().enterPriseTax();
     }
     else if(field=="main_activity"){
-      surveyData= getCtx()?.read<SurveyViewModel>().enterPriseMainActivity();
+      surveyData= getCtx()?.read<SurveyCubit>().enterPriseMainActivity();
     }
     else if(field=="activity_type"){
-      surveyData= getCtx()?.read<SurveyViewModel>().enterPriseActivity();
+      surveyData= getCtx()?.read<SurveyCubit>().enterPriseActivity();
     }
     // if (surveyData != null && surveyData.data != null) {
     //   libelList = surveyData.data!.map((data) => data.libel ?? '').toList();

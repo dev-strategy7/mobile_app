@@ -167,13 +167,28 @@ class ApiHelper {
     }
   }
 
-  getSurveyData(String ?queryData)async{
+  getSurveyData(queryData)async{
     try{
       var res=await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.cadastralParcel}${queryData??""}",
-          {},
+          "$baseUrl${ApiConstant.cadastralParcel}",
+          queryData,
           method:Method.get );
       return CadestralSurveyData.fromJson(res);
+    }catch(e){
+      rethrow;
+    }
+  }
+
+  getCount()async{
+    try{
+
+      var res=await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.getCount}",
+          {'doctype':'Cadastral Parcel',
+            'distinct':'False'
+          },
+          method:Method.post );
+      return res['message'];
     }catch(e){
       rethrow;
     }
@@ -214,6 +229,34 @@ class ApiHelper {
       rethrow;
     }
   }
+
+  Future<TemplateDocs> getSecondaryActivities(data) async {
+    // Encode the body manually
+
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.secondaryActivities}$data",{},
+          method: Method.get);
+      return TemplateDocs.fromJson(res);
+      // return LoginResponse.fromJson(res);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  // Future<TemplateDocs> getEstablishments() async {
+  //   // Encode the body manually
+  //
+  //   try {
+  //     var res = await ApiHelper.makeReq(
+  //         "$baseUrl${ApiConstant.establishments}",{},
+  //         method: Method.get);
+  //     return TemplateDocs.fromJson(res);
+  //     // return LoginResponse.fromJson(res);
+  //   } catch (e) {
+  //     rethrow;
+  //   }
+  // }
 
   Future<GetAllSurveyModel> getAllSurvey() async {
     // Encode the body manually

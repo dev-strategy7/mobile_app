@@ -35,7 +35,8 @@ enum FieldType {
   attach,
   location,
   currency,
-  link
+  link,
+  table
 }
 
 FieldType getFieldType(String type) {
@@ -60,6 +61,9 @@ FieldType getFieldType(String type) {
   }
   else if(type=="link"){
     return FieldType.link;
+  }
+  else if(type=="table"){
+    return FieldType.table;
   }
   return FieldType.textField;
 }
@@ -109,16 +113,16 @@ getTranslatedString(String input) async {
 
 }
 
-enum SurveyStatus { todo, pending, completed, issue }
+enum SurveyStatus { todo, inProgress, completed, issue }
 
 SurveyStatus getSurveyStatus(String status) {
   switch (status.toLowerCase()) {
     case "todo":
     case "à faire":
       return SurveyStatus.todo;
-    case "pending":
-    case "en attente":
-      return SurveyStatus.pending;
+    case "in progress":
+    case "en cours":
+      return SurveyStatus.inProgress;
     case "completed":
     case "complété":
       return SurveyStatus.completed;
@@ -135,7 +139,7 @@ getSurveyStatusColor(SurveyStatus status) {
   switch (status) {
     case SurveyStatus.todo:
       return Colors.grey;
-    case SurveyStatus.pending:
+    case SurveyStatus.inProgress:
       return Colors.orange;
     case SurveyStatus.completed:
       return Colors.green;

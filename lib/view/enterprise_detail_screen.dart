@@ -3,6 +3,9 @@ import 'dart:collection';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:survey_app/bloc/survey_cubit.dart';
+import 'package:survey_app/bloc/survey_cubit.dart';
+import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
@@ -68,9 +71,9 @@ class EnterpriseDetailScreen extends StatelessWidget {
             ),
           ),
           BottomSheetActionWidget(onCancel: () {
-            context.read<SurveyViewModel>().emptySurveyData(index);
+            context.read<SurveyCubit>().emptySurveyData(index);
           }, onSave: () {
-            var provider = context.read<SurveyViewModel>();
+            var provider = context.read<SurveyCubit>().state;
             bool isValid = true;
             String errorMessage = "";
 
@@ -79,11 +82,11 @@ class EnterpriseDetailScreen extends StatelessWidget {
                 in provider.templateData?.customTemplateData ?? []) {
               for (Fields field in formData.fields ?? []) {
                 if (field.required == 1 &&
-                    (provider.list[index]
+                    (provider.list![index]
                                 .formPostData![field.fieldName ?? ""] ==
                             null ||
                         provider
-                            .list[index].formPostData![field.fieldName ?? ""]
+                            .list![index].formPostData![field.fieldName ?? ""]
                             .toString()
                             .isEmpty)) {
                   isValid = false;
@@ -102,7 +105,7 @@ class EnterpriseDetailScreen extends StatelessWidget {
               toast(context, errorMessage, isError: true);
             } else {
               // If form is valid, proceed with saving
-              context.read<SurveyViewModel>().addInEnterpriseName(index);
+              context.read<SurveyCubit>().addInEnterpriseName(index);
 
               back();
             }
