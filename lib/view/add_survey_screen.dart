@@ -79,6 +79,7 @@ class AddSurveyScreen extends StatelessWidget {
                                       double.parse((cadastralData.latitude ).toString()),
                                       double.parse((cadastralData?.longitude ).toString()),
                                     ),
+                                    // initialCenter:LatLng(position?.latitude??userLocation.latitude, position?.longitude??userLocation.longitude),
                                     interactionOptions: const InteractionOptions(
                                         flags: InteractiveFlag.none),
                                     // Set fallback if initialPosition is null
@@ -116,7 +117,8 @@ class AddSurveyScreen extends StatelessWidget {
                                           double.parse(
                                               (position?.longitude??userLocation.longitude).toString()),
                                         ),
-                                        child: const Icon(Icons.location_pin,
+
+                                  child: const Icon(Icons.location_pin,
                                             color: Colors.red),
                                       ),
                                     ])
@@ -125,14 +127,14 @@ class AddSurveyScreen extends StatelessWidget {
                               }
                             ),
                           ),
-                          Expanded(
-                            flex: 1,
-                            child: CustomTabWidget(
-                              onChange: (value) {
-                                _currentScreenNotifier.value = value;
-                              },
-                            ),
-                          ),
+                          // Expanded(
+                          //   flex: 1,
+                            // child: CustomTabWidget(
+                            //   onChange: (value) {
+                            //     _currentScreenNotifier.value = value;
+                            //   },
+                            // ),
+                          // ),
                           ValueListenableBuilder(
                               valueListenable: surveyStatus,
                               builder: (context, value, _) {
@@ -268,10 +270,11 @@ class AddSurveyScreen extends StatelessWidget {
                           SizedBox(
                             height: Responsive.boxW(context, 2),
                           ),
-                          value == 1
-                              ? const Flexible(
-                                  flex: 3, child: FilePickerWidget())
-                              : Flexible(flex: 3, child: detailsWidget(context))
+                          // value == 1
+                              // ? const Flexible(
+                              //     flex: 3, child: FilePickerWidget())
+                              // :
+                          Flexible(flex: 3, child: detailsWidget(context))
                         ],
                       ),
                     ),
@@ -454,6 +457,7 @@ class AddSurveyScreen extends StatelessWidget {
                             openScreen(enterpriseDetails,
                                 args: LinkedHashMap.from({
                                   "enterPriseData": data.list![index],
+                                  "data":cadastralData,
                                   "index": index
                                 }));
                           },

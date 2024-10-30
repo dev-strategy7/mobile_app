@@ -12,6 +12,7 @@ import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/enterprise_legal_form_model.dart';
 import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/widgets/dropdown_custom.dart';
@@ -25,6 +26,7 @@ class DataFormScreen extends StatelessWidget {
   Map<String, TextEditingController> _controllers = {};
   String? countrycode;
   int tableCount = 0;
+  CadastralData? parcelCadastral;
 
   DataFormScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
@@ -34,16 +36,22 @@ class DataFormScreen extends StatelessWidget {
       if (args.containsKey("enterPriseIndex")) {
         enterPriseIndex = args["enterPriseIndex"];
       }
-    }
+
+        if (args.containsKey("parcelCadastral")) {
+          parcelCadastral = args["parcelCadastral"];
+        }
+  }
   }
 
-  Future<List<Fields>?> getTable(Fields field) async {
-    TemplateDocs? tableData;
-    tableData = await getCtx()
-        ?.read<SurveyCubit>()
-        .enterPriseSecondaryActivities(getCtx(), field.options![0]);
-    return tableData?.docs![0].fields;
-  }
+
+
+    // Future<List<Fields>?> getTable(Fields field) async {
+  //   TemplateDocs? tableData;
+  //   tableData = await getCtx()
+  //       ?.read<SurveyCubit>()
+  //       .enterPriseSecondaryActivities(getCtx(), field.options![0]);
+  //   return tableData?.docs![0].fields;
+  // }
 
   getLegalForm(field) async {
     EnterPriseLegalForm? surveyData;
@@ -57,10 +65,7 @@ class DataFormScreen extends StatelessWidget {
     } else if (field == "activity_type") {
       surveyData = await getCtx()?.read<SurveyCubit>().enterPriseActivity();
     }
-    // if (surveyData != null && surveyData.data != null) {
-    //   libelList = surveyData.data!.map((data) => data.libel ?? '').toList();
-    //   return libelList;
-    // }
+
     return surveyData;
   }
 
@@ -75,10 +80,7 @@ class DataFormScreen extends StatelessWidget {
         return !((data.fieldType ?? "").toLowerCase().contains("break")) &&
             !((data.fieldName ?? "").toLowerCase().contains("latitude")) &&
             !((data.fieldName ?? "").toLowerCase().contains("longitude")) &&
-            !((data.fieldName ?? "").toLowerCase().contains("status")) &&
-            !((data.fieldName ?? "")
-                .toLowerCase()
-                .contains("cadastral_parent"));
+            !((data.fieldName ?? "").toLowerCase().contains("status")) ;
       }).toList();
       return Scaffold(
         appBar: AppBar(
@@ -99,7 +101,8 @@ class DataFormScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 var data = filteredFields[index];
                 for (var field in filteredFields) {
-                  _controllers[field.fieldName ?? ""] = TextEditingController();
+                    _controllers[field.fieldName ?? ""] = TextEditingController();
+
                 }
                 return Padding(
                   padding: EdgeInsets.symmetric(
@@ -107,7 +110,7 @@ class DataFormScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       Visibility(
-                        visible: data.fieldType?.toLowerCase() != "check",
+                        visible: data.fieldType?.toLowerCase() != "check" && data.fieldName?.toLowerCase()!="occupation_type",
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -168,6 +171,7 @@ class DataFormScreen extends StatelessWidget {
                 errorMessage = "${field.label} is required!";
                 break;
               }
+
               if (provider.list![enterPriseIndex].formPostData!
                   .containsKey(field.fieldName)) {
                 var fieldValue = provider
@@ -228,15 +232,19 @@ class DataFormScreen extends StatelessWidget {
         return buildTextField(field, provider);
       case FieldType.int:
         return buildTextField(field, isNumber: true, provider);
-      // case FieldType.table:
-      //   return buildTableField(field, provider);
+      case FieldType.table:
+        return buildTableField(field, provider);
       case FieldType.phone:
         return buildTextField(field, provider, isPhone: true);
       case FieldType.currency:
         return buildTextField(field, provider,
             isCurrency: true, isNumber: true);
       case FieldType.dropdown:
-        return buildDropdown(field, provider);
+        if(field.fieldName=="occupation_type" && field.hidden==1) {
+          return const SizedBox.shrink();
+        } else {
+          return buildDropdown(field, provider);
+        }
       case FieldType.link:
         return LinkDropdown(
           field: field,
@@ -281,10 +289,19 @@ class DataFormScreen extends StatelessWidget {
         _controllers[field.fieldName]?.text =
             phoneNumberData.trim(); // Set the whole string as the phone number
       } //
-    } else {
+    }
+
+    else {
       _controllers[field.fieldName]?.text = provider
               .list![enterPriseIndex].formPostData![field.fieldName ?? ""] ??
           "";
+    }
+
+    if(field.fieldName=="cadastral_parcel"){
+      _controllers[field.fieldName]?.text=(parcelCadastral?.cadastralParcel??"").toString();
+    }
+    if(field.fieldName=="cadastral_parent"){
+      _controllers[field.fieldName]?.text=(parcelCadastral?.name??"").toString();
     }
 
     List<TextInputFormatter> inputFormatters = [];
@@ -357,6 +374,7 @@ class DataFormScreen extends StatelessWidget {
         ),
         Expanded(
           child: TextFieldWidget(
+            readOnly: field.readOnly==1,
             controller: _controllers[field.fieldName],
             labelText: field.label ?? "",
             inputFormat: inputFormatters,
@@ -406,6 +424,7 @@ class DataFormScreen extends StatelessWidget {
                 enterPriseIndex, "ncc_tan", tanValue,
                 isUpdateUI: true);
           }
+
           // Check if the field name is "legalperson" and the value is "Yes"
           if (field.fieldName == "legal_person") {
             if (value == "Yes" || value == "Oui") {
@@ -623,3 +642,6 @@ class DataFormScreen extends StatelessWidget {
     );
   }
 }
+
+
+

@@ -64,17 +64,17 @@ class LoginScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Align(
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    tr("login"),
-                                    style: getTextTheme(context)
-                                        .titleLarge
-                                        ?.copyWith(
-                                            fontSize: Responsive.fontSize(
-                                                context, 5)),
-                                    textAlign: TextAlign.center,
-                                  )),
+                              // Align(
+                              //     alignment: Alignment.center,
+                              //     child: Text(
+                              //       tr("login"),
+                              //       style: getTextTheme(context)
+                              //           .titleLarge
+                              //           ?.copyWith(
+                              //               fontSize: Responsive.fontSize(
+                              //                   context, 5)),
+                              //       textAlign: TextAlign.center,
+                              //     )),
                               // SizedBox(
                               //   height: Responsive.boxH(context, 2),
                               // ),
@@ -174,31 +174,7 @@ class LoginScreen extends StatelessWidget {
                               SizedBox(
                                 height: Responsive.boxH(context, 2),
                               ),
-                              Row(
-                                children: [
-                                  Text(
-                                    tr("donHaveAccount"),
-                                    style: getTextTheme(context)
-                                        .bodyLarge
-                                        ?.copyWith(
-                                            fontSize: Responsive.fontSize(
-                                                context, 3)),
-                                  ),
-                                  TextButton(
-                                    onPressed: () {
-                                      openScreen(signupScreen);
-                                    },
-                                    child: Text(
-                                      tr("signUp"),
-                                      style: getTextTheme(context)
-                                          .bodyLarge
-                                          ?.copyWith(
-                                              fontSize: Responsive.fontSize(
-                                                  context, 3)),
-                                    ),
-                                  )
-                                ],
-                              )
+
                             ],
                           ),
                         ),

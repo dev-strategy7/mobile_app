@@ -104,6 +104,9 @@
   "noLegalFormsAvailable": "No legal forms available",
   "completed": "Completed",
   "pending": "Pending",
-  "noCadastralParcelFound": "No Cadastral Parcel Found"
+  "noDataAvailable": "No Data Available",
+  "noCadastralParcelFound": "No Cadastral Parcel Found",
+  "serialNumber": "Sl.No"
+
 
 }

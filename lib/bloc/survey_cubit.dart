@@ -61,37 +61,39 @@ class SurveyCubit extends Cubit<SurveyState> {
     // Initialize new activities or establishments list
     List<Map<String, String>> newActivities;
 
-    // // Check if the key is for secondary activities
-    // if (key == "number_of_secondary_activities") {
-    //   int activityCount = int.tryParse(value) ?? 0; // Safely parse the integer
-    //   newActivities = List.generate(
-    //       activityCount,
-    //       (index) => {
-    //             "name_of_secondary_activities": "",
-    //             "details_of_secondary_activities": "",
-    //             "is_data_added": "Yes"
-    //           });
-    //
-    //   // Update the corresponding field in formPostData
-    //   state.list![index].formPostData![key] = newActivities;
-    //
-    //   // Check if the key is for establishments
-    // } else if (key == "number_of_establishments") {
-    //   int establishmentCount =
-    //       int.tryParse(value) ?? 0; // Safely parse the integer
-    //   newActivities = List.generate(
-    //       establishmentCount,
-    //       (index) => {
-    //             "name_of_establishment": "",
-    //             "location_of_establishment": "",
-    //             "is_data_added": "Yes"
-    //           });
+    // Check if the key is for secondary activities
+    if (key == "number_of_secondary_activities") {
+      int activityCount = int.tryParse(value) ?? 0; // Safely parse the integer
+      newActivities = List.generate(
+          activityCount,
+          (index) => {
+                "name_of_secondary_activities": "",
+                "details_of_secondary_activities": "",
+                "is_data_added": "Yes"
+              });
 
       // Update the corresponding field in formPostData
-    //   state.list![index].formPostData![key] = newActivities;
-    // } else {
       state.list![index].formPostData![key] = value;
-    // }
+      state.list![index].formPostData!["enterprise_secondary_activities"] = newActivities;
+       isUpdateUI=true;
+      // Check if the key is for establishments
+    } else if (key == "number_of_establishments") {
+      int establishmentCount =
+          int.tryParse(value) ?? 0; // Safely parse the integer
+      newActivities = List.generate(
+          establishmentCount,
+          (index) => {
+                "name_of_establishment": "",
+                "location_of_establishment": "",
+                "is_data_added": "Yes"
+              });
+
+      // Update the corresponding field in formPostData
+      state.list![index].formPostData![key] = value;
+      state.list![index].formPostData!["establishments"] = newActivities;
+    } else {
+      state.list![index].formPostData![key] = value;
+    }
 
     // Emit the updated state if required
     if (isUpdateUI == true) {
@@ -293,7 +295,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
-  enterPriseSecondaryActivities(context, option) async {
+  Future<TemplateDocs>enterPriseSecondaryActivities(context, option) async {
     try {
       var res = await ApiHelper().getSecondaryActivities(option);
       return res;
@@ -305,12 +307,16 @@ class SurveyCubit extends Cubit<SurveyState> {
         enterPriseSecondaryActivities(context, option);
       } else {
         toast(getCtx(context)!, e.toString(), isError: true);
+        return TemplateDocs();
         rethrow;
       }
+      return TemplateDocs();
     } catch (e) {
+
       // toast(getCtx(context)!, e.toString(), isError: true);
       debugPrint("enterPriseSecondaryActivities ${e.toString()}");
-      rethrow;
+      // rethrow;
+      return TemplateDocs();
     }
   }
 

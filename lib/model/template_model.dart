@@ -161,7 +161,7 @@ class Fields {
     fieldName = json['fieldname'] ?? 'defaultFieldName'; // Provide a default if fieldname is null
 
 
-    fieldType = json['fieldtype'];
+    fieldType = json['fieldname']=="cadastral_parent"?"data":json['fieldtype'];
     hidden = json['hidden'];
     required = json['reqd'];
     readOnly = json['read_only'];

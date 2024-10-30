@@ -10,6 +10,7 @@ import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/view_model/map_view_model.dart';
 import 'package:survey_app/widgets/bottom_sheet_action_widget.dart';
@@ -18,6 +19,7 @@ import 'package:survey_app/widgets/custom_container_widget.dart';
 class EnterpriseDetailScreen extends StatelessWidget {
   EnterPriseData enterPriseData = EnterPriseData();
   int index = 0;
+  CadastralData parcelCadastral=CadastralData();
 
   EnterpriseDetailScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
@@ -26,6 +28,9 @@ class EnterpriseDetailScreen extends StatelessWidget {
       }
       if (args.containsKey("enterPriseData")) {
         enterPriseData = args["enterPriseData"];
+      }
+      if(args.containsKey("data")){
+        parcelCadastral=args["data"];
       }
     }
   }
@@ -55,7 +60,8 @@ class EnterpriseDetailScreen extends StatelessWidget {
                               openScreen(dataFormScreen,
                                   args: LinkedHashMap.from({
                                     "index": indexData,
-                                    "enterPriseIndex": index
+                                    "enterPriseIndex": index,
+                                    "parcelCadastral":parcelCadastral,
                                   }));
                             });
                           },

@@ -1,6 +1,6 @@
 {
   "login": "Connexion",
-  "login_with": "Connexion avec l'application de sondage",
+  "login_with": "Se connecter",
   "userName": "Nom d'utilisateur",
   "password": "Mot de passe",
   "enterPassword": "Entrez votre mot de passe",
@@ -104,8 +104,9 @@
   "noLegalFormsAvailable": "Aucune forme juridique disponible",
   "completed": "complété",
   "pending": "En attente",
-  "noCadastralParcelFound": "Aucune parcelle cadastrale trouvée."
-
+  "noCadastralParcelFound": "Aucune parcelle cadastrale trouvée.",
+  "noDataAvailable": "Aucune donnée disponible",
+  "serialNumber": "N°"
 
 
 
