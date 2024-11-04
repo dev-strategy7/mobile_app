@@ -1,3 +1,5 @@
+import 'package:survey_app/model/template_model.dart';
+
 class EnterPriseDetailData {
   List<EnterPrise>? data;
 

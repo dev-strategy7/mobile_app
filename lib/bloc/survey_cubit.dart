@@ -295,10 +295,14 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
-  Future<TemplateDocs>enterPriseSecondaryActivities(context, option) async {
+  Future<TemplateDocs?>enterPriseSecondaryActivities(context, option) async {
     try {
-      var res = await ApiHelper().getSecondaryActivities(option);
-      return res;
+      var queryParameters = {
+        'doctype': option.toString().toLowerCase(), // Request all fields
+        'with_parent': "1"
+      };
+      var res = await ApiHelper().getTemplates(queryParameters);
+      return res.data;
     } on ApiFailure catch (e) {
       // toast(getCtx(context)!, e.toString(), isError: true);
       debugPrint("enterPriseSecondaryActivities error ${e.message.toString()}");
@@ -319,32 +323,55 @@ class SurveyCubit extends Cubit<SurveyState> {
       return TemplateDocs();
     }
   }
-
-  // establishments(context) async {
-  //   try {
-  //     var queryParameters = {
-  //       'doctype': "Enterprise Secondary Activities", // Request all fields
-  //       'with_parent': "1"
-  //     };
-  //     var res = await ApiHelper().getEstablishments();
+  // void deleteSelectedRows(int enterpriseIndex, List<int> selectedRowIndices, List<Map<String, TextEditingController>> controllers) {
+  //   final currentList = state.list;
+  //   if (currentList != null && currentList.isNotEmpty) {
+  //     // Sort selectedRowIndices in descending order to prevent index shifting
+  //     selectedRowIndices.sort((a, b) => b.compareTo(a));
   //
-  //     return res;
-  //   } on ApiFailure catch (e) {
-  //     // toast(getCtx(context)!, e.toString(), isError: true);
-  //     debugPrint("getting establishments  error ${e.message.toString()}");
-  //     if (e.code == 403) {
-  //       await getCtx()!.read<AuthCubit>().refreshToken();
-  //       establishments(context);
-  //     } else {
-  //       toast(getCtx(context)!, e.toString(), isError: true);
-  //       return false;
+  //     // Loop through selectedRowIndices and remove them
+  //     for (int index in selectedRowIndices) {
+  //       if (index >= 0 && index < controllers.length) {
+  //         // Dispose of the controllers for the selected index
+  //         for (var controller in controllers[index].values) {
+  //           controller.dispose();
+  //         }
+  //
+  //         // Remove the controller map for the selected index
+  //         controllers.removeAt(index);
+  //       }
   //     }
-  //   } catch (e) {
-  //     // toast(getCtx(context)!, e.toString(), isError: true);
-  //     debugPrint("establishments ${e.toString()}");
-  //     return false;
+  //
+  //     // Emit the updated state to reflect changes in the UI
+  //     emit(SurveyState(list: currentList));
   //   }
   // }
+
+
+  void deleteSelectedRows(List<int> selectedIndices, int enterPriseIndex, String? fieldName) {
+  //   List<EnterPriseData> updatedList = (state.list![enterPriseIndex].formPostData![fieldName] as Map<String, EnterPriseData>).values.toList();
+  //
+  //   // Remove selected rows from the list
+  // for (int index in selectedIndices.reversed) {
+  // updatedList.removeAt(index);
+  // }
+
+  // emit(state.copyWith(list:updatedList));
+    var formPostData = state.list![enterPriseIndex].formPostData![fieldName];
+    if (formPostData is List && formPostData.isNotEmpty) {
+      // Remove the element at index 0
+      for (int index in selectedIndices.reversed) {
+        formPostData.removeAt(index);
+      }
+    } else {
+      print("formPostData is either not a List or is empty.");
+    }
+    emit(state.copyWith(list:formPostData));
+  }
+
+
+
+
 
   uploadFile(context, File file, index, key) async {
     try {
