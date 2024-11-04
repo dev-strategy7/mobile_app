@@ -157,7 +157,6 @@ class DataFormScreen extends StatelessWidget {
             String errorMessage = "";
 
             var formData = provider.templateData?.customTemplateData![index];
-
             for (Fields field in formData?.fields ?? []) {
               if (field.required == 1 &&
                   (provider.list![enterPriseIndex]
@@ -168,9 +167,37 @@ class DataFormScreen extends StatelessWidget {
                           .toString()
                           .isEmpty)) {
                 isValid = false;
-                errorMessage = "${field.label} is required!";
+                errorMessage = "${field.label??""}${tr("isRequired")}!";
                 break;
               }
+              if (field.fieldName == "enterprise_secondary_activities" || field.fieldName == "establishments") {
+                var tableData = provider.list![enterPriseIndex].formPostData![field.fieldName];
+                var tableLen = tableData.length;
+                var rowCount = int.parse(
+                    provider.list![enterPriseIndex]
+                        .formPostData![field.fieldName == "enterprise_secondary_activities" ? "number_of_secondary_activities" : "number_of_establishments"]
+                );
+
+                if (tableLen != rowCount) {
+                  isValid = false;
+                  errorMessage = "${tr("pleaseAdd")}${rowCount - tableLen}${tr("moreRows")}${field.label}.";
+                  break;
+                } else {
+                  // Iterate over each row in the table data
+                  for (var row in tableData) {
+                    for (var entry in row.entries) {
+                      if (entry.value == null || entry.value.toString().isEmpty) {
+                        isValid = false;
+                        errorMessage = "${tr("pleaseFillAll")} ${field.label}.";
+                        break;
+                      }
+                    }
+                    if (!isValid) break; // Break out of the outer loop if invalid
+                  }
+                }
+              }
+
+
 
               if (provider.list![enterPriseIndex].formPostData!
                   .containsKey(field.fieldName)) {
@@ -182,7 +209,7 @@ class DataFormScreen extends StatelessWidget {
                 if ((field.fieldName ?? "").toLowerCase().contains("email")) {
                   if (!isEmailValid(fieldValue)) {
                     isValid = false;
-                    errorMessage = "Please enter valid mail";
+                    errorMessage = tr("validMail");
                     break;
                   }
                 }
@@ -197,14 +224,14 @@ class DataFormScreen extends StatelessWidget {
                               .toString()[0])) {
                     isValid = false;
                     errorMessage =
-                        "Ncc Tan field should be 8 characters and first character should be capital";
+                        tr("nccValidate");
                     break;
                   }
                 }
                 if ((field.fieldType ?? "").toLowerCase().contains("phone")) {
                   if (fieldValue.length < 10) {
                     isValid = false;
-                    errorMessage = "Please enter valid Phone number";
+                    errorMessage = tr("validPhone");
                     break;
                   }
                 }
@@ -229,16 +256,36 @@ class DataFormScreen extends StatelessWidget {
     var fieldType = getFieldType((field.fieldType ?? "").toLowerCase().trim());
     switch (fieldType) {
       case FieldType.textField:
-        return buildTextField(field, provider);
+        if(field.hidden==1) {
+          return const SizedBox.shrink();
+        } else {
+          return buildTextField(field, provider);
+        }
       case FieldType.int:
-        return buildTextField(field, isNumber: true, provider);
+        if(field.hidden==1) {
+          return const SizedBox.shrink();
+        } else {
+          return buildTextField(field, isNumber: true, provider);
+        }
       case FieldType.table:
-        return buildTableField(field, provider);
+        if(field.hidden==1) {
+          return const SizedBox.shrink();
+        } else {
+          return buildTableField(field, provider);
+        }
       case FieldType.phone:
-        return buildTextField(field, provider, isPhone: true);
+        if(field.hidden==1) {
+          return const SizedBox.shrink();
+        } else {
+          return buildTextField(field, provider, isPhone: true);
+        }
       case FieldType.currency:
-        return buildTextField(field, provider,
-            isCurrency: true, isNumber: true);
+        if(field.hidden==1) {
+          return const SizedBox.shrink();
+        } else {
+          return buildTextField(field, provider,
+              isCurrency: true, isNumber: true);        }
+
       case FieldType.dropdown:
         if(field.fieldName=="occupation_type" && field.hidden==1) {
           return const SizedBox.shrink();
@@ -246,20 +293,41 @@ class DataFormScreen extends StatelessWidget {
           return buildDropdown(field, provider);
         }
       case FieldType.link:
-        return LinkDropdown(
-          field: field,
-          provider: provider,
-          enterPriseIndex: enterPriseIndex,
-        );
+        if(field.hidden==1) {
+          return const SizedBox.shrink();
+        } else {
+          return LinkDropdown(
+            field: field,
+            provider: provider,
+            enterPriseIndex: enterPriseIndex,
+          );        }
+
       case FieldType.check:
-        return buildCheckbox(field, provider);
+        if(field.hidden==1) {
+          return const SizedBox.shrink();
+        } else {
+          return buildCheckbox(field, provider);
+        }
       case FieldType.date:
-        return buildDatePicker(field, provider);
+        if(field.hidden==1) {
+          return const SizedBox.shrink();
+        } else {
+          return buildDatePicker(field, provider);
+        }
       case FieldType.attach:
-        return buildAttachField(
-            field, provider); // Placeholder for attachment logic
+        if(field.hidden==1) {
+          return const SizedBox.shrink();
+        } else {
+          return buildAttachField(
+              field, provider);
+        }
+         // Placeholder for attachment logic
       case FieldType.location:
-        return buildLocationField(field); // Placeholder for location logic
+        if(field.hidden==1) {
+          return const SizedBox.shrink();
+        } else {
+          return buildLocationField(field); // Placeholder for location logic
+        }
       default:
         return const SizedBox.shrink();
     }
@@ -390,7 +458,7 @@ class DataFormScreen extends StatelessWidget {
                       field.fieldName ?? "",
                       "$countrycode-$value");
                 } else {
-                  toast(getCtx()!, "Please select country code", isError: true);
+                  toast(getCtx()!, tr("pleaseSelectCountryCode"), isError: true);
                 }
               } else {
                 getCtx()?.read<SurveyCubit>().updateSurveyData(
@@ -527,8 +595,19 @@ class DataFormScreen extends StatelessWidget {
   }
 
   Widget buildDatePicker(Fields field, SurveyState provider) {
+
     String? dateString =
         provider.list![enterPriseIndex].formPostData![field.fieldName ?? ""];
+    // Initialize the date to the current date and time if it's not set
+    if(field.fieldName =="date_and_time_of_the_inspection"){
+      if (dateString == null || dateString.isEmpty) {
+        dateString = DateTime.now().toString();
+        getCtx()?.read<SurveyCubit>().updateSurveyData(
+            enterPriseIndex, field.fieldName ?? "", dateString,
+            isUpdateUI: true);
+      }
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: ListTile(

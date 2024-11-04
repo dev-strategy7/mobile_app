@@ -30,8 +30,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-
-
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
@@ -49,20 +47,19 @@ class MyMap extends StatefulWidget {
 
 class MyMapState extends State<MyMap> {
   final _mapController = MapController();
-  LatLng?  currentLocation=LatLng(0, 0);
+  LatLng? currentLocation = LatLng(0, 0);
   bool isMapLoaded = false;
   late LatLng updatedPosition;
+
   // late StreamSubscription<Position> positionStream;
   List<Marker> markers = [];
   Stream<Position>? positionStream;
-
 
   @override
   void initState() {
     super.initState();
     getDataFromServer();
     initMapLoad();
-
   }
 
   @override
@@ -72,75 +69,84 @@ class MyMapState extends State<MyMap> {
         alignment: Alignment.bottomRight,
         children: [
           StreamBuilder<Position>(
-            stream: positionStream,
-            builder: (context, snapshot) {
-              final Position? position =snapshot.hasData?snapshot.data:null;
+              stream: positionStream,
+              builder: (context, snapshot) {
+                final Position? position =
+                    snapshot.hasData ? snapshot.data : null;
 
-              if (!snapshot.hasData) {
-              }else{
+                if (!snapshot.hasData) {
+                } else {}
 
-              }
+                return FlutterMap(
+                  mapController: _mapController,
+                  options: MapOptions(
+                      onMapEvent: (mapEvent) {
+                        mapEvent.camera.center;
+                      },
+                      onMapReady: () {
+                        debugPrint("sggsg");
+                        setState(() {
+                          isMapLoaded = true;
+                        });
+                      },
+                      interactionOptions:
+                          const InteractionOptions(rotationThreshold: 100),
+                      initialCenter: LatLng(
+                          position?.latitude ?? currentLocation!.latitude,
+                          position?.longitude ?? currentLocation!.longitude),
+                      // Set fallback if initialPosition is null
+                      initialZoom: 17,
+                      keepAlive: true,
+                      minZoom: 2,
+                      onLongPress: (position, latLong) async {
+                        debugPrint("object$position");
+                        debugPrint("objec111t$latLong");
+                        var body = {
+                          "long": latLong.longitude.toString(),
+                          "lat": latLong.latitude.toString()
+                        };
+                        var geoRes = await context
+                            .read<SurveyCubit>()
+                            .getGeoSpatialData(body);
 
-              return FlutterMap(
-                mapController: _mapController,
-                options: MapOptions(
-                    onMapEvent: (mapEvent) {
-                      mapEvent.camera.center;
-                    },
-                    onMapReady: () {
-                      debugPrint("sggsg");
-                      setState(() {
-                        isMapLoaded = true;
-                      });
-                    },
-                    interactionOptions:
-                        const InteractionOptions(rotationThreshold: 100),
-                    initialCenter: LatLng(position?.latitude??currentLocation!.latitude,position?.longitude??currentLocation!.longitude),
-                    // Set fallback if initialPosition is null
-                    initialZoom: 17,
-                    keepAlive: true,
-                    minZoom: 2,
-                    onLongPress: (position, latLong) async {
-                      debugPrint("object$position");
-                      debugPrint("objec111t$latLong");
-                      var body = {
-                        "long": latLong.longitude.toString(),
-                        "lat": latLong.latitude.toString()
-                      };
-                     var geoRes=await context.read<SurveyCubit>().getGeoSpatialData(body);
-              
-                     if(geoRes?.message?.cadastralParcel == null){
-                      toast(context, tr("Cadastral Data Not Found"),isError: true);
-                     }
-                     else{
-                       var cadData=getCtx(context)?.read<SurveyCubit>().state.cadastralData;
-                       await openScreen(addSurvey,args: LinkedHashMap.from({"data":cadData}));
-                     }
-                    }),
-                children: [
-                  TileLayer(
-                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.example.app',
-                  ),
-              
-              
-                  MarkerLayer(markers: [
-                    Marker(
-                      point:LatLng(position?.latitude??currentLocation!.latitude,position?.longitude??currentLocation!.longitude),
-                      //, // Placeholder marker for initial display
-                      width: 80,
-                      height: 80,
-                      child: const Icon(Icons.location_pin, color: Colors.red),
+                        if (geoRes?.message?.cadastralParcel == null) {
+                          toast(context, tr("cadastralDataNotFound"),
+                              isError: true);
+                        } else {
+                          var cadData = getCtx(context)
+                              ?.read<SurveyCubit>()
+                              .state
+                              .cadastralData;
+                          await openScreen(addSurvey,
+                              args: LinkedHashMap.from({"data": cadData}));
+                        }
+                      }),
+                  children: [
+                    TileLayer(
+                      urlTemplate:
+                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      userAgentPackageName: 'com.example.app',
                     ),
-                    ...markers
-                  ]),
-                  Visibility(
-                      visible: !isMapLoaded,
-                      child: const Center(child: CircularProgressIndicator())),
-                ],
-              );
-            }
-          ),
+                    MarkerLayer(markers: [
+                      Marker(
+                        point: LatLng(
+                            position?.latitude ?? currentLocation!.latitude,
+                            position?.longitude ?? currentLocation!.longitude),
+                        //, // Placeholder marker for initial display
+                        width: 80,
+                        height: 80,
+                        child:
+                            const Icon(Icons.location_pin, color: Colors.red),
+                      ),
+                      ...markers
+                    ]),
+                    Visibility(
+                        visible: !isMapLoaded,
+                        child:
+                            const Center(child: CircularProgressIndicator())),
+                  ],
+                );
+              }),
           Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -163,7 +169,6 @@ class MyMapState extends State<MyMap> {
                       padding: EdgeInsets.all(Responsive.padding(context, 4)),
                       child: const Icon(Icons.location_searching,
                           color: Colors.blue))),
-
             ],
           ),
         ],
@@ -186,58 +191,68 @@ class MyMapState extends State<MyMap> {
       }
       positionStream = Geolocator.getPositionStream(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.bestForNavigation, // Highest accuracy setting
-          distanceFilter: 1, // Minimum distance (in meters) to trigger location update
-
+          accuracy: LocationAccuracy.bestForNavigation,
+          // Highest accuracy setting
+          distanceFilter:
+              1, // Minimum distance (in meters) to trigger location update
         ),
-      ) ;
+      );
       positionStream?.listen((Position position) {
         // Update current location here
 
-        print("New Position: ${position.latitude}, ${position.longitude}"); // Debugging
-      }) ;
+        print(
+            "New Position: ${position.latitude}, ${position.longitude}"); // Debugging
+      });
       context.read<SurveyCubit>().changeCurrentLocation(positionStream!);
-
     });
-    }
+  }
 
   Future<void> getDataFromServer() async {
     var vm = getCtx()!.read<SurveyCubit>();
     await vm.getCadastralSurveyData();
     vm.state.cadastralParcel?.data?.forEach((element) {
       var status = getSurveyStatus((element.status ?? "").toLowerCase());
-      markers.add(Marker(
-
-        point: LatLng(double.parse(element.latitude ?? "0.0"),
-            double.parse(element.longitude ?? "0.0")),
-        child: InkWell(
-          onTap: () async {
-            showLoader(context);
-            context.read<SurveyCubit>().getCurrentLocation();
-            context.read<SurveyCubit>().emptyData();
-            var res = await context
-                .read<SurveyCubit>()
-                .getTemplateData(context);
-            hideLoading(getCtx(context)!);
-            if(res) {
-              openScreen(addSurvey,args: LinkedHashMap.from({"data":element}));
-            }
-          },
-          child: CircleAvatar(
-            radius: 15, // Adjust the size
-            backgroundColor: Colors.white, // Marke
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                color: getSurveyStatusColor(status),
+      if (status == SurveyStatus.todo || status == SurveyStatus.completed) {
+        markers.add(Marker(
+          point: LatLng(double.parse(element.latitude ?? "0.0"),
+              double.parse(element.longitude ?? "0.0")),
+          child: InkWell(
+            onTap: () async {
+              if (status == SurveyStatus.todo) {
+                showLoader(context);
+                context.read<SurveyCubit>().getCurrentLocation();
+                context.read<SurveyCubit>().emptyData();
+                var res =
+                    await context.read<SurveyCubit>().getTemplateData(context);
+                hideLoading(getCtx(context)!);
+                if (res) {
+                  openScreen(addSurvey,
+                      args: LinkedHashMap.from({"data": element}));
+                }
+              } else if (status == SurveyStatus.completed) {
+                getCtx()!
+                    .read<SurveyCubit>()
+                    .getEnterPriseData(filter: element.name);
+                openScreen(
+                  cadastralPage
+                );
+              }
+            },
+            child: CircleAvatar(
+              radius: 15, // Adjust the size
+              backgroundColor: Colors.white, // Marke
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: getSurveyStatusColor(status),
+                ),
+                height: 20,
+                width: 20,
               ),
-
-              height: 20,
-              width: 20,
             ),
           ),
-        ),
-      ));
+        ));
+      }
     });
     setState(() {});
   }

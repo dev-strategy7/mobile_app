@@ -172,11 +172,19 @@ class SurveyCubit extends Cubit<SurveyState> {
       }
       var countRes = await ApiHelper().getCount();
 
+      // Set up the filters based on the status
+      final filterValue = jsonEncode([
+        ['status', 'in', ['todo', 'completed']]
+      ]);
+
+// Define the query parameters, including filters
       queryParameters = {
         'fields': jsonEncode(['*']),
         'limit_page_length': countRes.toString(),
         'order_by': 'creation desc',
+    // Add the filters to query parameters
       };
+
       var res = await ApiHelper().getSurveyData(queryParameters);
       emit(state.copyWith(cadState: ProcessState.done, cadastralParcel: res));
     } on ApiFailure catch (e) {
@@ -349,14 +357,7 @@ class SurveyCubit extends Cubit<SurveyState> {
 
 
   void deleteSelectedRows(List<int> selectedIndices, int enterPriseIndex, String? fieldName) {
-  //   List<EnterPriseData> updatedList = (state.list![enterPriseIndex].formPostData![fieldName] as Map<String, EnterPriseData>).values.toList();
-  //
-  //   // Remove selected rows from the list
-  // for (int index in selectedIndices.reversed) {
-  // updatedList.removeAt(index);
-  // }
 
-  // emit(state.copyWith(list:updatedList));
     var formPostData = state.list![enterPriseIndex].formPostData![fieldName];
     if (formPostData is List && formPostData.isNotEmpty) {
       // Remove the element at index 0
@@ -366,10 +367,48 @@ class SurveyCubit extends Cubit<SurveyState> {
     } else {
       print("formPostData is either not a List or is empty.");
     }
-    emit(state.copyWith(list:formPostData));
+    state.list![enterPriseIndex].formPostData![fieldName!]=formPostData;
+    emit(state.copyWith(list:state.list));
   }
 
+addRow(parentName,enterPriseIndex){
+  var newRow={};
+  // int activityCount = int.tryParse(value) ?? 0; // Safely parse the integer
+  if(parentName=="enterprise_secondary_activities"){
+   Map<String,String> newRow = {
+        "name_of_secondary_activities": "",
+        "details_of_secondary_activities": "",
+        "is_data_added": "Yes"
+      };
+    // Ensure "enterprise_secondary_activities" exists as a list, then add newRow
+    if (state.list![enterPriseIndex].formPostData!["enterprise_secondary_activities"] == null) {
+      state.list![enterPriseIndex].formPostData!["enterprise_secondary_activities"] = [newRow];
+    } else {
+      (state.list![enterPriseIndex].formPostData!["enterprise_secondary_activities"] as List).add(newRow);
+    }
 
+    emit(state.copyWith(list:state.list));
+
+  }
+  else if(parentName=="establishments"){
+    Map<String,String> newRow={
+      "name_of_establishment": "",
+      "location_of_establishment": "",
+      "is_data_added": "Yes"
+    };
+    if (state.list![enterPriseIndex].formPostData!["establishments"] == null) {
+      state.list![enterPriseIndex].formPostData!["establishments"] = [newRow];
+    } else {
+      (state.list![enterPriseIndex].formPostData!["establishments"] as List).add(newRow);
+    }
+
+    emit(state.copyWith(list:state.list));
+  }
+
+  // Update the corresponding field in formPostData
+
+
+}
 
 
 
@@ -452,13 +491,13 @@ class SurveyCubit extends Cubit<SurveyState> {
       await getCadastralSurveyData(); // Clear list after successful operations
 
       hideLoading(ctx);
-      toast(ctx, "Survey Created Successfully", isError: false);
+      toast(ctx, tr("surveyCreatedSuccessfully"), isError: false);
     } catch (e) {
       final ctx = getCtx();
       if (ctx != null) {
 
         hideLoading(ctx);
-        toast(ctx, "An error occurred: ${e.toString()}", isError: true);
+        toast(ctx, e.toString(), isError: true);
       }
     }
   }
@@ -496,7 +535,7 @@ class SurveyCubit extends Cubit<SurveyState> {
       final ctx = getCtx();
       if (ctx != null) {
         hideLoading(ctx);
-        toast(ctx, "An error occurred: ${e.toString()}", isError: true);
+        toast(ctx, e.toString(), isError: true);
       }
     }
   }
@@ -540,7 +579,7 @@ class SurveyCubit extends Cubit<SurveyState> {
       final ctx = getCtx();
       if (ctx != null) {
         hideLoading(ctx);
-        toast(ctx, "An error occurred: ${e.toString()}", isError: true);
+        toast(ctx, e.toString(), isError: true);
       }
     }
   }

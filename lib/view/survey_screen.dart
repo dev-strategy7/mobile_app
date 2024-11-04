@@ -37,7 +37,6 @@ class SurveyScreen extends StatelessWidget {
               }
             }
           }
-
           return
        data.cadState==ProcessState.loading
                 ? ListView.builder(

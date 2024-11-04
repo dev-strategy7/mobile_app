@@ -106,7 +106,23 @@
   "pending": "En attente",
   "noCadastralParcelFound": "Aucune parcelle cadastrale trouvée.",
   "noDataAvailable": "Aucune donnée disponible",
-  "serialNumber": "N°"
+  "serialNumber": "N°",
+  "surveyCreatedSuccessfully": "Enquête créée avec succès",
+  "cannotAddMoreRow":"Impossible d'ajouter plus de lignes que",
+  "pleaseSelectStatus": "Veuillez sélectionner le statut",
+  "pleaseAddAllRequiredField": "Veuillez ajouter tous les champs requis",
+  "pleaseAddAtleastOneEnterprise": "Veuillez ajouter au moins une entreprise",
+  "pleaseSelectCountryCode": "Veuillez sélectionner le code du pays",
+  "cadastralDataNotFound": "Données cadastrales introuvables",
+  "isRequired": "est requis",
+  "pleaseAdd": "Veuillez ajouter",
+  "moreRows": "plus de ligne(s) dans",
+  "pleaseFillAll": "Veuillez compléter tous les champs dans",
+  "validMail": "Veuillez entrer un email valide",
+  "nccValidate": "Le champ Ncc Tan doit comporter 8 caractères et le premier caractère doit être en majuscule",
+  "validPhone": "Veuillez entrer un numéro de téléphone valide"
+
+
 
 
 

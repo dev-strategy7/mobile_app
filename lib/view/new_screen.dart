@@ -32,7 +32,7 @@ class NewScreen extends StatelessWidget {
               var status = getSurveyStatus(parcel.status ?? "");
 
               // Check if the status is not completed
-              if (status != SurveyStatus.completed) {
+              if (status == SurveyStatus.todo) {
                 notCompletedData.add(parcel); // No need to use null check as we're in a non-null context
               }
             }
@@ -90,7 +90,29 @@ class NewScreen extends StatelessWidget {
                     )),
               ),
             );
-          },): Text(tr("noCadastralParcelFound"));
+          },):SizedBox(
+          height: MediaQuery.of(context)
+              .size
+              .height, // Take full available height
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              // Center vertically
+              crossAxisAlignment: CrossAxisAlignment.center,
+              // Center horizontally
+              children: [
+                Text(
+                  tr('noCadastralParcelFound'),
+                  textAlign:
+                  TextAlign.center, // Align text in the center
+                  style: getTextTheme(context).bodyMedium?.copyWith(
+                      fontSize: Responsive.fontSize(context,
+                          3)), // Customize font size if needed
+                ),
+              ],
+            ),
+          ),
+        );
         },
       ),
     );

@@ -106,7 +106,21 @@
   "pending": "Pending",
   "noDataAvailable": "No Data Available",
   "noCadastralParcelFound": "No Cadastral Parcel Found",
-  "serialNumber": "Sl.No"
+  "serialNumber": "Sl.No",
+  "surveyCreatedSuccessfully": "Survey Created Successfully",
+  "pleaseSelectStatus": "Please Select Status",
+  "pleaseAddAllRequiredField": "Please add all required field",
+  "pleaseAddAtleastOneEnterprise": "Please add atleast 1 enterprise",
+  "pleaseSelectCountryCode": "Please Select Country Code",
+  "cadastralDataNotFound": "Cadastral Data Not Found",
+  "cannotAddMoreRow": "Impossible to add rows more than",
+  "isRequired": "is required",
+  "pleaseAdd": "Please Add",
+  "moreRows": "more row(s) in",
+  "pleaseFillAll": "Please complete all fields in",
+  "validMail": "Please enter valid mail",
+  "nccValidate": "Ncc Tan field should be 8 characters and first character should be capital",
+  "validPhone": "Please enter valid phone number"
 
 
 }

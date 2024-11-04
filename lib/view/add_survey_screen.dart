@@ -226,38 +226,38 @@ class AddSurveyScreen extends StatelessWidget {
                                                 ],
                                               ),
                                             ),
-                                            PopupMenuItem<String>(
-                                              value: "En attente",
-                                              child: Row(
-                                                children: [
-                                                  Container(
-                                                    decoration: BoxDecoration(
-                                                        color:
-                                                            getSurveyStatusColor(
-                                                                SurveyStatus
-                                                                    .inProgress),
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(10)),
-                                                    height: 20,
-                                                    width: 20,
-                                                  ),
-                                                  const SizedBox(
-                                                    width: 8,
-                                                  ),
-                                                  Text(
-                                                    tr('pending'),
-                                                    style: getTextTheme(context)
-                                                        .bodyMedium
-                                                        ?.copyWith(
-                                                            fontSize: Responsive
-                                                                .fontSize(
-                                                                    context,
-                                                                    2)),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
+                                            // PopupMenuItem<String>(
+                                            //   value: "En attente",
+                                            //   child: Row(
+                                            //     children: [
+                                            //       Container(
+                                            //         decoration: BoxDecoration(
+                                            //             color:
+                                            //                 getSurveyStatusColor(
+                                            //                     SurveyStatus
+                                            //                         .inProgress),
+                                            //             borderRadius:
+                                            //                 BorderRadius
+                                            //                     .circular(10)),
+                                            //         height: 20,
+                                            //         width: 20,
+                                            //       ),
+                                            //       const SizedBox(
+                                            //         width: 8,
+                                            //       ),
+                                            //       Text(
+                                            //         tr('pending'),
+                                            //         style: getTextTheme(context)
+                                            //             .bodyMedium
+                                            //             ?.copyWith(
+                                            //                 fontSize: Responsive
+                                            //                     .fontSize(
+                                            //                         context,
+                                            //                         2)),
+                                            //       ),
+                                            //     ],
+                                            //   ),
+                                            // ),
                                           ],
                                           child: const Icon(
                                               Icons.more_vert_rounded),
@@ -289,15 +289,15 @@ class AddSurveyScreen extends StatelessWidget {
                                 cadastralData, surveyStatus.value);
                             back();
                           } else {
-                            toast(context, "Please select status",
+                            toast(context, tr("pleaseSelectStatus"),
                                 isError: true);
                           }
                         } else {
-                          toast(context, "Please add all required field",
+                          toast(context, tr("pleaseAddAllRequiredField"),
                               isError: true);
                         }
                       } else {
-                        toast(context, "Please add atleast 1 enterprise",
+                        toast(context, tr("pleaseAddAtleastOneEnterprise"),
                             isError: true);
                       }
                     })

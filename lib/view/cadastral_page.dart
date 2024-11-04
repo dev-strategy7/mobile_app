@@ -11,13 +11,11 @@ import 'package:survey_app/model/enterprise_data_model.dart';
 import 'package:survey_app/widgets/shimmer.dart';
 
 class CadastralPage extends StatelessWidget {
-  CadastralData data = CadastralData();
+  // CadastralData data = CadastralData();
 
   CadastralPage(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
-      if (args.containsKey("data")) {
-        data = args["data"];
-      }
+
     }
   }
 
