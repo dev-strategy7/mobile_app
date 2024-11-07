@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:io';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
@@ -15,6 +16,7 @@ import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/enterprise_legal_form_model.dart';
 import 'package:survey_app/model/template_model.dart';
+import 'package:survey_app/service/connectivity_service.dart';
 import 'package:survey_app/widgets/dropdown_custom.dart';
 import 'package:survey_app/widgets/dropdown_custom_widget.dart';
 import 'package:survey_app/widgets/table_widget.dart';
@@ -74,7 +76,7 @@ class DataFormScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SurveyCubit, SurveyState>(builder: (context, provider) {
-      var formData = provider.templateData?.customTemplateData![index];
+      var formData = provider.templateData?.customTemplateData?[index];
 
       var filteredFields = (formData?.fields ?? []).where((data) {
         return !((data.fieldType ?? "").toLowerCase().contains("break")) &&
@@ -170,7 +172,7 @@ class DataFormScreen extends StatelessWidget {
                 errorMessage = "${field.label??""}${tr("isRequired")}!";
                 break;
               }
-              if (field.fieldName == "enterprise_secondary_activities" || field.fieldName == "establishments") {
+              if (field.required == 1 &&(field.fieldName == "enterprise_secondary_activities" || field.fieldName == "establishments")) {
                 var tableData = provider.list![enterPriseIndex].formPostData![field.fieldName];
                 var tableLen = tableData.length;
                 var rowCount = int.parse(
@@ -229,7 +231,7 @@ class DataFormScreen extends StatelessWidget {
                   }
                 }
                 if ((field.fieldType ?? "").toLowerCase().contains("phone")) {
-                  if (fieldValue.length < 10) {
+                  if (fieldValue.isNotEmpty &&fieldValue.length < 10) {
                     isValid = false;
                     errorMessage = tr("validPhone");
                     break;
@@ -452,6 +454,12 @@ class DataFormScreen extends StatelessWidget {
                 : (isPhone ? TextInputType.phone : TextInputType.text),
             onChange: (value) {
               if (isPhone) {
+                if(value.isEmpty){
+                  getCtx()?.read<SurveyCubit>().updateSurveyData(
+                      enterPriseIndex,
+                      field.fieldName ?? "",
+                      "");
+                }
                 if (countrycode != null) {
                   getCtx()?.read<SurveyCubit>().updateSurveyData(
                       enterPriseIndex,
@@ -672,35 +680,47 @@ class DataFormScreen extends StatelessWidget {
         ),
         trailing: const Icon(Icons.attach_file),
         onTap: () async {
-          FilePickerResult? result = await FilePicker.platform.pickFiles(
-            allowMultiple: false,
-            compressionQuality: 20,
-            type: FileType.custom,
-            allowedExtensions: [
-              'jpg',
-              'png',
-              'jpeg',
-              'mp4',
-              'pdf',
-              'doc',
-              'docx'
-            ],
-          );
+          List<ConnectivityResult> connectivityStatus =
+          await ConnectivityService().getConnectivityStatus();
+          bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
+              connectivityStatus.contains(ConnectivityResult.mobile);
+          if(hasInternet){
+            FilePickerResult? result = await FilePicker.platform.pickFiles(
+              allowMultiple: false,
+              compressionQuality: 20,
+              type: FileType.custom,
+              allowedExtensions: [
+                'jpg',
+                'png',
+                'jpeg',
+                'mp4',
+                'pdf',
+                'doc',
+                'docx'
+              ],
+            );
 
-          if (result != null) {
-            PlatformFile? platformFile = result.files.first;
+            if (result != null) {
+              PlatformFile? platformFile = result.files.first;
 
-            // Convert PlatformFile to File
-            if (platformFile.path != null) {
-              File file = File(platformFile.path!);
-              getCtx()
-                  ?.read<SurveyCubit>()
-                  .uploadFile(getCtx(), file, enterPriseIndex, field.fieldName);
-            } else {
-              // Handle the case where path is null
-              print("Error: PlatformFile path is null.");
-              // Optionally, show a dialog or alert to the user
-            }
+              // Convert PlatformFile to File
+              if (platformFile.path != null) {
+                File file = File(platformFile.path!);
+
+               await getCtx()
+                    ?.read<SurveyCubit>()
+                    .uploadFile(getCtx(), file, enterPriseIndex, field.fieldName);
+
+              } else {
+                // Handle the case where path is null
+                print("Error: PlatformFile path is null.");
+                // Optionally, show a dialog or alert to the user
+              }
+          }
+
+          }
+          else{
+            toast(getCtx()!, tr("noInternet"));
           }
           // Handle file attachment logic here
         },

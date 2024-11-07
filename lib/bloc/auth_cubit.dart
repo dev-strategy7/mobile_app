@@ -1,10 +1,14 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:survey_app/helper/api_helper.dart';
+import 'package:survey_app/helper/db_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/shared_preference_helper.dart';
 import 'package:survey_app/model/user_model.dart';
+import 'package:survey_app/service/connectivity_service.dart';
 
 
 
@@ -71,9 +75,29 @@ class AuthCubit extends Cubit<AuthState>{
   }
   getUserData() async {
     try {
-      emit(state.copyWith(authState: Auth.loading));
-      var res=await ApiHelper().getUserDetail();
-      emit(state.copyWith(authState: Auth.authenticated,userData: res));
+      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+
+      if (connectivityStatus.contains(ConnectivityResult.none)) {
+        // No internet connection, fetch data from the local database
+        var data = await DbHelper().getUserData();
+        if (data != null) {
+          emit(state.copyWith(userData: data));
+          return true; // Successfully fetched data from local DB
+        } else {
+          // If no local data available, show a message or handle accordingly
+          toast(getCtx(getCtx())!, tr("noInternet"), isError: true);
+          return false;
+        }
+      }
+      else{
+        emit(state.copyWith(authState: Auth.loading));
+        var res=await ApiHelper().getUserDetail();
+        emit(state.copyWith(authState: Auth.authenticated,userData: res));
+
+        if(state.userData!=null){
+          DbHelper().setUserData(state.userData);
+        }
+      }
 
     } on ApiFailure catch (e) {
       // toast(getCtx()!, e.toString(), isError: true);

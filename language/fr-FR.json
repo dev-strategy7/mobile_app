@@ -120,8 +120,11 @@
   "pleaseFillAll": "Veuillez compléter tous les champs dans",
   "validMail": "Veuillez entrer un email valide",
   "nccValidate": "Le champ Ncc Tan doit comporter 8 caractères et le premier caractère doit être en majuscule",
-  "validPhone": "Veuillez entrer un numéro de téléphone valide"
-
+  "validPhone": "Veuillez entrer un numéro de téléphone valide",
+  "dataSync": "Synchronisation des données...",
+  "syncCompleted": "La synchronisation est terminée.",
+  "noInternet": "Aucune connexion internet et aucune donnée locale trouvée.",
+  "surveyLocalSuccess": "Données du sondage sauvegardées localement. En attente de la connexion internet."
 
 
 

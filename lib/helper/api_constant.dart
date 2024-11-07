@@ -16,7 +16,7 @@ class ApiConstant {
   static const cadastralParcel='/api/resource/Cadastral Parcel';
   static const enterPrise='/api/resource/Enterprise';
   static const language='/api/resource/User/Administrator';
-  static const enterPriseTaxRegime='/api/resource/Enterprise Tax Regime';
+  static const enterPriseTaxRegime='/api/resource/';
   static const enterPriseLegalForm='/api/resource/Enterprise Legal Form';
   static const enterPriseMainActivity='/api/resource/Enterprise Main Activity';
   static const enterPriseActivityType='/api/resource/Enterprise Activity Type';

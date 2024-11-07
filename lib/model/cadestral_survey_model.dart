@@ -1,4 +1,11 @@
+import 'package:hive/hive.dart';
+
+// Add HiveType annotation to the main class
+part 'cadestral_survey_model.g.dart'; // Make sure to generate the .g.dart file
+
+@HiveType(typeId: 8)
 class CadestralSurveyData {
+  @HiveField(0)
   List<CadastralData>? data;
 
   CadestralSurveyData({this.data});
@@ -21,45 +28,82 @@ class CadestralSurveyData {
   }
 }
 
+@HiveType(typeId: 9)
 class CadastralData {
+  @HiveField(0)
   String? name;
+
+  @HiveField(1)
   String? owner;
+
+  @HiveField(2)
   String? creation;
+
+  @HiveField(3)
   String? modified;
+
+  @HiveField(4)
   String? modifiedBy;
+
+  @HiveField(5)
   int? docstatus;
+
+  @HiveField(6)
   int? idx;
+
+  @HiveField(7)
   String? section;
+
+  @HiveField(8)
   String? ilots;
+
+  @HiveField(9)
   String? lots;
+
+  @HiveField(10)
   String? cadastralParcel;
+
+  @HiveField(11)
   String? cadastralParcelAddress;
+
+  @HiveField(12)
   String? user;
+
+  @HiveField(13)
   String? latitude;
+
+  @HiveField(14)
   String? createdDatetime;
+
+  @HiveField(15)
   String? longitude;
+
+  @HiveField(16)
   String? status;
+
+  @HiveField(17)
   String? survey;
 
-  CadastralData(
-      {this.name,
-        this.owner,
-        this.creation,
-        this.modified,
-        this.modifiedBy,
-        this.docstatus,
-        this.idx,
-        this.section,
-        this.ilots,
-        this.lots,
-        this.cadastralParcel,
-        this.cadastralParcelAddress,
-        this.user,
-        this.latitude,
-        this.createdDatetime,
-        this.longitude,
-        this.status,
-        this.survey});
+  CadastralData({
+    this.name,
+    this.owner,
+    this.creation,
+    this.modified,
+    this.modifiedBy,
+    this.docstatus,
+    this.idx,
+    this.section,
+    this.ilots,
+    this.lots,
+    this.cadastralParcel,
+    this.cadastralParcelAddress,
+    this.user,
+    this.latitude,
+    this.createdDatetime,
+    this.longitude,
+    this.status,
+    this.survey,
+  });
 
   CadastralData.fromJson(Map<String, dynamic> json) {
     name = json['name'];

@@ -42,7 +42,7 @@ class CadastralPage extends StatelessWidget {
                             height: Responsive.boxW(context, 10)),
                       );
                     })
-                : data.enterPriseData!.data!.isNotEmpty
+                : (data.enterPriseData?.data??[]).isNotEmpty
                     ? ListView.builder(
                         itemCount: data.enterPriseData!.data?.length,
                         shrinkWrap: true,

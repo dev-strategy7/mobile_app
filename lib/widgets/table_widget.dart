@@ -32,19 +32,7 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
   late int selectedRowIndex;
   int rowCount = 0;
 
-  Future<TemplateDocs>? getTable(Fields field, BuildContext context) async {
-    var data = await getCtx(context)
-        ?.read<SurveyCubit>()
-        .enterPriseSecondaryActivities(getCtx(), field.options![0]) ??
-        TemplateDocs();
-    return data;
-  }
 
-  @override
-  void initState() {
-    super.initState();
-    tableFieldData = getTable(widget.field, context);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,190 +60,170 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
             ? "number_of_establishments"
             : "number_of_secondary_activities"] ??
             "0";
-        print(state.list![widget.enterPriseIndex].formPostData?[parentName]?.length);
 
-        // int rowCount = int.tryParse(
-        //     state.list![widget.enterPriseIndex].formPostData![
-        //     parentName == "establishments"
-        //         ? "number_of_establishments"
-        //         : "number_of_secondary_activities"] ??
-        //         "0") ??
-        //     0;
-        //
         rowCount = state.list![widget.enterPriseIndex].formPostData?[parentName]?.length ?? 0;
         if (rowCount > 0) {
           _selectedRows = List.generate(rowCount, (index) => _selectedRows.length > index ? _selectedRows[index] : false);
         }
 
-        return FutureBuilder<TemplateDocs>(
-          future: tableFieldData,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            } else if (snapshot.hasError) {
-              return Center(child: Text('Error: ${snapshot.error}'));
-            } else if (snapshot.hasData) {
-              List<Fields>? data = snapshot.data!.docs?[0].fields!;
-              if (data != null && rowCount > 0) {
-                data.removeWhere((element) => element.fieldType == "Select");
+        List<Fields>? data =widget.field.templateTableData?.docs?[0].fields!;
 
-                // Initialize _controllers if rowCount has changed
-                  _controllers = List.generate(rowCount, (rowIndex) {
-                    Map<String, TextEditingController> rowControllers = {};
-                    for (var field in data) {
-                      rowControllers[field.fieldName.toString()] =
-                          TextEditingController(
-                            text: state.list![widget.enterPriseIndex]
-                                .formPostData![parentName][rowIndex]
-                            [field.fieldName.toString()] ?? "",
-                          );
-                    }
-                    return rowControllers;
-                  });
+        if (data != null && rowCount > 0) {
+          data.removeWhere((element) => element.fieldType == "Select");
 
-                  if (rowCount == 0) {
-                  return const Center(
-                      child: Text('No secondary activities available.'));
-                }
-                  print("Row Count: $rowCount, Controllers Count: ${_controllers.length}"); // Debugging
+          // Initialize _controllers if rowCount has changed
+          _controllers = List.generate(rowCount, (rowIndex) {
+            Map<String, TextEditingController> rowControllers = {};
+            for (var field in data) {
+              rowControllers[field.fieldName.toString()] =
+                  TextEditingController(
+                    text: state.list![widget.enterPriseIndex]
+                        .formPostData![parentName][rowIndex]
+                    [field.fieldName.toString()] ?? "",
+                  );
+            }
+            return rowControllers;
+          });
 
-                return Column(
-                  children: [
-                    SingleChildScrollView(
-                      scrollDirection: Axis.vertical,
-                      child: FittedBox(
-                        fit: BoxFit.fitWidth,
-                        child: DataTable(
-                          border: TableBorder(verticalInside: BorderSide(color:Colors.grey,width: 1),top: BorderSide(color:Colors.grey,width: 1),bottom: BorderSide(color:Colors.grey,width: 1),left: BorderSide(color:Colors.grey,width: 1),right: BorderSide(color:Colors.grey,width: 1)),
-                          columnSpacing: Responsive.boxW(context, 7),
-                          columns: [
-                            DataColumn(
-                              label: Text('select',
+          if (rowCount == 0) {
+            return const Center(
+                child: Text('No secondary activities available.'));
+          }
+          print("Row Count: $rowCount, Controllers Count: ${_controllers.length}"); // Debugging
+
+          return Column(
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.vertical,
+                child: FittedBox(
+                  fit: BoxFit.fitWidth,
+                  child: DataTable(
+                    border: TableBorder(verticalInside: BorderSide(color:Colors.grey,width: 1),top: BorderSide(color:Colors.grey,width: 1),bottom: BorderSide(color:Colors.grey,width: 1),left: BorderSide(color:Colors.grey,width: 1),right: BorderSide(color:Colors.grey,width: 1)),
+                    columnSpacing: Responsive.boxW(context, 7),
+                    columns: [
+                      DataColumn(
+                        label: Text('select',
+                            style: getTextTheme(context)
+                                .titleMedium
+                                ?.copyWith(fontSize: Responsive.fontSize(context, 3))),
+                      ),
+
+                      ...data.map((e) {
+                        return DataColumn(
+                          label: Row(
+                            children: [
+                              Text(e.label ?? '',
                                   style: getTextTheme(context)
                                       .titleMedium
                                       ?.copyWith(fontSize: Responsive.fontSize(context, 3))),
+                              Visibility(
+                                visible: e.required == 1,
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                      left:
+                                      Responsive.padding(context, 1)),
+                                  child: Text(
+                                    '*',
+                                    style: TextStyle(
+                                      color: Colors.red,
+                                      fontSize:
+                                      Responsive.fontSize(context, 3),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+
+
+                    ],
+
+                    rows: List.generate(rowCount, (index) {
+                      if (index >= _selectedRows.length) {
+                        _selectedRows.add(false); // Add new entries for new rows
+                      }
+                      return DataRow(
+                        cells: [
+                          DataCell(
+                            Checkbox(
+                              value: _selectedRows[index],
+                              onChanged: (bool? value) {
+                                setState(() {
+                                  _selectedRows[index] = value ?? false;
+                                  // isAnySelected = _selectedRows.any((selected) => selected);
+                                });
+                              },
                             ),
 
-                            ...data.map((e) {
-                              return DataColumn(
-                                label: Row(
-                                  children: [
-                                    Text(e.label ?? '',
-                                        style: getTextTheme(context)
-                                            .titleMedium
-                                            ?.copyWith(fontSize: Responsive.fontSize(context, 3))),
-                                    Visibility(
-                                      visible: e.required == 1,
-                                      child: Padding(
-                                        padding: EdgeInsets.only(
-                                            left:
-                                            Responsive.padding(context, 1)),
-                                        child: Text(
-                                          '*',
-                                          style: TextStyle(
-                                            color: Colors.red,
-                                            fontSize:
-                                            Responsive.fontSize(context, 3),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                          ),
+                          // DataCell(Text('${index + 1}')),
+
+                          ...data.map((e) {
+                            return DataCell(
+                              TextField(
+                                controller: _controllers[index][e.fieldName],
+                                onChanged: (value) {
+                                  context
+                                      .read<SurveyCubit>()
+                                      .updateEstablishments(
+                                      widget.enterPriseIndex,
+                                      widget.field.fieldName ?? "",
+                                      index,
+                                      e.fieldName ?? "",
+                                      value);
+                                },
+                                decoration: InputDecoration(
+                                  hintText: "Enter ${e.label}",
+                                  disabledBorder: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
                                 ),
-                              );
-                            }),
+                                style: getTextTheme(context)
+                                    .titleMedium
+                                    ?.copyWith(
+                                    fontSize: Responsive.fontSize(
+                                        context, 3)),
 
-
-                          ],
-
-                          rows: List.generate(rowCount, (index) {
-                            if (index >= _selectedRows.length) {
-                              _selectedRows.add(false); // Add new entries for new rows
-                            }
-                            return DataRow(
-                              cells: [
-                                DataCell(
-                                  Checkbox(
-                                    value: _selectedRows[index],
-                                    onChanged: (bool? value) {
-                                      setState(() {
-                                        _selectedRows[index] = value ?? false;
-                                        // isAnySelected = _selectedRows.any((selected) => selected);
-                                      });
-                                    },
-                                  ),
-
-                                ),
-                                // DataCell(Text('${index + 1}')),
-
-                                ...data.map((e) {
-                                  return DataCell(
-                                    TextField(
-                                      controller: _controllers[index][e.fieldName],
-                                      onChanged: (value) {
-                                        context
-                                            .read<SurveyCubit>()
-                                            .updateEstablishments(
-                                            widget.enterPriseIndex,
-                                            widget.field.fieldName ?? "",
-                                            index,
-                                            e.fieldName ?? "",
-                                            value);
-                                      },
-                                      decoration: InputDecoration(
-                                        hintText: "Enter ${e.label}",
-                                        disabledBorder: InputBorder.none,
-                                        enabledBorder: InputBorder.none,
-                                        focusedBorder: InputBorder.none,
-                                      ),
-                                      style: getTextTheme(context)
-                                          .titleMedium
-                                          ?.copyWith(
-                                          fontSize: Responsive.fontSize(
-                                              context, 3)),
-
-                                    ),
-                                  );
-
-                                }),
-
-
-                              ],
+                              ),
                             );
-                          }
+
+                          }),
 
 
-                          ),
+                        ],
+                      );
+                    }
 
-
-                        ),
-                      ),
 
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        ElevatedButton(
-                          onPressed: () => addRow(data,newCount,parentName,), // Add Row button
-                          child: const Text('Add Row'),
-                        ),
-                        Visibility(
-                          visible: _selectedRows.any((selected) => selected),
-                          child: ElevatedButton(
-                            onPressed: deleteSelectedRows, // Set to null if not selected
-                            child: const Text('Delete Selected'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                );
-              }
-            }
 
-            return Center(child: Text(tr('noDataAvailable')));
-          },
-        );
+
+                  ),
+                ),
+
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  ElevatedButton(
+                    onPressed: () => addRow(data,newCount,parentName,), // Add Row button
+                    child: const Text('Add Row'),
+                  ),
+                  Visibility(
+                    visible: _selectedRows.any((selected) => selected),
+                    child: ElevatedButton(
+                      onPressed: deleteSelectedRows, // Set to null if not selected
+                      child: const Text('Delete Selected'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        }
+        return Container();
       },
     );
   }

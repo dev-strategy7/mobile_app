@@ -7,6 +7,7 @@ import 'package:http/io_client.dart';
 import 'package:survey_app/model/auth_model.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/enterprise_data_model.dart';
+import 'package:survey_app/model/enterprise_legal_form_model.dart';
 import 'package:survey_app/model/geo_spatial_data.dart';
 import 'package:survey_app/model/get_all_form_data.dart';
 import 'package:survey_app/model/template_model.dart';
@@ -68,13 +69,13 @@ class ApiHelper {
       rethrow;
     }
   }
-  enterPriseTaxRegime(String? fields) async {
+  enterPriseTaxRegime(String? fields,fieldName) async {
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.enterPriseTaxRegime}${fields??""}", {},
+          "$baseUrl${ApiConstant.enterPriseTaxRegime}$fieldName${fields??""}", {},
           method: Method.get);
-      return res;
+      return EnterPriseLegalForm.fromJson(res);
       // return LoginResponse.fromJson(res);
     } catch (e) {
       rethrow;
@@ -130,13 +131,13 @@ class ApiHelper {
       rethrow;
     }
   }
-  Future<CadestralSurveyData>createCadPlot(Map body) async {
+  Future<CadastralData>createCadPlot(Map body) async {
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.createCadastral}", body,
           method: Method.post);
-      return CadestralSurveyData.fromJson(res);
+      return CadastralData.fromJson(res);
       // return LoginResponse.fromJson(res);
     } catch (e) {
       rethrow;
@@ -412,6 +413,8 @@ class ApiHelper {
         return json.decode(response.body);
       } else if (statusCode == 204) {
         return "$method completed Successfully";
+      }else if (statusCode == 413) {
+        throw ApiFailure(response.statusCode, "Échec du téléchargement du fichier volumineux");
       } else if (statusCode == 400 || statusCode == 401) {
         var body = json.decode(response.body);
         if (body is Map && body.containsKey('message')) {

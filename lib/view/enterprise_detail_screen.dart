@@ -54,16 +54,12 @@ class EnterpriseDetailScreen extends StatelessWidget {
                     children: [
                       InkWell(
                           onTap: () {
-                            showLoader(context);
-                            Future.delayed(Duration(seconds: 1), () {
-                              hideLoading(context);
-                              openScreen(dataFormScreen,
-                                  args: LinkedHashMap.from({
-                                    "index": indexData,
-                                    "enterPriseIndex": index,
-                                    "parcelCadastral":parcelCadastral,
-                                  }));
-                            });
+                            openScreen(dataFormScreen,
+                                args: LinkedHashMap.from({
+                                  "index": indexData,
+                                  "enterPriseIndex": index,
+                                  "parcelCadastral":parcelCadastral,
+                                }));
                           },
                           child: CustomContainerWidget(
                               text: tr("form${indexData + 1}"))),

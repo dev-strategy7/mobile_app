@@ -1,11 +1,15 @@
 import 'dart:collection';
+import 'dart:io';
 
+import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
@@ -14,12 +18,9 @@ import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/widgets/bottom_sheet_action_widget.dart';
 import 'package:survey_app/widgets/custom_container_widget.dart';
-import 'package:survey_app/widgets/custom_tab_bar.dart';
 import 'package:survey_app/widgets/textfield_widget.dart';
 
-import 'add_files.dart';
-
-class AddSurveyScreen extends StatelessWidget {
+class AddSurveyScreen extends StatefulWidget {
   AddSurveyScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
       if (args.containsKey("data")) {
@@ -30,9 +31,34 @@ class AddSurveyScreen extends StatelessWidget {
 
   CadastralData cadastralData = CadastralData();
 
+  @override
+  State<AddSurveyScreen> createState() => _AddSurveyScreenState();
+}
+
+class _AddSurveyScreenState extends State<AddSurveyScreen> {
+  String? cacheDirectory;
+
   final _currentScreenNotifier = ValueNotifier(0);
+
   final _currentLocation = TextEditingController();
+
   ValueNotifier<String> surveyStatus = ValueNotifier("");
+
+  Future<String> getCacheDirectory() async {
+    // Get the application's document directory
+    final directory = await getApplicationDocumentsDirectory();
+
+    // Construct a subdirectory (e.g., for storing cache data)
+    final cacheDir = Directory('${directory.path}/flutter_map_cache');
+
+    // Check if the directory exists, and create it if necessary
+    if (!await cacheDir.exists()) {
+      await cacheDir.create(recursive: true);
+    }
+    cacheDirectory = cacheDir.path;
+    // Return the directory path
+    return cacheDir.path;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,8 +67,8 @@ class AddSurveyScreen extends StatelessWidget {
       child: ValueListenableBuilder(
           valueListenable: _currentScreenNotifier,
           builder: (context, int value, _) {
-            var status =
-                getSurveyStatus((cadastralData.status ?? "").toLowerCase());
+            var status = getSurveyStatus(
+                (widget.cadastralData.status ?? "").toLowerCase());
             return Scaffold(
               appBar: AppBar(
                 title: Text(
@@ -53,9 +79,9 @@ class AddSurveyScreen extends StatelessWidget {
                 ),
                 centerTitle: true,
               ),
-              body:BlocBuilder<SurveyCubit, SurveyState>(
+              body: BlocBuilder<SurveyCubit, SurveyState>(
                   builder: (context, data) {
-                LatLng userLocation = (data.currentLocation)??LatLng(0, 0);
+                LatLng userLocation = (data.currentLocation) ?? LatLng(0, 0);
 
                 return Column(
                   children: [
@@ -67,73 +93,87 @@ class AddSurveyScreen extends StatelessWidget {
                             child: StreamBuilder<Position>(
                                 stream: data.currentPosition,
                                 builder: (context, snapshot) {
-                                  final Position? position =snapshot.hasData?snapshot.data:null;
+                                  final Position? position =
+                                      snapshot.hasData ? snapshot.data : null;
                                   if (!snapshot.hasData) {
                                     // toast(context, 'Location not available');
-                                  }else{
-
-                                  }
+                                  } else {}
                                   return FlutterMap(
-                                  options: MapOptions(
-                                    initialCenter: LatLng(
-                                      double.parse((cadastralData.latitude ).toString()),
-                                      double.parse((cadastralData?.longitude ).toString()),
-                                    ),
-                                    // initialCenter:LatLng(position?.latitude??userLocation.latitude, position?.longitude??userLocation.longitude),
-                                    interactionOptions: const InteractionOptions(
-                                        flags: InteractiveFlag.none),
-                                    // Set fallback if initialPosition is null
-                                    initialZoom: 17,
-                                    keepAlive: true,
-                                    minZoom: 2,
-                                  ),
-                                  children: [
-                                    TileLayer(
-                                      urlTemplate:
-                                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                      userAgentPackageName: 'com.example.app',
-                                    ),
-                                    MarkerLayer(markers: [
-                                      Marker(
-                                          point:  LatLng(
-                                            double.parse((cadastralData.latitude ).toString()),
-                                            double.parse((cadastralData?.longitude ).toString()),
-                                          ),
-                                          child: CircleAvatar(
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                  color:
-                                                      getSurveyStatusColor(status),
-                                                  borderRadius:
-                                                      BorderRadius.circular(10)),
-                                              height: 20,
-                                              width: 20,
-                                            ),
-                                          )),
-                                      Marker(
-                                        point: LatLng(
-                                          double.parse(
-                                              (position?.latitude??userLocation.latitude).toString()),
-                                          double.parse(
-                                              (position?.longitude??userLocation.longitude).toString()),
-                                        ),
-
-                                  child: const Icon(Icons.location_pin,
-                                            color: Colors.red),
+                                    options: MapOptions(
+                                      initialCenter: LatLng(
+                                        double.parse(
+                                            (widget.cadastralData.latitude)
+                                                .toString()),
+                                        double.parse(
+                                            (widget.cadastralData?.longitude)
+                                                .toString()),
                                       ),
-                                    ])
-                                  ],
-                                );
-                              }
-                            ),
+                                      // initialCenter:LatLng(position?.latitude??userLocation.latitude, position?.longitude??userLocation.longitude),
+                                      interactionOptions:
+                                          const InteractionOptions(
+                                              flags: InteractiveFlag.none),
+                                      // Set fallback if initialPosition is null
+                                      initialZoom: 17,
+                                      keepAlive: true,
+                                      minZoom: 2,
+                                    ),
+                                    children: [
+                                      TileLayer(
+                                        urlTemplate:
+                                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                        userAgentPackageName: 'com.example.app',
+                                        tileProvider: CachedTileProvider(
+                                          store: HiveCacheStore(
+                                            cacheDirectory,
+                                          ), // Cache duration (optional)
+                                        ),
+                                      ),
+                                      MarkerLayer(markers: [
+                                        Marker(
+                                            point: LatLng(
+                                              double.parse((widget
+                                                      .cadastralData.latitude)
+                                                  .toString()),
+                                              double.parse((widget
+                                                      .cadastralData?.longitude)
+                                                  .toString()),
+                                            ),
+                                            child: CircleAvatar(
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                    color: getSurveyStatusColor(
+                                                        status),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10)),
+                                                height: 20,
+                                                width: 20,
+                                              ),
+                                            )),
+                                        Marker(
+                                          point: LatLng(
+                                            double.parse((position?.latitude ??
+                                                    userLocation.latitude)
+                                                .toString()),
+                                            double.parse((position?.longitude ??
+                                                    userLocation.longitude)
+                                                .toString()),
+                                          ),
+                                          child: const Icon(Icons.location_pin,
+                                              color: Colors.red),
+                                        ),
+                                      ])
+                                    ],
+                                  );
+                                }),
                           ),
                           // Expanded(
                           //   flex: 1,
-                            // child: CustomTabWidget(
-                            //   onChange: (value) {
-                            //     _currentScreenNotifier.value = value;
-                            //   },
-                            // ),
+                          //   child: CustomTabWidget(
+                          //     onChange: (value) {
+                          //       _currentScreenNotifier.value = value;
+                          //     },
+                          //   ),
                           // ),
                           ValueListenableBuilder(
                               valueListenable: surveyStatus,
@@ -148,18 +188,16 @@ class AddSurveyScreen extends StatelessWidget {
                                           children: [
                                             Container(
                                               decoration: BoxDecoration(
-                                                  color:
-                                                      surveyStatus
-                                                              .value.isNotEmpty
-                                                          ? getSurveyStatusColor(
-                                                              surveyStatus.value ==
-                                                                      "Complété"
-                                                                  ? SurveyStatus
-                                                                      .completed
-                                                                  : SurveyStatus
-                                                                      .inProgress)
-                                                          : getSurveyStatusColor(
-                                                              status),
+                                                  color: surveyStatus.value.isNotEmpty
+                                                      ? getSurveyStatusColor(
+                                                          surveyStatus.value ==
+                                                                  "Complété"
+                                                              ? SurveyStatus
+                                                                  .completed
+                                                              : SurveyStatus
+                                                                  .inProgress)
+                                                      : getSurveyStatusColor(
+                                                          status),
                                                   borderRadius:
                                                       BorderRadius.circular(
                                                           10)),
@@ -171,7 +209,8 @@ class AddSurveyScreen extends StatelessWidget {
                                                   Responsive.boxW(context, 2),
                                             ),
                                             Text(
-                                              cadastralData.cadastralParcel ??
+                                              widget.cadastralData
+                                                      .cadastralParcel ??
                                                   "",
                                               style: getTextTheme(context)
                                                   .bodyMedium
@@ -271,9 +310,9 @@ class AddSurveyScreen extends StatelessWidget {
                             height: Responsive.boxW(context, 2),
                           ),
                           // value == 1
-                              // ? const Flexible(
-                              //     flex: 3, child: FilePickerWidget())
-                              // :
+                          // ? const Flexible(
+                          //     flex: 3, child: FilePickerWidget())
+                          // :
                           Flexible(flex: 3, child: detailsWidget(context))
                         ],
                       ),
@@ -285,9 +324,19 @@ class AddSurveyScreen extends StatelessWidget {
                         if ((data.list?.firstOrNull?.formPostData ?? {})
                             .isNotEmpty) {
                           if (surveyStatus.value.isNotEmpty) {
-                            await context.read<SurveyCubit>().createSurvey(
-                                cadastralData, surveyStatus.value);
-                            back();
+                            try {
+                              showLoader(context);
+                              var res = await context
+                                  .read<SurveyCubit>()
+                                  .createSurvey(
+                                      widget.cadastralData, surveyStatus.value);
+                              if (res) {
+                                back();
+                              }
+                            } catch (e) {
+                            } finally {
+                              hideLoading(context);
+                            }
                           } else {
                             toast(context, tr("pleaseSelectStatus"),
                                 isError: true);
@@ -313,7 +362,7 @@ class AddSurveyScreen extends StatelessWidget {
     return BlocBuilder<SurveyCubit, SurveyState>(
       builder: (context, data) {
         _currentLocation.text =
-            "${cadastralData.latitude ?? ""},${cadastralData.longitude ?? ""}";
+            "${widget.cadastralData.latitude ?? ""},${widget.cadastralData.longitude ?? ""}";
         List<String> locationParts = _currentLocation.text.split(',');
 
         return Padding(
@@ -328,7 +377,7 @@ class AddSurveyScreen extends StatelessWidget {
                   padding: EdgeInsets.symmetric(
                       vertical: Responsive.padding(context, 3)),
                   child: TextFieldWidget(
-                    initialValue: cadastralData.cadastralParcel,
+                    initialValue: widget.cadastralData.cadastralParcel,
                     labelText: tr("cadastralParcel"),
                   ),
                 ),
@@ -457,7 +506,7 @@ class AddSurveyScreen extends StatelessWidget {
                             openScreen(enterpriseDetails,
                                 args: LinkedHashMap.from({
                                   "enterPriseData": data.list![index],
-                                  "data":cadastralData,
+                                  "data": widget.cadastralData,
                                   "index": index
                                 }));
                           },

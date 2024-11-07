@@ -1,26 +1,24 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:io';
 
+import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_cache/flutter_map_cache.dart';
+import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/map_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/view_model/map_view_model.dart';
+import 'package:survey_app/service/offline_map.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -54,12 +52,31 @@ class MyMapState extends State<MyMap> {
   // late StreamSubscription<Position> positionStream;
   List<Marker> markers = [];
   Stream<Position>? positionStream;
+  String? cacheDirectory;
 
   @override
   void initState() {
     super.initState();
     getDataFromServer();
+    getCacheDirectory();
     initMapLoad();
+  }
+
+  Future<String> getCacheDirectory() async {
+    // Get the application's document directory
+    final directory = await getApplicationDocumentsDirectory();
+
+    // Construct a subdirectory (e.g., for storing cache data)
+    final cacheDir = Directory('${directory.path}/flutter_map_cache');
+
+    // Check if the directory exists, and create it if necessary
+    if (!await cacheDir.exists()) {
+      await cacheDir.create(recursive: true);
+    }
+    cacheDirectory = cacheDir.path;
+    setState(() {});
+    // Return the directory path
+    return cacheDir.path;
   }
 
   @override
@@ -126,6 +143,10 @@ class MyMapState extends State<MyMap> {
                       urlTemplate:
                           'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                       userAgentPackageName: 'com.example.app',
+                      tileProvider: CachedTileProvider(
+                        store: HiveCacheStore(
+                            cacheDirectory,), // Cache duration (optional)
+                      ),
                     ),
                     MarkerLayer(markers: [
                       Marker(
@@ -219,23 +240,19 @@ class MyMapState extends State<MyMap> {
           child: InkWell(
             onTap: () async {
               if (status == SurveyStatus.todo) {
-                showLoader(context);
                 context.read<SurveyCubit>().getCurrentLocation();
                 context.read<SurveyCubit>().emptyData();
-                var res =
-                    await context.read<SurveyCubit>().getTemplateData(context);
-                hideLoading(getCtx(context)!);
-                if (res) {
-                  openScreen(addSurvey,
-                      args: LinkedHashMap.from({"data": element}));
-                }
+
+                await context.read<SurveyCubit>().getTemplateData(context);
+                // if (res) {
+                openScreen(addSurvey,
+                    args: LinkedHashMap.from({"data": element}));
+                // }
               } else if (status == SurveyStatus.completed) {
-                getCtx()!
-                    .read<SurveyCubit>()
-                    .getEnterPriseData(filter: element.name);
-                openScreen(
-                  cadastralPage
-                );
+                // getCtx()!
+                //     .read<SurveyCubit>()
+                //     .getEnterPriseData(filter: element.name);
+                openScreen(cadastralPage);
               }
             },
             child: CircleAvatar(

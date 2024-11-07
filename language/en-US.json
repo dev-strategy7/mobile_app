@@ -120,7 +120,11 @@
   "pleaseFillAll": "Please complete all fields in",
   "validMail": "Please enter valid mail",
   "nccValidate": "Ncc Tan field should be 8 characters and first character should be capital",
-  "validPhone": "Please enter valid phone number"
+  "validPhone": "Please enter valid phone number",
+  "dataSync": "Syncing data...",
+  "syncCompleted": "Syncing is Completed",
+  "noInternet": "No internet connection and no local data found.",
+  "surveyLocalSuccess": "Survey data saved locally. Waiting for internet connection."
 
 
 }
