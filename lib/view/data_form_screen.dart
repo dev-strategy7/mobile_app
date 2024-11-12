@@ -107,6 +107,10 @@ class DataFormScreen extends StatelessWidget {
                     _controllers[field.fieldName ?? ""] = TextEditingController();
 
                 }
+                if((data.dependsOn??"").contains("eval")){
+                  return const SizedBox.shrink();
+                }
+
 
                 return Padding(
                   padding: EdgeInsets.symmetric(
@@ -711,8 +715,8 @@ class DataFormScreen extends StatelessWidget {
             }
           },
           child: provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""] == null
-              ? Icon(Icons.attach_file)
-              : Icon(Icons.highlight_remove_outlined),
+              ? const Icon(Icons.attach_file)
+              : const Icon(Icons.highlight_remove_outlined),
         ),
 
         onTap: () async {
