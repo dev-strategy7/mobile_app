@@ -141,14 +141,7 @@ class MyMapState extends State<MyMap> {
                   children: [
 
                     TileLayer(
-                      wmsOptions: WMSTileLayerOptions(
-                        baseUrl:
-                            "https://geoserver.groupstrategy7.com/geoserver/donness_app_recensement_updates/wms",
-                        layers: ['donness_app_recensement_updates:lots'],
-                        format: 'image/png',
-                        transparent: true,
-                        version: '1.1.0',
-                      ),
+                      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                       userAgentPackageName: 'com.example.app',
                       tileProvider: CachedTileProvider(
                         store: HiveCacheStore(

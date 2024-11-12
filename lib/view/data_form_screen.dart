@@ -111,7 +111,6 @@ class DataFormScreen extends StatelessWidget {
                   return const SizedBox.shrink();
                 }
 
-
                 return Padding(
                   padding: EdgeInsets.symmetric(
                       vertical: Responsive.padding(context, 2)),
