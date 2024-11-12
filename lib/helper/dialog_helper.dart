@@ -108,11 +108,9 @@ hideLoading(BuildContext context) {
 }
 
 Widget buildLoader(BuildContext context) {
-  return Center(
-    child: LoadingAnimationWidget.fourRotatingDots(
-      color: Colors.purple,
-      size: 80,
-    ),
+  return LoadingAnimationWidget.fourRotatingDots(
+    color: Colors.purple,
+    size: 80,
   );
 }
 

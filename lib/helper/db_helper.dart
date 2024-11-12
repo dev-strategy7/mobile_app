@@ -1,4 +1,7 @@
+
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:survey_app/helper/dependency.dart';
+import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/survey_entry_model.dart';
 import 'package:survey_app/model/user_model.dart';
@@ -12,6 +15,9 @@ class DbHelper {
   static const String _userData="userData";
   static const String _saveSurveyData="saveSurveyData";
   static const String _status="_status";
+  static const String _fileKey="fileKey";
+  static const String _dataKey="dataKey";
+
 
   // Set Template data to the local database
   setTemplateDataToLocal( data) async {

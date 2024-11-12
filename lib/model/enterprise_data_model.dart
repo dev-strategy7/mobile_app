@@ -63,6 +63,7 @@ class EnterPrise {
   String? mainActivity;
   String? detailsOfTheMainActivity;
   String? secondaryActivities;
+  String? noOfSecondaryActivities;
   String? detailsOfSecondaryActivities;
   String? numberOfEstablishments;
   String? numberOfEmployees;
@@ -119,7 +120,9 @@ class EnterPrise {
         this.observations,
         this.photosAndDocuments,
         this.secondaryEstablishments,
-        this.cadastralParent});
+        this.cadastralParent,
+        this.noOfSecondaryActivities
+      });
 
   EnterPrise.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -170,6 +173,7 @@ class EnterPrise {
     photosAndDocuments = json['photos_and_documents'];
     secondaryEstablishments = json['secondary_establishments'];
     cadastralParent = json['cadastral_parent'];
+    noOfSecondaryActivities="${json['number_of_secondary_activities']}";
   }
 
   Map<String, dynamic> toJson() {
@@ -222,6 +226,7 @@ class EnterPrise {
     data['photos_and_documents'] = photosAndDocuments;
     data['secondary_establishments'] = secondaryEstablishments;
     data['cadastral_parent'] = cadastralParent;
+    data['number_of_secondary_activities']=noOfSecondaryActivities;
     return data;
   }
 }

@@ -130,7 +130,7 @@ SurveyStatus getSurveyStatus(String status) {
     case "problème":
       return SurveyStatus.issue;
     default:
-      throw Exception("Unknown status: $status"); // Optional: handle unknown statuses
+   return SurveyStatus.issue;// Optional: handle unknown statuses
   }
 }
 

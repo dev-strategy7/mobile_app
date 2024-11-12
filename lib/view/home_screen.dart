@@ -7,7 +7,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
-import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
@@ -18,7 +17,6 @@ import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/map_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/service/offline_map.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -48,6 +46,7 @@ class MyMapState extends State<MyMap> {
   LatLng? currentLocation = LatLng(0, 0);
   bool isMapLoaded = false;
   late LatLng updatedPosition;
+  int selectedIndex = 5;
 
   // late StreamSubscription<Position> positionStream;
   List<Marker> markers = [];
@@ -111,6 +110,7 @@ class MyMapState extends State<MyMap> {
                       initialCenter: LatLng(
                           position?.latitude ?? currentLocation!.latitude,
                           position?.longitude ?? currentLocation!.longitude),
+
                       // Set fallback if initialPosition is null
                       initialZoom: 17,
                       keepAlive: true,
@@ -139,15 +139,39 @@ class MyMapState extends State<MyMap> {
                         }
                       }),
                   children: [
+
                     TileLayer(
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      wmsOptions: WMSTileLayerOptions(
+                        baseUrl:
+                            "https://geoserver.groupstrategy7.com/geoserver/donness_app_recensement_updates/wms",
+                        layers: ['donness_app_recensement_updates:lots'],
+                        format: 'image/png',
+                        transparent: true,
+                        version: '1.1.0',
+                      ),
                       userAgentPackageName: 'com.example.app',
                       tileProvider: CachedTileProvider(
                         store: HiveCacheStore(
-                            cacheDirectory,), // Cache duration (optional)
+                          cacheDirectory,
+                        ), // Cache duration (optional)
                       ),
                     ),
+
+                    // TileLayer(
+                    //   urlTemplate: "https://geoserver.groupstrategy7.com/geoserver/donness_app_recensement_updates/wms",
+                    //   additionalOptions: const {
+                    //     'layers': 'donness_app_recensement_updates:lots',
+                    //     'format': 'image/png',
+                    //     'transparent': 'true',
+                    //     'version': '1.1.0',
+                    //   },
+                    //   userAgentPackageName: 'com.example.app',
+                    //   tileProvider: CachedTileProvider(
+                    //     store: HiveCacheStore(
+                    //         cacheDirectory,), // Cache duration (optional)
+                    //   ),
+                    // ),
+
                     MarkerLayer(markers: [
                       Marker(
                         point: LatLng(
@@ -161,6 +185,8 @@ class MyMapState extends State<MyMap> {
                       ),
                       ...markers
                     ]),
+                    // PolygonLayer with data-driven colored polygons
+
                     Visibility(
                         visible: !isMapLoaded,
                         child:

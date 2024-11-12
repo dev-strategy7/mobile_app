@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/bloc/auth_cubit.dart';
+import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/api_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
@@ -203,9 +204,13 @@ class LoginScreen extends StatelessWidget {
         "redirect_uri": environment.redirectUrl,
         "client_id": environment.clientId
       };
+      showLoader(getCtx()!);
+
       var loginData = await getCtx()!.read<AuthCubit>().login(body);
       if (loginData) {
-        getCtx()!.read<AuthCubit>().getUserData();
+        await getCtx()!.read<AuthCubit>().getUserData();
+        await getCtx()!.read<SurveyCubit>().getTemplateData(context);
+        hideLoading(getCtx()!);
         openScreen(homeScreen, requiresAsInitial: true);
       }
     }

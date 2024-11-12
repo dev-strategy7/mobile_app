@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:survey_app/bloc/survey_cubit.dart';
+import 'package:survey_app/helper/db_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
@@ -106,13 +107,14 @@ class DataFormScreen extends StatelessWidget {
                     _controllers[field.fieldName ?? ""] = TextEditingController();
 
                 }
+
                 return Padding(
                   padding: EdgeInsets.symmetric(
                       vertical: Responsive.padding(context, 2)),
                   child: Column(
                     children: [
                       Visibility(
-                        visible: data.fieldType?.toLowerCase() != "check" && data.fieldName?.toLowerCase()!="occupation_type",
+                        visible: data.fieldType?.toLowerCase() != "check" && data.fieldName?.toLowerCase()!="occupation_type" ,
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -254,7 +256,7 @@ class DataFormScreen extends StatelessWidget {
     });
   }
 
-  buildField(Fields field, SurveyState provider) {
+   buildField(Fields field, SurveyState provider) {
     var fieldType = getFieldType((field.fieldType ?? "").toLowerCase().trim());
     switch (fieldType) {
       case FieldType.textField:
@@ -656,6 +658,27 @@ class DataFormScreen extends StatelessWidget {
     );
   }
 
+   getFileSizeInMb(String filePath) async {
+    try {
+      final file = File(filePath);
+      final fileSizeInBytes = await file.length();
+      final fileSizeInMb = fileSizeInBytes / (1024 * 1024);
+      debugPrint("File size: ${fileSizeInMb.toStringAsFixed(2)} MB");
+      if(fileSizeInMb<=10){
+
+        return true;
+      }
+      else{
+        toast(getCtx()!,tr("isValidSize"));
+
+        return false;
+      }
+    } catch (e) {
+      debugPrint("Error: $e");
+      return false;
+    }
+  }
+
   Widget buildAttachField(Fields field, SurveyState provider) {
     // Logic for attachment
     return Padding(
@@ -668,6 +691,7 @@ class DataFormScreen extends StatelessWidget {
         shape: RoundedRectangleBorder(
           side: BorderSide(color: Theme.of(getCtx()!).primaryColor),
           borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
+
         ),
         title: Text(
           provider.list![enterPriseIndex]
@@ -678,13 +702,25 @@ class DataFormScreen extends StatelessWidget {
               .bodyLarge
               ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
         ),
-        trailing: const Icon(Icons.attach_file),
+        trailing: GestureDetector(
+          onTap: () {
+            if (provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""] != null) {
+              provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""]="";
+              getCtx()!.read<SurveyCubit>().updateSurveyData(enterPriseIndex, field.fieldName!,null,
+                  isUpdateUI: true);
+            }
+          },
+          child: provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""] == null
+              ? Icon(Icons.attach_file)
+              : Icon(Icons.highlight_remove_outlined),
+        ),
+
         onTap: () async {
           List<ConnectivityResult> connectivityStatus =
           await ConnectivityService().getConnectivityStatus();
           bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
               connectivityStatus.contains(ConnectivityResult.mobile);
-          if(hasInternet){
+          // if(hasInternet){
             FilePickerResult? result = await FilePicker.platform.pickFiles(
               allowMultiple: false,
               compressionQuality: 20,
@@ -702,29 +738,30 @@ class DataFormScreen extends StatelessWidget {
 
             if (result != null) {
               PlatformFile? platformFile = result.files.first;
+             var isValid=await getFileSizeInMb(platformFile.path!);
 
               // Convert PlatformFile to File
-              if (platformFile.path != null) {
-                File file = File(platformFile.path!);
+              if (platformFile.path != null && isValid) {
 
-               await getCtx()
-                    ?.read<SurveyCubit>()
-                    .uploadFile(getCtx(), file, enterPriseIndex, field.fieldName);
-
-              } else {
-                // Handle the case where path is null
-                print("Error: PlatformFile path is null.");
-                // Optionally, show a dialog or alert to the user
+                   getCtx()!.read<SurveyCubit>().updateSurveyData(enterPriseIndex, field.fieldName!, platformFile.path,
+                      isUpdateUI: true);
               }
           }
 
-          }
+          // }
           else{
             toast(getCtx()!, tr("noInternet"));
           }
           // Handle file attachment logic here
         },
-      ),
+        subtitle: Text(tr("isValidSize"),
+          style: TextStyle(
+          fontSize:Responsive.fontSize(getCtx()!, 3),    // Customize the font size
+          color: Colors.green, // Customize the color
+        ),
+        ),
+
+      )
     );
   }
 

@@ -124,7 +124,8 @@
   "dataSync": "Syncing data...",
   "syncCompleted": "Syncing is Completed",
   "noInternet": "No internet connection and no local data found.",
-  "surveyLocalSuccess": "Survey data saved locally. Waiting for internet connection."
+  "surveyLocalSuccess": "Survey data saved locally. Waiting for internet connection.",
+  "isValidSize":  "File size should be less than 10Mb"
 
 
 }

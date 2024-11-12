@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -44,6 +46,7 @@ class ConnectivityService {
     _connectivityController.add(result);  // Emit the initial connectivity result
   }
 
+
   // Check current connectivity status (returns ConnectivityResult)
   Future<List<ConnectivityResult> > getConnectivityStatus() async {
     return await _connectivity.checkConnectivity();
@@ -68,6 +71,7 @@ class ConnectivityService {
               isToastNeed: false, removeIndex: index
           );
         }
+
 
         toast(getCtx()!, tr("syncCompleted"), isError: false);
       }

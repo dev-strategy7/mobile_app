@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
+import 'package:survey_app/bloc/auth_cubit.dart';
 import 'package:survey_app/model/auth_model.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/enterprise_data_model.dart';
@@ -14,7 +16,9 @@ import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/model/user_model.dart';
 
 import 'api_constant.dart';
+import 'dependency.dart';
 import 'dev_env.dart';
+import 'dialog_helper.dart';
 import 'env.dart';
 import 'shared_preference_helper.dart';
 
@@ -41,19 +45,28 @@ class ApiHelper {
       rethrow;
     }
   }
-  uploadFile(File file)async{
+  uploadFile(String file)async{
       try {
+        // var res=await makeReq("$baseUrl${ApiConstant.uploadFile}", file,method: Method.post);
         var res = await makeReqWithoutSSLChecking(
           "$baseUrl${ApiConstant.uploadFile}",
           {"is_private":0},
           method: Method.post,
           isMultipart: true,
-          files: [File(file.path),],
+          files:[File(file)],
         );
         return res;
         // return LoginResponse.fromJson(res);
+      }on ApiFailure catch(e){
+        if (e.code == 403) {
+          await getCtx()!.read<AuthCubit>().refreshToken();
+          uploadFile(file);
+        } else {
+          // hideLoading(context);
+          toast(getCtx(getCtx())!, e.message.toString(), isError: true);
+        }
       } catch (e) {
-        rethrow;
+        toast(getCtx(getCtx())!, e.toString(), isError: true);
       }
   }
 

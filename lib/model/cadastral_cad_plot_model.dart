@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 class CadastralCadPlot {
   Data? data;
 
@@ -15,6 +17,15 @@ class CadastralCadPlot {
     return data;
   }
 }
+
+class ContinentData {
+  final String continent;
+  final String name;
+  final Color color;
+
+  const ContinentData(this.continent, this.name, this.color);
+}
+
 
 class Data {
   String? name;

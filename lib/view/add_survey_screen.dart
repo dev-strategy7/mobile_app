@@ -81,275 +81,280 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
               ),
               body: BlocBuilder<SurveyCubit, SurveyState>(
                   builder: (context, data) {
-                LatLng userLocation = (data.currentLocation) ?? LatLng(0, 0);
+                LatLng userLocation = (data.currentLocation) ?? const LatLng(0, 0);
 
-                return Column(
+                return Stack(alignment: Alignment.center,
                   children: [
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Expanded(
-                            flex: 2,
-                            child: StreamBuilder<Position>(
-                                stream: data.currentPosition,
-                                builder: (context, snapshot) {
-                                  final Position? position =
-                                      snapshot.hasData ? snapshot.data : null;
-                                  if (!snapshot.hasData) {
-                                    // toast(context, 'Location not available');
-                                  } else {}
-                                  return FlutterMap(
-                                    options: MapOptions(
-                                      initialCenter: LatLng(
-                                        double.parse(
-                                            (widget.cadastralData.latitude)
-                                                .toString()),
-                                        double.parse(
-                                            (widget.cadastralData?.longitude)
-                                                .toString()),
-                                      ),
-                                      // initialCenter:LatLng(position?.latitude??userLocation.latitude, position?.longitude??userLocation.longitude),
-                                      interactionOptions:
-                                          const InteractionOptions(
-                                              flags: InteractiveFlag.none),
-                                      // Set fallback if initialPosition is null
-                                      initialZoom: 17,
-                                      keepAlive: true,
-                                      minZoom: 2,
-                                    ),
-                                    children: [
-                                      TileLayer(
-                                        urlTemplate:
-                                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                        userAgentPackageName: 'com.example.app',
-                                        tileProvider: CachedTileProvider(
-                                          store: HiveCacheStore(
-                                            cacheDirectory,
-                                          ), // Cache duration (optional)
-                                        ),
-                                      ),
-                                      MarkerLayer(markers: [
-                                        Marker(
-                                            point: LatLng(
-                                              double.parse((widget
-                                                      .cadastralData.latitude)
-                                                  .toString()),
-                                              double.parse((widget
-                                                      .cadastralData?.longitude)
-                                                  .toString()),
-                                            ),
-                                            child: CircleAvatar(
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                    color: getSurveyStatusColor(
-                                                        status),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10)),
-                                                height: 20,
-                                                width: 20,
-                                              ),
-                                            )),
-                                        Marker(
-                                          point: LatLng(
-                                            double.parse((position?.latitude ??
-                                                    userLocation.latitude)
-                                                .toString()),
-                                            double.parse((position?.longitude ??
-                                                    userLocation.longitude)
-                                                .toString()),
+                    Column(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: StreamBuilder<Position>(
+                                    stream: data.currentPosition,
+                                    builder: (context, snapshot) {
+                                      final Position? position =
+                                          snapshot.hasData ? snapshot.data : null;
+                                      if (!snapshot.hasData) {
+                                        // toast(context, 'Location not available');
+                                      } else {}
+                                      return FlutterMap(
+                                        options: MapOptions(
+                                          initialCenter: LatLng(
+                                            double.parse(
+                                                (widget.cadastralData.latitude)
+                                                    .toString()),
+                                            double.parse(
+                                                (widget.cadastralData.longitude)
+                                                    .toString()),
                                           ),
-                                          child: const Icon(Icons.location_pin,
-                                              color: Colors.red),
+                                          // initialCenter:LatLng(position?.latitude??userLocation.latitude, position?.longitude??userLocation.longitude),
+                                          interactionOptions:
+                                              const InteractionOptions(
+                                                  flags: InteractiveFlag.none),
+                                          // Set fallback if initialPosition is null
+                                          initialZoom: 17,
+                                          keepAlive: true,
+                                          minZoom: 2,
                                         ),
-                                      ])
-                                    ],
-                                  );
-                                }),
-                          ),
-                          // Expanded(
-                          //   flex: 1,
-                          //   child: CustomTabWidget(
-                          //     onChange: (value) {
-                          //       _currentScreenNotifier.value = value;
-                          //     },
-                          //   ),
-                          // ),
-                          ValueListenableBuilder(
-                              valueListenable: surveyStatus,
-                              builder: (context, value, _) {
-                                return Padding(
-                                  padding: EdgeInsets.all(
-                                      Responsive.padding(context, 2)),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              decoration: BoxDecoration(
-                                                  color: surveyStatus.value.isNotEmpty
-                                                      ? getSurveyStatusColor(
-                                                          surveyStatus.value ==
-                                                                  "Complété"
-                                                              ? SurveyStatus
-                                                                  .completed
-                                                              : SurveyStatus
-                                                                  .inProgress)
-                                                      : getSurveyStatusColor(
-                                                          status),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          10)),
-                                              height: 20,
-                                              width: 20,
+                                        children: [
+                                          TileLayer(
+                                            urlTemplate:
+                                                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                            userAgentPackageName: 'com.example.app',
+                                            tileProvider: CachedTileProvider(
+                                              store: HiveCacheStore(
+                                                cacheDirectory,
+                                              ), // Cache duration (optional)
                                             ),
-                                            SizedBox(
-                                              width:
-                                                  Responsive.boxW(context, 2),
-                                            ),
-                                            Text(
-                                              widget.cadastralData
-                                                      .cadastralParcel ??
-                                                  "",
-                                              style: getTextTheme(context)
-                                                  .bodyMedium
-                                                  ?.copyWith(
-                                                      fontSize:
-                                                          Responsive.fontSize(
-                                                              context, 3)),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: EdgeInsets.only(
-                                          right: Responsive.boxW(getCtx()!, 2),
-                                        ),
-                                        child: PopupMenuButton<String>(
-                                          style: const ButtonStyle(),
-                                          onSelected: (String value) {
-                                            surveyStatus.value = value;
-                                          },
-                                          itemBuilder: (BuildContext context) =>
-                                              <PopupMenuEntry<String>>[
-                                            PopupMenuItem<String>(
-                                              value: 'Complété',
-                                              child: Row(
-                                                children: [
-                                                  Container(
+                                          ),
+                                          MarkerLayer(markers: [
+                                            Marker(
+                                                point: LatLng(
+                                                  double.parse((widget
+                                                          .cadastralData.latitude)
+                                                      .toString()),
+                                                  double.parse((widget
+                                                          .cadastralData.longitude)
+                                                      .toString()),
+                                                ),
+                                                child: CircleAvatar(
+                                                  child: Container(
                                                     decoration: BoxDecoration(
-                                                        color:
-                                                            getSurveyStatusColor(
-                                                                SurveyStatus
-                                                                    .completed),
+                                                        color: getSurveyStatusColor(
+                                                            status),
                                                         borderRadius:
-                                                            BorderRadius
-                                                                .circular(10)),
+                                                            BorderRadius.circular(
+                                                                10)),
                                                     height: 20,
                                                     width: 20,
                                                   ),
-                                                  const SizedBox(
-                                                    width: 8,
-                                                  ),
-                                                  Text(
-                                                    tr('completed'),
-                                                    style: getTextTheme(context)
-                                                        .bodyMedium
-                                                        ?.copyWith(
-                                                            fontSize: Responsive
-                                                                .fontSize(
-                                                                    context,
-                                                                    2)),
-                                                  ),
-                                                ],
+                                                )),
+                                            Marker(
+                                              point: LatLng(
+                                                double.parse((position?.latitude ??
+                                                        userLocation.latitude)
+                                                    .toString()),
+                                                double.parse((position?.longitude ??
+                                                        userLocation.longitude)
+                                                    .toString()),
                                               ),
+                                              child: const Icon(Icons.location_pin,
+                                                  color: Colors.red),
                                             ),
-                                            // PopupMenuItem<String>(
-                                            //   value: "En attente",
-                                            //   child: Row(
-                                            //     children: [
-                                            //       Container(
-                                            //         decoration: BoxDecoration(
-                                            //             color:
-                                            //                 getSurveyStatusColor(
-                                            //                     SurveyStatus
-                                            //                         .inProgress),
-                                            //             borderRadius:
-                                            //                 BorderRadius
-                                            //                     .circular(10)),
-                                            //         height: 20,
-                                            //         width: 20,
-                                            //       ),
-                                            //       const SizedBox(
-                                            //         width: 8,
-                                            //       ),
-                                            //       Text(
-                                            //         tr('pending'),
-                                            //         style: getTextTheme(context)
-                                            //             .bodyMedium
-                                            //             ?.copyWith(
-                                            //                 fontSize: Responsive
-                                            //                     .fontSize(
-                                            //                         context,
-                                            //                         2)),
-                                            //       ),
-                                            //     ],
-                                            //   ),
-                                            // ),
-                                          ],
-                                          child: const Icon(
-                                              Icons.more_vert_rounded),
-                                        ),
+                                          ])
+                                        ],
+                                      );
+                                    }),
+                              ),
+                              // Expanded(
+                              //   flex: 1,
+                              //   child: CustomTabWidget(
+                              //     onChange: (value) {
+                              //       _currentScreenNotifier.value = value;
+                              //     },
+                              //   ),
+                              // ),
+                              ValueListenableBuilder(
+                                  valueListenable: surveyStatus,
+                                  builder: (context, value, _) {
+                                    return Padding(
+                                      padding: EdgeInsets.all(
+                                          Responsive.padding(context, 2)),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Row(
+                                              children: [
+                                                Container(
+                                                  decoration: BoxDecoration(
+                                                      color: surveyStatus.value.isNotEmpty
+                                                          ? getSurveyStatusColor(
+                                                              surveyStatus.value ==
+                                                                      "Complété"
+                                                                  ? SurveyStatus
+                                                                      .completed
+                                                                  : SurveyStatus
+                                                                      .inProgress)
+                                                          : getSurveyStatusColor(
+                                                              status),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              10)),
+                                                  height: 20,
+                                                  width: 20,
+                                                ),
+                                                SizedBox(
+                                                  width:
+                                                      Responsive.boxW(context, 2),
+                                                ),
+                                                Text(
+                                                  widget.cadastralData
+                                                          .cadastralParcel ??
+                                                      "",
+                                                  style: getTextTheme(context)
+                                                      .bodyMedium
+                                                      ?.copyWith(
+                                                          fontSize:
+                                                              Responsive.fontSize(
+                                                                  context, 3)),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          Padding(
+                                            padding: EdgeInsets.only(
+                                              right: Responsive.boxW(getCtx()!, 2),
+                                            ),
+                                            child: PopupMenuButton<String>(
+                                              style: const ButtonStyle(),
+                                              onSelected: (String value) {
+                                                surveyStatus.value = value;
+                                              },
+                                              itemBuilder: (BuildContext context) =>
+                                                  <PopupMenuEntry<String>>[
+                                                PopupMenuItem<String>(
+                                                  value: 'Complété',
+                                                  child: Row(
+                                                    children: [
+                                                      Container(
+                                                        decoration: BoxDecoration(
+                                                            color:
+                                                                getSurveyStatusColor(
+                                                                    SurveyStatus
+                                                                        .completed),
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(10)),
+                                                        height: 20,
+                                                        width: 20,
+                                                      ),
+                                                      const SizedBox(
+                                                        width: 8,
+                                                      ),
+                                                      Text(
+                                                        tr('completed'),
+                                                        style: getTextTheme(context)
+                                                            .bodyMedium
+                                                            ?.copyWith(
+                                                                fontSize: Responsive
+                                                                    .fontSize(
+                                                                        context,
+                                                                        2)),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                // PopupMenuItem<String>(
+                                                //   value: "En attente",
+                                                //   child: Row(
+                                                //     children: [
+                                                //       Container(
+                                                //         decoration: BoxDecoration(
+                                                //             color:
+                                                //                 getSurveyStatusColor(
+                                                //                     SurveyStatus
+                                                //                         .inProgress),
+                                                //             borderRadius:
+                                                //                 BorderRadius
+                                                //                     .circular(10)),
+                                                //         height: 20,
+                                                //         width: 20,
+                                                //       ),
+                                                //       const SizedBox(
+                                                //         width: 8,
+                                                //       ),
+                                                //       Text(
+                                                //         tr('pending'),
+                                                //         style: getTextTheme(context)
+                                                //             .bodyMedium
+                                                //             ?.copyWith(
+                                                //                 fontSize: Responsive
+                                                //                     .fontSize(
+                                                //                         context,
+                                                //                         2)),
+                                                //       ),
+                                                //     ],
+                                                //   ),
+                                                // ),
+                                              ],
+                                              child: const Icon(
+                                                  Icons.more_vert_rounded),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                                );
-                              }),
-                          SizedBox(
-                            height: Responsive.boxW(context, 2),
+                                    );
+                                  }),
+                              SizedBox(
+                                height: Responsive.boxW(context, 2),
+                              ),
+                              // value == 1
+                              // ? const Flexible(
+                              //     flex: 3, child: FilePickerWidget())
+                              // :
+                              Flexible(flex: 3, child: detailsWidget(context))
+                            ],
                           ),
-                          // value == 1
-                          // ? const Flexible(
-                          //     flex: 3, child: FilePickerWidget())
-                          // :
-                          Flexible(flex: 3, child: detailsWidget(context))
-                        ],
-                      ),
-                    ),
-                    BottomSheetActionWidget(onCancel: () {
-                      back();
-                    }, onSave: () async {
-                      if ((data.list ?? []).isNotEmpty) {
-                        if ((data.list?.firstOrNull?.formPostData ?? {})
-                            .isNotEmpty) {
-                          if (surveyStatus.value.isNotEmpty) {
-                            try {
-                              showLoader(context);
-                              var res = await context
-                                  .read<SurveyCubit>()
-                                  .createSurvey(
-                                      widget.cadastralData, surveyStatus.value);
-                              if (res) {
-                                back();
+                        ),
+                        BottomSheetActionWidget(onCancel: () {
+                          back();
+                        }, onSave: () async {
+                          if ((data.list ?? []).isNotEmpty) {
+                            if ((data.list?.firstOrNull?.formPostData ?? {})
+                                .isNotEmpty) {
+                              if (surveyStatus.value.isNotEmpty) {
+                                try {
+                                  var res = await context
+                                      .read<SurveyCubit>()
+                                      .createSurvey(
+                                          widget.cadastralData, surveyStatus.value);
+                                  if (res) {
+                                    back();
+                                  }
+                                } catch (e) {
+                                  debugPrint(e.toString());
+                                }
+                              } else {
+                                toast(context, tr("pleaseSelectStatus"),
+                                    isError: true);
                               }
-                            } catch (e) {
-                            } finally {
-                              hideLoading(context);
+                            } else {
+                              toast(context, tr("pleaseAddAllRequiredField"),
+                                  isError: true);
                             }
                           } else {
-                            toast(context, tr("pleaseSelectStatus"),
+                            toast(context, tr("pleaseAddAtleastOneEnterprise"),
                                 isError: true);
                           }
-                        } else {
-                          toast(context, tr("pleaseAddAllRequiredField"),
-                              isError: true);
-                        }
-                      } else {
-                        toast(context, tr("pleaseAddAtleastOneEnterprise"),
-                            isError: true);
-                      }
-                    })
+                        })
+                      ],
+                    ),
+                    Visibility(
+                        visible: data.createSurveyProcessState==ProcessState.loading,
+                        child: buildLoader(context))
                   ],
                 );
               }),
@@ -435,7 +440,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             ),
                           ],
                         ),
-                        SizedBox(width: 10.0), // Space between the two boxes
+                        const SizedBox(width: 10.0), // Space between the two boxes
                         // Box for latitude
                         Column(
                           children: [
