@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
@@ -340,6 +341,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                               } else {
                                 await getCtx()!.read<SurveyCubit>().saveSurvey(widget.cadastralData, surveyStatus.value);
                                 back();
+                                toast(getCtx()!,tr("surveySavedSuccessfully"),isError: false);
                               }
                             } else {
                               toast(context, tr("pleaseAddAllRequiredField"),

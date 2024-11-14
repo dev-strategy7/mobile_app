@@ -63,19 +63,21 @@ class ConnectivityService {
         true; // Set sync flag to true to indicate sync is in progress
 
     try {
-      Map<String, List<EnterPrise>> enterpriseData =
+      Map<dynamic,dynamic> enterpriseData =
           await DbHelper().getEnterpriseList();
       if (enterpriseData.isNotEmpty) {
         enterpriseData.forEach((key, enterprises) {
           enterprises.asMap().forEach((index, enterprise) async {
             print("Key: $key, Index: $index, EnterPrise: $enterprise, cadname:$enterprise['cadastral_parent']");
-            if (enterprise.name == null) {
+            if (enterprise['name'] == null) {
               getCtx()
                   ?.read<SurveyCubit>()
                   .saveEnterpriseToServer(key, index, enterprise);
             }else{
-              if(enterprise.isModified==true){
-                await getCtx()?.read<SurveyCubit>().updateEnterprise(enterprise.toJson(), enterprise.name,cadName:enterprise.cadastralParent,index: index);
+              if(enterprise['isModified']==true){
+                await getCtx()?.read<SurveyCubit>().updateEnterprise(enterprise, enterprise['name'],cadName:enterprise['cadastralParent'],index: index);
+                toast(getCtx()!,tr("updatedEnterpriseSuccessfully"));
+
               }
             }
             // You can now access both `index` and `enterprise` here

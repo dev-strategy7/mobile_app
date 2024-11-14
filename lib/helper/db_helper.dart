@@ -13,8 +13,7 @@ class DbHelper {
   static const String _saveSurveyData = "saveSurveyData";
   static const String _listOfCad = "listOfCad";
   static const String _status = "_status";
-  static const String _fileKey = "fileKey";
-  static const String _dataKey = "dataKey";
+
 
   // Set Template data to the local database
   setTemplateDataToLocal(data) async {
@@ -26,7 +25,7 @@ class DbHelper {
   // Retrieve Template data from local database
   getTemplateDataLocal() {
     var box = Hive.box("surveyAppData");
-    final templates = box.get(_template);
+    final templates = box.get(_template );
 
     print("Total templates in the box: $templates");
 
@@ -91,47 +90,78 @@ class DbHelper {
   //   await box.put(_listOfCad, existingData);
   // }
 
-  saveEnterprise(String cadName, EnterPrise data) async {
-    var box = Hive.box("saveSurveyData");
-    Map<String, List<EnterPrise>> existingData =
-    (await box.get(_listOfCad, defaultValue: <String, List<EnterPrise>>{}));
-    if (existingData.containsKey(cadName)) {
-      // Check if `data` is already present in the list to avoid duplicates
-      bool exists = existingData[cadName]!.any((e) =>
-      e.nameOrBusinessName?.toLowerCase() ==
-          data.nameOrBusinessName?.toLowerCase());
-      if (!exists) {
-        existingData[cadName]!.add(data);
-      }
-    } else {
-      // If cadName doesn't exist, add a new list with the data
-      List<EnterPrise> newData=[];
-      newData.add(data);
-      existingData[cadName] = newData;
-    }
+  // saveEnterprise(String cadName, Map<String,dynamic> data) async {
+  //   var box = Hive.box("saveSurveyData");
+  //   Map<String, List<Map<String,dynamic>>> existingData =
+  //   (await box.get(_listOfCad, defaultValue: <String, List<Map<String,dynamic>>>{}));
+  //   if (existingData.containsKey(cadName)) {
+  //     // Check if `data` is already present in the list to avoid duplicates
+  //     bool exists = existingData[cadName]!.any((e) =>
+  //     e['nameOrBusinessName']?.toLowerCase() ==
+  //         data["nameOrBusinessName"]?.toLowerCase());
+  //     if (!exists) {
+  //       existingData[cadName]!.add(data);
+  //     }
+  //   } else {
+  //     // If cadName doesn't exist, add a new list with the data
+  //     List<Map<String,dynamic>> newData=[];
+  //     newData.add(data);
+  //     existingData[cadName] = newData;
+  //   }
+  //
+  //   await box.put(_listOfCad, existingData);
+  // }
+  Future<void> saveEnterprise(String cadName, Map<String, dynamic> data) async {
+    try {
+      var box = Hive.box("saveSurveyData");
 
-    await box.put(_listOfCad, existingData);
+      // Retrieve the existing data or initialize an empty map if not present
+      Map<dynamic,dynamic> existingData =
+      await box.get(_listOfCad, defaultValue: <dynamic,dynamic>{});
+
+      // Access or initialize the list for the provided cadName
+      List<dynamic> enterprises = existingData.putIfAbsent(cadName, () => []);
+
+      // Check if `data` is already present in the list to avoid duplicates
+      bool exists = enterprises.any((e) =>
+      e['name_or_business_name']?.toLowerCase() == data["name_or_business_name"]?.toLowerCase());
+
+      // Add `data` only if it does not already exist
+      if (!exists) {
+        enterprises.add(data);
+      }
+
+      // Save the updated data back to Hive
+      await box.put(_listOfCad, existingData);
+
+    } catch (e) {
+      print("Error saving enterprise data: $e");
+      rethrow;
+      // Log error to handle potential issues
+    }
   }
 
-  Future<void> updateEnterprise(String key, int index, EnterPrise data) async {
+
+  updateEnterprise(String key, int index, Map<String, dynamic> data) async {
     var box = Hive.box("saveSurveyData");
-    Map<String, List<EnterPrise>> existingData =
-        await box.get(_listOfCad, defaultValue: <String, List<EnterPrise>>{});
 
-    // Check if the key exists and the index is within range
-    if (existingData.containsKey(key)) {
-      List<EnterPrise>? enterprises = existingData[key];
+    // Retrieve the existing data or initialize an empty map if not present
+    Map<dynamic,dynamic> existingData =
+    await box.get(_listOfCad, defaultValue: <dynamic,dynamic>{});
 
-      if (enterprises != null && index >= 0 && index < enterprises.length) {
-        // Update the EnterPrise data at the specific index
-        enterprises[index] = data;
-      } else {
-        // If index is out of range, you could handle it here (e.g., log an error or add data)
-        print("Index out of range");
-      }
+    // Access or initialize the list for the provided key
+    List<dynamic> enterprises = existingData.putIfAbsent(key, () => []);
+
+    // Check if the index is within range
+    if (index >= 0 && index < enterprises.length) {
+      // Update the enterprise data at the specified index
+      enterprises[index] = data;
+    } else if (index == enterprises.length) {
+      // Add new data if the index is exactly at the end of the list
+      enterprises.add(data);
     } else {
-      // If the key does not exist, create a new list with the provided data
-      existingData[key] = [data];
+      // Handle cases where index is out of range
+      print("Index out of range");
     }
 
     // Save the updated data back to Hive
@@ -139,18 +169,27 @@ class DbHelper {
   }
 
   getEnterprise(String cadName) async {
-    var box = Hive.box("saveSurveyData");
-    var data = await box.get(_listOfCad);
-    if (data!=null && data?.containsKey(cadName)) {
-      return data[cadName];
+    try {
+      var box = Hive.box("saveSurveyData");
+
+      // Retrieve the data with a default value if it doesn't exist
+    var data =
+      await box.get(_listOfCad, defaultValue: <dynamic,dynamic>{});
+
+      // Return the list for `cadName` if it exists, otherwise an empty list
+      return data[cadName] ?? [];
+    } catch (e) {
+      // Log error and return an empty list if something goes wrong
+      print("Error retrieving enterprise data: $e");
+      return [];
     }
-    return <EnterPrise>[];
   }
+
 
   getEnterpriseList() async {
     var box = Hive.box("saveSurveyData");
     var data =
-        await box.get(_listOfCad, defaultValue: <String, List<EnterPrise>>{});
+        await box.get(_listOfCad, defaultValue: <dynamic,dynamic>{});
 
     return data;
   }
@@ -171,6 +210,12 @@ class DbHelper {
     var box = Hive.box("saveSurveyData");
     await box.deleteAt(index);
   }
-
+ deleteEnterprise(String cadName) async {
+   var box = Hive.box("saveSurveyData");
+   Map<dynamic,dynamic> data = await box.get(_listOfCad, defaultValue: <dynamic,dynamic>{});
+   if(data.containsKey(cadName)){
+     data.remove(cadName);
+   }
+   }
 // Check how many templates are stored in the box
 }

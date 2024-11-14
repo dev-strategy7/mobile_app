@@ -107,7 +107,7 @@
   "noDataAvailable": "No Data Available",
   "noCadastralParcelFound": "No Cadastral Parcel Found",
   "serialNumber": "Sl.No",
-  "surveyCreatedSuccessfully": "Survey Created Successfully",
+  "surveyCreatedSuccessfully": "Survey Completed Successfully",
   "pleaseSelectStatus": "Please Select Status",
   "pleaseAddAllRequiredField": "Please add all required field",
   "pleaseAddAtleastOneEnterprise": "Please add atleast 1 enterprise",
@@ -127,7 +127,7 @@
   "surveyLocalSuccess": "Survey data saved locally. Waiting for internet connection.",
   "isValidSize":  "File size should be less than 10Mb",
   "updatedEnterpriseSuccessfully": "Enterprise updated Successfully",
-  "noModifiedData": "No Modified Data To Save",
+  "noModifiedData": "Enterprise already saved",
   "surveySavedSuccessfully": "Survey Saved Successfully"
 
 

@@ -107,7 +107,7 @@
   "noCadastralParcelFound": "Aucune parcelle cadastrale trouvée.",
   "noDataAvailable": "Aucune donnée disponible",
   "serialNumber": "N°",
-  "surveyCreatedSuccessfully": "Enquête créée avec succès",
+  "surveyCreatedSuccessfully": "Enquête terminée avec succès",
   "cannotAddMoreRow":"Impossible d'ajouter plus de lignes que",
   "pleaseSelectStatus": "Veuillez sélectionner le statut",
   "pleaseAddAllRequiredField": "Veuillez ajouter tous les champs requis",
@@ -127,7 +127,7 @@
   "surveyLocalSuccess": "Données du sondage sauvegardées localement. En attente de la connexion internet.",
   "isValidSize": "La taille du fichier doit être inférieure à 10 Mo.",
   "updatedEnterpriseSuccessfully": "Entreprise mise à jour avec succès",
-  "noModifiedData": "Aucune donnée modifiée à enregistrer",
+  "noModifiedData": "Entreprise déjà enregistrée",
   "surveySavedSuccessfully": "Enquête enregistrée avec succès"
 
 

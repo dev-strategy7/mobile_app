@@ -76,7 +76,7 @@ class ApiHelper {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.createSurvey}", body,
           method: Method.post);
-      return EnterPrise.fromJson(res['data']);
+      return res['data'];
       // return LoginResponse.fromJson(res);
     } catch (e) {
       rethrow;
@@ -90,7 +90,7 @@ class ApiHelper {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.createSurvey}/$name", modifiedBody,
           method: Method.put);
-      return EnterPrise.fromJson(res['data']);
+      return res['data'];
       // return LoginResponse.fromJson(res);
     } catch (e) {
       rethrow;

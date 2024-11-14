@@ -55,53 +55,56 @@ class NewScreen extends StatelessWidget {
                     children: [
                       Column(
                         children: [
-                          ListView.builder(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: Responsive.padding(context, 5)),
-                              itemCount: notCompletedData.length,
-                              shrinkWrap: true,
-                              itemBuilder: (BuildContext context, int index) {
-                                var status = getSurveyStatus(
-                                    ((notCompletedData[index].status ?? "")
-                                        .toLowerCase()));
-                                return Padding(
-                                  padding: EdgeInsets.only(
-                                      top: Responsive.padding(context, 4)),
-                                  child: InkWell(
-                                    onTap: () async {
-                                     try {
-                                        await context
-                                            .read<SurveyCubit>()
-                                            .getCurrentLocation();
-                                        await getCtx()?.read<SurveyCubit>().emptyData();
-                                        var res = await getCtx()
-                                            ?.read<SurveyCubit>()
-                                            .getTemplateData(getCtx(context)!,notCompletedData[index].name);
-                                        if (res) {
-                                          openScreen(addSurvey,
-                                              args: LinkedHashMap.from(
-                                                  {"data": notCompletedData[index]}));
-                                        }
-                                      }catch(e){
-                                     }
-
-                                    },
-                                    child: CustomContainerWidget(
-                                        text: notCompletedData[index].name ??
-                                            notCompletedData[index].cadastralParcel ??
-                                            "",
-                                        child: Container(
-                                          margin: const EdgeInsets.only(right: 8),
-                                          decoration: BoxDecoration(
-                                              color: getSurveyStatusColor(status),
-                                              borderRadius: BorderRadius.circular(5)),
-                                          height: 10,
-                                          width: 10,
-                                        )),
-                                  ),
-                                );
-                              },
-                            ),
+                          Flexible(
+                            child: ListView.builder(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: Responsive.padding(context, 5)),
+                                itemCount: notCompletedData.length,
+                                shrinkWrap: true,
+                                itemBuilder: (BuildContext context, int index) {
+                                  var status = getSurveyStatus(
+                                      ((notCompletedData[index].status ?? "")
+                                          .toLowerCase()));
+                                  return Padding(
+                                    padding: EdgeInsets.only(
+                                        top: Responsive.padding(context, 4)),
+                                    child: InkWell(
+                                      onTap: () async {
+                                       try {
+                                          await context
+                                              .read<SurveyCubit>()
+                                              .getCurrentLocation();
+                                          await getCtx()?.read<SurveyCubit>().emptyData();
+                                          var res = await getCtx()
+                                              ?.read<SurveyCubit>()
+                                              .getTemplateData(getCtx(context)!,notCompletedData[index].name);
+                                          if (res) {
+                                            openScreen(addSurvey,
+                                                args: LinkedHashMap.from(
+                                                    {"data": notCompletedData[index]}));
+                                          }
+                                        }catch(e){
+                                         debugPrint("new screen error:${e.toString()}");
+                                       }
+                            
+                                      },
+                                      child: CustomContainerWidget(
+                                          text: notCompletedData[index].name ??
+                                              notCompletedData[index].cadastralParcel ??
+                                              "",
+                                          child: Container(
+                                            margin: const EdgeInsets.only(right: 8),
+                                            decoration: BoxDecoration(
+                                                color: getSurveyStatusColor(status),
+                                                borderRadius: BorderRadius.circular(5)),
+                                            height: 10,
+                                            width: 10,
+                                          )),
+                                    ),
+                                  );
+                                },
+                              ),
+                          ),
                         ],
                       ),
                       Visibility(
