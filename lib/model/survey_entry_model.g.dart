@@ -20,7 +20,7 @@ class SurveyEntryModelAdapter extends TypeAdapter<SurveyEntryModel> {
       data: (fields[0] as List)
           .map((dynamic e) => (e as Map).cast<String, dynamic>())
           .toList(),
-      status: fields[1] as String,
+      status: fields[1] as String?,
       cadName: fields[2] as String,
     );
   }

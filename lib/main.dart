@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:survey_app/bloc/auth_cubit.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
+import 'package:survey_app/model/enterprise_data_model.dart';
 import 'package:survey_app/model/enterprise_legal_form_model.dart';
 import 'package:survey_app/model/survey_entry_model.dart';
 import 'package:survey_app/model/template_model.dart';
@@ -36,14 +37,16 @@ void main() async {
   Hive.registerAdapter(CadastralDataAdapter());
   Hive.registerAdapter(UserDataAdapter());
   Hive.registerAdapter(DataAdapter());
-  Hive.registerAdapter(EnterPriseDataAdapter());
+  // Hive.registerAdapter(EnterPriseDataAdapter());
   Hive.registerAdapter(SurveyEntryModelAdapter());
+  Hive.registerAdapter(EnterPriseAdapter());
   await Future.wait([
     Hive.openBox("surveyAppData"),
     Hive.openBox("surveyList"),
     Hive.openBox("userData"),
     Hive.openBox("saveSurveyData"),
     Hive.openBox('hiveCacheStore'),
+    Hive.openBox("saveSurvey")
 
   ]);
 

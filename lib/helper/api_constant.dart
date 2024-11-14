@@ -14,7 +14,8 @@ class ApiConstant {
   static const uploadFile = '/api/method/upload_file';
   static const geoSpatialData='/api/method/strategy_custom_app.strategy_custom_app.api.geoserver_layers.geospatial_data';
   static const cadastralParcel='/api/resource/Cadastral Parcel';
-  static const enterPrise='/api/resource/Enterprise';
+  // static const enterPrise='/api/resource/Enterprise';
+  static const enterPrise='/api/method/strategy_custom_app.strategy_custom_app.api.enterprise.get_all_doctype_details';
   static const language='/api/resource/User/Administrator';
   static const enterPriseTaxRegime='/api/resource/';
   static const enterPriseLegalForm='/api/resource/Enterprise Legal Form';

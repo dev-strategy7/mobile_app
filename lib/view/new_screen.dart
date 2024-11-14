@@ -76,15 +76,13 @@ class NewScreen extends StatelessWidget {
                                         await getCtx()?.read<SurveyCubit>().emptyData();
                                         var res = await getCtx()
                                             ?.read<SurveyCubit>()
-                                            .getTemplateData(getCtx(context)!);
+                                            .getTemplateData(getCtx(context)!,notCompletedData[index].name);
                                         if (res) {
-
                                           openScreen(addSurvey,
                                               args: LinkedHashMap.from(
                                                   {"data": notCompletedData[index]}));
                                         }
                                       }catch(e){
-
                                      }
 
                                     },
@@ -108,7 +106,7 @@ class NewScreen extends StatelessWidget {
                       ),
                       Visibility(
                           visible: data.getTemplateProcessState==ProcessState.loading,
-                          child: CircularProgressIndicator())
+                          child: const CircularProgressIndicator())
                     ],
                   )
                   : SizedBox(

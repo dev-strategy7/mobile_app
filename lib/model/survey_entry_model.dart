@@ -11,7 +11,7 @@ class SurveyEntryModel {
   final List<Map<String, dynamic>> data;
   @HiveField(1)
 
-  final String status;
+  final String? status;
   @HiveField(2)
 
   final String cadName;

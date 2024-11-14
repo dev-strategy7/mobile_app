@@ -76,12 +76,27 @@ class ApiHelper {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.createSurvey}", body,
           method: Method.post);
-      return res;
+      return EnterPrise.fromJson(res['data']);
       // return LoginResponse.fromJson(res);
     } catch (e) {
       rethrow;
     }
   }
+
+  updateSurvey(Map body,name) async {
+   var modifiedBody= removeSpecificKeys(body,["creation", "modified"]);
+    // Encode the body manual
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.createSurvey}/$name", modifiedBody,
+          method: Method.put);
+      return EnterPrise.fromJson(res['data']);
+      // return LoginResponse.fromJson(res);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   enterPriseTaxRegime(String? fields,fieldName) async {
     // Encode the body manual
     try {

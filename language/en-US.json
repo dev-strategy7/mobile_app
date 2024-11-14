@@ -125,7 +125,10 @@
   "syncCompleted": "Syncing is Completed",
   "noInternet": "No internet connection and no local data found.",
   "surveyLocalSuccess": "Survey data saved locally. Waiting for internet connection.",
-  "isValidSize":  "File size should be less than 10Mb"
+  "isValidSize":  "File size should be less than 10Mb",
+  "updatedEnterpriseSuccessfully": "Enterprise updated Successfully",
+  "noModifiedData": "No Modified Data To Save",
+  "surveySavedSuccessfully": "Survey Saved Successfully"
 
 
 }

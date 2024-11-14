@@ -125,7 +125,10 @@
   "syncCompleted": "La synchronisation est terminée.",
   "noInternet": "Aucune connexion internet et aucune donnée locale trouvée.",
   "surveyLocalSuccess": "Données du sondage sauvegardées localement. En attente de la connexion internet.",
-  "isValidSize": "La taille du fichier doit être inférieure à 10 Mo."
+  "isValidSize": "La taille du fichier doit être inférieure à 10 Mo.",
+  "updatedEnterpriseSuccessfully": "Entreprise mise à jour avec succès",
+  "noModifiedData": "Aucune donnée modifiée à enregistrer",
+  "surveySavedSuccessfully": "Enquête enregistrée avec succès"
 
 
 

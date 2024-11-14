@@ -173,3 +173,9 @@ String cleanErrorMessage(String errorMessage) {
 
   return cleanedMessage;
 }
+Map<dynamic, dynamic> removeSpecificKeys(Map<dynamic, dynamic> inputMap, List<String> keysToRemove) {
+  for (var key in keysToRemove) {
+    inputMap.remove(key);
+  }
+  return inputMap;
+}

@@ -6,43 +6,6 @@ part of 'template_model.dart';
 // TypeAdapterGenerator
 // **************************************************************************
 
-class EnterPriseDataAdapter extends TypeAdapter<EnterPriseData> {
-  @override
-  final int typeId = 0;
-
-  @override
-  EnterPriseData read(BinaryReader reader) {
-    final numOfFields = reader.readByte();
-    final fields = <int, dynamic>{
-      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
-    };
-    return EnterPriseData(
-      formPostData: (fields[1] as Map?)?.cast<String, dynamic>(),
-      companyName: fields[0] as String?,
-    );
-  }
-
-  @override
-  void write(BinaryWriter writer, EnterPriseData obj) {
-    writer
-      ..writeByte(2)
-      ..writeByte(0)
-      ..write(obj.companyName)
-      ..writeByte(1)
-      ..write(obj.formPostData);
-  }
-
-  @override
-  int get hashCode => typeId.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is EnterPriseDataAdapter &&
-          runtimeType == other.runtimeType &&
-          typeId == other.typeId;
-}
-
 class TemplateAdapter extends TypeAdapter<Template> {
   @override
   final int typeId = 1;
@@ -213,13 +176,14 @@ class FieldsAdapter extends TypeAdapter<Fields> {
       description: fields[8] as String?,
       enterPriseLegalForm: fields[9] as EnterPriseLegalForm?,
       templateTableData: fields[10] as TemplateDocs?,
+      dependsOn: fields[11] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Fields obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(12)
       ..writeByte(0)
       ..write(obj.fieldName)
       ..writeByte(1)
@@ -241,7 +205,9 @@ class FieldsAdapter extends TypeAdapter<Fields> {
       ..writeByte(9)
       ..write(obj.enterPriseLegalForm)
       ..writeByte(10)
-      ..write(obj.templateTableData);
+      ..write(obj.templateTableData)
+      ..writeByte(11)
+      ..write(obj.dependsOn);
   }
 
   @override

@@ -338,8 +338,8 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                   debugPrint(e.toString());
                                 }
                               } else {
-                                toast(context, tr("pleaseSelectStatus"),
-                                    isError: true);
+                                await getCtx()!.read<SurveyCubit>().saveSurvey(widget.cadastralData, surveyStatus.value);
+                                back();
                               }
                             } else {
                               toast(context, tr("pleaseAddAllRequiredField"),
@@ -502,7 +502,8 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                   shrinkWrap: true,
                   // Ensure ListView adapts to its content size
                   itemBuilder: (context, index) {
-                    return Padding(
+                    if ((data.list??[]).isNotEmpty) {
+                      return Padding(
                       padding: EdgeInsets.symmetric(
                         vertical: Responsive.padding(context, 2),
                       ),
@@ -518,6 +519,9 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                           child: CustomContainerWidget(
                               text: data.list![index].companyName ?? "")),
                     );
+                    } else {
+                      return const SizedBox.shrink();
+                    }
                   },
                 )
               ],

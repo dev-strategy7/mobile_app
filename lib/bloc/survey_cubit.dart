@@ -39,11 +39,14 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
-  addInEnterpriseName(index) {
+  addInEnterpriseName(index, bool isModified) {
     state.list![index].formPostData?.forEach((e, _) {
       if (e.contains("name_or_business_name")) {
         state.list![index].companyName =
             state.list![index].formPostData!["name_or_business_name"];
+      }
+      if (isModified) {
+        state.list![index].formPostData!["isModified"] = isModified;
       }
     });
     emit(state.copyWith(list: state.list));
@@ -143,7 +146,7 @@ class SurveyCubit extends Cubit<SurveyState> {
 
   emptyData() {
     state.list = [];
-    emit(state.copyWith(list: state.list));
+    emit(state.copyWith(list: state.list,createSurveyProcessState: ProcessState.none));
   }
 
   Future<GeoSpatialData?> getGeoSpatialData(body) async {
@@ -169,6 +172,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     } catch (error) {
       debugPrint("getGeoSpatialData ${error.toString()}");
     }
+    return null;
   }
 
   Future<CadestralSurveyData?> getCadastralSurveyData({String? filter}) async {
@@ -188,7 +192,6 @@ class SurveyCubit extends Cubit<SurveyState> {
         }
       } else {
         emit(state.copyWith(cadState: ProcessState.loading));
-        String? filters;
         Map<String, String>? queryParameters;
 
         if (filter != null) {
@@ -197,7 +200,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         var countRes = await ApiHelper().getCount();
 
         // Set up the filters based on the status
-        final filterValue = jsonEncode([
+        jsonEncode([
           [
             'status',
             'in',
@@ -234,9 +237,11 @@ class SurveyCubit extends Cubit<SurveyState> {
     } finally {
       emit(state.copyWith(cadState: ProcessState.error));
     }
+    return null;
   }
 
-  Future<EnterPriseData?> getEnterPriseData({String? filter}) async {
+  Future<EnterPriseDetailData?> getEnterPriseData(
+      {String? filter, bool isAddSurvey = false}) async {
     try {
       emit(state.copyWith(enterPriseLoadingState: ProcessState.loading));
       Map<String, String>? queryParameters;
@@ -244,29 +249,36 @@ class SurveyCubit extends Cubit<SurveyState> {
         // Filters and Fields
         queryParameters = {
           'fields': jsonEncode(['*']), // Request all fields
+          'doctype_name': 'Enterprise', // Request all fields
           'filters': jsonEncode([
             ['cadastral_parent', '=', filter]
           ])
         };
       }
+
       var res = await ApiHelper().getEnterPrise(queryParameters);
 
-      emit(state.copyWith(
-          enterPriseLoadingState: ProcessState.done, enterPriseData: res));
+      if (isAddSurvey) {
+        return res;
+      } else {
+        emit(state.copyWith(
+            enterPriseLoadingState: ProcessState.done, enterPriseData: res));
+      }
     } on ApiFailure catch (e) {
       emit(state.copyWith(enterPriseLoadingState: ProcessState.error));
       debugPrint("Enterprise error ${e.message.toString()}");
       if (e.code == 403) {
         await getCtx()!.read<AuthCubit>().refreshToken();
-        getCtx();
+      await getEnterPriseData(filter: filter,isAddSurvey:isAddSurvey);
       } else {
         getCtx();
       }
     } catch (error) {
       debugPrint("EnterPrise ${error.toString()}");
     } finally {
-      emit(state.copyWith(enterPriseLoadingState: ProcessState.error));
+      // emit(state.copyWith(enterPriseLoadingState: ProcessState.error));
     }
+    return null;
   }
 
   Future<EnterPriseLegalForm> enterPriseLegalForm() async {
@@ -281,7 +293,6 @@ class SurveyCubit extends Cubit<SurveyState> {
 
   enterPriseTax() async {
     try {
-      var fields = '?fields=["name", "libelle_regime", "code_regime"]';
       // var res = await ApiHelper().enterPriseTaxRegime(fields);
       // return EnterPriseLegalForm.fromJson(res);
     } catch (e) {
@@ -311,7 +322,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
-  getTemplateData(BuildContext context) async {
+  getTemplateData(BuildContext context, [String? cadName]) async {
     try {
       emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
 
@@ -322,12 +333,29 @@ class SurveyCubit extends Cubit<SurveyState> {
       if (connectivityStatus.contains(ConnectivityResult.none)) {
         // No internet connection, fetch data from the local database
         var data = await DbHelper().getTemplateDataLocal();
-        if (data != null) {
+        List<EnterPrise> prevData = await DbHelper().getEnterprise(cadName ?? "");
+        if (prevData.isNotEmpty) {
+          state.list ??= [];
+          for (var el in prevData) {
+            state.list?.add(EnterPriseData(
+              companyName: el.nameOrBusinessName,
+              formPostData: el.toJson(),
+            ));
+          }
           emit(state.copyWith(
-              templateData: data, getTemplateProcessState: ProcessState.done));
+              list: state.list,
+              templateData: data,
+              getTemplateProcessState:
+              data != null ? ProcessState.done : ProcessState.error));
+        }
+
+
+        if (data != null) {
+          // emit(state.copyWith(
+          //     templateData: data, getTemplateProcessState: ProcessState.done));
           return true; // Successfully fetched data from local DB
         } else {
-          emit(state.copyWith(getTemplateProcessState: ProcessState.error));
+          // emit(state.copyWith(getTemplateProcessState: ProcessState.error));
           toast(getCtx()!, tr("noInternet"), isError: true);
           return false;
         }
@@ -340,6 +368,16 @@ class SurveyCubit extends Cubit<SurveyState> {
 
         // Fetch template data from API
         var res = await ApiHelper().getTemplates(queryParameters);
+
+        EnterPriseDetailData? enterpriseData =
+            await getEnterPriseData(filter: cadName, isAddSurvey: true);
+
+        enterpriseData?.data?.forEach((e) {
+          state.list?.add(EnterPriseData(
+              companyName: e.nameOrBusinessName, formPostData: e.toJson()));
+          emit(state.copyWith(list: state.list));
+        });
+
         emit(state.copyWith(templateData: res));
 
         // Process each field asynchronously
@@ -369,7 +407,7 @@ class SurveyCubit extends Cubit<SurveyState> {
           } else if (e.fieldType?.toLowerCase() == "table") {
             // Fetch secondary activities data from API
             var res =
-                await enterPriseSecondaryActivities(context, e.options![0]);
+                await enterPriseSecondaryActivities(getCtx(), e.options![0]);
             e.templateTableData = res;
           }
         }
@@ -425,7 +463,6 @@ class SurveyCubit extends Cubit<SurveyState> {
       } else {
         toast(getCtx(context)!, e.message.toString(), isError: true);
         return TemplateDocs();
-        rethrow;
       }
       return TemplateDocs();
     } catch (e) {
@@ -452,7 +489,6 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
   addRow(parentName, enterPriseIndex) {
-    var newRow = {};
     // int activityCount = int.tryParse(value) ?? 0; // Safely parse the integer
     if (parentName == "enterprise_secondary_activities") {
       Map<String, String> newRow = {
@@ -520,9 +556,126 @@ class SurveyCubit extends Cubit<SurveyState> {
     } finally {}
   }
 
+  saveSurvey(
+    CadastralData cadastral,
+    String? status,
+  ) async {
+    final ctx = getCtx(); // Store the context once
+    if (ctx == null) return;
+    List<ConnectivityResult> connectivityStatus =
+        await ConnectivityService().getConnectivityStatus();
+    bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
+        connectivityStatus.contains(ConnectivityResult.mobile);
+    emit(state.copyWith(createSurveyProcessState: ProcessState.loading));
+    try {
+      // If there's no internet, collect local data to store in DB
+      if (!hasInternet) {
+        List<EnterPrise> localData = [];
+
+        for (EnterPriseData e in state.list ?? []) {
+          if ((e.formPostData ?? {}).isNotEmpty) {
+            e.formPostData!["latitude"] = cadastral.latitude;
+            e.formPostData!["longitude"] = cadastral.longitude;
+            e.formPostData!["cadastral_parent"] = cadastral.name;
+            var data = EnterPrise.fromJson(e.formPostData ?? {});
+            localData.add(data);
+
+          }
+
+
+          if (localData.isNotEmpty) {
+            // Save locally when no internet
+            localData.asMap().forEach((index, enterprise) async {
+              print("Index: $index, EnterPrise: $enterprise");
+
+              if (enterprise.isModified==true) {
+               await DbHelper().updateEnterprise(cadastral.name??"",index, enterprise);
+
+              }
+              else{
+                await DbHelper().saveEnterprise(cadastral.name ?? "", enterprise);
+
+              }
+              // You can now access both `index` and `enterprise` here
+            });
+            emit(state.copyWith(createSurveyProcessState: ProcessState.done));
+
+            toast(ctx, tr("surveyLocalSuccess"), isError: false);
+            return true; // Exit as we don't want to call API without internet
+          }
+        }
+      } else {
+        List<Map<String, dynamic>> localData = [];
+
+        for (EnterPriseData e in state.list ?? []) {
+          if ((e.formPostData ?? {}).isNotEmpty) {
+            // Assign current location
+            e.formPostData!["latitude"] = cadastral.latitude;
+            e.formPostData!["longitude"] = cadastral.longitude;
+            e.formPostData!["cadastral_parent"] = cadastral.name;
+            localData.add(e.formPostData ?? {});
+          }
+        }
+        // Upload the data to the API
+        if (localData.isNotEmpty) {
+          var response;
+          localData.asMap().forEach((i, data) async {
+            if (data["photos_and_documents"] != null) {
+              var photoRes = await ApiHelper().uploadFile(data["photos_and_documents"]);
+              if (photoRes != null) {
+                data["photos_and_documents"] = photoRes["message"]["file_url"];
+              }
+            }
+
+              if (data['name']!=null) {
+                if(data['isModified']==true) {
+                  updateEnterprise(data, data['name'], cadName: cadastral.name, index: i);
+                }
+              } else {
+                EnterPrise response = await ApiHelper().createSurvey(data);
+                state.list![i].formPostData!["name"]=response.name;
+                await DbHelper().saveEnterprise(response.cadastralParent ?? "", response);
+                toast(getCtx()!,tr("surveySavedSuccessfully"));
+              }
+            return response;
+          });
+        }
+        emit(state.copyWith(createSurveyProcessState: ProcessState.done,list: state.list));
+
+      }
+    } catch (e) {
+      emit(state.copyWith(createSurveyProcessState: ProcessState.error));
+
+      if (ctx != null) {
+        debugPrint("createSurvey error: ${e.toString()}");
+      }
+      return false;
+    }
+  }
+saveEnterpriseToServer(String key,int index,EnterPrise data) async {
+    try {
+      EnterPrise res=await ApiHelper().createSurvey(data.toJson());
+      if(res !=null){
+        DbHelper().updateEnterprise(key,index, res);
+        toast(getCtx()!, tr("surveySavedSuccessfully"));
+      }
+    }
+    on ApiFailure catch (e) {
+      debugPrint("save error ${e.message.toString()}");
+      if (e.code == 403) {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        saveEnterpriseToServer(key, index, data);
+      } else {
+          toast(getCtx()!, e.message.toString(), isError: true);
+      }
+    }
+   catch (e) {
+      toast(getCtx()!, e.toString(),isError: false);
+    }
+}
   createSurvey(
     CadastralData cadastral,
-    String status,
+    String? status,
   ) async {
     final ctx = getCtx(); // Store the context once
     if (ctx == null) return;
@@ -540,10 +693,17 @@ class SurveyCubit extends Cubit<SurveyState> {
             e.formPostData!["latitude"] = cadastral.latitude;
             e.formPostData!["longitude"] = cadastral.longitude;
             e.formPostData!["cadastral_parent"] = cadastral.name;
-            localData.add(e.formPostData ?? {});
+            List<EnterPrise> enterpriseData =
+                DbHelper().getEnterprise(cadastral.name ?? "");
+            enterpriseData.map((el) {
+              if (el.nameOrBusinessName?.toLowerCase() !=
+                  e.companyName?.toLowerCase()) {
+                localData.add(e.formPostData ?? {});
+              }
+            });
           }
         }
-        if (localData.isNotEmpty) {
+
           // Save locally when no internet
           await DbHelper()
               .saveSurveyData(localData, status, cadastral.name ?? "");
@@ -551,7 +711,7 @@ class SurveyCubit extends Cubit<SurveyState> {
 
           toast(ctx, tr("surveyLocalSuccess"), isError: false);
           return true; // Exit as we don't want to call API without internet
-        }
+
       } else {
         // If there's internet, attempt to create survey
         for (EnterPriseData e in state.list ?? []) {
@@ -568,7 +728,6 @@ class SurveyCubit extends Cubit<SurveyState> {
           var res = await uploadSurveyDataToServer(
               localData, cadastral.name ?? "", status);
           emit(state.copyWith(createSurveyProcessState: ProcessState.done));
-
           return res;
         }
       }
@@ -583,10 +742,11 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
   uploadSurveyDataToServer(
-      List<Map<String, dynamic>> localData, String cadName, String status,
+      List<Map<String, dynamic>> localData, String cadName, String? status,
       {bool isToastNeed = true, int? removeIndex}) async {
     try {
       // If we have internet, upload data to the API
+      var response;
       for (Map<String, dynamic> data in localData) {
         if (data["photos_and_documents"] != null) {
           var photoRes =
@@ -596,25 +756,45 @@ class SurveyCubit extends Cubit<SurveyState> {
           }
         }
 
-        var response = await ApiHelper().createSurvey(data);
-        if (response != null) {
-          // On successful upload, you can optionally delete the data from local storage
-          if (removeIndex != null) {
-            await DbHelper().deleteSurveyData(removeIndex);
-          }
+        if (data['name'] != null) {
+          if (data['isModified'] == true) {
+              await updateEnterprise(data,data['name']);
+          } else {
+            response = EnterPrise();
+            toast(getCtx()!,tr("noModifiedData"));
 
-          await createCadPlot(cadName: cadName, status: status);
-          emit(state.copyWith(list: []));
-          await getCadastralSurveyData();
-          if (isToastNeed) {
-            toast(getCtx()!, tr("surveyCreatedSuccessfully"), isError: false);
           }
-          return true;
         } else {
-          // If we were offline, just notify that data is saved and exit
-          toast(getCtx()!, tr('surveyLocalSuccess'), isError: false);
-          return false;
+          response = await ApiHelper().createSurvey(data);
+
+          if (response != null) {
+            // On successful upload, you can optionally delete the data from local storage
+            if (removeIndex != null) {
+              await DbHelper().deleteSurveyData(removeIndex);
+            }
+            // toast(getCtx()!, "surveyCreatedSuccessfully");
+          }
         }
+      }
+
+      if (response != null) {
+        // On successful upload, you can optionally delete the data from local storage
+        // if (removeIndex != null) {
+        //   await DbHelper().deleteSurveyData(removeIndex);
+        // }
+
+        await createCadPlot(cadName: cadName, status: status);
+        emit(state.copyWith(list: []));
+        await getCadastralSurveyData();
+
+        if (isToastNeed) {
+          toast(getCtx()!, tr("surveyCreatedSuccessfully"), isError: false);
+        }
+        return true;
+      } else {
+        // If we were offline, just notify that data is saved and exit
+        toast(getCtx()!, tr('surveyLocalSuccess'), isError: false);
+        return false;
       }
     } on ApiFailure catch (e) {
       debugPrint("uploadFile error ${e.message.toString()}");
@@ -643,6 +823,15 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
+  updateEnterprise(data,name,{String? cadName,int? index})async{
+    EnterPrise response = await ApiHelper().updateSurvey(data,name);
+    if(response !=null&& index !=null){
+      response.isModified=false;
+      DbHelper().updateEnterprise(cadName??"",index, response);
+      toast(getCtx()!,tr("updatedEnterpriseSuccessfully"));
+    }
+  }
+
   changeCurrentLocation(Stream<Position> currentLoc) {
     emit(state.copyWith(currentPosition: currentLoc));
   }
@@ -655,10 +844,8 @@ class SurveyCubit extends Cubit<SurveyState> {
       var body = {
         "status": status,
       };
-      // showLoader(ctx);
-      await ApiHelper().updateCadPlot(body, cadName ?? "");
 
-      // hideLoading(ctx);
+      await ApiHelper().updateCadPlot(body, cadName ?? "");
     } on ApiFailure catch (e) {
       debugPrint("createSurvey error: ${e.message}");
 
@@ -723,6 +910,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         toast(ctx, e.toString(), isError: true);
       }
     }
+    return null;
   }
 }
 
