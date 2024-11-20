@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:survey_app/helper/color_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 
@@ -168,16 +169,16 @@ class TextFieldWidget extends StatelessWidget {
           fontWeight: fontWeight ?? FontWeight.w400,
         ),
         enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: isValid ? (borderColor ?? Theme.of(context).primaryColor) : Colors.red, width: borderSize ?? 1),
+          borderSide: BorderSide(color: isValid ? (borderColor ??ColorHelper.paleGreen) : Colors.red, width: borderSize ?? 1),
           borderRadius: BorderRadius.circular(borderRadius ?? 10),
         ),
         focusedBorder: OutlineInputBorder(
           borderSide:
-              BorderSide(color:Theme.of(context).primaryColor, width: borderSize ?? 1),
+              BorderSide( color: ColorHelper.paleGreen, width: borderSize ?? 1),
           borderRadius: BorderRadius.circular(borderRadius ?? 10),
         ),
         disabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: Theme.of(context).primaryColor, width: borderSize ?? 1),
+          borderSide: BorderSide(color: ColorHelper.paleGreen, width: borderSize ?? 1),
           borderRadius: BorderRadius.circular(borderRadius ?? 10),
         ),
         floatingLabelStyle: getTextTheme(context).bodyMedium?.copyWith(color: Colors.red,fontSize: Responsive.fontSize(context, 3)),

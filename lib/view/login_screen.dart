@@ -25,7 +25,8 @@ class LoginScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Theme.of(context).primaryColor,
+      // backgroundColor: Theme.of(context).primaryColor,
+      backgroundColor: Color(0xffCBBD93),
       body: Stack(
         alignment: Alignment.center,
         children: [

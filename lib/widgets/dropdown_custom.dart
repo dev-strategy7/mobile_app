@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:survey_app/helper/color_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 
@@ -39,7 +40,7 @@ class MyDropdownState extends State<MyDropdown> {
     return Container(
       // padding: EdgeInsets.all(Responsive.padding(context, 1)),
       decoration: BoxDecoration(
-        border: Border.all(color: Theme.of(context).primaryColor),
+        border: Border.all(color:ColorHelper.darkGreen),
         borderRadius: BorderRadius.circular(Responsive.padding(context, 2)),
       ),
       child: DropdownButton<String>(

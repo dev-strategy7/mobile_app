@@ -68,8 +68,49 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
   // Method to update the data of a specific ent object
+  void initializeTableData(int index, String parentName, List<Fields> field) {
+
+    // Initialize `formPostData[parentName]` as an empty list
+    state.list![index].formPostData![parentName] ??=[];
+
+    Map<String, String> row = {};
+    for (var f in field) {
+      row[f.fieldName??""] = ""; // Add fields dynamically from the list
+    }
+
+    // Add the constructed row to the list
+    if(state.list![index].formPostData![parentName]==[]) {
+      state.list![index].formPostData![parentName]!.add(row);
+    }
+
+    // Emit the updated state
+    // emit(state.copyWith(list: state.list));
+  }
+  void addTableData(int index, String parentName, List<Fields> field) {
+    // Initialize `formPostData[parentName]` as an empty list
+
+    Map<String, String> row = {};
+    for (var f in field) {
+      row[f.fieldName??""] = ""; // Add fields dynamically from the list
+    }
+
+  if (state.list![index]
+        .formPostData![parentName] ==
+        null) {
+      state.list![index]
+          .formPostData![parentName] = [row];
+    } else {
+      (state.list![index]
+          .formPostData![parentName] as List)
+          .add(row);
+    }
+
+    // Emit the updated state
+    emit(state.copyWith(list: state.list));
+  }
+
   updateSurveyData(int index, String key, dynamic value,
-      {bool? isUpdateUI = false}) {
+      {bool? isUpdateUI = false ,bool isFileModified=false}) {
     // Initialize new activities or establishments list
     List<Map<String, String>> newActivities;
 
@@ -104,7 +145,17 @@ class SurveyCubit extends Cubit<SurveyState> {
       // Update the corresponding field in formPostData
       state.list![index].formPostData![key] = value;
       state.list![index].formPostData!["establishments"] = newActivities;
-    } else {
+    }
+
+    else {
+      if(isFileModified) {
+        state.list![index].formPostData!["isFileModified"] = isFileModified;
+      }
+
+      // if(key=="legal_form" && value=="Personne morale"){
+      //   state.list![index].formPostData![key];
+      // }
+
       state.list![index].formPostData![key] = value;
     }
 
@@ -335,7 +386,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         var data = await DbHelper().getTemplateDataLocal();
         var prevData = await DbHelper().getEnterprise(cadName ?? "");
         if (prevData.isNotEmpty) {
-          state.list ??= [];
+          state.list = [];
           for (var el in prevData) {
             state.list?.add(EnterPriseData(
               companyName: el['name_or_business_name'],
@@ -371,7 +422,7 @@ class SurveyCubit extends Cubit<SurveyState> {
 
         EnterPriseDetailData? enterpriseData =
             await getEnterPriseData(filter: cadName, isAddSurvey: true);
-
+      state.list=[];
         enterpriseData?.data?.forEach((e) {
           state.list?.add(EnterPriseData(
               companyName: e.nameOrBusinessName, formPostData: e.toJson()));
@@ -525,6 +576,7 @@ class SurveyCubit extends Cubit<SurveyState> {
       emit(state.copyWith(list: state.list));
     }
 
+
     // Update the corresponding field in formPostData
   }
 
@@ -576,6 +628,14 @@ class SurveyCubit extends Cubit<SurveyState> {
             e.formPostData!["latitude"] = cadastral.latitude;
             e.formPostData!["longitude"] = cadastral.longitude;
             e.formPostData!["cadastral_parent"] = cadastral.name;
+
+            e.formPostData!['share_capital'] = e.formPostData!['share_capital'] != null
+                ? int.tryParse(e.formPostData!['share_capital'].toString().replaceAll(',', '').trim()) ?? 0
+                : null;
+
+            e.formPostData!["annual_rental_value"] = e.formPostData!["annual_rental_value"] != null
+                ? int.tryParse(e.formPostData!["annual_rental_value"].toString().replaceAll(',', '').trim()) ?? 0
+                : null;
             // var data = EnterPrise.fromJson(e.formPostData ?? {});
             localData.add(e.formPostData??{});
 
@@ -610,6 +670,16 @@ class SurveyCubit extends Cubit<SurveyState> {
             e.formPostData!["latitude"] = cadastral.latitude;
             e.formPostData!["longitude"] = cadastral.longitude;
             e.formPostData!["cadastral_parent"] = cadastral.name;
+
+            e.formPostData!['share_capital'] = e.formPostData!['share_capital'] != null
+                ? int.tryParse(e.formPostData!['share_capital'].toString().replaceAll(',', '').trim()) ?? 0
+                : null;
+
+            e.formPostData!["annual_rental_value"] = e.formPostData!["annual_rental_value"] != null
+                ? int.tryParse(e.formPostData!["annual_rental_value"].toString().replaceAll(',', '').trim()) ?? 0
+                : null;
+
+
             localData.add(e.formPostData ?? {});
           }
         }
@@ -617,10 +687,14 @@ class SurveyCubit extends Cubit<SurveyState> {
         if (localData.isNotEmpty) {
           var response;
           localData.asMap().forEach((i, data) async {
-            if (data["photos_and_documents"] != null) {
-              var photoRes = await ApiHelper().uploadFile(data["photos_and_documents"]);
-              if (photoRes != null) {
-                data["photos_and_documents"] = photoRes["message"]["file_url"];
+
+            if(data['isFileModified']==true){
+              if (data["photos_and_documents"] != null) {
+                var photoRes = await ApiHelper().uploadFile(data["photos_and_documents"]);
+                if (photoRes != null) {
+                  data.remove('isFileModified');
+                  data["photos_and_documents"] = photoRes["message"]["file_url"];
+                }
               }
             }
 
@@ -690,6 +764,15 @@ saveEnterpriseToServer(String key,int index, data) async {
             e.formPostData!["latitude"] = cadastral.latitude;
             e.formPostData!["longitude"] = cadastral.longitude;
             e.formPostData!["cadastral_parent"] = cadastral.name;
+
+            e.formPostData!['share_capital'] = e.formPostData!['share_capital'] != null
+                ? int.tryParse(e.formPostData!['share_capital'].toString().replaceAll(',', '').trim()) ?? 0
+                : null;
+
+            e.formPostData!["annual_rental_value"] = e.formPostData!["annual_rental_value"] != null
+                ? int.tryParse(e.formPostData!["annual_rental_value"].toString().replaceAll(',', '').trim()) ?? 0
+                : null;
+
             var enterpriseData =
                 await DbHelper().getEnterprise(cadastral.name ?? "");
             enterpriseData.map((el) {
@@ -717,6 +800,15 @@ saveEnterpriseToServer(String key,int index, data) async {
             e.formPostData!["latitude"] = cadastral.latitude;
             e.formPostData!["longitude"] = cadastral.longitude;
             e.formPostData!["cadastral_parent"] = cadastral.name;
+
+            e.formPostData!['share_capital'] = e.formPostData!['share_capital'] != null
+                ? int.tryParse(e.formPostData!['share_capital'].toString().replaceAll(',', '').trim()) ?? 0
+                : null;
+
+            e.formPostData!["annual_rental_value"] = e.formPostData!["annual_rental_value"] != null
+                ? int.tryParse(e.formPostData!["annual_rental_value"].toString().replaceAll(',', '').trim()) ?? 0
+                : null;
+
             localData.add(e.formPostData ?? {});
           }
         }
@@ -745,7 +837,7 @@ saveEnterpriseToServer(String key,int index, data) async {
       // If we have internet, upload data to the API
       var response;
       for (Map<String, dynamic> data in localData) {
-        if (data['name']==null) {
+        if (data['isFileModified']==true) {
           if (data["photos_and_documents"] != null) {
             var photoRes =
                 await ApiHelper().uploadFile(data["photos_and_documents"]);
@@ -818,7 +910,6 @@ saveEnterpriseToServer(String key,int index, data) async {
   updateEnterprise(data,name,{String? cadName,int? index})async{
     var response = await ApiHelper().updateSurvey(data,name);
     if(response !=null&& index !=null){
-      response.isModified=false;
       DbHelper().updateEnterprise(cadName??"",index, response);
     }
   }
@@ -913,7 +1004,7 @@ enum ProcessState {
 }
 
 class SurveyState {
-  LatLng? currentLocation = const LatLng(0, 0);
+  LatLng? currentLocation =  LatLng(0, 0);
   List<EnterPriseData>? list = [];
   ProcessState? cadState;
   ProcessState? enterPriseLoadingState;

@@ -7,10 +7,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hive_flutter/adapters.dart';
 
 import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/helper/db_helper.dart';
+import 'package:survey_app/helper/color_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
@@ -92,6 +91,7 @@ class DataFormScreen extends StatelessWidget {
             "${(formData?.fieldName ?? "").contains("tax") ? tr("form1") : (formData?.fieldName ?? "").contains("head") ? tr("form2") : (formData?.fieldName ?? "").contains("activity") ? tr("form3") : tr("form4")} ",
             style: getTextTheme(context).bodyLarge?.copyWith(
                   fontSize: Responsive.fontSize(getCtx()!, 4),
+              color: Colors.white
                 ),
           ),
         ),
@@ -349,6 +349,9 @@ class DataFormScreen extends StatelessWidget {
 
   Widget buildTextField(Fields field, SurveyState provider,
       {bool isNumber = false, bool isPhone = false, bool isCurrency = false}) {
+
+    print(field.fieldName);
+    print(field.readOnly);
     if (isPhone) {
       String phoneNumberData = provider
               .list![enterPriseIndex].formPostData![field.fieldName ?? ""] ??
@@ -386,7 +389,8 @@ class DataFormScreen extends StatelessWidget {
       if (!field.fieldName!.toLowerCase().contains("email")) {
         inputFormatters.add(
           FilteringTextInputFormatter.allow(
-              RegExp(r'^[a-zA-Z0-9]*')), // Allow only alphanumeric characters
+              RegExp(r'^[a-zA-Z0-9 _-]*')
+          ),// Allow alphanumeric, space, dash, and underscore
         );
       }
     }
@@ -410,6 +414,7 @@ class DataFormScreen extends StatelessWidget {
     if (isPhone) {
       // For phone number input, allow only digits and a "+" for country code
       inputFormatters.add(FilteringTextInputFormatter.allow(RegExp(r'[0-9+]')));
+      inputFormatters.add(LengthLimitingTextInputFormatter(10));
       // Optionally, limit the length of the phone number
       // inputFormatters.add(LengthLimitingTextInputFormatter(10));
     }
@@ -516,6 +521,15 @@ class DataFormScreen extends StatelessWidget {
             } else {
               await getCtx()?.read<SurveyCubit>().setMandatoryField(
                   "rccm_trade_and_personal_property_credit_register", false);
+            }
+          }
+          if(field.fieldName=="are_you_the_owner"){
+            if(value=='Yes' || value=='Oui'){
+              await getCtx()?.read<SurveyCubit>().setMandatoryField("annual_rental_value", false);
+            }
+            else{
+              await getCtx()?.read<SurveyCubit>().setMandatoryField("annual_rental_value", true);
+
             }
           }
         });
@@ -626,7 +640,7 @@ class DataFormScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: ListTile(
         shape: RoundedRectangleBorder(
-          side: BorderSide(color: Theme.of(getCtx()!).primaryColor),
+          side: BorderSide(color: ColorHelper.darkGreen),
           borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
         ),
         title: Text(
@@ -636,7 +650,7 @@ class DataFormScreen extends StatelessWidget {
         ),
         subtitle: Text(
           dateString != null && dateString.isNotEmpty
-              ? formatDate(DateTime.parse(
+              ? formatDateTime(DateTime.parse(
                   dateString)) // Use DateFormat to parse the date string
               : tr("selectDate"),
           style: getTextTheme(getCtx()!)
@@ -650,12 +664,31 @@ class DataFormScreen extends StatelessWidget {
             locale: Locale(getCtx()!.locale.languageCode),
             initialDate: DateTime.now(),
             firstDate: DateTime(1900),
-            lastDate: DateTime.now(),
+            lastDate: DateTime(2100),
+
           );
           if (pickedDate != null) {
-            getCtx()?.read<SurveyCubit>().updateSurveyData(
-                enterPriseIndex, field.fieldName ?? "", pickedDate.toString(),
-                isUpdateUI: true);
+            TimeOfDay? pickedTime = await showTimePicker(
+              context: getCtx()!,
+              initialTime: TimeOfDay.now(),
+            );
+
+            if (pickedTime != null) {
+              // Combine date and time
+              DateTime finalDateTime = DateTime(
+                pickedDate.year,
+                pickedDate.month,
+                pickedDate.day,
+                pickedTime.hour,
+                pickedTime.minute,
+              );
+              // Format the combined date and time as needed
+              // String formattedDateTime
+
+              getCtx()?.read<SurveyCubit>().updateSurveyData(
+                  enterPriseIndex, field.fieldName ?? "", finalDateTime.toString(),
+                  isUpdateUI: true);
+            }
           }
         },
       ),
@@ -693,7 +726,7 @@ class DataFormScreen extends StatelessWidget {
             vertical: Responsive.padding(
                 getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
         shape: RoundedRectangleBorder(
-          side: BorderSide(color: Theme.of(getCtx()!).primaryColor),
+          side: BorderSide(color: ColorHelper.darkGreen),
           borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
 
         ),
@@ -724,7 +757,6 @@ class DataFormScreen extends StatelessWidget {
           await ConnectivityService().getConnectivityStatus();
           bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
               connectivityStatus.contains(ConnectivityResult.mobile);
-          // if(hasInternet){
             FilePickerResult? result = await FilePicker.platform.pickFiles(
               allowMultiple: false,
               compressionQuality: 20,
@@ -748,14 +780,11 @@ class DataFormScreen extends StatelessWidget {
               if (platformFile.path != null && isValid) {
 
                    getCtx()!.read<SurveyCubit>().updateSurveyData(enterPriseIndex, field.fieldName!, platformFile.path,
-                      isUpdateUI: true);
+                      isUpdateUI: true,isFileModified:true);
               }
           }
 
-          // }
-          else{
-            toast(getCtx()!, tr("noInternet"));
-          }
+
           // Handle file attachment logic here
         },
         subtitle: Text(tr("isValidSize"),

@@ -16,7 +16,7 @@ class MyButton extends StatelessWidget {
     this.borderRadius,
     this.width,
     this.height,
-    this.gradient = const LinearGradient(colors: [Color(0xff603813),Color(0xffb29f94)]),  this.borderColor,
+    this.gradient = const LinearGradient(colors: [Color.fromRGBO(247, 147, 0, 1),Color.fromRGBO(247, 147, 0, 1),]),  this.borderColor,
   });
 
   @override

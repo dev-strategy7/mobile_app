@@ -128,7 +128,7 @@
   "isValidSize":  "File size should be less than 10Mb",
   "updatedEnterpriseSuccessfully": "Enterprise updated Successfully",
   "noModifiedData": "Enterprise already saved",
-  "surveySavedSuccessfully": "Survey Saved Successfully"
-
+  "surveySavedSuccessfully": "Survey Saved Successfully",
+   "select": "Select"
 
 }

@@ -15,6 +15,9 @@ class CustomContainerWidget extends StatelessWidget {
         decoration: BoxDecoration(
           // border: Border.all(color: Colors.grey,),
           borderRadius: BorderRadius.circular(Responsive.padding(context, 2)),
+          border:  Border.all(color: const Color.fromRGBO(60, 97, 47, 1)),
+          color: Color.fromRGBO(130, 191, 68,1)
+
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

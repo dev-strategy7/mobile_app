@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:geolocator/geolocator.dart';
@@ -17,6 +19,7 @@ import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/map_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:http/http.dart' as http;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -40,6 +43,67 @@ class MyMap extends StatefulWidget {
   @override
   MyMapState createState() => MyMapState();
 }
+class GeoJsonParser {
+  // Parse GeoJSON data and extract polygons
+  List<Polygon> parsePolygons(Map<String, dynamic> geoJsonData) {
+    List<Polygon> parsedPolygons = [];
+    final features = geoJsonData['features'];
+
+    for (var feature in features) {
+      final geometry = feature['geometry'];
+      final type = geometry['type'];
+      final coordinates = geometry['coordinates'];
+
+      if (type == 'Polygon') {
+        // Convert Polygon coordinates into LatLng points
+        List<LatLng> polygonPoints = coordinates[0]
+            .map<LatLng>((coord) => LatLng(coord[1], coord[0])) // LatLng(lat, lng)
+            .toList();
+
+        parsedPolygons.add(
+          Polygon(
+            points: polygonPoints,
+            color: Colors.blue.withOpacity(0.5),
+            borderColor: Colors.black,
+            borderStrokeWidth: 2,
+          ),
+        );
+      }
+    }
+
+    return parsedPolygons;
+  }
+
+  // Parse GeoJSON data and extract polylines
+  List<Polyline> parsePolylines(Map<String, dynamic> geoJsonData) {
+    List<Polyline> parsedPolylines = [];
+    final features = geoJsonData['features'];
+
+    for (var feature in features) {
+      final geometry = feature['geometry'];
+      final type = geometry['type'];
+      final coordinates = geometry['coordinates'];
+
+      if (type == 'LineString' || type == 'Polyline') {
+        // Convert Polyline coordinates into LatLng points
+        List<LatLng> polylinePoints = coordinates
+            .map<LatLng>((coord) => LatLng(coord[1], coord[0])) // LatLng(lat, lng)
+            .toList();
+
+        parsedPolylines.add(
+          Polyline(
+            points: polylinePoints,
+            color: Colors.blue,
+            strokeWidth: 2,
+          ),
+        );
+      }
+    }
+
+    return parsedPolylines;
+  }
+}
+
 
 class MyMapState extends State<MyMap> {
   final _mapController = MapController();
@@ -52,6 +116,13 @@ class MyMapState extends State<MyMap> {
   List<Marker> markers = [];
   Stream<Position>? positionStream;
   String? cacheDirectory;
+  // final String geoJsonUrl =
+  //     "https://raw.githubusercontent.com/python-visualization/folium-example-data/main/us_states.json";
+  final String geoJsonUrl ="https://geoserver.groupstrategy7.com/geoserver/marcory/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=marcory:LOTS%20NET&outputFormat=application/json";
+  List<Polygon> geoJsonPolygons = [];
+  List<Polyline> geoJsonPolylines = [];
+  GeoJsonParser myGeoJson = GeoJsonParser();
+  // Parse GeoJSON data and extract polygons
 
   @override
   void initState() {
@@ -59,6 +130,8 @@ class MyMapState extends State<MyMap> {
     getDataFromServer();
     getCacheDirectory();
     initMapLoad();
+    fetchGeoJson();
+
   }
 
   Future<String> getCacheDirectory() async {
@@ -78,6 +151,25 @@ class MyMapState extends State<MyMap> {
     return cacheDir.path;
   }
 
+
+  Future<void> fetchGeoJson() async {
+    try {
+      final response = await http.get(Uri.parse(geoJsonUrl));
+      if (response.statusCode == 200) {
+        final geoJsonData = jsonDecode(response.body);
+        setState(() {
+          geoJsonPolygons = GeoJsonParser().parsePolygons(geoJsonData);
+          geoJsonPolylines = GeoJsonParser().parsePolylines(geoJsonData);
+        });
+      } else {
+        print("Failed to fetch GeoJSON: ${response.statusCode}");
+      }
+    } catch (e) {
+      print("Error fetching GeoJSON: $e");
+    }
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -89,6 +181,7 @@ class MyMapState extends State<MyMap> {
               builder: (context, snapshot) {
                 final Position? position =
                     snapshot.hasData ? snapshot.data : null;
+
 
                 if (!snapshot.hasData) {
                 } else {}
@@ -137,33 +230,42 @@ class MyMapState extends State<MyMap> {
                           await openScreen(addSurvey,
                               args: LinkedHashMap.from({"data": cadData}));
                         }
-                      }),
+                      }
+
+                      ),
                   children: [
 
+
                     TileLayer(
-                      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+
+                      urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                      subdomains: ['a', 'b', 'c'],
                       userAgentPackageName: 'com.example.app',
                       tileProvider: CachedTileProvider(
                         store: HiveCacheStore(
                           cacheDirectory,
                         ), // Cache duration (optional)
                       ),
+
                     ),
 
+                    //
                     // TileLayer(
-                    //   urlTemplate: "https://geoserver.groupstrategy7.com/geoserver/donness_app_recensement_updates/wms",
-                    //   additionalOptions: const {
-                    //     'layers': 'donness_app_recensement_updates:lots',
-                    //     'format': 'image/png',
-                    //     'transparent': 'true',
-                    //     'version': '1.1.0',
-                    //   },
+                    //   urlTemplate: "https://geoserver.groupstrategy7.com/geoserver/marcory/wms?service=WMS&version=1.1.0&request=GetMap&layers=marcory%3ALOTS%20NET&bbox=389318.1550159744%2C582574.051204608%2C394296.992421971%2C588053.7373378754&width=697&height=768&srs=EPSG%3A32630&styles=&format=image%2Fpng%3B%20mode%3D8bit",
+                    //
                     //   userAgentPackageName: 'com.example.app',
                     //   tileProvider: CachedTileProvider(
                     //     store: HiveCacheStore(
-                    //         cacheDirectory,), // Cache duration (optional)
+                    //       cacheDirectory,
+                    //     ), // Cache duration (optional)
                     //   ),
+                    //
                     // ),
+                    // PolygonLayer(polygons: geoJsonPolygons), // Add parsed polygons layer
+                    // PolylineLayer(polylines: geoJsonPolylines), // Add parsed layers (polygons and polylines)
+
+
+
 
                     MarkerLayer(markers: [
                       Marker(
@@ -176,7 +278,9 @@ class MyMapState extends State<MyMap> {
                         child:
                             const Icon(Icons.location_pin, color: Colors.red),
                       ),
-                      ...markers
+                      ...markers,
+
+
                     ]),
                     // PolygonLayer with data-driven colored polygons
 

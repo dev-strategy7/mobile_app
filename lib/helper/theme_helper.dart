@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:survey_app/helper/color_helper.dart';
 
 // Light Theme
 final ThemeData lightTheme = ThemeData(
   brightness: Brightness.light,
   primaryColorDark: Colors.white,
-  primaryColorLight: const Color(0xffCBBD93),
-  primaryColor: const Color(0xffCBBD93),
+  primaryColorLight: ColorHelper.paleOrange,
+  primaryColor:  ColorHelper.orange,
   scaffoldBackgroundColor: Colors.white,
   appBarTheme: const AppBarTheme(
-    backgroundColor: Color(0xffCBBD93),
+    backgroundColor: ColorHelper.paleOrange,
     titleTextStyle: TextStyle(
       color: Colors.white,
       fontSize: 20,
@@ -22,7 +23,7 @@ final ThemeData lightTheme = ThemeData(
     bodyLarge: TextStyle(color: Colors.black),
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
-    backgroundColor: Color(0xffCBBD93),
+    backgroundColor:Color.fromRGBO(130, 191, 68,1),
   ),
   buttonTheme: const ButtonThemeData(
     buttonColor: Color(0xffCBBD93),

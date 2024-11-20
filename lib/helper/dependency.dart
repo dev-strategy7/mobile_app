@@ -82,8 +82,9 @@ TextInputType getInputType(String type) {
 // Custom TextInputFormatter to handle currency formatting
 class CurrencyInputFormatter extends TextInputFormatter {
   final NumberFormat currencyFormatter;
+  final double maxValue; // Maximum allowed value
 
-  CurrencyInputFormatter(this.currencyFormatter);
+  CurrencyInputFormatter(this.currencyFormatter, {this.maxValue = 1000000000000});
 
   @override
   TextEditingValue formatEditUpdate(
@@ -91,6 +92,10 @@ class CurrencyInputFormatter extends TextInputFormatter {
     String newText = newValue.text.replaceAll(',', '').replaceAll('\$', '');
     if (newText.isNotEmpty) {
       double value = double.tryParse(newText) ?? 0.0;
+      // Enforce the maximum limit
+      if (value > maxValue) {
+        return oldValue; // Reject the new value if it exceeds the limit
+      }
       String formatted = currencyFormatter.format(value);
 
       return TextEditingValue(
@@ -152,7 +157,7 @@ getSurveyStatusColor(SurveyStatus status) {
 
 /// Function to format a DateTime object into a string representing just the date.
 String formatDate(DateTime dateTime) {
-  return DateFormat('yyyy-MM-dd').format(dateTime); // Adjust format as needed
+  return DateFormat('dd-MM-yyyy').format(dateTime); // Adjust format as needed
 }
 
 /// Function to format a DateTime object into a string representing just the time with AM/PM.

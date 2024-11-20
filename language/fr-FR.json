@@ -128,8 +128,8 @@
   "isValidSize": "La taille du fichier doit être inférieure à 10 Mo.",
   "updatedEnterpriseSuccessfully": "Entreprise mise à jour avec succès",
   "noModifiedData": "Entreprise déjà enregistrée",
-  "surveySavedSuccessfully": "Enquête enregistrée avec succès"
-
+  "surveySavedSuccessfully": "Enquête enregistrée avec succès",
+  "select": "Sélectionner"
 
 
 

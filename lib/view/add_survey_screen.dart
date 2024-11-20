@@ -8,7 +8,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
@@ -76,13 +75,14 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                   tr("addSurvey"),
                   style: getTextTheme(context).bodyLarge?.copyWith(
                         fontSize: Responsive.fontSize(getCtx()!, 4),
+                    color: Colors.white
                       ),
                 ),
                 centerTitle: true,
               ),
               body: BlocBuilder<SurveyCubit, SurveyState>(
                   builder: (context, data) {
-                LatLng userLocation = (data.currentLocation) ?? const LatLng(0, 0);
+                LatLng userLocation = (data.currentLocation) ??  LatLng(0, 0);
 
                 return Stack(alignment: Alignment.center,
                   children: [
@@ -247,6 +247,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                                                     SurveyStatus
                                                                         .completed),
                                                             borderRadius:
+
                                                                 BorderRadius
                                                                     .circular(10)),
                                                         height: 20,

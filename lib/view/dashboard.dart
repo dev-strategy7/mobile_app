@@ -45,11 +45,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        // title:  Text("Survey App",style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 4),),),
-        title: Image.asset(
-          'assets/images/logo.png', // Update the path to your image
-          fit: BoxFit.cover,
-          height: 40, // Set the height of the image
+        title: Wrap(
+          spacing: Responsive.padding(context, 5),
+          children: [
+            Image.asset(
+              'assets/images/logo2.png', // Path to your first image
+              fit: BoxFit.cover,
+              height: 40,
+            ),
+            Image.asset(
+              'assets/images/logo1.png', // Path to your second image
+              fit: BoxFit.cover,
+              height: 40,
+            ),
+            Image.asset(
+              'assets/images/logo.png', // Path to your third image
+              fit: BoxFit.cover,
+              height: 40,
+            ),
+          ],
         ),
         actions: [
           Padding(

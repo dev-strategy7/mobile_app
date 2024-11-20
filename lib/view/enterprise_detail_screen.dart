@@ -40,6 +40,7 @@ class EnterpriseDetailScreen extends StatelessWidget {
           enterPriseData.companyName ?? "",
           style: getTextTheme(context).bodyLarge?.copyWith(
                 fontSize: Responsive.fontSize(getCtx()!, 4),
+            color: Colors.white
               ),
         ),
         centerTitle: true,

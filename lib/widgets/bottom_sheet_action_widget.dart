@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:survey_app/helper/color_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/widgets/elevated_button.dart';
@@ -20,7 +21,7 @@ class BottomSheetActionWidget extends StatelessWidget {
           padding:
               EdgeInsets.symmetric(vertical: Responsive.padding(context, 2)),
           child: Divider(
-            color:Theme.of(context).primaryColor,
+            color:  ColorHelper.paleGreen,
         ),),
         Padding(
           padding:
@@ -33,7 +34,7 @@ class BottomSheetActionWidget extends StatelessWidget {
 
                   borderRadius: BorderRadius.circular(Responsive.padding(context, 10)),
                   gradient: const LinearGradient(colors: [Colors.white,Colors.white]),
-                    borderColor: Theme.of(context).primaryColor,
+                    borderColor: ColorHelper.orange,
                     onPressed: onCancel,
                     child: Padding(
                       padding:  EdgeInsets.all(Responsive.fontSize(context, 2)),
@@ -49,7 +50,8 @@ class BottomSheetActionWidget extends StatelessWidget {
               Expanded(
                 child: MyButton(
                     borderRadius: BorderRadius.circular(Responsive.padding(context, 10)),
-                    // gradient: LinearGradient(colors: [Colors.green,Colors.green]),
+                    gradient: LinearGradient(colors: [ColorHelper.orange,ColorHelper.orange]),
+                    borderColor: ColorHelper.orange,
                     onPressed: onSave,
                     child: Padding(
                       padding:  EdgeInsets.all(Responsive.fontSize(context, 2)),

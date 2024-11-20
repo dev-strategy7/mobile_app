@@ -5,6 +5,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/bloc/auth_cubit.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
+import 'package:survey_app/helper/color_helper.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/enterprise_data_model.dart';
 import 'package:survey_app/model/enterprise_legal_form_model.dart';
@@ -93,10 +94,13 @@ class _MyAppState extends State<MyApp> {
         initialRoute: landingScreen,
         onGenerateRoute: generateRoute,
         theme: lightTheme,
+        // theme: ColorHelper.paleOrange,
+
+
         // Light theme
-        darkTheme: darkTheme,
+        // darkTheme: darkTheme,
         // Dark theme
-        themeMode: _themeMode,
+        // themeMode: _themeMode,
         navigatorKey: NavObserver.navKey,
         debugShowCheckedModeBanner: false,
         localizationsDelegates: context.localizationDelegates,

@@ -1,11 +1,11 @@
 import 'dart:collection';
+import 'dart:math';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
@@ -75,7 +75,7 @@ class NewScreen extends StatelessWidget {
                                               .read<SurveyCubit>()
                                               .getCurrentLocation();
                                           await getCtx()?.read<SurveyCubit>().emptyData();
-                                          var res = await getCtx()
+                                          var res = await getCtx(context)
                                               ?.read<SurveyCubit>()
                                               .getTemplateData(getCtx(context)!,notCompletedData[index].name);
                                           if (res) {
@@ -86,7 +86,7 @@ class NewScreen extends StatelessWidget {
                                         }catch(e){
                                          debugPrint("new screen error:${e.toString()}");
                                        }
-                            
+
                                       },
                                       child: CustomContainerWidget(
                                           text: notCompletedData[index].name ??
@@ -109,7 +109,16 @@ class NewScreen extends StatelessWidget {
                       ),
                       Visibility(
                           visible: data.getTemplateProcessState==ProcessState.loading,
-                          child: const CircularProgressIndicator())
+                          child: Container(
+                            height: MediaQuery.sizeOf(context).height,
+                              width: MediaQuery.sizeOf(context).width,
+                              color: Colors.transparent,
+                              child: const Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  CircularProgressIndicator(),
+                                ],
+                              )))
                     ],
                   )
                   : SizedBox(
