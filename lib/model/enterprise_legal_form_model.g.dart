@@ -55,19 +55,22 @@ class EnterPriseLegalFormDataAdapter
       name: fields[0] as String?,
       libel: fields[1] as String?,
       code: fields[2] as String?,
+      typeId: fields[3] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, EnterPriseLegalFormData obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(4)
       ..writeByte(0)
       ..write(obj.name)
       ..writeByte(1)
       ..write(obj.libel)
       ..writeByte(2)
-      ..write(obj.code);
+      ..write(obj.code)
+      ..writeByte(3)
+      ..write(obj.typeId);
   }
 
   @override

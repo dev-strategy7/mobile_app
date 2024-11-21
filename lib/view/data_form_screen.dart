@@ -513,6 +513,17 @@ class DataFormScreen extends StatelessWidget {
                 isUpdateUI: true);
           }
 
+          if(field.fieldName=="taxpayer_type"){
+            var taxValue=value=="Personne physique"?"10":null;
+            getCtx()?.read<SurveyCubit>().updateFields(value!);
+
+            await getCtx()?.read<SurveyCubit>().updateSurveyData(
+                enterPriseIndex, "legal_form", taxValue,
+                isUpdateUI: true);
+
+          }
+
+
           // Check if the field name is "legalperson" and the value is "Yes"
           if (field.fieldName == "legal_person") {
             if (value == "Yes" || value == "Oui") {

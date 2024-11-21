@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
@@ -22,38 +23,73 @@ class _LinkDropdownState extends State<LinkDropdown> {
 
   @override
   Widget build(BuildContext context) {
-    return MyDropdown(
+    return BlocBuilder<SurveyCubit,SurveyState>(
+      builder: (context,data) {
 
-        selectedItem:
-        widget.provider.list![widget.enterPriseIndex].formPostData![widget.field.fieldName ?? ""],
-        hint: widget.field.label,
-        items: getFormItems(widget.field.enterPriseLegalForm?.data??[]),
-        onChanged: (value) async {
-          getCtx()?.read<SurveyCubit>().updateSurveyData(
-              widget.enterPriseIndex, widget.field.fieldName ?? "", value ?? "");
+        var items;
+        if(widget.field.fieldName=="legal_form"){
+        items=  getFormItems(widget.provider.dataRes?.data);
+        }else if(widget.field.fieldName=="main_activity"){
+          items= getFormItems(widget.provider.mainActivityRes?.data);
+        }
+        else{
+          items= getFormItems(widget.field.enterPriseLegalForm?.data??[]);
+        }
+        return MyDropdown(
+              key: Key( widget.provider.list![widget.enterPriseIndex].formPostData.toString()),
 
-          if (widget.field.fieldName == "ncc_taxpayer_account_number") {
-            var tanValue = value == "NCC Forgotten"
-                ? "11111111A"
-                : value == "Non Existent NCC"
-                ? "0000000A"
-                : "";
-            getCtx()?.read<SurveyCubit>().updateSurveyData(
-                widget.enterPriseIndex, "ncc_tan", tanValue,
-                isUpdateUI: true);
-          }
-          // Check if the field name is "legalperson" and the value is "Yes"
-          if (widget.field.fieldName == "legal_person") {
-            if (value == "Yes" || value == "Oui") {
-              await getCtx()?.read<SurveyCubit>().setMandatoryField(
-                  "rccm_trade_and_personal_property_credit_register", true);
-            }
-            else {
-              await getCtx()?.read<SurveyCubit>().setMandatoryField(
-                  "rccm_trade_and_personal_property_credit_register", false);
-            }
-          }
-        });
+            selectedItem:
+            widget.provider.list![widget.enterPriseIndex].formPostData![widget.field.fieldName ?? ""],
+            hint: widget.field.label,
+            // items: getFormItems(widget.field.enterPriseLegalForm?.data??[]),
+            items: items,
+            onChanged: (value) async {
+              getCtx()?.read<SurveyCubit>().updateSurveyData(
+                  widget.enterPriseIndex, widget.field.fieldName ?? "", value ?? "");
+
+              if (widget.field.fieldName == "ncc_taxpayer_account_number") {
+                var tanValue = value == "NCC Forgotten"
+                    ? "11111111A"
+                    : value == "Non Existent NCC"
+                    ? "0000000A"
+                    : "";
+                getCtx()?.read<SurveyCubit>().updateSurveyData(
+                    widget.enterPriseIndex, "ncc_tan", tanValue,
+                    isUpdateUI: true);
+              }
+              if(widget.field.fieldName=="activity_type"){
+
+                getCtx()?.read<SurveyCubit>().updateFields(value!);
+
+                // await getCtx()?.read<SurveyCubit>().updateSurveyData(
+                //     widget.enterPriseIndex, "activity_type", value,
+                //     isUpdateUI: true);
+
+              }
+
+              if(widget.field.fieldName=="taxpayer_type"){
+                var taxValue=value=="Personne physique"?"Personee physique":null;
+
+                getCtx()?.read<SurveyCubit>().updateSurveyData(
+                    widget.enterPriseIndex, "legal_form", taxValue,
+                    isUpdateUI: true);
+                getCtx()?.read<SurveyCubit>().updateFields(value!);
+
+              }
+              // Check if the field name is "legalperson" and the value is "Yes"
+              if (widget.field.fieldName == "legal_person") {
+                if (value == "Yes" || value == "Oui") {
+                  await getCtx()?.read<SurveyCubit>().setMandatoryField(
+                      "rccm_trade_and_personal_property_credit_register", true);
+                }
+                else {
+                  await getCtx()?.read<SurveyCubit>().setMandatoryField(
+                      "rccm_trade_and_personal_property_credit_register", false);
+                }
+              }
+            });
+      }
+    );
   }
   getLegalForm(field,)async{
 
@@ -77,8 +113,8 @@ class _LinkDropdownState extends State<LinkDropdown> {
     return surveyData;
   }
 }
-getFormItems(List<EnterPriseLegalFormData> item) {
+getFormItems(List<EnterPriseLegalFormData>? item) {
   return item
-      .map((data) => DropdownMenuItem(value: data.name, child: Text(data.libel??""))).toSet()
+      ?.map((data) => DropdownMenuItem(value: data.name, child: Text(data.libel??""))).toSet()
       .toList();
 }

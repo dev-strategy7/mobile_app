@@ -25,6 +25,9 @@ import 'package:survey_app/service/connectivity_service.dart';
 
 class SurveyCubit extends Cubit<SurveyState> {
   SurveyCubit() : super(SurveyState());
+  List<EnterPriseLegalFormData>? dataRes;
+  int? dropDownCount;
+  List<EnterPriseLegalFormData>? mainActivityRes;
 
   // Initialize DbHelper with Store
 
@@ -152,9 +155,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         state.list![index].formPostData!["isFileModified"] = isFileModified;
       }
 
-      // if(key=="legal_form" && value=="Personne morale"){
-      //   state.list![index].formPostData![key];
-      // }
+
 
       state.list![index].formPostData![key] = value;
     }
@@ -249,7 +250,7 @@ class SurveyCubit extends Cubit<SurveyState> {
           // filters='&filters=[["status", "in", [$filter]]]';
         }
         var countRes = await ApiHelper().getCount();
-
+        state.dropDownCount=countRes;
         // Set up the filters based on the status
         jsonEncode([
           [
@@ -432,6 +433,7 @@ class SurveyCubit extends Cubit<SurveyState> {
 
         // Process each field asynchronously
         for (var e in state.templateData?.data?.docs![0].fields ?? []) {
+
           if (e.fieldType?.toLowerCase() == "link" &&
               e.fieldName != "cadastral parent") {
             String filter = '';
@@ -441,7 +443,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             } else if (e.fieldName == "tax_regime") {
               filter = '?fields=["name", "libelle_regime", "code_regime"]';
             } else if (e.fieldName == "main_activity") {
-              filter = '?fields=["name", "libel", "activity_id"]';
+              filter = '?fields=["name", "libel", "activity_id","type_id"]&limit_page_length=${state.dropDownCount}';
             } else if (e.fieldName == "activity_type") {
               filter = '?fields=["name", "libel", "activity_type_id"]';
             }
@@ -449,10 +451,16 @@ class SurveyCubit extends Cubit<SurveyState> {
             if (filter.isNotEmpty &&
                 e.options != null &&
                 e.options!.isNotEmpty) {
-              // Fetch the associated data from API
-              var res =
-                  await ApiHelper().enterPriseTaxRegime(filter, e.options![0]);
+              // Fetch the associated data from APi
+
+              var res = await ApiHelper().enterPriseTaxRegime(filter, e.options![0]);
               e.enterPriseLegalForm = res;
+              if(e.fieldName == "legal_form"){
+                state.dataRes=res;
+              }
+              else if(e.fieldName=="main_activity"){
+                  state.mainActivityRes=res;
+              }
             }
           } else if (e.fieldType?.toLowerCase() == "table") {
             // Fetch secondary activities data from API
@@ -467,9 +475,9 @@ class SurveyCubit extends Cubit<SurveyState> {
           await DbHelper().setTemplateDataToLocal(state.templateData);
         }
 
-        // Emit the updated state
         emit(state.copyWith(
             templateData: state.templateData,
+            dataRes: state.dataRes,mainActivityRes: state.mainActivityRes,
             getTemplateProcessState: ProcessState.done));
         return true;
       }
@@ -495,6 +503,64 @@ class SurveyCubit extends Cubit<SurveyState> {
       return false;
     }
   }
+  void updateFields(String type) {
+    var fields = state.templateData?.data?.docs?[0].fields ?? [];
+    var newDataRes = state.dataRes; // Keep original reference to dataRes
+    var newMainActivityRes = state.mainActivityRes; // Keep original reference to mainActivityRes
+
+    for (Fields e in fields) {
+      var data = e;
+
+      if (e.fieldName == "legal_form" && e.enterPriseLegalForm != null) {
+        // Create a copy of enterPriseLegalForm.data to avoid modifying the original
+        List<EnterPriseLegalFormData> filteredData = List.from(e.enterPriseLegalForm!.data ?? []);
+
+        if (type == "Personne morale") {
+          // Keep elements where name is not "10"
+          filteredData = filteredData.where((element) => element.name != "10").toList();
+        } else {
+          // Keep only elements where name is "10"
+          filteredData = filteredData.where((element) => element.name == "10").toList();
+        }
+
+        // Update the entire EnterPriseLegalForm object, not just the data list
+        newDataRes = newDataRes?.copyWith(data: filteredData);
+        emit(state.copyWith(
+          dataRes: newDataRes,
+        ));
+      }
+
+     else if (data.fieldName == "main_activity" && data.enterPriseLegalForm != null) {
+        // Create a deep copy of the list
+        List<EnterPriseLegalFormData> filteredData = List.from(data.enterPriseLegalForm!.data ?? []);
+
+        if (type == "Commerce") {
+          // Filter data where typeId is "2"
+          filteredData = filteredData.where((element) => element.typeId == "2").toList();
+        } else if (type == "Industrie") {
+          // Filter data where typeId is "1"
+          filteredData = filteredData.where((element) => element.typeId == "1").toList();
+        } else if (type == "Services") {
+          // Filter data where typeId is "3"
+          filteredData = filteredData.where((element) => element.typeId == "3").toList();
+        }
+
+        // Update the entire EnterPriseLegalForm object for mainActivityRes
+        newMainActivityRes = newMainActivityRes?.copyWith(data: filteredData);
+        emit(state.copyWith(
+          mainActivityRes: newMainActivityRes,
+        ));
+      }
+    }
+
+    // Emit the updated state with the new EnterPriseLegalForm objects
+
+  }
+
+
+
+
+
 
   Future<TemplateDocs?> enterPriseSecondaryActivities(context, option) async {
     try {
@@ -1020,6 +1086,11 @@ class SurveyState {
   Placemark? getCurrentAddress = const Placemark();
   GetAllSurveyModel? getAllSurveyModel;
   Stream<Position>? currentPosition;
+  EnterPriseLegalForm? dataRes;
+  EnterPriseLegalForm? mainActivityRes;
+  int? dropDownCount;
+
+
 
   // bool isLoading = false;
   // bool isEnterPriseLoading = false;
@@ -1039,13 +1110,20 @@ class SurveyState {
       this.cadastralCadPlot,
       this.getAllSurveyModel,
       this.currentPosition,
-      this.getCurrentAddress});
+      this.getCurrentAddress,
+       this.dataRes,
+        this.mainActivityRes,
+        this.dropDownCount
+    });
 
   SurveyState copyWith(
           {List<EnterPriseData>? list,
+            int? dropDownCount,
           LatLng? currentLocation,
           ProcessState? cadState,
           Template? templateData,
+            EnterPriseLegalForm? dataRes,
+            EnterPriseLegalForm? mainActivityRes,
           GeoSpatialData? geoSpatialData,
           CadestralSurveyData? cadastralParcel,
           CadastralData? cadastralData,
@@ -1060,6 +1138,9 @@ class SurveyState {
           ProcessState? createSurveyProcessState}) =>
       SurveyState(
         list: list ?? this.list,
+        dropDownCount: dropDownCount ?? this.dropDownCount,
+        dataRes: dataRes?? this.dataRes,
+        mainActivityRes: mainActivityRes ?? this.mainActivityRes,
         currentLocation: currentLocation ?? this.currentLocation,
         cadState: cadState ?? this.cadState,
         templateData: templateData ?? this.templateData,

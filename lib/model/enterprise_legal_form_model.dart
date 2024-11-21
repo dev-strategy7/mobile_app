@@ -8,6 +8,12 @@ class EnterPriseLegalForm {
   List<EnterPriseLegalFormData>? data;
 
   EnterPriseLegalForm({this.data});
+// Copy constructor for immutability
+  EnterPriseLegalForm copyWith({List<EnterPriseLegalFormData>? data}) {
+    return EnterPriseLegalForm(
+      data: data ?? this.data,
+    );
+  }
 
   EnterPriseLegalForm.fromJson(Map<String, dynamic> json) {
     if (json['data'] != null) {
@@ -38,12 +44,34 @@ class EnterPriseLegalFormData {
   @HiveField(2)  // Field index for 'code'
   String? code;
 
-  EnterPriseLegalFormData({this.name, this.libel, this.code});
+  @HiveField(3)  // Field index for 'typeid'
+  String? typeId;
 
+  EnterPriseLegalFormData({this.name, this.libel, this.code,this.typeId});
+// Constructor for deep copying
+  factory EnterPriseLegalFormData.from(EnterPriseLegalFormData original) {
+    return EnterPriseLegalFormData(
+      typeId: original.typeId,
+      name: original.name,
+      libel: original.libel,
+      code: original.code
+    );
+  }
+  // Deep copy method
+  EnterPriseLegalFormData clone() {
+    return EnterPriseLegalFormData(
+        typeId: typeId,
+        name: name,
+        libel: libel,
+        code:code
+      // Clone other fields here if necessary
+    );
+  }
   EnterPriseLegalFormData.fromJson(Map<String, dynamic> json) {
     name = json['name'];
     libel = json['libel'] ?? json['libelle_regime'];
     code = json['code'];
+    typeId=json['type_id'];
   }
 
   Map<String, dynamic> toJson() {
@@ -51,6 +79,7 @@ class EnterPriseLegalFormData {
     data['name'] = name;
     data['libel'] = libel;
     data['code'] = code;
+    data['type_id']=typeId;
     return data;
   }
 }
