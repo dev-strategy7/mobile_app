@@ -61,9 +61,9 @@ class _LinkDropdownState extends State<LinkDropdown> {
 
                 getCtx()?.read<SurveyCubit>().updateFields(value!);
 
-                // await getCtx()?.read<SurveyCubit>().updateSurveyData(
-                //     widget.enterPriseIndex, "activity_type", value,
-                //     isUpdateUI: true);
+                await getCtx()?.read<SurveyCubit>().updateSurveyData(
+                    widget.enterPriseIndex, "main_activity", null,
+                    isUpdateUI: true);
 
               }
 
