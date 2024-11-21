@@ -56,6 +56,7 @@ class EnterpriseDetailScreen extends StatelessWidget {
                     children: [
                       InkWell(
                           onTap: () {
+                            context.read<SurveyCubit>().initFields(index);
                             openScreen(dataFormScreen,
                                 args: LinkedHashMap.from({
                                   "index": indexData,

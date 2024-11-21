@@ -208,14 +208,12 @@ class ApiHelper {
     }
   }
 
-  getCount()async{
+  getCount(body)async{
     try{
 
       var res=await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.getCount}",
-          {'doctype':'Cadastral Parcel',
-            'distinct':'False'
-          },
+         body,
           method:Method.post );
       return res['message'];
     }catch(e){
