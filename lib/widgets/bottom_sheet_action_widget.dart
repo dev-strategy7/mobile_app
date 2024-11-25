@@ -20,7 +20,7 @@ class BottomSheetActionWidget extends StatelessWidget {
         Padding(
           padding:
               EdgeInsets.symmetric(vertical: Responsive.padding(context, 2)),
-          child: Divider(
+          child: const Divider(
             color:  ColorHelper.paleGreen,
         ),),
         Padding(
@@ -32,9 +32,9 @@ class BottomSheetActionWidget extends StatelessWidget {
               Expanded(
                 child: MyButton(
 
-                  borderRadius: BorderRadius.circular(Responsive.padding(context, 10)),
+                  borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
                   gradient: const LinearGradient(colors: [Colors.white,Colors.white]),
-                    borderColor: ColorHelper.orange,
+                    borderColor: ColorHelper.orangeButton,
                     onPressed: onCancel,
                     child: Padding(
                       padding:  EdgeInsets.all(Responsive.fontSize(context, 2)),
@@ -46,12 +46,12 @@ class BottomSheetActionWidget extends StatelessWidget {
                       ),
                     )),
               ),
-              SizedBox(width: Responsive.boxW(context, 4),),
+              SizedBox(width: Responsive.boxW(context, 4)),
               Expanded(
                 child: MyButton(
-                    borderRadius: BorderRadius.circular(Responsive.padding(context, 10)),
-                    gradient: LinearGradient(colors: [ColorHelper.orange,ColorHelper.orange]),
-                    borderColor: ColorHelper.orange,
+                    borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
+                    gradient: const LinearGradient(colors: [ColorHelper.orangeButton,ColorHelper.orangeButton]),
+                    borderColor: ColorHelper.orangeButton,
                     onPressed: onSave,
                     child: Padding(
                       padding:  EdgeInsets.all(Responsive.fontSize(context, 2)),

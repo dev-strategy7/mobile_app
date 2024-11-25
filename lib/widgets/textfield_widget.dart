@@ -135,11 +135,11 @@ class TextFieldWidget extends StatelessWidget {
         errorStyle: errorStyle ??  TextStyle(color: Colors.red,fontSize: Responsive.fontSize(context, 3)),
         errorBorder: OutlineInputBorder(
           borderSide: const BorderSide(color: Colors.red),
-          borderRadius: BorderRadius.circular(borderRadius ?? 10),
+          borderRadius: BorderRadius.circular(borderRadius ?? 8),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderSide: BorderSide(color: enableColor ?? Colors.red),
-          borderRadius: BorderRadius.circular(borderRadius ?? 10),
+          borderRadius: BorderRadius.circular(borderRadius ?? 8),
         ),
         // label: Padding(
         //     padding: const EdgeInsets.only(left: 5.0),
@@ -155,7 +155,7 @@ class TextFieldWidget extends StatelessWidget {
         floatingLabelBehavior: FloatingLabelBehavior.auto,
         labelStyle: TextStyle(
           letterSpacing: letterSpace,
-          fontFamily: labelFontFamily ?? "openSans",
+          fontFamily: labelFontFamily ?? "Poppins",
           color: color ?? Colors.grey,
           fontSize: fontSize ?? Responsive.fontSize(context, 3),
           fontWeight: fontWeight ?? FontWeight.w400,
@@ -163,23 +163,23 @@ class TextFieldWidget extends StatelessWidget {
         hintText: hintText,
         alignLabelWithHint: alignWithHint ?? true,
         hintStyle: TextStyle(
-          fontFamily: textFontFamily ?? "openSans",
+          fontFamily: textFontFamily ?? "Poppins",
           color: color ?? Colors.grey,
           fontSize: fontSize ?? Responsive.fontSize(context, 3),
           fontWeight: fontWeight ?? FontWeight.w400,
         ),
         enabledBorder: OutlineInputBorder(
           borderSide: BorderSide(color: isValid ? (borderColor ??ColorHelper.paleGreen) : Colors.red, width: borderSize ?? 1),
-          borderRadius: BorderRadius.circular(borderRadius ?? 10),
+          borderRadius: BorderRadius.circular(borderRadius ?? 8),
         ),
         focusedBorder: OutlineInputBorder(
           borderSide:
               BorderSide( color: ColorHelper.paleGreen, width: borderSize ?? 1),
-          borderRadius: BorderRadius.circular(borderRadius ?? 10),
+          borderRadius: BorderRadius.circular(borderRadius ?? 8),
         ),
         disabledBorder: OutlineInputBorder(
           borderSide: BorderSide(color: ColorHelper.paleGreen, width: borderSize ?? 1),
-          borderRadius: BorderRadius.circular(borderRadius ?? 10),
+          borderRadius: BorderRadius.circular(borderRadius ?? 8),
         ),
         floatingLabelStyle: getTextTheme(context).bodyMedium?.copyWith(color: Colors.red,fontSize: Responsive.fontSize(context, 3)),
         focusColor: Colors.red
@@ -226,7 +226,7 @@ class TextFieldBox extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
           color:bgColor,
-          borderRadius: BorderRadius.circular(10)),
+          borderRadius: BorderRadius.circular(8)),
       child: TextFormField(
         onTap: onTap,
         inputFormatters: inputFormat,
@@ -237,7 +237,7 @@ class TextFieldBox extends StatelessWidget {
         validator: validate,
         style: TextStyle(
           fontSize: fontSize ?? 16,
-          fontFamily: "openSans",
+            fontFamily:"Poppins",
           color: Theme.of(context).primaryColor,
           fontWeight: FontWeight.w400,
         ),
@@ -250,7 +250,7 @@ class TextFieldBox extends StatelessWidget {
             border: InputBorder.none,
             labelText: labelText,
             labelStyle: TextStyle(
-              fontFamily: "openSans",
+                fontFamily:"Poppins",
               color: color ?? Theme.of(context).primaryColor,
               fontSize: fontSize ?? 14,
               fontWeight: fontWeight ?? FontWeight.w400,

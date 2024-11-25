@@ -11,16 +11,17 @@ final ThemeData lightTheme = ThemeData(
   appBarTheme: const AppBarTheme(
     backgroundColor: ColorHelper.paleOrange,
     titleTextStyle: TextStyle(
+      fontFamily: "Poppins" ,
       color: Colors.white,
       fontSize: 20,
     ),
     iconTheme: IconThemeData(color: Colors.white),
   ),
   textTheme: const TextTheme(
-    titleLarge: TextStyle(fontWeight: FontWeight.bold),
-    bodySmall: TextStyle(color: Colors.black),
-    bodyMedium: TextStyle(color: Colors.black),
-    bodyLarge: TextStyle(color: Colors.black),
+    titleLarge: TextStyle(fontFamily:"Poppins",fontWeight: FontWeight.bold),
+    bodySmall: TextStyle(fontFamily:"Poppins",color: Colors.black),
+    bodyMedium: TextStyle(fontFamily:"Poppins",color: Colors.black),
+    bodyLarge: TextStyle(fontFamily:"Poppins",color: Colors.black),
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor:Color.fromRGBO(130, 191, 68,1),
@@ -41,16 +42,17 @@ final ThemeData darkTheme = ThemeData(
   appBarTheme: const AppBarTheme(
     backgroundColor: Colors.teal,
     titleTextStyle: TextStyle(
+      fontFamily:"Poppins",
       color: Colors.white,
       fontSize: 20,
     ),
     iconTheme: IconThemeData(color: Colors.white),
   ),
   textTheme: const TextTheme(
-    titleLarge: TextStyle(fontWeight: FontWeight.bold),
-    bodySmall: TextStyle(color: Colors.white),
-    bodyMedium: TextStyle(color: Colors.white),
-    bodyLarge: TextStyle(color: Colors.white),
+    titleLarge: TextStyle(fontFamily:"Poppins",fontWeight: FontWeight.bold),
+    bodySmall: TextStyle(fontFamily:"Poppins",color: Colors.white),
+    bodyMedium: TextStyle(fontFamily:"Poppins",color: Colors.white),
+    bodyLarge: TextStyle(fontFamily:"Poppins",color: Colors.white),
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: Colors.teal,

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:survey_app/helper/responsive_helper.dart';
+
+import '../helper/color_helper.dart';
 
 class MyButton extends StatelessWidget {
   final BorderRadiusGeometry? borderRadius;
@@ -16,12 +19,12 @@ class MyButton extends StatelessWidget {
     this.borderRadius,
     this.width,
     this.height,
-    this.gradient = const LinearGradient(colors: [Color.fromRGBO(247, 147, 0, 1),Color.fromRGBO(247, 147, 0, 1),]),  this.borderColor,
+    this.gradient = const LinearGradient(colors: [ColorHelper.orangeButton,ColorHelper.orangeButton]),  this.borderColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final borderRadius = this.borderRadius ?? BorderRadius.circular(0);
+    final borderRadius = this.borderRadius ?? BorderRadius.circular(Responsive.boxH(context, 1));
     return Container(
       width: width,
       height: height,

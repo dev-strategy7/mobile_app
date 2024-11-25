@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -29,8 +30,12 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+
+
+
   @override
   Widget build(BuildContext context) {
+
     return const Scaffold(
       body: MyMap(),
     );
@@ -57,7 +62,7 @@ class GeoJsonParser {
       if (type == 'Polygon') {
         // Convert Polygon coordinates into LatLng points
         List<LatLng> polygonPoints = coordinates[0]
-            .map<LatLng>((coord) => LatLng(coord[1], coord[0])) // LatLng(lat, lng)
+            .map<LatLng>((coord) => LatLng(double.parse(coord[1].toString()), double.parse(coord[0].toString()))) // LatLng(lat, lng)
             .toList();
 
         parsedPolygons.add(
@@ -107,7 +112,7 @@ class GeoJsonParser {
 
 class MyMapState extends State<MyMap> {
   final _mapController = MapController();
-  LatLng? currentLocation = LatLng(0, 0);
+  LatLng? currentLocation = const LatLng(0, 0);
   bool isMapLoaded = false;
   late LatLng updatedPosition;
   int selectedIndex = 5;
@@ -116,13 +121,21 @@ class MyMapState extends State<MyMap> {
   List<Marker> markers = [];
   Stream<Position>? positionStream;
   String? cacheDirectory;
+
+
+
   // final String geoJsonUrl =
   //     "https://raw.githubusercontent.com/python-visualization/folium-example-data/main/us_states.json";
-  final String geoJsonUrl ="https://geoserver.groupstrategy7.com/geoserver/marcory/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=marcory:LOTS%20NET&outputFormat=application/json";
+  final List<String> geoJsonUrl=[
+    "https://geoserver.groupstrategy7.com/geoserver/donness_app_recensement_updates/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement_updates%3Alots&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675553%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.groupstrategy7.com/geoserver/lots_dabou_update/wms?service=WMS&version=1.1.0&request=GetMap&layers=lots_dabou_update%3AIlot_Dabou&bbox=-4.391468731177871%2C5.3080548569289245%2C-4.347291358814732%2C5.3430173190905546&width=768&height=607&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.groupstrategy7.com/geoserver/lots_abiosso_update/wms?service=WMS&version=1.1.0&request=GetMap&layers=lots_abiosso_update%3ALot_Aboisso&bbox=-3.2344213043448913%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson"
+  ];
   List<Polygon> geoJsonPolygons = [];
   List<Polyline> geoJsonPolylines = [];
   GeoJsonParser myGeoJson = GeoJsonParser();
   // Parse GeoJSON data and extract polygons
+
 
   @override
   void initState() {
@@ -133,6 +146,7 @@ class MyMapState extends State<MyMap> {
     fetchGeoJson();
 
   }
+
 
   Future<String> getCacheDirectory() async {
     // Get the application's document directory
@@ -154,16 +168,24 @@ class MyMapState extends State<MyMap> {
 
   Future<void> fetchGeoJson() async {
     try {
-      final response = await http.get(Uri.parse(geoJsonUrl));
-      if (response.statusCode == 200) {
-        final geoJsonData = jsonDecode(response.body);
-        setState(() {
-          geoJsonPolygons = GeoJsonParser().parsePolygons(geoJsonData);
-          geoJsonPolylines = GeoJsonParser().parsePolylines(geoJsonData);
-        });
-      } else {
-        print("Failed to fetch GeoJSON: ${response.statusCode}");
+      for(var url in geoJsonUrl) {
+        final response = await http.get(Uri.parse(url));
+        if (response.statusCode == 200) {
+          final geoJsonData = jsonDecode(response.body);
+
+          // Parse the GeoJSON polygons and polylines
+          final parsedPolygon = GeoJsonParser().parsePolygons(geoJsonData);
+          geoJsonPolygons.addAll(parsedPolygon); // Append parsed polygons
+          // final parsedPolyline = GeoJsonParser().parsePolylines(geoJsonData);
+          // geoJsonPolylines.addAll(parsedPolyline); // Append parsed polylines
+          print(geoJsonPolygons);
+          // print(geoJsonPolylines);
+        }
+        else {
+          print("Failed to fetch GeoJSON: ${response.statusCode}");
+        }
       }
+
     } catch (e) {
       print("Error fetching GeoJSON: $e");
     }
@@ -172,6 +194,7 @@ class MyMapState extends State<MyMap> {
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       body: Stack(
         alignment: Alignment.bottomRight,
@@ -191,6 +214,7 @@ class MyMapState extends State<MyMap> {
                   options: MapOptions(
                       onMapEvent: (mapEvent) {
                         mapEvent.camera.center;
+
                       },
                       onMapReady: () {
                         debugPrint("sggsg");
@@ -198,14 +222,17 @@ class MyMapState extends State<MyMap> {
                           isMapLoaded = true;
                         });
                       },
+
                       interactionOptions:
                           const InteractionOptions(rotationThreshold: 100),
+
                       initialCenter: LatLng(
                           position?.latitude ?? currentLocation!.latitude,
                           position?.longitude ?? currentLocation!.longitude),
+                         // initialCenter:   LatLng(5.27024, -4.00193),
 
                       // Set fallback if initialPosition is null
-                      initialZoom: 17,
+                      initialZoom: 100,
                       keepAlive: true,
                       minZoom: 2,
                       onLongPress: (position, latLong) async {
@@ -233,14 +260,16 @@ class MyMapState extends State<MyMap> {
                       }
 
                       ),
+
                   children: [
 
-
                     TileLayer(
+
 
                       urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                       subdomains: ['a', 'b', 'c'],
                       userAgentPackageName: 'com.example.app',
+
                       tileProvider: CachedTileProvider(
                         store: HiveCacheStore(
                           cacheDirectory,
@@ -249,23 +278,10 @@ class MyMapState extends State<MyMap> {
 
                     ),
 
-                    //
-                    // TileLayer(
-                    //   urlTemplate: "https://geoserver.groupstrategy7.com/geoserver/marcory/wms?service=WMS&version=1.1.0&request=GetMap&layers=marcory%3ALOTS%20NET&bbox=389318.1550159744%2C582574.051204608%2C394296.992421971%2C588053.7373378754&width=697&height=768&srs=EPSG%3A32630&styles=&format=image%2Fpng%3B%20mode%3D8bit",
-                    //
-                    //   userAgentPackageName: 'com.example.app',
-                    //   tileProvider: CachedTileProvider(
-                    //     store: HiveCacheStore(
-                    //       cacheDirectory,
-                    //     ), // Cache duration (optional)
-                    //   ),
-                    //
-                    // ),
-                    // PolygonLayer(polygons: geoJsonPolygons), // Add parsed polygons layer
-                    // PolylineLayer(polylines: geoJsonPolylines), // Add parsed layers (polygons and polylines)
 
 
-
+                    PolygonLayer(polygons: geoJsonPolygons), // Add parsed polygons layer
+                    PolylineLayer(polylines: geoJsonPolylines), // Add parsed layers (polygons and polylines)
 
                     MarkerLayer(markers: [
                       Marker(
@@ -288,6 +304,7 @@ class MyMapState extends State<MyMap> {
                         visible: !isMapLoaded,
                         child:
                             const Center(child: CircularProgressIndicator())),
+
                   ],
                 );
               }),
@@ -347,53 +364,56 @@ class MyMapState extends State<MyMap> {
         print(
             "New Position: ${position.latitude}, ${position.longitude}"); // Debugging
       });
-      context.read<SurveyCubit>().changeCurrentLocation(positionStream!);
+      getCtx()!.read<SurveyCubit>().changeCurrentLocation(positionStream!);
     });
   }
 
   Future<void> getDataFromServer() async {
     var vm = getCtx()!.read<SurveyCubit>();
     await vm.getCadastralSurveyData();
-    vm.state.cadastralParcel?.data?.forEach((element) {
-      var status = getSurveyStatus((element.status ?? "").toLowerCase());
-      if (status == SurveyStatus.todo || status == SurveyStatus.completed) {
-        markers.add(Marker(
-          point: LatLng(double.parse(element.latitude ?? "0.0"),
-              double.parse(element.longitude ?? "0.0")),
-          child: InkWell(
-            onTap: () async {
-              if (status == SurveyStatus.todo) {
-                context.read<SurveyCubit>().getCurrentLocation();
-                context.read<SurveyCubit>().emptyData();
+    setState(() {
+      vm.state.cadastralParcel?.data?.forEach((element) {
+        var status = getSurveyStatus((element.status ?? "").toLowerCase());
+        if (status == SurveyStatus.todo || status == SurveyStatus.completed) {
+          markers.add(Marker(
+            point: LatLng(double.parse(element.latitude ?? "0.0"),
+                double.parse(element.longitude ?? "0.0")),
+            child: InkWell(
+              onTap: () async {
+                if (status == SurveyStatus.todo) {
+                  context.read<SurveyCubit>().getCurrentLocation();
+                  context.read<SurveyCubit>().emptyData();
 
-                await context.read<SurveyCubit>().getTemplateData(context);
-                // if (res) {
-                openScreen(addSurvey,
-                    args: LinkedHashMap.from({"data": element}));
-                // }
-              } else if (status == SurveyStatus.completed) {
-                // getCtx()!
-                //     .read<SurveyCubit>()
-                //     .getEnterPriseData(filter: element.name);
-                openScreen(cadastralPage);
-              }
-            },
-            child: CircleAvatar(
-              radius: 15, // Adjust the size
-              backgroundColor: Colors.white, // Marke
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  color: getSurveyStatusColor(status),
+                  await context.read<SurveyCubit>().getTemplateData(context);
+                  // if (res) {
+                  openScreen(addSurvey,
+                      args: LinkedHashMap.from({"data": element}));
+                  // }
+                } else if (status == SurveyStatus.completed) {
+                  // getCtx()!
+                  //     .read<SurveyCubit>()
+                  //     .getEnterPriseData(filter: element.name);
+                  openScreen(cadastralPage);
+                }
+              },
+              child: CircleAvatar(
+                radius: 15, // Adjust the size
+                backgroundColor: Colors.white, // Marke
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: getSurveyStatusColor(status),
+                  ),
+                  height: 20,
+                  width: 20,
                 ),
-                height: 20,
-                width: 20,
               ),
             ),
-          ),
-        ));
-      }
+          ));
+        }
+      });
+
     });
-    setState(() {});
+
   }
 }

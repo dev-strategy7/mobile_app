@@ -83,7 +83,7 @@ class EnterpriseDetailScreen extends StatelessWidget {
             bool isValid = true;
             String errorMessage = "";
 
-// Iterate over all custom template data
+              // Iterate over all custom template data
             for (CustomTemplateData formData
                 in provider.templateData?.customTemplateData ?? []) {
               for (Fields field in formData.fields ?? []) {

@@ -47,7 +47,7 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const Spacer(),
                     MyButton(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
                         onPressed: () {
                           logout(context);
                         },
