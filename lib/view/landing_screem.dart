@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:survey_app/bloc/auth_cubit.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
+import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/shared_preference_helper.dart';
 import 'package:survey_app/service/connectivity_service.dart';
@@ -36,8 +37,9 @@ class _LandingScreenState extends State<LandingScreen> {
     if (data.isNotEmpty) {
       try {
         await getCtx()!.read<AuthCubit>().getUserData();
-        await context.read<SurveyCubit>().getTemplateData(context);
+        await getCtx()!.read<SurveyCubit>().getTemplateData(context);
       } catch (e) {
+        rethrow;
       } finally {
         openScreen(homeScreen, requiresAsInitial: true);
       }

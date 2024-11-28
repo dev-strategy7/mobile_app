@@ -224,13 +224,13 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
                 children: [
                   ElevatedButton(
                     onPressed: () => addRow(data,newCount,parentName,), // Add Row button
-                    child: const Text('Add Row'),
+                    child:  Text(tr('addRow')),
                   ),
                   Visibility(
                     visible: _selectedRows.any((selected) => selected),
                     child: ElevatedButton(
                       onPressed: deleteSelectedRows, // Set to null if not selected
-                      child: const Text('Delete Selected'),
+                      child:  Text(tr('deleteSelected')),
                     ),
                   ),
                 ],
@@ -383,13 +383,13 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
                 children: [
                   ElevatedButton(
                     onPressed: () => context.read<SurveyCubit>().addTableData(widget.enterPriseIndex,parentName??"",data), // Add Row button
-                    child: const Text('Add Row'),
+                    child:  Text(tr('addRow')),
                   ),
                   Visibility(
                     visible: _selectedRows.any((selected) => selected),
                     child: ElevatedButton(
                       onPressed: deleteSelectedRows, // Set to null if not selected
-                      child: const Text('Delete Selected'),
+                      child:  Text(tr('deleteSelected')),
                     ),
                   ),
                 ],

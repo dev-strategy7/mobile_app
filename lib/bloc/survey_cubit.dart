@@ -5,6 +5,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -69,7 +70,10 @@ class SurveyCubit extends Cubit<SurveyState> {
           getCurrentAddress: state.getCurrentAddress));
     }
   }
-
+    getGeoPolygons(geoPolygons){
+    state.geoPolygons=geoPolygons;
+    emit(state.copyWith(geoPolygons: state.geoPolygons));
+    }
   // Method to update the data of a specific ent object
   void initializeTableData(int index, String parentName, List<Fields> field) {
     // Initialize `formPostData[parentName]` as an empty list
@@ -1185,7 +1189,7 @@ enum ProcessState {
 }
 
 class SurveyState {
-  LatLng? currentLocation = LatLng(0, 0);
+  LatLng? currentLocation ;
   List<EnterPriseData>? list = [];
   ProcessState? cadState;
   ProcessState? enterPriseLoadingState;
@@ -1204,12 +1208,14 @@ class SurveyState {
   EnterPriseLegalForm? dataRes;
   EnterPriseLegalForm? mainActivityRes;
   int? dropDownCount;
+  List<Polygon> geoPolygons=[];
 
   // bool isLoading = false;
   // bool isEnterPriseLoading = false;
   SurveyState(
       {this.list,
       this.cadState = ProcessState.none,
+          this.geoPolygons=const[],
       this.enterPriseLoadingState = ProcessState.none,
       this.getTemplateProcessState = ProcessState.none,
       this.createSurveyProcessState = ProcessState.none,
@@ -1230,6 +1236,7 @@ class SurveyState {
 
   SurveyState copyWith(
           {List<EnterPriseData>? list,
+            List<Polygon>? geoPolygons,
           int? dropDownCount,
           LatLng? currentLocation,
           ProcessState? cadState,
@@ -1250,6 +1257,7 @@ class SurveyState {
           ProcessState? createSurveyProcessState}) =>
       SurveyState(
         list: list ?? this.list,
+        geoPolygons: geoPolygons ?? this.geoPolygons,
         dropDownCount: dropDownCount ?? this.dropDownCount,
         dataRes: dataRes ?? this.dataRes,
         mainActivityRes: mainActivityRes ?? this.mainActivityRes,

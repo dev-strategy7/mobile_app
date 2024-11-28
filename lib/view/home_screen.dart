@@ -58,6 +58,7 @@ class GeoJsonParser {
       final geometry = feature['geometry'];
       final type = geometry['type'];
       final coordinates = geometry['coordinates'];
+      final numParcel=feature['properties']['NUM_PARCEL']??feature['properties']['NUM_PARC'];
 
       if (type == 'Polygon') {
         // Convert Polygon coordinates into LatLng points
@@ -68,7 +69,8 @@ class GeoJsonParser {
         parsedPolygons.add(
           Polygon(
             points: polygonPoints,
-            color: Colors.blue.withOpacity(0.5),
+            label: numParcel,
+            color: Colors.purpleAccent.withOpacity(0.6),
             borderColor: Colors.black,
             borderStrokeWidth: 2,
           ),
@@ -78,43 +80,71 @@ class GeoJsonParser {
 
     return parsedPolygons;
   }
+  // List<Polygon> parsePolygons(Map<String, dynamic> geoJsonData) {
+  //   final features = geoJsonData['features'];
+  //
+  //   // Map features to Polygon objects directly
+  //   return features.map<Polygon>((feature) {
+  //     final geometry = feature['geometry'];
+  //     final coordinates = geometry['coordinates'];
+  //     final numParcel = feature['properties']['NUM_PARCEL'] ?? feature['properties']['NUM_PARC'];
+  //
+  //     // Convert Polygon coordinates into LatLng points
+  //     List<LatLng> polygonPoints = coordinates[0]
+  //         .map<LatLng>((coord) => LatLng(
+  //       double.parse(coord[1].toString()), // Latitude
+  //       double.parse(coord[0].toString()), // Longitude
+  //     ))
+  //         .toList();
+  //
+  //     // Create and return a Polygon
+  //     return Polygon(
+  //       points: polygonPoints,
+  //       label: numParcel,
+  //       color: Colors.purpleAccent.withOpacity(0.6),
+  //       borderColor: Colors.black,
+  //       borderStrokeWidth: 2,
+  //     );
+  //   }).toList();
+  // }
 
   // Parse GeoJSON data and extract polylines
-  List<Polyline> parsePolylines(Map<String, dynamic> geoJsonData) {
-    List<Polyline> parsedPolylines = [];
-    final features = geoJsonData['features'];
-
-    for (var feature in features) {
-      final geometry = feature['geometry'];
-      final type = geometry['type'];
-      final coordinates = geometry['coordinates'];
-
-      if (type == 'LineString' || type == 'Polyline') {
-        // Convert Polyline coordinates into LatLng points
-        List<LatLng> polylinePoints = coordinates
-            .map<LatLng>((coord) => LatLng(coord[1], coord[0])) // LatLng(lat, lng)
-            .toList();
-
-        parsedPolylines.add(
-          Polyline(
-            points: polylinePoints,
-            color: Colors.blue,
-            strokeWidth: 2,
-          ),
-        );
-      }
-    }
-
-    return parsedPolylines;
-  }
+  // List<Polyline> parsePolylines(Map<String, dynamic> geoJsonData) {
+  //   List<Polyline> parsedPolylines = [];
+  //   final features = geoJsonData['features'];
+  //
+  //   for (var feature in features) {
+  //     final geometry = feature['geometry'];
+  //     final type = geometry['type'];
+  //     final coordinates = geometry['coordinates'];
+  //
+  //     if (type == 'LineString' || type == 'Polyline') {
+  //       // Convert Polyline coordinates into LatLng points
+  //       List<LatLng> polylinePoints = coordinates
+  //           .map<LatLng>((coord) => LatLng(coord[1], coord[0])) // LatLng(lat, lng)
+  //           .toList();
+  //
+  //       parsedPolylines.add(
+  //         Polyline(
+  //           points: polylinePoints,
+  //           color: Colors.blue,
+  //           strokeWidth: 2,
+  //         ),
+  //       );
+  //     }
+  //   }
+  //
+  //   return parsedPolylines;
+  // }
 }
 
 
 class MyMapState extends State<MyMap> {
-  final _mapController = MapController();
+  late var _mapController = MapController();
+  var zoom;
   LatLng? currentLocation = const LatLng(0, 0);
   bool isMapLoaded = false;
-  late LatLng updatedPosition;
+  late LatLngBounds updatedPosition;
   int selectedIndex = 5;
 
   // late StreamSubscription<Position> positionStream;
@@ -124,15 +154,21 @@ class MyMapState extends State<MyMap> {
 
 
 
-  // final String geoJsonUrl =
-  //     "https://raw.githubusercontent.com/python-visualization/folium-example-data/main/us_states.json";
   final List<String> geoJsonUrl=[
     "https://geoserver.groupstrategy7.com/geoserver/donness_app_recensement_updates/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement_updates%3Alots&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675553%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
     "https://geoserver.groupstrategy7.com/geoserver/lots_dabou_update/wms?service=WMS&version=1.1.0&request=GetMap&layers=lots_dabou_update%3AIlot_Dabou&bbox=-4.391468731177871%2C5.3080548569289245%2C-4.347291358814732%2C5.3430173190905546&width=768&height=607&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.groupstrategy7.com/geoserver/lots_abiosso_update/wms?service=WMS&version=1.1.0&request=GetMap&layers=lots_abiosso_update%3ALot_Aboisso&bbox=-3.2344213043448913%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson"
+    "https://geoserver.groupstrategy7.com/geoserver/lots_abiosso_update/wms?service=WMS&version=1.1.0&request=GetMap&layers=lots_abiosso_update%3ALot_Aboisso&bbox=-3.2344213043448913%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson",
   ];
-  List<Polygon> geoJsonPolygons = [];
-  List<Polyline> geoJsonPolylines = [];
+
+  final List<String> sampleGeoJsonUrl=[
+    "https://geoserver.groupstrategy7.com/geoserver/marcory_2/wms?service=WMS&version=1.1.0&request=GetMap&layers=marcory_2%3ASection&bbox=-3.998893050288066%2C5.269779511350836%2C-3.952643378102213%2C5.319460655688499&width=714&height=768&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.groupstrategy7.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3ASection_Dabou&bbox=-4.404918829933076%2C5.307492822223735%2C-4.34685235236303%2C5.343196803390676&width=768&height=472&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.groupstrategy7.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3ASection_Aboisso&bbox=-3.234541758932181%2C5.440428854646875%2C-3.1763260936140765%2C5.492220636324138&width=768&height=683&srs=EPSG%3A4326&styles=&format=geojson",
+  ];
+
+  List<Polygon> geoJsonPolygonsTotal = [];
+  List<Polygon> geoJsonPolygons= [];
+  List<Polygon> geoJsonPolygonsSample = [];
   GeoJsonParser myGeoJson = GeoJsonParser();
   // Parse GeoJSON data and extract polygons
 
@@ -144,9 +180,25 @@ class MyMapState extends State<MyMap> {
     getCacheDirectory();
     initMapLoad();
     fetchGeoJson();
+    // _mapController = MapController();
 
   }
+  void updateZoomLevel(zoom,visibleBounds) {
+    setState(() {
+      // print(zoom);
+      // print(visibleBounds);
 
+      if(zoom<16){
+        geoJsonPolygons=[];
+        geoJsonPolygons=geoJsonPolygonsSample;
+      }
+      else{
+        geoJsonPolygons=[];
+        geoJsonPolygons=geoJsonPolygonsTotal;
+      }
+    });
+
+  }
 
   Future<String> getCacheDirectory() async {
     // Get the application's document directory
@@ -167,23 +219,33 @@ class MyMapState extends State<MyMap> {
 
 
   Future<void> fetchGeoJson() async {
-    try {
-      for(var url in geoJsonUrl) {
-        final response = await http.get(Uri.parse(url));
-        if (response.statusCode == 200) {
-          final geoJsonData = jsonDecode(response.body);
 
-          // Parse the GeoJSON polygons and polylines
-          final parsedPolygon = GeoJsonParser().parsePolygons(geoJsonData);
-          geoJsonPolygons.addAll(parsedPolygon); // Append parsed polygons
-          // final parsedPolyline = GeoJsonParser().parsePolylines(geoJsonData);
-          // geoJsonPolylines.addAll(parsedPolyline); // Append parsed polylines
-          print(geoJsonPolygons);
-          // print(geoJsonPolylines);
+    try {
+      for(var i=0;i<geoJsonUrl.length ;i++){
+        final wholeRes=await http.get(Uri.parse(geoJsonUrl[i]));
+        final sampleRes=await http.get(Uri.parse(sampleGeoJsonUrl[i]));
+        if(wholeRes.statusCode==200 && sampleRes.statusCode==200){
+          final sampleGeoData=jsonDecode(sampleRes.body);
+          final totalGeoData=jsonDecode(wholeRes.body);
+          final samplePolygons=GeoJsonParser().parsePolygons(sampleGeoData);
+          final totalPolygons=GeoJsonParser().parsePolygons(totalGeoData);
+          geoJsonPolygonsSample.addAll(samplePolygons);
+          geoJsonPolygonsTotal.addAll(totalPolygons);// Append parsed polygons
+          print(geoJsonPolygonsTotal.length);
         }
+
         else {
-          print("Failed to fetch GeoJSON: ${response.statusCode}");
+          print("Failed to fetch GeoJSON: ${wholeRes.statusCode}");
         }
+      }
+      getCtx()!.read<SurveyCubit>().getGeoPolygons(geoJsonPolygonsTotal);
+      if(!mounted){
+        return;
+      }
+      else{
+        setState(() {
+          isMapLoaded = true;
+        });
       }
 
     } catch (e) {
@@ -211,17 +273,22 @@ class MyMapState extends State<MyMap> {
 
                 return FlutterMap(
                   mapController: _mapController,
-                  options: MapOptions(
-                      onMapEvent: (mapEvent) {
-                        mapEvent.camera.center;
 
+                  options: MapOptions(
+                      onMapEvent: (MapEvent event) {
+                        event.camera.center;
+                        zoom = _mapController.camera.zoom;
+                        updatedPosition=_mapController.camera.visibleBounds;
+                        if (event is MapEventMove) {
+                         updateZoomLevel(zoom,updatedPosition);
+                        }
                       },
-                      onMapReady: () {
-                        debugPrint("sggsg");
-                        setState(() {
-                          isMapLoaded = true;
-                        });
-                      },
+
+                      // onMapReady: () {
+                      //   setState(() {
+                      //     isMapLoaded = true;
+                      //   });
+                      // },
 
                       interactionOptions:
                           const InteractionOptions(rotationThreshold: 100),
@@ -235,36 +302,35 @@ class MyMapState extends State<MyMap> {
                       initialZoom: 100,
                       keepAlive: true,
                       minZoom: 2,
-                      onLongPress: (position, latLong) async {
-                        debugPrint("object$position");
-                        debugPrint("objec111t$latLong");
-                        var body = {
-                          "long": latLong.longitude.toString(),
-                          "lat": latLong.latitude.toString()
-                        };
-                        var geoRes = await context
-                            .read<SurveyCubit>()
-                            .getGeoSpatialData(body);
-
-                        if (geoRes?.message?.cadastralParcel == null) {
-                          toast(context, tr("cadastralDataNotFound"),
-                              isError: true);
-                        } else {
-                          var cadData = getCtx(context)
-                              ?.read<SurveyCubit>()
-                              .state
-                              .cadastralData;
-                          await openScreen(addSurvey,
-                              args: LinkedHashMap.from({"data": cadData}));
-                        }
-                      }
+                      // onLongPress: (position, latLong) async {
+                      //   debugPrint("object$position");
+                      //   debugPrint("objec111t$latLong");
+                      //   var body = {
+                      //     "long": latLong.longitude.toString(),
+                      //     "lat": latLong.latitude.toString()
+                      //   };
+                      //   var geoRes = await context
+                      //       .read<SurveyCubit>()
+                      //       .getGeoSpatialData(body);
+                      //
+                      //   if (geoRes?.message?.cadastralParcel == null) {
+                      //     toast(context, tr("cadastralDataNotFound"),
+                      //         isError: true);
+                      //   } else {
+                      //     var cadData = getCtx(context)
+                      //         ?.read<SurveyCubit>()
+                      //         .state
+                      //         .cadastralData;
+                      //     await openScreen(addSurvey,
+                      //         args: LinkedHashMap.from({"data": cadData}));
+                      //   }
+                      // }
 
                       ),
 
                   children: [
 
                     TileLayer(
-
 
                       urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                       subdomains: ['a', 'b', 'c'],
@@ -277,18 +343,13 @@ class MyMapState extends State<MyMap> {
                       ),
 
                     ),
-
-
-
-                    PolygonLayer(polygons: geoJsonPolygons), // Add parsed polygons layer
-                    PolylineLayer(polylines: geoJsonPolylines), // Add parsed layers (polygons and polylines)
+                      PolygonLayer(polygons: geoJsonPolygons,simplificationTolerance: 0.5,),
 
                     MarkerLayer(markers: [
                       Marker(
                         point: LatLng(
                             position?.latitude ?? currentLocation!.latitude,
                             position?.longitude ?? currentLocation!.longitude),
-                        //, // Placeholder marker for initial display
                         width: 80,
                         height: 80,
                         child:
@@ -296,15 +357,23 @@ class MyMapState extends State<MyMap> {
                       ),
                       ...markers,
 
-
                     ]),
                     // PolygonLayer with data-driven colored polygons
 
-                    Visibility(
-                        visible: !isMapLoaded,
-                        child:
-                            const Center(child: CircularProgressIndicator())),
-
+                    // Visibility(
+                    //     visible: !isMapLoaded,
+                    //     // child:
+                    //     //     const Center(child: CircularProgressIndicator())),
+                    // child: Container(
+                    //     height: MediaQuery.sizeOf(context).height,
+                    //     width: MediaQuery.sizeOf(context).width,
+                    //     color: Colors.transparent,
+                    //     child: const Column(
+                    //       mainAxisAlignment: MainAxisAlignment.center,
+                    //       children: [
+                    //         CircularProgressIndicator(),
+                    //       ],
+                    //     )))
                   ],
                 );
               }),
@@ -332,12 +401,27 @@ class MyMapState extends State<MyMap> {
                           color: Colors.blue))),
             ],
           ),
+          Visibility(
+              visible: !isMapLoaded,
+              // child:
+              //     const Center(child: CircularProgressIndicator())),
+              child: Container(
+                  height: MediaQuery.sizeOf(context).height,
+                  width: MediaQuery.sizeOf(context).width,
+                  color: Colors.transparent,
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircularProgressIndicator(),
+                    ],
+                  )))
         ],
       ),
     );
   }
 
   void initMapLoad() {
+
     MapHelper().checkLocationPermission().then((_) async {
       LatLng? currentPosition = await MapHelper().getCurrentLocation();
       if (currentPosition != null) {
@@ -361,8 +445,7 @@ class MyMapState extends State<MyMap> {
       positionStream?.listen((Position position) {
         // Update current location here
 
-        print(
-            "New Position: ${position.latitude}, ${position.longitude}"); // Debugging
+        print("New Position: ${position.latitude}, ${position.longitude}"); // Debugging
       });
       getCtx()!.read<SurveyCubit>().changeCurrentLocation(positionStream!);
     });
@@ -371,6 +454,7 @@ class MyMapState extends State<MyMap> {
   Future<void> getDataFromServer() async {
     var vm = getCtx()!.read<SurveyCubit>();
     await vm.getCadastralSurveyData();
+    if(!mounted) return;
     setState(() {
       vm.state.cadastralParcel?.data?.forEach((element) {
         var status = getSurveyStatus((element.status ?? "").toLowerCase());
@@ -379,21 +463,27 @@ class MyMapState extends State<MyMap> {
             point: LatLng(double.parse(element.latitude ?? "0.0"),
                 double.parse(element.longitude ?? "0.0")),
             child: InkWell(
-              onTap: () async {
-                if (status == SurveyStatus.todo) {
+
+                onTap: () async {
+                  showLoader(getCtx()!);
+
+                  if (status == SurveyStatus.todo) {
+
                   context.read<SurveyCubit>().getCurrentLocation();
                   context.read<SurveyCubit>().emptyData();
 
                   await context.read<SurveyCubit>().getTemplateData(context);
-                  // if (res) {
+                  hideLoading(getCtx()!);
                   openScreen(addSurvey,
                       args: LinkedHashMap.from({"data": element}));
-                  // }
                 } else if (status == SurveyStatus.completed) {
-                  // getCtx()!
-                  //     .read<SurveyCubit>()
-                  //     .getEnterPriseData(filter: element.name);
-                  openScreen(cadastralPage);
+
+                    await getCtx()!
+                        .read<SurveyCubit>()
+                        .getEnterPriseData(
+                        filter: element.name);
+                    hideLoading(getCtx()!);
+                    openScreen(cadastralPage);
                 }
               },
               child: CircleAvatar(

@@ -129,8 +129,9 @@
   "updatedEnterpriseSuccessfully": "Entreprise mise à jour avec succès",
   "noModifiedData": "Entreprise déjà enregistrée",
   "surveySavedSuccessfully": "Enquête enregistrée avec succès",
-  "select": "Sélectionner"
-
+  "select": "Sélectionner",
+  "addRow": "Ajouter une ligne",
+  "deleteSelected":"Supprimer la sélection"
 
 
 

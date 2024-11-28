@@ -11,6 +11,8 @@ import 'package:survey_app/model/enterprise_data_model.dart';
 import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/widgets/shimmer.dart';
 
+import '../model/cadestral_survey_model.dart';
+
 class CadastralPage extends StatelessWidget {
   // CadastralData data = CadastralData();
 

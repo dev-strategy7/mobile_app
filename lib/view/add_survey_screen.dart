@@ -60,6 +60,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
     return cacheDir.path;
   }
 
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -81,8 +82,10 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                 centerTitle: true,
               ),
               body: BlocBuilder<SurveyCubit, SurveyState>(
-                  builder: (context, data) {
-                LatLng userLocation = (data.currentLocation) ??  LatLng(0, 0);
+
+                builder: (context, data) {
+                  List<Polygon> geoPolygons=data.geoPolygons;
+                  LatLng userLocation = (data.currentLocation) ??  const LatLng(0, 0);
 
                 return Stack(alignment: Alignment.center,
                   children: [
@@ -131,6 +134,8 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                               ), // Cache duration (optional)
                                             ),
                                           ),
+                                          PolygonLayer(polygons:geoPolygons ), // Add parsed polygons layer
+
                                           MarkerLayer(markers: [
                                             Marker(
                                                 point: LatLng(

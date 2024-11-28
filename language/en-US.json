@@ -129,6 +129,8 @@
   "updatedEnterpriseSuccessfully": "Enterprise updated Successfully",
   "noModifiedData": "Enterprise already saved",
   "surveySavedSuccessfully": "Survey Saved Successfully",
-   "select": "Select"
+   "select": "Select",
+  "addRow": "Add Row",
+  "deleteSelected": "Delete Selected"
 
 }

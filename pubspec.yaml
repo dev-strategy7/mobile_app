@@ -65,6 +65,9 @@ dependencies:
 
 
 
+
+
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -83,7 +86,10 @@ dev_dependencies:
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
+
+
 flutter:
+
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
@@ -113,7 +119,7 @@ flutter:
   fonts:
      - family: Poppins
        fonts:
-         - asset: fonts/Poppins-Regular.ttf
+         - asset: assets/fonts/Poppins-Regular.ttf
 #         - asset: fonts/Poppins-Regular.ttf
 #           style: italic
 #     - family: Trajan Pro
