@@ -391,12 +391,12 @@ class SurveyCubit extends Cubit<SurveyState> {
         // No internet connection, fetch data from the local database
         var data = await DbHelper().getTemplateDataLocal();
         var prevData = await DbHelper().getEnterprise(cadName ?? "");
-        if (prevData.isNotEmpty) {
+        if (prevData?.isNotEmpty) {
           state.list = [];
           for (var el in prevData) {
             state.list?.add(EnterPriseData(
               companyName: el['name_or_business_name'],
-              formPostData: el,
+              formPostData: Map<String,dynamic>.from(el),
             ));
           }
         }

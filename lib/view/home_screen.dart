@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -15,12 +17,14 @@ import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
+import 'package:survey_app/helper/db_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/map_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:http/http.dart' as http;
+import 'package:survey_app/service/connectivity_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -50,92 +54,66 @@ class MyMap extends StatefulWidget {
 }
 class GeoJsonParser {
   // Parse GeoJSON data and extract polygons
-  List<Polygon> parsePolygons(Map<String, dynamic> geoJsonData) {
-    List<Polygon> parsedPolygons = [];
-    final features = geoJsonData['features'];
-
-    for (var feature in features) {
-      final geometry = feature['geometry'];
-      final type = geometry['type'];
-      final coordinates = geometry['coordinates'];
-      final numParcel=feature['properties']['NUM_PARCEL']??feature['properties']['NUM_PARC'];
-
-      if (type == 'Polygon') {
-        // Convert Polygon coordinates into LatLng points
-        List<LatLng> polygonPoints = coordinates[0]
-            .map<LatLng>((coord) => LatLng(double.parse(coord[1].toString()), double.parse(coord[0].toString()))) // LatLng(lat, lng)
-            .toList();
-
-        parsedPolygons.add(
-          Polygon(
-            points: polygonPoints,
-            label: numParcel,
-            color: Colors.purpleAccent.withOpacity(0.6),
-            borderColor: Colors.black,
-            borderStrokeWidth: 2,
-          ),
-        );
-      }
-    }
-
-    return parsedPolygons;
-  }
   // List<Polygon> parsePolygons(Map<String, dynamic> geoJsonData) {
-  //   final features = geoJsonData['features'];
-  //
-  //   // Map features to Polygon objects directly
-  //   return features.map<Polygon>((feature) {
-  //     final geometry = feature['geometry'];
-  //     final coordinates = geometry['coordinates'];
-  //     final numParcel = feature['properties']['NUM_PARCEL'] ?? feature['properties']['NUM_PARC'];
-  //
-  //     // Convert Polygon coordinates into LatLng points
-  //     List<LatLng> polygonPoints = coordinates[0]
-  //         .map<LatLng>((coord) => LatLng(
-  //       double.parse(coord[1].toString()), // Latitude
-  //       double.parse(coord[0].toString()), // Longitude
-  //     ))
-  //         .toList();
-  //
-  //     // Create and return a Polygon
-  //     return Polygon(
-  //       points: polygonPoints,
-  //       label: numParcel,
-  //       color: Colors.purpleAccent.withOpacity(0.6),
-  //       borderColor: Colors.black,
-  //       borderStrokeWidth: 2,
-  //     );
-  //   }).toList();
-  // }
-
-  // Parse GeoJSON data and extract polylines
-  // List<Polyline> parsePolylines(Map<String, dynamic> geoJsonData) {
-  //   List<Polyline> parsedPolylines = [];
+  //   List<Polygon> parsedPolygons = [];
   //   final features = geoJsonData['features'];
   //
   //   for (var feature in features) {
   //     final geometry = feature['geometry'];
   //     final type = geometry['type'];
   //     final coordinates = geometry['coordinates'];
+  //     final numParcel=feature['properties']['NUM_PARCEL']??feature['properties']['NUM_PARC'];
   //
-  //     if (type == 'LineString' || type == 'Polyline') {
-  //       // Convert Polyline coordinates into LatLng points
-  //       List<LatLng> polylinePoints = coordinates
-  //           .map<LatLng>((coord) => LatLng(coord[1], coord[0])) // LatLng(lat, lng)
+  //     if (type == 'Polygon') {
+  //       // Convert Polygon coordinates into LatLng points
+  //       List<LatLng> polygonPoints = coordinates[0]
+  //           .map<LatLng>((coord) => LatLng(double.parse(coord[1].toString()), double.parse(coord[0].toString()))) // LatLng(lat, lng)
   //           .toList();
   //
-  //       parsedPolylines.add(
-  //         Polyline(
-  //           points: polylinePoints,
-  //           color: Colors.blue,
-  //           strokeWidth: 2,
+  //       parsedPolygons.add(
+  //         Polygon(
+  //           points: polygonPoints,
+  //           label: numParcel,
+  //           color: Colors.purpleAccent.withOpacity(0.6),
+  //           borderColor: Colors.black,
+  //           borderStrokeWidth: 2,
   //         ),
   //       );
   //     }
   //   }
   //
-  //   return parsedPolylines;
+  //   return parsedPolygons;
   // }
+  List<Polygon> parsePolygons(Map<String, dynamic> geoJsonData) {
+    final features = geoJsonData['features'] as List;
+
+    // Use `where` to filter for Polygon types and then map the results directly.
+    return features
+        .where((feature) => feature['geometry']['type'] == 'Polygon')
+        .map((feature) {
+      final geometry = feature['geometry'];
+      final coordinates = geometry['coordinates'];
+      final numParcel = feature['properties']['NUM_PARCEL'] ?? feature['properties']['NUM_PARC'];
+
+      // Convert Polygon coordinates into LatLng points
+      final List<LatLng> polygonPoints = (coordinates[0] as List)
+          .map<LatLng>((coord) => LatLng(
+        double.parse(coord[1].toString()),
+        double.parse(coord[0].toString()),
+      ))
+          .toList();
+
+      return Polygon(
+        points: polygonPoints,
+        label: numParcel,
+        color: Colors.purpleAccent.withOpacity(0.6),
+        borderColor: Colors.black,
+        borderStrokeWidth: 2,
+      );
+    })
+        .toList(); // Convert the iterable to a list
+  }
+
 }
 
 
@@ -179,13 +157,13 @@ class MyMapState extends State<MyMap> {
     getDataFromServer();
     getCacheDirectory();
     initMapLoad();
+    fetchGeoJsonSample();
     fetchGeoJson();
-    // _mapController = MapController();
 
   }
   void updateZoomLevel(zoom,visibleBounds) {
     setState(() {
-      // print(zoom);
+      print(zoom);
       // print(visibleBounds);
 
       if(zoom<16){
@@ -218,35 +196,71 @@ class MyMapState extends State<MyMap> {
   }
 
 
-  Future<void> fetchGeoJson() async {
+   fetchGeoJson() async {
 
     try {
-      for(var i=0;i<geoJsonUrl.length ;i++){
-        final wholeRes=await http.get(Uri.parse(geoJsonUrl[i]));
-        final sampleRes=await http.get(Uri.parse(sampleGeoJsonUrl[i]));
-        if(wholeRes.statusCode==200 && sampleRes.statusCode==200){
-          final sampleGeoData=jsonDecode(sampleRes.body);
-          final totalGeoData=jsonDecode(wholeRes.body);
-          final samplePolygons=GeoJsonParser().parsePolygons(sampleGeoData);
-          final totalPolygons=GeoJsonParser().parsePolygons(totalGeoData);
-          geoJsonPolygonsSample.addAll(samplePolygons);
-          geoJsonPolygonsTotal.addAll(totalPolygons);// Append parsed polygons
-          print(geoJsonPolygonsTotal.length);
-        }
+      List<ConnectivityResult> connectivityStatus =
+      await ConnectivityService().getConnectivityStatus();
+      bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
+          connectivityStatus.contains(ConnectivityResult.mobile);
 
-        else {
-          print("Failed to fetch GeoJSON: ${wholeRes.statusCode}");
+      if(hasInternet){
+        for(var i=0;i<geoJsonUrl.length ;i++){
+          final wholeRes=await http.get(Uri.parse(geoJsonUrl[i]));
+          if(wholeRes.statusCode==200 ){
+            final totalGeoData=jsonDecode(wholeRes.body);
+            final totalPolygons=await Isolate.run(()=>GeoJsonParser().parsePolygons(totalGeoData));
+            geoJsonPolygonsTotal.addAll(totalPolygons);// Append parsed polygons
+            print(geoJsonPolygonsTotal.length);
+          }
+          else {
+            print("Failed to fetch GeoJSON: ${wholeRes.statusCode}");
+          }
         }
-      }
-      getCtx()!.read<SurveyCubit>().getGeoPolygons(geoJsonPolygonsTotal);
-      if(!mounted){
-        return;
+        await DbHelper().setMapPolygons("_totalPolygons", geoJsonPolygonsTotal);
       }
       else{
-        setState(() {
-          isMapLoaded = true;
-        });
+        geoJsonPolygonsTotal=await DbHelper().getMapPolygons("_totalPolygons");
+        print("Total polygons fetched successfully from db");
+
       }
+      getCtx()!.read<SurveyCubit>().getGeoPolygons(geoJsonPolygonsTotal);
+
+
+    } catch (e) {
+      print("Error fetching GeoJSON: $e");
+    }
+  }
+  Future<void> fetchGeoJsonSample() async {
+
+    try {
+      List<ConnectivityResult> connectivityStatus =
+      await ConnectivityService().getConnectivityStatus();
+     bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
+          connectivityStatus.contains(ConnectivityResult.mobile);
+
+      if(hasInternet){
+        for(var i=0;i<sampleGeoJsonUrl.length ;i++){
+          final sampleRes=await http.get(Uri.parse(sampleGeoJsonUrl[i]));
+          if(sampleRes.statusCode==200){
+            final sampleGeoData=jsonDecode(sampleRes.body);
+            final samplePolygons=GeoJsonParser().parsePolygons(sampleGeoData);
+            geoJsonPolygonsSample.addAll(samplePolygons);
+
+          }
+          else {
+            print("Failed to fetch GeoJSON: ${sampleRes.statusCode}");
+          }
+        }
+        await DbHelper().setMapPolygons("_samplePolygons", geoJsonPolygonsSample);
+
+      }else{
+        geoJsonPolygonsSample=await DbHelper().getMapPolygons("_samplePolygons");
+        print("sample polygons fetched successfully from db");
+
+      }
+
+      getCtx()!.read<SurveyCubit>().getGeoPolygons(geoJsonPolygonsSample);
 
     } catch (e) {
       print("Error fetching GeoJSON: $e");
@@ -267,7 +281,6 @@ class MyMapState extends State<MyMap> {
                 final Position? position =
                     snapshot.hasData ? snapshot.data : null;
 
-
                 if (!snapshot.hasData) {
                 } else {}
 
@@ -279,16 +292,16 @@ class MyMapState extends State<MyMap> {
                         event.camera.center;
                         zoom = _mapController.camera.zoom;
                         updatedPosition=_mapController.camera.visibleBounds;
-                        if (event is MapEventMove) {
+                        if (event is MapEventMove || event is MapEventDoubleTapZoom) {
                          updateZoomLevel(zoom,updatedPosition);
                         }
                       },
 
-                      // onMapReady: () {
-                      //   setState(() {
-                      //     isMapLoaded = true;
-                      //   });
-                      // },
+                      onMapReady: () {
+                        setState(() {
+                          isMapLoaded = true;
+                        });
+                      },
 
                       interactionOptions:
                           const InteractionOptions(rotationThreshold: 100),
@@ -360,10 +373,10 @@ class MyMapState extends State<MyMap> {
                     ]),
                     // PolygonLayer with data-driven colored polygons
 
-                    // Visibility(
-                    //     visible: !isMapLoaded,
-                    //     // child:
-                    //     //     const Center(child: CircularProgressIndicator())),
+                    Visibility(
+                        visible: !isMapLoaded,
+                        child:
+                            const Center(child: CircularProgressIndicator())),
                     // child: Container(
                     //     height: MediaQuery.sizeOf(context).height,
                     //     width: MediaQuery.sizeOf(context).width,
@@ -401,30 +414,19 @@ class MyMapState extends State<MyMap> {
                           color: Colors.blue))),
             ],
           ),
-          Visibility(
-              visible: !isMapLoaded,
-              // child:
-              //     const Center(child: CircularProgressIndicator())),
-              child: Container(
-                  height: MediaQuery.sizeOf(context).height,
-                  width: MediaQuery.sizeOf(context).width,
-                  color: Colors.transparent,
-                  child: const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CircularProgressIndicator(),
-                    ],
-                  )))
+
         ],
       ),
     );
   }
 
-  void initMapLoad() {
+  void initMapLoad() async{
 
     MapHelper().checkLocationPermission().then((_) async {
       LatLng? currentPosition = await MapHelper().getCurrentLocation();
       if (currentPosition != null) {
+        if(!mounted) return;
+
         setState(() {
           currentLocation =
               LatLng(currentPosition.latitude, currentPosition.longitude);
@@ -469,11 +471,13 @@ class MyMapState extends State<MyMap> {
 
                   if (status == SurveyStatus.todo) {
 
-                  context.read<SurveyCubit>().getCurrentLocation();
-                  context.read<SurveyCubit>().emptyData();
+                  await context.read<SurveyCubit>().getCurrentLocation();
+                  await getCtx()!.read<SurveyCubit>().emptyData();
 
-                  await context.read<SurveyCubit>().getTemplateData(context);
+                  await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
+                  await Future.delayed(const Duration(seconds: 2));
                   hideLoading(getCtx()!);
+
                   openScreen(addSurvey,
                       args: LinkedHashMap.from({"data": element}));
                 } else if (status == SurveyStatus.completed) {

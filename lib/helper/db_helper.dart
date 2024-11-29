@@ -1,4 +1,9 @@
+import 'dart:convert';
+import 'dart:ui';
+
+import 'package:flutter_map/flutter_map.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
 import 'package:survey_app/model/enterprise_data_model.dart';
 import 'package:survey_app/model/survey_entry_model.dart';
@@ -216,6 +221,39 @@ class DbHelper {
    if(data.containsKey(cadName)){
      data.remove(cadName);
    }
+   }
+
+   getMapPolygons(key)async{
+    var box=Hive.box("mapCadastral");
+    var data=await box.get(key,defaultValue:[]);
+    List<dynamic> polygonsData = jsonDecode(data);
+    return polygonsData.map<Polygon>((data) {
+      return Polygon(
+        points: (data['points'] as List).map<LatLng>((point) {
+          return LatLng( point['lat'],  point['lng']);
+        }).toList(),
+        label: data['label'],
+        color: Color(data['color']),
+        borderColor: Color(data['borderColor']),
+        borderStrokeWidth: data['borderStrokeWidth'],
+      );
+    }).toList();
+   }
+
+   setMapPolygons(key,polygons)async{
+    var box=Hive.box("mapCadastral");
+    String polygonsJson = jsonEncode(polygons.map((polygon) {
+      return {
+        'points': polygon.points.map((p) => {'lat': p.latitude, 'lng': p.longitude}).toList(),
+        'label': polygon.label,
+        'color': polygon.color.value,
+        'borderColor': polygon.borderColor.value,
+        'borderStrokeWidth': polygon.borderStrokeWidth,
+      };
+    }).toList());
+    await box.put(key,polygonsJson);
+    print('Polygons saved as JSON.');
+
    }
 // Check how many templates are stored in the box
 }

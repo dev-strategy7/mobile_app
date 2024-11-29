@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/bloc/auth_cubit.dart';
@@ -41,13 +42,15 @@ void main() async {
   // Hive.registerAdapter(EnterPriseDataAdapter());
   Hive.registerAdapter(SurveyEntryModelAdapter());
   Hive.registerAdapter(EnterPriseAdapter());
+
   await Future.wait([
     Hive.openBox("surveyAppData"),
     Hive.openBox("surveyList"),
     Hive.openBox("userData"),
     Hive.openBox("saveSurveyData"),
     Hive.openBox('hiveCacheStore'),
-    Hive.openBox("saveSurvey")
+    Hive.openBox("saveSurvey"),
+    Hive.openBox("mapCadastral")
 
   ]);
 
