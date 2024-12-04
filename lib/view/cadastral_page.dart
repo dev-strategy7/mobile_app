@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
+import 'package:survey_app/helper/color_helper.dart';
 import 'package:survey_app/helper/db_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
@@ -26,6 +27,7 @@ class CadastralPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(),
+      backgroundColor: ColorHelper.limeGreen,
       body: Padding(
         padding: EdgeInsets.all(Responsive.padding(context, 7)),
         child: BlocBuilder<SurveyCubit, SurveyState>(

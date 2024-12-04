@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
+import 'package:survey_app/helper/color_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
@@ -40,11 +41,12 @@ class EnterpriseDetailScreen extends StatelessWidget {
           enterPriseData.companyName ?? "",
           style: getTextTheme(context).bodyLarge?.copyWith(
                 fontSize: Responsive.fontSize(getCtx()!, 4),
-            color: Colors.white
+            color: ColorHelper.textTitle
               ),
         ),
         centerTitle: true,
       ),
+      backgroundColor: ColorHelper.limeGreen,
       body: Column(
         children: [
           Expanded(

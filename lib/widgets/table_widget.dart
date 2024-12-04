@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:survey_app/helper/color_helper.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 
 import '../bloc/survey_cubit.dart';
@@ -113,7 +114,8 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
                 child: FittedBox(
                   fit: BoxFit.fitWidth,
                   child: DataTable(
-                    border: const TableBorder(verticalInside: BorderSide(color:Colors.grey,width: 1),top: BorderSide(color:Colors.grey,width: 1),bottom: BorderSide(color:Colors.grey,width: 1),left: BorderSide(color:Colors.grey,width: 1),right: BorderSide(color:Colors.grey,width: 1)),
+                    decoration: const BoxDecoration(color: ColorHelper.white) ,
+                    border: const TableBorder(verticalInside: BorderSide(color:ColorHelper.cyan,width: 1),top: BorderSide(color:ColorHelper.cyan,width: 1),bottom: BorderSide(color:ColorHelper.cyan,width: 1),left: BorderSide(color:ColorHelper.cyan,width: 1),right: BorderSide(color:ColorHelper.cyan,width: 1)),
                     columnSpacing: Responsive.boxW(context, 7),
                     columns: [
                       DataColumn(
@@ -223,14 +225,18 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: ColorHelper.orangeButton),
                     onPressed: () => addRow(data,newCount,parentName,), // Add Row button
-                    child:  Text(tr('addRow')),
+                    child:  Text(tr('addRow'),style:TextStyle(color: ColorHelper.white)),
                   ),
                   Visibility(
+
                     visible: _selectedRows.any((selected) => selected),
                     child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(backgroundColor: ColorHelper.orangeButton),
+
                       onPressed: deleteSelectedRows, // Set to null if not selected
-                      child:  Text(tr('deleteSelected')),
+                      child:  Text(tr('deleteSelected'),style:TextStyle(color: ColorHelper.white),),
                     ),
                   ),
                 ],
@@ -271,9 +277,9 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
             children: [
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-
                 child: DataTable(
-                  border: const TableBorder(verticalInside: BorderSide(color:Colors.grey,width: 1),top: BorderSide(color:Colors.grey,width: 1),bottom: BorderSide(color:Colors.grey,width: 1),left: BorderSide(color:Colors.grey,width: 1),right: BorderSide(color:Colors.grey,width: 1)),
+                  decoration: BoxDecoration(color: ColorHelper.white),
+                  border: const TableBorder(verticalInside: BorderSide(color:ColorHelper.cyan,width: 1),top: BorderSide(color:ColorHelper.cyan,width: 1),bottom: BorderSide(color:ColorHelper.cyan,width: 1),left: BorderSide(color:ColorHelper.cyan,width: 1),right: BorderSide(color:ColorHelper.cyan,width: 1)),
                   columnSpacing: Responsive.boxW(context, 40),
                   columns: [
                     DataColumn(
@@ -382,14 +388,18 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: ColorHelper.orangeButton),
+
                     onPressed: () => context.read<SurveyCubit>().addTableData(widget.enterPriseIndex,parentName??"",data), // Add Row button
-                    child:  Text(tr('addRow')),
+                    child:  Text(tr('addRow'),style:TextStyle(color: ColorHelper.white)),
                   ),
                   Visibility(
                     visible: _selectedRows.any((selected) => selected),
                     child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(backgroundColor: ColorHelper.orangeButton),
+
                       onPressed: deleteSelectedRows, // Set to null if not selected
-                      child:  Text(tr('deleteSelected')),
+                      child:  Text(tr('deleteSelected'),style:TextStyle(color: ColorHelper.white)),
                     ),
                   ),
                 ],

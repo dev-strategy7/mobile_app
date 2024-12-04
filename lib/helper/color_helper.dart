@@ -3,11 +3,17 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 class ColorHelper{
-  static const paleGreen=Color.fromRGBO(130, 191, 68,1);
-  static const darkGreen=Color.fromRGBO(130, 191, 68,1);
+  static const cyan=Color(0xffadd5c5);
+  static const limeGreen=Color(0xffF2F7F4);
   static const paleOrange=Color.fromRGBO(251, 195, 130, 1);
   static const orange=Color.fromRGBO(247, 147, 0, 1);
-  static const orangeButton=Color.fromRGBO(255, 60, 0,1);
+  static const orangeButton=Color.fromRGBO(255, 60, 0,0.9);
   static const white=Colors.white;
+  static const textTitle=Color(0xff242424);
+  static const text=Color(0xff919191);
+  static const lat=Color(0xffffe4db);
+  static const latBg=Color(0xffFF3C00);
+  static const longBg=Color(0xff009E60);
+  static const long=Color(0xffF2F7F4);
 
 }

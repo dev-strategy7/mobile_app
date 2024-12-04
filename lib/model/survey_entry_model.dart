@@ -8,7 +8,7 @@ part 'survey_entry_model.g.dart';
 class SurveyEntryModel {
   @HiveField(0)
 
-  final List<Map<String, dynamic>> data;
+  final List<Map<dynamic, dynamic>> data;
   @HiveField(1)
 
   final String? status;
@@ -19,7 +19,7 @@ class SurveyEntryModel {
   SurveyEntryModel( {required this.data, required this.status,required this.cadName,});
 
   // Convert to and from Map for Hive storage
-  factory SurveyEntryModel.fromMap(Map<String, dynamic> map) {
+  factory SurveyEntryModel.fromMap(Map<dynamic, dynamic> map) {
     return SurveyEntryModel(
       data: map['data'] ?? {},
       status: map['status'] ?? '',
@@ -27,7 +27,7 @@ class SurveyEntryModel {
     );
   }
 
-  Map<String, dynamic> toMap() {
+  Map<dynamic, dynamic> toMap() {
     return {
       'data': data,
       'status': status,

@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:survey_app/helper/color_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
@@ -38,36 +39,78 @@ class MyDropdownState extends State<MyDropdown> {
   @override
   Widget build(BuildContext context) {
     return Container(
+
       // padding: EdgeInsets.all(Responsive.padding(context, 1)),
       decoration: BoxDecoration(
-        border: Border.all(color:ColorHelper.darkGreen),
+        color: Colors.white,
+        border: Border.all(color:ColorHelper.cyan),
         borderRadius: BorderRadius.circular(Responsive.padding(context, 2)),
       ),
-      child: DropdownButton<String>(
-        padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2),vertical: Responsive.padding(context,DeviceType.isMobile(context)? 0:2),),
-        isExpanded: true,
-        iconSize: Responsive.padding(context, 5),
-        underline: Container(), // Removing the underline
-        value: selectedItem,
-        style: getTextTheme(context).bodyLarge?.copyWith(
-          fontSize: Responsive.fontSize(context, 3),
-          color: selectedItem != null ? Colors.black : Colors.grey, // Selected text in black, hint in grey
-        ),
-        items: menuList,
-        onChanged: (String? selectedItemData) {
-          setState(() {
-            selectedItem = selectedItemData;
-          });
-          widget.onChanged(selectedItem);
-        },
-        hint: Text(
-          widget.hint ?? 'Select an item',
+      
+      child: Container(
+        height: 50,
+        padding: const EdgeInsets.symmetric(vertical: 2), // Adjust vertical padding if necessary
+
+        child: DropdownButton<String>(
+          padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2),vertical: Responsive.padding(context,2),),
+          isExpanded: true,
+          iconSize: Responsive.padding(context, 5),
+          underline: Container(), // Removing the underline
+          value: selectedItem,
+          isDense: true,
           style: getTextTheme(context).bodyLarge?.copyWith(
             fontSize: Responsive.fontSize(context, 3),
-            color: Colors.grey, // Hint text in grey
+            color: selectedItem != null ? Colors.black : Colors.grey, // Selected text in black, hint in grey
           ),
+
+          selectedItemBuilder: (BuildContext context) {
+            return menuList.map((item) {
+              if (item.child is Padding) {
+                Padding padding = item.child as Padding;
+                if (padding.child is SizedBox) {
+                  SizedBox sizedBox = padding.child as SizedBox;
+                  if (sizedBox.child is Text) {
+                    Text data = sizedBox.child as Text;
+                    return Text(
+                      data.data ?? '', // Use `data.data` for the text string
+                      overflow: TextOverflow.ellipsis, // Truncate the text with ellipsis
+                      softWrap: true, // Allow soft wrapping
+                      maxLines: 1, // Limit to a single line
+                      style: getTextTheme(context).bodyLarge?.copyWith(
+                        fontSize: Responsive.fontSize(context, 3),
+                        color: Colors.black, // Text color for the selected item
+                      ),
+                    );
+                  }
+                }
+              }
+              // Fallback in case the structure doesn't match
+              return Text(
+                selectedItem??"", // Placeholder for unexpected cases
+              );
+            }).toList();
+          },
+
+          items: menuList,
+          itemHeight: null,
+          onChanged: (String? selectedItemData) {
+            setState(() {
+              selectedItem = selectedItemData;
+            });
+            widget.onChanged(selectedItem);
+          },
+          hint: Text(
+            widget.hint ?? 'Select an item',
+            style: getTextTheme(context).bodyLarge?.copyWith(
+              fontSize: Responsive.fontSize(context, 3),
+              color: Colors.grey, // Hint text in grey
+            ),
+          ),
+
         ),
       ),
     );
+
   }
+
 }

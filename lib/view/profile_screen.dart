@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/bloc/auth_cubit.dart';
+import 'package:survey_app/helper/color_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
@@ -16,6 +17,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: ColorHelper.limeGreen,
       body: Padding(
         padding: EdgeInsets.all(Responsive.padding(context, 4)),
         child: SizedBox(
@@ -45,8 +47,13 @@ class ProfileScreen extends StatelessWidget {
                           .bodyLarge
                           ?.copyWith(fontSize: Responsive.fontSize(context, 4)),
                     ),
-                    const Spacer(),
+                    // const Spacer(),
+                    SizedBox(
+                     height: Responsive.boxH(context, 2),
+                    ),
                     MyButton(
+
+                      width: double.maxFinite,
                         borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
                         onPressed: () {
                           logout(context);

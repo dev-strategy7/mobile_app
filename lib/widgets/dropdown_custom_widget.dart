@@ -1,8 +1,12 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
 import 'package:survey_app/helper/dependency.dart';
+import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/model/enterprise_legal_form_model.dart';
 import 'package:survey_app/model/template_model.dart';
 
@@ -36,6 +40,7 @@ class _LinkDropdownState extends State<LinkDropdown> {
           items= getFormItems(widget.field.enterPriseLegalForm?.data??[]);
         }
         return MyDropdown(
+
               key: Key( widget.provider.list![widget.enterPriseIndex].formPostData.toString()),
 
             selectedItem:
@@ -115,6 +120,18 @@ class _LinkDropdownState extends State<LinkDropdown> {
 }
 getFormItems(List<EnterPriseLegalFormData>? item) {
   return item
-      ?.map((data) => DropdownMenuItem(value: data.name, child: Text(data.libel??""))).toSet()
-      .toList();
+      ?.map((data) => DropdownMenuItem(
+    value: data.name,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: SizedBox(
+        width: MediaQuery.sizeOf(getCtx()!).width*0.8,
+        child: Text(
+          overflow: TextOverflow.visible,
+          data.libel ?? "",
+        ),
+      ),
+    ),
+  )).toList();
 }
+

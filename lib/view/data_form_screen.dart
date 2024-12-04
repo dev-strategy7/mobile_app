@@ -91,10 +91,11 @@ class DataFormScreen extends StatelessWidget {
             "${(formData?.fieldName ?? "").contains("tax") ? tr("form1") : (formData?.fieldName ?? "").contains("head") ? tr("form2") : (formData?.fieldName ?? "").contains("activity") ? tr("form3") : tr("form4")} ",
             style: getTextTheme(context).bodyLarge?.copyWith(
                   fontSize: Responsive.fontSize(getCtx()!, 4),
-              color: Colors.white
+              color: ColorHelper.textTitle
                 ),
           ),
         ),
+        backgroundColor: ColorHelper.limeGreen,
         body: Padding(
             padding: EdgeInsets.symmetric(
                 horizontal: Responsive.padding(context, 2),
@@ -124,10 +125,12 @@ class DataFormScreen extends StatelessWidget {
                           children: [
                             Flexible(
                               child: Text(
+
                                 data.label ?? "",
                                 style: getTextTheme(context)
                                     .titleMedium
                                     ?.copyWith(
+
                                         fontSize:
                                             Responsive.fontSize(context, 3)),
                               ),
@@ -254,7 +257,7 @@ class DataFormScreen extends StatelessWidget {
               back();
             }
           },
-          child: const Icon(Icons.save),
+          child: const Icon(Icons.save,color: ColorHelper.white,),
         ),
       );
     });
@@ -456,6 +459,8 @@ class DataFormScreen extends StatelessWidget {
         ),
         Expanded(
           child: TextFieldWidget(
+            fillColor: ColorHelper.white,
+            fill: true,
             readOnly: field.readOnly==1,
             controller: _controllers[field.fieldName],
             labelText: field.label ?? "",
@@ -650,8 +655,10 @@ class DataFormScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: ListTile(
+        selected: true,
+        selectedTileColor: ColorHelper.white,
         shape: RoundedRectangleBorder(
-          side: BorderSide(color: ColorHelper.darkGreen),
+          side: BorderSide(color: ColorHelper.cyan),
           borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
         ),
         title: Text(
@@ -732,12 +739,15 @@ class DataFormScreen extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 1)),
       child: ListTile(
+        selected: true,
+        selectedTileColor: ColorHelper.white,
+
         contentPadding: EdgeInsets.symmetric(
             horizontal: Responsive.padding(getCtx()!, 2),
             vertical: Responsive.padding(
                 getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
         shape: RoundedRectangleBorder(
-          side: BorderSide(color: ColorHelper.darkGreen),
+          side: BorderSide(color: ColorHelper.cyan),
           borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
 
         ),

@@ -19,10 +19,7 @@ class BottomSheetActionWidget extends StatelessWidget {
       children: [
         Padding(
           padding:
-              EdgeInsets.symmetric(vertical: Responsive.padding(context, 2)),
-          child: const Divider(
-            color:  ColorHelper.paleGreen,
-        ),),
+              EdgeInsets.symmetric(vertical: Responsive.padding(context, 2))),
         Padding(
           padding:
           EdgeInsets.symmetric(horizontal:Responsive.padding(context, 2), ),
@@ -34,14 +31,14 @@ class BottomSheetActionWidget extends StatelessWidget {
 
                   borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
                   gradient: const LinearGradient(colors: [Colors.white,Colors.white]),
-                    borderColor: ColorHelper.orangeButton,
+                    borderColor: Colors.grey[300],
                     onPressed: onCancel,
                     child: Padding(
                       padding:  EdgeInsets.all(Responsive.fontSize(context, 2)),
                       child: Text(
                         tr("cancel"),
                         style: getTextTheme(context).bodyLarge?.copyWith(
-                            color: Colors.black,
+                            color: ColorHelper.text,
                             fontSize: Responsive.fontSize(context, 3)),
                       ),
                     )),

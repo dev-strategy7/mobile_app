@@ -5,7 +5,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:survey_app/model/cadestral_survey_model.dart';
-import 'package:survey_app/model/enterprise_data_model.dart';
 import 'package:survey_app/model/survey_entry_model.dart';
 import 'package:survey_app/model/user_model.dart';
 
@@ -60,7 +59,7 @@ class DbHelper {
   }
 
   Future<void> saveSurveyData(
-      List<Map<String, dynamic>> data, String? status, String cadName) async {
+      List<Map<dynamic, dynamic>> data, String? status, String cadName) async {
     var box = await Hive.box("saveSurveyData");
 
     // Check if the box already contains saved survey data
@@ -116,7 +115,7 @@ class DbHelper {
   //
   //   await box.put(_listOfCad, existingData);
   // }
-  Future<void> saveEnterprise(String cadName, Map<String, dynamic> data) async {
+  Future<void> saveEnterprise(String cadName, Map<dynamic, dynamic> data) async {
     try {
       var box = Hive.box("saveSurveyData");
 
@@ -147,7 +146,7 @@ class DbHelper {
   }
 
 
-  updateEnterprise(String key, int index, Map<String, dynamic> data) async {
+  updateEnterprise(String key, int index, Map<dynamic, dynamic> data) async {
     var box = Hive.box("saveSurveyData");
 
     // Retrieve the existing data or initialize an empty map if not present

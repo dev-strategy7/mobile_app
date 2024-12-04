@@ -9,7 +9,7 @@ class EnterPriseData {
   String? companyName;
 
   @HiveField(1)
-  Map<String, dynamic>? formPostData;
+  Map<dynamic, dynamic>? formPostData;
 
   EnterPriseData({
     this.formPostData = const {},
@@ -17,7 +17,7 @@ class EnterPriseData {
   });
 
   // Factory constructor to create an EnterPriseData instance from JSON
-  factory EnterPriseData.fromJson(Map<String, dynamic> json) {
+  factory EnterPriseData.fromJson(Map<dynamic, dynamic> json) {
     return EnterPriseData(
       companyName: json['companyName'], // Map from JSON to class fields
       formPostData: json['formPostData'] ?? {}, // If formPostData is null, use an empty map

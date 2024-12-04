@@ -6,25 +6,26 @@ final ThemeData lightTheme = ThemeData(
   brightness: Brightness.light,
   primaryColorDark: Colors.white,
   primaryColorLight: ColorHelper.paleOrange,
-  primaryColor:  ColorHelper.orange,
+  primaryColor:  ColorHelper.orangeButton,
   scaffoldBackgroundColor: Colors.white,
   appBarTheme: const AppBarTheme(
-    backgroundColor: ColorHelper.paleOrange,
+    backgroundColor: ColorHelper.white,
     titleTextStyle: TextStyle(
       fontFamily: "Poppins" ,
       color: Colors.white,
       fontSize: 20,
     ),
-    iconTheme: IconThemeData(color: Colors.white),
+    iconTheme: IconThemeData(color: Colors.black),
   ),
   textTheme: const TextTheme(
     titleLarge: TextStyle(fontFamily:"Poppins",fontWeight: FontWeight.bold),
-    bodySmall: TextStyle(fontFamily:"Poppins",color: Colors.black),
-    bodyMedium: TextStyle(fontFamily:"Poppins",color: Colors.black),
-    bodyLarge: TextStyle(fontFamily:"Poppins",color: Colors.black),
+    bodySmall: TextStyle(fontFamily:"Poppins",color: ColorHelper.text),
+    bodyMedium: TextStyle(fontFamily:"Poppins",color: ColorHelper.text),
+    bodyLarge: TextStyle(fontFamily:"Poppins"),
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
-    backgroundColor:Color.fromRGBO(130, 191, 68,1),
+
+    backgroundColor:ColorHelper.orangeButton,
   ),
   buttonTheme: const ButtonThemeData(
     buttonColor: Color(0xffCBBD93),
@@ -55,7 +56,7 @@ final ThemeData darkTheme = ThemeData(
     bodyLarge: TextStyle(fontFamily:"Poppins",color: Colors.white),
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
-    backgroundColor: Colors.teal,
+    backgroundColor: ColorHelper.orangeButton,
   ),
   buttonTheme: const ButtonThemeData(
     buttonColor: Colors.teal,

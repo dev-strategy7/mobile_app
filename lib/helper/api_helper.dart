@@ -63,10 +63,10 @@ class ApiHelper {
           uploadFile(file);
         } else {
           // hideLoading(context);
-          toast(getCtx(getCtx())!, e.message.toString(), isError: true);
+          toast(getCtx()!, e.message.toString(), isError: true);
         }
       } catch (e) {
-        toast(getCtx(getCtx())!, e.toString(), isError: true);
+        toast(getCtx()!, e.toString(), isError: true);
       }
   }
 

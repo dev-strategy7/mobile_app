@@ -122,6 +122,7 @@ class TextFieldWidget extends StatelessWidget {
       inputFormatters: inputFormat,
       style: getTextTheme(context).bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 3)),
       decoration: InputDecoration(
+
         hoverColor: hoverColor,
         prefixIcon: prefix,
         suffixIcon: suffix,
@@ -169,16 +170,16 @@ class TextFieldWidget extends StatelessWidget {
           fontWeight: fontWeight ?? FontWeight.w400,
         ),
         enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: isValid ? (borderColor ??ColorHelper.paleGreen) : Colors.red, width: borderSize ?? 1),
+          borderSide: BorderSide(color: isValid ? (borderColor ??ColorHelper.cyan) : Colors.red, width: borderSize ?? 1),
           borderRadius: BorderRadius.circular(borderRadius ?? 8),
         ),
         focusedBorder: OutlineInputBorder(
           borderSide:
-              BorderSide( color: ColorHelper.paleGreen, width: borderSize ?? 1),
+              BorderSide( color: ColorHelper.cyan, width: borderSize ?? 1),
           borderRadius: BorderRadius.circular(borderRadius ?? 8),
         ),
         disabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: ColorHelper.paleGreen, width: borderSize ?? 1),
+          borderSide: BorderSide(color: ColorHelper.cyan, width: borderSize ?? 1),
           borderRadius: BorderRadius.circular(borderRadius ?? 8),
         ),
         floatingLabelStyle: getTextTheme(context).bodyMedium?.copyWith(color: Colors.red,fontSize: Responsive.fontSize(context, 3)),
@@ -225,7 +226,7 @@ class TextFieldBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-          color:bgColor,
+          color:Colors.white,
           borderRadius: BorderRadius.circular(8)),
       child: TextFormField(
         onTap: onTap,
@@ -242,6 +243,7 @@ class TextFieldBox extends StatelessWidget {
           fontWeight: FontWeight.w400,
         ),
         cursorColor: Colors.black,
+
         decoration: InputDecoration(
             suffixIcon: suffix,
             prefixIcon: prefix,
@@ -249,6 +251,7 @@ class TextFieldBox extends StatelessWidget {
             const EdgeInsets.only(left: 12),
             border: InputBorder.none,
             labelText: labelText,
+
             labelStyle: TextStyle(
                 fontFamily:"Poppins",
               color: color ?? Theme.of(context).primaryColor,

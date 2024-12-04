@@ -11,6 +11,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
+import 'package:survey_app/helper/color_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/dialog_helper.dart';
 import 'package:survey_app/helper/nav_helper.dart';
@@ -71,12 +72,13 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
             var status = getSurveyStatus(
                 (widget.cadastralData.status ?? "").toLowerCase());
             return Scaffold(
+              backgroundColor: ColorHelper.limeGreen,
               appBar: AppBar(
                 title: Text(
                   tr("addSurvey"),
                   style: getTextTheme(context).bodyLarge?.copyWith(
                         fontSize: Responsive.fontSize(getCtx()!, 4),
-                    color: Colors.white
+                    color: ColorHelper.textTitle
                       ),
                 ),
                 centerTitle: true,
@@ -388,12 +390,19 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                 /// Building Name
                 Padding(
                   padding: EdgeInsets.symmetric(
-                      vertical: Responsive.padding(context, 3)),
-                  child: TextFieldWidget(
-                    initialValue: widget.cadastralData.cadastralParcel,
-                    labelText: tr("cadastralParcel"),
+                      vertical: Responsive.padding(context, 3))),
+                  Text(tr("cadastralParcel"),style: getTextTheme(context).bodySmall?.copyWith(
+                    fontSize: Responsive.fontSize(context, 3),
                   ),
-                ),
+                      textAlign: TextAlign.start,),
+                SizedBox(height: Responsive.boxH(context, 1)),
+
+                TextFieldWidget(
+                  fill: true,
+                    fillColor: ColorHelper.white,
+                    initialValue: widget.cadastralData.cadastralParcel,
+                    // labelText: tr("cadastralParcel"),
+                  ),
                 SizedBox(
                   height: Responsive.boxH(context, 3),
                 ),
@@ -402,12 +411,14 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                   tr("addressCadastral"),
                   style: getTextTheme(context).bodySmall?.copyWith(
                       fontSize: Responsive.fontSize(context, 3),
-                      color: Colors.red),
+                      ),
                   textAlign: TextAlign.start,
                 ),
                 SizedBox(height: Responsive.boxH(context, 1)),
                 TextFieldWidget(
                   enable: false,
+                  fillColor: ColorHelper.white,
+                  fill: true,
                   labelText: tr("addressCadastral"),
                   textFontSize: Responsive.fontSize(context, 4),
                   suffix: Padding(
@@ -434,17 +445,15 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                   Responsive.padding(context, 1)),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(8.0),
-                                color: Colors.grey[300],
+                                color: ColorHelper.latBg,
                               ),
                               child: Text(
                                 double.parse(locationParts[0].trim())
                                     .toStringAsFixed(4), // Latitude
-                                style: getTextTheme(context)
-                                    .bodySmall
-                                    ?.copyWith(
-                                        fontSize:
-                                            Responsive.fontSize(context, 3)),
-                              ),
+                                style: TextStyle(color: ColorHelper.lat, fontSize:
+                                Responsive.fontSize(context, 3))
+                                       ),
+
                             ),
                           ],
                         ),
@@ -466,16 +475,14 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                   Responsive.padding(context, 1)),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(8.0),
-                                color: Colors.grey[300],
+                                color: ColorHelper.longBg,
                               ),
                               child: Text(
                                 double.parse(locationParts[1].trim())
                                     .toStringAsFixed(4), // Latitude
-                                style: getTextTheme(context)
-                                    .bodySmall
-                                    ?.copyWith(
-                                        fontSize:
-                                            Responsive.fontSize(context, 3)),
+                                style: TextStyle(color:ColorHelper.long , fontSize:
+                                Responsive.fontSize(context, 3)),
+
                               ),
                             ),
                           ],
@@ -488,20 +495,41 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                 SizedBox(
                   height: Responsive.boxH(context, 3),
                 ),
-                TextButton(
-                  onPressed: () {
+
+                InkWell(
+                  onTap: () {
                     context.read<SurveyCubit>().addEnterPrise();
                   },
-                  child: Row(
-                    children: [
-                      const Icon(Icons.add, color: Colors.green),
-                      SizedBox(width: Responsive.boxW(context, 1.5)),
-                      Text(
-                        tr("addCompany"),
-                        style: getTextTheme(context).bodyLarge?.copyWith(
-                            fontSize: Responsive.fontSize(context, 3)),
+                  child: Container(
+                    padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context,10), vertical: Responsive.padding(context, 4)), // Adjust padding as needed
+                    decoration: BoxDecoration(
+                      color: ColorHelper.white,
+                      border: Border.all(color: ColorHelper.cyan), // Optional border color
+                      borderRadius: BorderRadius.circular(8), // Rounded corners
+                    ),
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Row(
+                            // mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.add, color: ColorHelper.orangeButton),
+                              SizedBox(width: Responsive.boxW(context, 2)),
+                            ],
+                          ),
+                          Text(
+                            tr("addCompany"),
+                            style: getTextTheme(context).bodyLarge?.copyWith(
+                              fontSize: Responsive.fontSize(context, 3),
+                              color: ColorHelper.text,
+                            ),
+                          ),
+
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
                 ListView.builder(
@@ -524,7 +552,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                   "index": index
                                 }));
                           },
-                          child: CustomContainerWidget(
+                          child: CustomContainerWidget(color: ColorHelper.cyan,
                               text: data.list![index].companyName ?? "")),
                     );
                     } else {

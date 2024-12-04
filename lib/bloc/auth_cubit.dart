@@ -85,7 +85,7 @@ class AuthCubit extends Cubit<AuthState>{
           return true; // Successfully fetched data from local DB
         } else {
           // If no local data available, show a message or handle accordingly
-          toast(getCtx(getCtx())!, tr("noInternet"), isError: true);
+          toast(getCtx()!, tr("noInternet"), isError: true);
           return false;
         }
       }

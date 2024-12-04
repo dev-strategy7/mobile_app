@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:survey_app/bloc/auth_cubit.dart';
 import 'package:survey_app/bloc/survey_cubit.dart';
+import 'package:survey_app/helper/color_helper.dart';
 import 'package:survey_app/helper/dependency.dart';
 import 'package:survey_app/helper/responsive_helper.dart';
 import 'package:survey_app/view/new_screen.dart';
@@ -45,6 +46,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        centerTitle: true,
         title: Wrap(
           spacing: Responsive.padding(context, 5),
           children: [
@@ -85,7 +87,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: Text('Français'),
                 ),
               ],
-              child: const Icon(Icons.translate),
+              child: const Icon(Icons.translate,color: Colors.black,),
             ),
           ),
         ],
@@ -94,6 +96,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       bottomNavigationBar: SizedBox(
           height: MediaQuery.of(context).size.shortestSide > 600 ? 80 : 70, // Custom height for tablets
           child: BottomNavigationBar(
+            backgroundColor: ColorHelper.white,
             type: BottomNavigationBarType.fixed,
             selectedItemColor: Theme.of(context).primaryColor,
           currentIndex: _currentIndex,
