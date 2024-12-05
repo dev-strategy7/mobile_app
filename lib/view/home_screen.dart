@@ -166,7 +166,7 @@ class MyMapState extends State<MyMap> {
       print(zoom);
       // print(visibleBounds);
 
-      if(zoom<16){
+      if(zoom<17){
         geoJsonPolygons=[];
         geoJsonPolygons=geoJsonPolygonsSample;
       }
@@ -217,6 +217,9 @@ class MyMapState extends State<MyMap> {
             print("Failed to fetch GeoJSON: ${wholeRes.statusCode}");
           }
         }
+        initMapLoad();
+        _mapController.move(currentLocation!, 18);
+        _mapController.rotate(0);
         await DbHelper().setMapPolygons("_totalPolygons", geoJsonPolygonsTotal);
       }
       else{
@@ -356,17 +359,19 @@ class MyMapState extends State<MyMap> {
                       ),
 
                     ),
-                      PolygonLayer(polygons: geoJsonPolygons,simplificationTolerance: 0.5,),
+                      PolygonLayer(polygons: geoJsonPolygons),
 
                     MarkerLayer(markers: [
-                      Marker(
-                        point: LatLng(
+                       Marker(
+                        point:
+                        LatLng(
                             position?.latitude ?? currentLocation!.latitude,
                             position?.longitude ?? currentLocation!.longitude),
+                        // LatLng(5.295562, -3.976833),
                         width: 80,
                         height: 80,
                         child:
-                            const Icon(Icons.location_pin, color: Colors.red),
+                            Icon(Icons.location_pin, color: Colors.red),
                       ),
                       ...markers,
 
@@ -431,6 +436,10 @@ class MyMapState extends State<MyMap> {
           currentLocation =
               LatLng(currentPosition.latitude, currentPosition.longitude);
           _mapController.move(currentLocation!, 17);
+          // currentLocation =
+          //     const LatLng(5.295562, -3.976833);
+
+          _mapController.move(currentLocation!, 16);
         });
       } else {
         // Handle case where location cannot be obtained (e.g., permission denied)

@@ -63,7 +63,11 @@ class ProfileScreen extends StatelessWidget {
                           style: getTextTheme(context)
                               .titleMedium
                               ?.copyWith(color: Colors.white),
-                        ))
+                        )),
+                    SizedBox(
+                      height: Responsive.boxH(context, 35),
+                    ),
+                    Text(tr("Version 4.0"))
                   ],
                 ),
               );

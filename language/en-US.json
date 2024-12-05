@@ -119,7 +119,7 @@
   "moreRows": "more row(s) in",
   "pleaseFillAll": "Please complete all fields in",
   "validMail": "Please enter valid mail",
-  "nccValidate": "Ncc Tan field should be 8 characters and first character should be capital",
+  "nccValidate": "Ncc Tan field should be 8 characters and only one character should be capital",
   "validPhone": "Please enter valid phone number",
   "dataSync": "Syncing data...",
   "syncCompleted": "Syncing is Completed",

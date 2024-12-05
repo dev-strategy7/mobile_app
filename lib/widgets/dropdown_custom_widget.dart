@@ -119,8 +119,10 @@ class _LinkDropdownState extends State<LinkDropdown> {
   }
 }
 getFormItems(List<EnterPriseLegalFormData>? item) {
-  return item
-      ?.map((data) => DropdownMenuItem(
+  if (item == null || item.isEmpty) return null;
+  // Sort the items alphabetically by the `name` property
+  item.sort((a, b) => a.libel?.compareTo(b.libel ?? "") ?? 0);
+  return item.map((data) => DropdownMenuItem(
     value: data.name,
     child: Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),

@@ -107,7 +107,6 @@ class DataFormScreen extends StatelessWidget {
                 var data = filteredFields[index];
                 for (var field in filteredFields) {
                     _controllers[field.fieldName ?? ""] = TextEditingController();
-
                 }
                 if((data.dependsOn??"").contains("eval")){
                   return const SizedBox.shrink();
@@ -226,18 +225,16 @@ class DataFormScreen extends StatelessWidget {
                 }
                 var nccTaxpayerAccountNumber = provider.list![enterPriseIndex]
                     .formPostData!["ncc_taxpayer_account_number"];
-                if (field.fieldName == "ncc_tan" &&
-                    nccTaxpayerAccountNumber == "Existing NCC") {
+                if (field.fieldName == "ncc_tan" && (nccTaxpayerAccountNumber == "Existing NCC" || nccTaxpayerAccountNumber=="NCC existant")) {
                   if (!(fieldValue.length == 8 &&
-                      fieldValue[0].toUpperCase() ==
-                          provider.list![enterPriseIndex]
-                              .formPostData![field.fieldName ?? ""]
-                              .toString()[0])) {
+                     ( RegExp(r'^(?=(.*\d){7})(?=(.*[A-Z]))[A-Za-z0-9]+$').hasMatch(fieldValue.toUpperCase()) && fieldValue.toUpperCase()==provider.list![enterPriseIndex]
+                         .formPostData![field.fieldName ?? ""]
+                         .toString()) )) {
                     isValid = false;
-                    errorMessage =
-                        tr("nccValidate");
+                    errorMessage = tr("nccValidate");
                     break;
                   }
+
                 }
                 if ((field.fieldType ?? "").toLowerCase().contains("phone")) {
                   if (fieldValue.isNotEmpty &&fieldValue.length < 10) {
@@ -413,6 +410,9 @@ class DataFormScreen extends StatelessWidget {
           NumberFormat.currency(locale: 'en_US', symbol: '', decimalDigits: 0);
       inputFormatters.add(CurrencyInputFormatter(currencyFormatter));
     }
+    // if(field.fieldName=="ncc_tan"){
+    //   _controllers[field.fieldName]?.text=_controllers[field.fieldName]?.text.toUpperCase()??"";
+    // }
 
     if (isPhone) {
       // For phone number input, allow only digits and a "+" for country code
@@ -659,7 +659,7 @@ class DataFormScreen extends StatelessWidget {
         selectedTileColor: ColorHelper.white,
         shape: RoundedRectangleBorder(
           side: BorderSide(color: ColorHelper.cyan),
-          borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
+          borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1.5)),
         ),
         title: Text(
           field.label ?? "",
@@ -668,8 +668,9 @@ class DataFormScreen extends StatelessWidget {
         ),
         subtitle: Text(
           dateString != null && dateString.isNotEmpty
-              ? formatDateTime(DateTime.parse(
-                  dateString)) // Use DateFormat to parse the date string
+              ? (field.fieldName == "start_of_activity"
+              ? formatDate(DateTime.parse(dateString)) // Format full date-time
+              : formatDateTime(DateTime.parse(dateString)))// Use DateFormat to parse the date string
               : tr("selectDate"),
           style: getTextTheme(getCtx()!)
               .bodyLarge
@@ -685,28 +686,37 @@ class DataFormScreen extends StatelessWidget {
             lastDate: DateTime(2100),
 
           );
-          if (pickedDate != null) {
-            TimeOfDay? pickedTime = await showTimePicker(
-              context: getCtx()!,
-              initialTime: TimeOfDay.now(),
-            );
-
-            if (pickedTime != null) {
-              // Combine date and time
-              DateTime finalDateTime = DateTime(
-                pickedDate.year,
-                pickedDate.month,
-                pickedDate.day,
-                pickedTime.hour,
-                pickedTime.minute,
+          if (pickedDate != null ) {
+            if(field.fieldName!="start_of_activity"){
+              TimeOfDay? pickedTime = await showTimePicker(
+                context: getCtx()!,
+                initialTime: TimeOfDay.now(),
               );
-              // Format the combined date and time as needed
-              // String formattedDateTime
+
+              if (pickedTime != null) {
+                // Combine date and time
+                DateTime finalDateTime = DateTime(
+                  pickedDate.year,
+                  pickedDate.month,
+                  pickedDate.day,
+                  pickedTime.hour,
+                  pickedTime.minute,
+                );
+                // Format the combined date and time as needed
+                // String formattedDateTime
+
+                getCtx()?.read<SurveyCubit>().updateSurveyData(
+                    enterPriseIndex, field.fieldName ?? "", finalDateTime.toString(),
+                    isUpdateUI: true);
+              }
+            }
+            else{
 
               getCtx()?.read<SurveyCubit>().updateSurveyData(
-                  enterPriseIndex, field.fieldName ?? "", finalDateTime.toString(),
+                  enterPriseIndex, field.fieldName ?? "", pickedDate.toString(),
                   isUpdateUI: true);
             }
+
           }
         },
       ),

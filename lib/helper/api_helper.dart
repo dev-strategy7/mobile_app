@@ -74,7 +74,7 @@ class ApiHelper {
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.createSurvey}", body,
+          "$baseUrl${ApiConstant.singleCreateAndUpload}", body,
           method: Method.post);
       return res['data'];
       // return LoginResponse.fromJson(res);
@@ -103,6 +103,7 @@ class ApiHelper {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.enterPriseTaxRegime}$fieldName${fields??""}", {},
           method: Method.get);
+      print(res);
       return EnterPriseLegalForm.fromJson(res);
       // return LoginResponse.fromJson(res);
     } catch (e) {

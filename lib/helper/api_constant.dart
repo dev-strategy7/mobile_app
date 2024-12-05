@@ -23,6 +23,7 @@ class ApiConstant {
   static const enterPriseActivityType='/api/resource/Enterprise Activity Type';
   static const getCount='/api/method/frappe.desk.reportview.get_count';
   static const secondaryActivities='/api/resource/DocType/';
+  static const singleCreateAndUpload='/api/method/strategy_custom_app.strategy_custom_app.api.enterprise.create_form';
   // static const establishments='/api/resource/DocType/Enterprise Establishment';
 
 }
