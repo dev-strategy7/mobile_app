@@ -45,15 +45,20 @@ class ApiHelper {
       rethrow;
     }
   }
-  uploadFile(String file)async{
+  uploadFile(file)async{
       try {
+        List<File> files=[];
+
+        for(var f in file){
+          files.add(File(f));
+        }
         // var res=await makeReq("$baseUrl${ApiConstant.uploadFile}", file,method: Method.post);
         var res = await makeReqWithoutSSLChecking(
           "$baseUrl${ApiConstant.uploadFile}",
           {"is_private":0},
           method: Method.post,
           isMultipart: true,
-          files:[File(file)],
+          files:files,
         );
         return res;
         // return LoginResponse.fromJson(res);
@@ -76,7 +81,7 @@ class ApiHelper {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.singleCreateAndUpload}", body,
           method: Method.post);
-      return res['data'];
+      return res['message'];
       // return LoginResponse.fromJson(res);
     } catch (e) {
       rethrow;
@@ -88,7 +93,7 @@ class ApiHelper {
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.createSurvey}/$name", modifiedBody,
+          "$baseUrl${ApiConstant.singleCreateAndUpload}/$name", modifiedBody,
           method: Method.put);
       return res['data'];
       // return LoginResponse.fromJson(res);

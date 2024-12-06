@@ -91,12 +91,12 @@ class EnterpriseDetailScreen extends StatelessWidget {
               for (Fields field in formData.fields ?? []) {
                 if (field.required == 1 &&
                     (provider.list![index]
-                                .formPostData![field.fieldName ?? ""] ==
+                                .formPostData?['doc_detail'][field.fieldName ?? ""] ==
                             null ||
                         provider
-                            .list![index].formPostData![field.fieldName ?? ""]
+                            .list![index].formPostData?['doc_detail'][field.fieldName ?? ""]
                             .toString()
-                            .isEmpty)) {
+                            .isEmpty==true)) {
                   isValid = false;
                   errorMessage =
                       "Some fields are missed in ${formData.fieldName!.contains("tax") ? "TaxPayer" : formData.fieldName!.contains("head") ? "Head office Details" : formData.fieldName!.contains("activity") ? "Activities" : "Observation"} Tab";
@@ -112,7 +112,7 @@ class EnterpriseDetailScreen extends StatelessWidget {
               // Show error message using a SnackBar or any other way
               toast(context, errorMessage, isError: true);
             } else {
-              if (provider.list![index].formPostData!["name"] != null) {
+              if (provider.list![index].formPostData?['doc_detail']["name"] != null) {
                 context.read<SurveyCubit>().addInEnterpriseName(index, true);
               } else {
                 context.read<SurveyCubit>().addInEnterpriseName(index, false);

@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:convert';
 import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:country_code_picker/country_code_picker.dart';
@@ -30,6 +31,7 @@ class DataFormScreen extends StatelessWidget {
   String? countrycode;
   int tableCount = 0;
   CadastralData? parcelCadastral;
+  int fileCount=0;
 
   DataFormScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
@@ -170,22 +172,22 @@ class DataFormScreen extends StatelessWidget {
             for (Fields field in formData?.fields ?? []) {
               if (field.required == 1 &&
                   (provider.list![enterPriseIndex]
-                              .formPostData![field.fieldName ?? ""] ==
+                              .formPostData?['doc_detail'][field.fieldName ?? ""] ==
                           null ||
-                      provider.list![enterPriseIndex]
-                          .formPostData![field.fieldName ?? ""]
+                      provider.list?[enterPriseIndex]
+                          .formPostData?['doc_detail']?[field.fieldName ?? ""]
                           .toString()
-                          .isEmpty)) {
+                          .isEmpty ==true)) {
                 isValid = false;
                 errorMessage = "${field.label??""}${tr("isRequired")}!";
                 break;
               }
               if (field.required == 1 &&(field.fieldName == "enterprise_secondary_activities" || field.fieldName == "establishments")) {
-                var tableData = provider.list![enterPriseIndex].formPostData![field.fieldName];
+                var tableData = provider.list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName];
                 var tableLen = tableData.length;
                 var rowCount = int.parse(
                     provider.list![enterPriseIndex]
-                        .formPostData![field.fieldName == "enterprise_secondary_activities" ? "number_of_secondary_activities" : "number_of_establishments"]
+                        .formPostData?['doc_detail'][field.fieldName == "enterprise_secondary_activities" ? "number_of_secondary_activities" : "number_of_establishments"]
                 );
 
                 if (tableLen != rowCount) {
@@ -209,26 +211,26 @@ class DataFormScreen extends StatelessWidget {
 
 
 
-              if (provider.list![enterPriseIndex].formPostData!
+              if (provider.list![enterPriseIndex].formPostData?['doc_detail']
                   .containsKey(field.fieldName)) {
                 var fieldValue = provider
-                    .list![enterPriseIndex].formPostData![field.fieldName ?? ""]
+                    .list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName ?? ""]
                     .toString()
                     .toLowerCase();
 
                 if ((field.fieldName ?? "").toLowerCase().contains("email")) {
-                  if (!isEmailValid(fieldValue)) {
+                  if (!isEmailValid(fieldValue??"")) {
                     isValid = false;
                     errorMessage = tr("validMail");
                     break;
                   }
                 }
                 var nccTaxpayerAccountNumber = provider.list![enterPriseIndex]
-                    .formPostData!["ncc_taxpayer_account_number"];
+                    .formPostData?['doc_detail']["ncc_taxpayer_account_number"];
                 if (field.fieldName == "ncc_tan" && (nccTaxpayerAccountNumber == "Existing NCC" || nccTaxpayerAccountNumber=="NCC existant")) {
-                  if (!(fieldValue.length == 8 &&
-                     ( RegExp(r'^(?=(.*\d){7})(?=(.*[A-Z]))[A-Za-z0-9]+$').hasMatch(fieldValue.toUpperCase()) && fieldValue.toUpperCase()==provider.list![enterPriseIndex]
-                         .formPostData![field.fieldName ?? ""]
+                  if (!(fieldValue?.length == 8 &&
+                     ( RegExp(r'^(?=(.*\d){7})(?=(.*[A-Z]))[A-Za-z0-9]+$').hasMatch((fieldValue?.toUpperCase()??"")) && fieldValue?.toUpperCase()==provider.list![enterPriseIndex]
+                         .formPostData?['doc_detail'][field.fieldName ?? ""]
                          .toString()) )) {
                     isValid = false;
                     errorMessage = tr("nccValidate");
@@ -237,7 +239,7 @@ class DataFormScreen extends StatelessWidget {
 
                 }
                 if ((field.fieldType ?? "").toLowerCase().contains("phone")) {
-                  if (fieldValue.isNotEmpty &&fieldValue.length < 10) {
+                  if (fieldValue != null && fieldValue.isNotEmpty && fieldValue.length < 10) {
                     isValid = false;
                     errorMessage = tr("validPhone");
                     break;
@@ -350,11 +352,10 @@ class DataFormScreen extends StatelessWidget {
   Widget buildTextField(Fields field, SurveyState provider,
       {bool isNumber = false, bool isPhone = false, bool isCurrency = false}) {
 
-    print(field.fieldName);
-    print(field.readOnly);
+
     if (isPhone) {
       String phoneNumberData = provider
-              .list![enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+              .list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName ?? ""] ??
           "";
 
 // Check if the string contains ' - '
@@ -373,7 +374,7 @@ class DataFormScreen extends StatelessWidget {
 
     else {
       _controllers[field.fieldName]?.text = provider
-              .list![enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+              .list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName ?? ""] ??
           "";
     }
 
@@ -410,9 +411,6 @@ class DataFormScreen extends StatelessWidget {
           NumberFormat.currency(locale: 'en_US', symbol: '', decimalDigits: 0);
       inputFormatters.add(CurrencyInputFormatter(currencyFormatter));
     }
-    // if(field.fieldName=="ncc_tan"){
-    //   _controllers[field.fieldName]?.text=_controllers[field.fieldName]?.text.toUpperCase()??"";
-    // }
 
     if (isPhone) {
       // For phone number input, allow only digits and a "+" for country code
@@ -499,7 +497,7 @@ class DataFormScreen extends StatelessWidget {
   Widget buildDropdown(Fields field, SurveyState provider) {
     return MyDropdown(
         selectedItem: provider
-            .list![enterPriseIndex].formPostData![field.fieldName ?? ""],
+            .list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName ?? ""],
         hint: field.label,
         items: getItems(field.options ?? []),
         onChanged: (value) async {
@@ -570,7 +568,7 @@ class DataFormScreen extends StatelessWidget {
 
             return MyDropdown(
                 selectedItem: provider.list![enterPriseIndex]
-                    .formPostData![field.fieldName ?? ""],
+                    .formPostData?['doc_detail'][field.fieldName ?? ""],
                 hint: field.label,
                 items: getFormItems(snapshot.data?.data ?? []),
                 onChanged: (value) async {
@@ -628,7 +626,7 @@ class DataFormScreen extends StatelessWidget {
             ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
       ),
       value: provider
-              .list![enterPriseIndex].formPostData![field.fieldName ?? ""] ??
+              .list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName ?? ""] ??
           false,
       onChanged: (bool? value) {
         getCtx()?.read<SurveyCubit>().updateSurveyData(
@@ -641,7 +639,7 @@ class DataFormScreen extends StatelessWidget {
   Widget buildDatePicker(Fields field, SurveyState provider) {
 
     String? dateString =
-        provider.list![enterPriseIndex].formPostData![field.fieldName ?? ""];
+        provider.list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName ?? ""];
     // Initialize the date to the current date and time if it's not set
     if(field.fieldName =="date_and_time_of_the_inspection"){
       if (dateString == null || dateString.isEmpty) {
@@ -748,83 +746,196 @@ class DataFormScreen extends StatelessWidget {
     // Logic for attachment
     return Padding(
       padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 1)),
-      child: ListTile(
-        selected: true,
+      child: Column(
+        children: [
+          ListTile(
+            selected: true,
         selectedTileColor: ColorHelper.white,
 
         contentPadding: EdgeInsets.symmetric(
-            horizontal: Responsive.padding(getCtx()!, 2),
-            vertical: Responsive.padding(
-                getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: ColorHelper.cyan),
-          borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
+                horizontal: Responsive.padding(getCtx()!, 2),
+                vertical: Responsive.padding(
+                    getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
+            shape: RoundedRectangleBorder(
+              side: const BorderSide(color: ColorHelper.cyan),
+              borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
 
-        ),
-        title: Text(
-          provider.list![enterPriseIndex]
-                  .formPostData![field.fieldName ?? ""] ??
-              field.label ??
-              "",
-          style: getTextTheme(getCtx()!)
-              .bodyLarge
-              ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
-        ),
-        trailing: GestureDetector(
-          onTap: () {
-            if (provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""] != null) {
-              provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""]="";
-              getCtx()!.read<SurveyCubit>().updateSurveyData(enterPriseIndex, field.fieldName!,null,
-                  isUpdateUI: true);
-            }
-          },
-          child: provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""] == null
-              ? const Icon(Icons.attach_file)
-              : const Icon(Icons.highlight_remove_outlined),
-        ),
+            ),
+            title: Text(
+              // provider.list![enterPriseIndex]
+              //         .formPostData![field.fieldName ?? ""] ??
+                  field.label ??
+                  "",
+              style: getTextTheme(getCtx()!)
+                  .bodyLarge
+                  ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
+            ),
+            trailing: GestureDetector(
+              // onTap: () {
+              //   if (provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""] != null) {
+              //     provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""]="";
+              //     getCtx()!.read<SurveyCubit>().updateSurveyData(enterPriseIndex, field.fieldName!,null,
+              //         isUpdateUI: true);
+              //   }
+              // },
+              child:
+                // provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""] == null
+              //     ?
+              const Icon(Icons.attach_file)
+                  // : const Icon(Icons.highlight_remove_outlined),
+            ),
 
-        onTap: () async {
-          List<ConnectivityResult> connectivityStatus =
-          await ConnectivityService().getConnectivityStatus();
-          bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
-              connectivityStatus.contains(ConnectivityResult.mobile);
-            FilePickerResult? result = await FilePicker.platform.pickFiles(
-              allowMultiple: false,
-              compressionQuality: 20,
-              type: FileType.custom,
-              allowedExtensions: [
-                'jpg',
-                'png',
-                'jpeg',
-                'mp4',
-                'pdf',
-                'doc',
-                'docx'
-              ],
-            );
+            onTap: () async {
+              List<ConnectivityResult> connectivityStatus =
+              await ConnectivityService().getConnectivityStatus();
+              bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
+                  connectivityStatus.contains(ConnectivityResult.mobile);
+                FilePickerResult? result = await FilePicker.platform.pickFiles(
+                  allowMultiple: true,
+                  compressionQuality: 20,
+                  type: FileType.custom,
+                  allowedExtensions: [
+                    'jpg',
+                    'png',
+                    'jpeg',
+                    'mp4',
+                    'pdf',
+                    'doc',
+                    'docx'
+                  ],
+                );
 
-            if (result != null) {
-              PlatformFile? platformFile = result.files.first;
-             var isValid=await getFileSizeInMb(platformFile.path!);
+                if (result != null) {
+                  PlatformFile? platformFile = result.files.first;
+                 var isValid=await getFileSizeInMb(platformFile.path!);
+                    bool isNew=true;
+                    if(provider.list![enterPriseIndex].formPostData?['files']!=null){
+                      provider.list![enterPriseIndex].formPostData?['files'].forEach((e){
+                          if(e['file_name']== getCtx()!.read<SurveyCubit>().getFileName(platformFile.path!)){
+                            isNew=false;
+                          }
 
-              // Convert PlatformFile to File
-              if (platformFile.path != null && isValid) {
+                      });
+                    }
 
-                   getCtx()!.read<SurveyCubit>().updateSurveyData(enterPriseIndex, field.fieldName!, platformFile.path,
-                      isUpdateUI: true,isFileModified:true);
+                  // Convert PlatformFile to File
+                  if (platformFile.path != null && isValid && isNew && fileCount<5) {
+                    fileCount++;
+                    // Convert file path to Base64
+                    File fileTo64 = File(platformFile.path!);
+                    String base64FileData = base64Encode(fileTo64.readAsBytesSync());
+                    var fileName=getCtx()!.read<SurveyCubit>().getFileName(platformFile.path??"");
+                    var file={"file_name":fileName,"file_data":base64FileData};
+                       getCtx()!.read<SurveyCubit>().updateFiles(enterPriseIndex, file ,
+                          isUpdateUI: true,isFileModified:true,isFile: true);
+                  }
+
               }
-          }
+            },
+            subtitle: Text(tr("isValidSize"),
+              style: TextStyle(
+              fontSize:Responsive.fontSize(getCtx()!, 3),    // Customize the font size
+              color: Colors.green, // Customize the color
+            ),
+            ),
 
+          ),
+          if(provider.list![enterPriseIndex].formPostData?['files']!=null)
+          (provider.list![enterPriseIndex].formPostData?['files'].isNotEmpty)
+              ? Wrap(
+            // children: provider.list![enterPriseIndex]
+            //     .formPostData?['files']
+            //     .asMap()
+            //     .entries
+            //     .map<Widget>(
+            //       (entry) {
+            //     final index = entry.key;
+            //     final e = entry.value;
+            //     String fileName=getCtx()!.read<SurveyCubit>().getFileName(e);
+            //     return Stack(
+            //       alignment: Alignment.topRight,
+            //       children: [
+            //         // Main icon
+            //         Padding(
+            //           padding:  EdgeInsets.all(Responsive.padding(getCtx()!, 3)),
+            //           child: Column(
+            //             children: [
+            //               const Icon(Icons.file_present_sharp, size: 50),
+            //               Text(fileName,maxLines: 1,),
+            //             ],
+            //           ),
+            //         ),
+            //
+            //         // Delete button overlay
+            //         Positioned(
+            //           top: 0,
+            //           right: 0,
+            //           child: GestureDetector(
+            //             onTap: () {
+            //               // Remove item from the list using its index
+            //               getCtx()!
+            //                   .read<SurveyCubit>()
+            //                   .removeFiles(enterPriseIndex, field.fieldName, e);
+            //               fileCount--;
+            //             },
+            //             child: const Icon(
+            //               Icons.delete,
+            //               size: 24,
+            //               color: Colors.red,
+            //             ),
+            //           ),
+            //         ),
+            //       ],
+            //     );
+            //   },
+            // ).toList(),
+            children: provider.list?[enterPriseIndex]
+                .formPostData?['files']
+                ?.map<Widget>((file) => Stack(
+              alignment: Alignment.topRight,
+              children: [
+                // Main icon
+                Padding(
+                  padding:
+                  EdgeInsets.all(Responsive.padding(getCtx()!, 3)),
+                  child: Column(
+                    children: [
+                      const Icon(Icons.file_present_sharp, size: 50),
+                      Text(
+                        file['file_name'] ?? '',
+                        maxLines: 1,
+                      ),
+                    ],
+                  ),
+                ),
 
-          // Handle file attachment logic here
-        },
-        subtitle: Text(tr("isValidSize"),
-          style: TextStyle(
-          fontSize:Responsive.fontSize(getCtx()!, 3),    // Customize the font size
-          color: Colors.green, // Customize the color
-        ),
-        ),
+                // Delete button overlay
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: GestureDetector(
+                    onTap: () {
+                      // Remove item from the list using its index
+                      getCtx()!
+                          .read<SurveyCubit>()
+                          .removeFiles(enterPriseIndex, file);
+                      fileCount--;
+                    },
+                    child: const Icon(
+                      Icons.delete,
+                      size: 24,
+                      color: Colors.red,
+                    ),
+                  ),
+                ),
+              ],
+            ))
+                ?.toList() ??
+                [],
+          )
+              : const SizedBox.shrink()
 
+        ],
       )
     );
   }

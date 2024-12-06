@@ -128,7 +128,7 @@ class DbHelper {
 
       // Check if `data` is already present in the list to avoid duplicates
       bool exists = enterprises.any((e) =>
-      e['name_or_business_name']?.toLowerCase() == data["name_or_business_name"]?.toLowerCase());
+      e['doc_detail']['name_or_business_name']?.toLowerCase() == data['doc_detail']["name_or_business_name"]?.toLowerCase());
 
       // Add `data` only if it does not already exist
       if (!exists) {

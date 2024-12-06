@@ -235,7 +235,8 @@ class EnterPrise  {
         this.secondaryEstablishments,
         this.cadastralParent,
         this.noOfSecondaryActivities,
-        this.isModified
+        this.isModified,
+        this.taxpayerType
       });
 
   EnterPrise.fromJson(Map<String, dynamic> json) {
