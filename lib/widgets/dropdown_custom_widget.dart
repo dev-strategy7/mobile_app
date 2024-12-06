@@ -44,7 +44,7 @@ class _LinkDropdownState extends State<LinkDropdown> {
               key: Key( widget.provider.list![widget.enterPriseIndex].formPostData.toString()),
 
             selectedItem:
-            widget.provider.list![widget.enterPriseIndex].formPostData?['doc_detail'][widget.field.fieldName ?? ""],
+            widget.provider.list![widget.enterPriseIndex].formPostData?['detail'][widget.field.fieldName ?? ""],
             hint: widget.field.label,
             // items: getFormItems(widget.field.enterPriseLegalForm?.data??[]),
             items: items,

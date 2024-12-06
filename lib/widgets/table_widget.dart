@@ -55,28 +55,28 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
   if(parentName=="establishments" || parentName=="enterprise_secondary_activities"){
     return BlocBuilder<SurveyCubit, SurveyState>(
       buildWhen: (oldState, newState) {
-        var oldCount = oldState.list?[widget.enterPriseIndex].formPostData?['doc_detail'][
+        var oldCount = oldState.list?[widget.enterPriseIndex].formPostData?['detail'][
         parentName == "establishments"
             ? "number_of_establishments"
             : "number_of_secondary_activities"] ??
             "0";
-        var newCount = newState.list?[widget.enterPriseIndex].formPostData?['doc_detail'][
+        var newCount = newState.list?[widget.enterPriseIndex].formPostData?['detail'][
         parentName == "establishments"
             ? "number_of_establishments"
             : "number_of_secondary_activities"] ??
             "0";
-        var newData=newState.list?[widget.enterPriseIndex].formPostData?['doc_detail'][parentName];
-        var oldData=oldState.list?[widget.enterPriseIndex].formPostData?['doc_detail'][parentName];
+        var newData=newState.list?[widget.enterPriseIndex].formPostData?['detail'][parentName];
+        var oldData=oldState.list?[widget.enterPriseIndex].formPostData?['detail'][parentName];
         return (oldCount != newCount)|| (oldData!=newData);
 
       },
       builder: (context, state) {
-        var newCount = state.list?[widget.enterPriseIndex].formPostData?['doc_detail'][
+        var newCount = state.list?[widget.enterPriseIndex].formPostData?['detail'][
         parentName == "establishments"
             ? "number_of_establishments"
             : "number_of_secondary_activities"] ??
             "0";
-        rowCount = state.list![widget.enterPriseIndex].formPostData?['doc_detail'][parentName]?.length ?? 0;
+        rowCount = state.list![widget.enterPriseIndex].formPostData?['detail'][parentName]?.length ?? 0;
 
         if (rowCount > 0) {
           _selectedRows = List.generate(rowCount, (index) => _selectedRows.length > index ? _selectedRows[index] : false);
@@ -93,7 +93,7 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
               rowControllers[field.fieldName.toString()] =
                   TextEditingController(
                     text: state.list![widget.enterPriseIndex]
-                        .formPostData?['doc_detail'][parentName][rowIndex]
+                        .formPostData?['detail'][parentName][rowIndex]
                     [field.fieldName.toString()] ?? "",
                   );
             }
@@ -255,7 +255,7 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
         List<Fields>? data =widget.field.templateTableData?.docs?[0].fields!;
         if(data!=null){
           data.removeWhere((element) => element.fieldType == "Select");
-           rowCount = state.list![widget.enterPriseIndex].formPostData?['doc_detail'][parentName]?.length ?? 0;
+           rowCount = state.list![widget.enterPriseIndex].formPostData?['detail'][parentName]?.length ?? 0;
           if (rowCount > 0) {
             _selectedRows = List.generate(rowCount, (index) => _selectedRows.length > index ? _selectedRows[index] : false);
           }
@@ -266,7 +266,7 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
               rowControllers[field.fieldName.toString()] =
                   TextEditingController(
                     text: state.list![widget.enterPriseIndex]
-                        .formPostData?['doc_detail'][parentName][rowIndex]
+                        .formPostData?['detail'][parentName][rowIndex]
                     [field.fieldName.toString()] ?? "",
                   );
             }

@@ -91,10 +91,10 @@ class EnterpriseDetailScreen extends StatelessWidget {
               for (Fields field in formData.fields ?? []) {
                 if (field.required == 1 &&
                     (provider.list![index]
-                                .formPostData?['doc_detail'][field.fieldName ?? ""] ==
+                                .formPostData?['detail'][field.fieldName ?? ""] ==
                             null ||
                         provider
-                            .list![index].formPostData?['doc_detail'][field.fieldName ?? ""]
+                            .list![index].formPostData?['detail'][field.fieldName ?? ""]
                             .toString()
                             .isEmpty==true)) {
                   isValid = false;
@@ -112,7 +112,7 @@ class EnterpriseDetailScreen extends StatelessWidget {
               // Show error message using a SnackBar or any other way
               toast(context, errorMessage, isError: true);
             } else {
-              if (provider.list![index].formPostData?['doc_detail']["name"] != null) {
+              if (provider.list![index].formPostData?['detail']["name"] != null) {
                 context.read<SurveyCubit>().addInEnterpriseName(index, true);
               } else {
                 context.read<SurveyCubit>().addInEnterpriseName(index, false);

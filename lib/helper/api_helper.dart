@@ -88,12 +88,12 @@ class ApiHelper {
     }
   }
 
-  updateSurvey(Map body,name) async {
+  updateSurvey(Map body) async {
    var modifiedBody= removeSpecificKeys(body,["creation", "modified"]);
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.singleCreateAndUpload}/$name", modifiedBody,
+          "$baseUrl${ApiConstant.singleCreateAndUpload}", modifiedBody,
           method: Method.put);
       return res['data'];
       // return LoginResponse.fromJson(res);

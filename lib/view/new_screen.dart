@@ -73,7 +73,6 @@ class NewScreen extends StatelessWidget {
                                     child: InkWell(
                                       onTap: () async {
                                        try {
-
                                           await getCtx()?.read<SurveyCubit>().emptyData();
                                           var res = await getCtx(context)
                                               ?.read<SurveyCubit>()

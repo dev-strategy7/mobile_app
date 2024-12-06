@@ -187,6 +187,11 @@ class EnterPrise  {
   @HiveField(50)
   List<Establishments>? establishments;
 
+  @HiveField(51)
+  List<dynamic>? files;
+
+
+
   EnterPrise(
       {this.name,
         this.owner,
@@ -236,7 +241,8 @@ class EnterPrise  {
         this.cadastralParent,
         this.noOfSecondaryActivities,
         this.isModified,
-        this.taxpayerType
+        this.taxpayerType,
+        this.files
       });
 
   EnterPrise.fromJson(Map<String, dynamic> json) {
@@ -291,6 +297,7 @@ class EnterPrise  {
     isModified = json['isModified'];
     noOfSecondaryActivities="${json['number_of_secondary_activities']}";
     taxpayerType = json['taxpayer_type'];
+    files=json['files'];
     if (json['enterprise_secondary_activities'] != null) {
       enterpriseSecondaryActivities = <EnterpriseSecondaryActivities>[];
       json['enterprise_secondary_activities'].forEach((v) {
@@ -360,6 +367,7 @@ class EnterPrise  {
     data['number_of_secondary_activities']=noOfSecondaryActivities;
     data['isModified']=isModified;
     data['taxpayer_type'] = taxpayerType;
+    data['files']=files;
     if (enterpriseSecondaryActivities != null) {
       data['enterprise_secondary_activities'] =
           enterpriseSecondaryActivities!.map((v) => v.toJson()).toList();

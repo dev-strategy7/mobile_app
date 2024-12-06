@@ -172,10 +172,10 @@ class DataFormScreen extends StatelessWidget {
             for (Fields field in formData?.fields ?? []) {
               if (field.required == 1 &&
                   (provider.list![enterPriseIndex]
-                              .formPostData?['doc_detail'][field.fieldName ?? ""] ==
+                              .formPostData?['detail'][field.fieldName ?? ""] ==
                           null ||
                       provider.list?[enterPriseIndex]
-                          .formPostData?['doc_detail']?[field.fieldName ?? ""]
+                          .formPostData?['detail']?[field.fieldName ?? ""]
                           .toString()
                           .isEmpty ==true)) {
                 isValid = false;
@@ -183,11 +183,11 @@ class DataFormScreen extends StatelessWidget {
                 break;
               }
               if (field.required == 1 &&(field.fieldName == "enterprise_secondary_activities" || field.fieldName == "establishments")) {
-                var tableData = provider.list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName];
+                var tableData = provider.list![enterPriseIndex].formPostData?['detail'][field.fieldName];
                 var tableLen = tableData.length;
                 var rowCount = int.parse(
                     provider.list![enterPriseIndex]
-                        .formPostData?['doc_detail'][field.fieldName == "enterprise_secondary_activities" ? "number_of_secondary_activities" : "number_of_establishments"]
+                        .formPostData?['detail'][field.fieldName == "enterprise_secondary_activities" ? "number_of_secondary_activities" : "number_of_establishments"]
                 );
 
                 if (tableLen != rowCount) {
@@ -211,10 +211,10 @@ class DataFormScreen extends StatelessWidget {
 
 
 
-              if (provider.list![enterPriseIndex].formPostData?['doc_detail']
+              if (provider.list![enterPriseIndex].formPostData?['detail']
                   .containsKey(field.fieldName)) {
                 var fieldValue = provider
-                    .list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName ?? ""]
+                    .list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""]
                     .toString()
                     .toLowerCase();
 
@@ -226,11 +226,11 @@ class DataFormScreen extends StatelessWidget {
                   }
                 }
                 var nccTaxpayerAccountNumber = provider.list![enterPriseIndex]
-                    .formPostData?['doc_detail']["ncc_taxpayer_account_number"];
+                    .formPostData?['detail']["ncc_taxpayer_account_number"];
                 if (field.fieldName == "ncc_tan" && (nccTaxpayerAccountNumber == "Existing NCC" || nccTaxpayerAccountNumber=="NCC existant")) {
                   if (!(fieldValue?.length == 8 &&
                      ( RegExp(r'^(?=(.*\d){7})(?=(.*[A-Z]))[A-Za-z0-9]+$').hasMatch((fieldValue?.toUpperCase()??"")) && fieldValue?.toUpperCase()==provider.list![enterPriseIndex]
-                         .formPostData?['doc_detail'][field.fieldName ?? ""]
+                         .formPostData?['detail'][field.fieldName ?? ""]
                          .toString()) )) {
                     isValid = false;
                     errorMessage = tr("nccValidate");
@@ -355,7 +355,7 @@ class DataFormScreen extends StatelessWidget {
 
     if (isPhone) {
       String phoneNumberData = provider
-              .list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName ?? ""] ??
+              .list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""] ??
           "";
 
 // Check if the string contains ' - '
@@ -374,7 +374,7 @@ class DataFormScreen extends StatelessWidget {
 
     else {
       _controllers[field.fieldName]?.text = provider
-              .list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName ?? ""] ??
+              .list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""] ??
           "";
     }
 
@@ -497,7 +497,7 @@ class DataFormScreen extends StatelessWidget {
   Widget buildDropdown(Fields field, SurveyState provider) {
     return MyDropdown(
         selectedItem: provider
-            .list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName ?? ""],
+            .list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""],
         hint: field.label,
         items: getItems(field.options ?? []),
         onChanged: (value) async {
@@ -568,7 +568,7 @@ class DataFormScreen extends StatelessWidget {
 
             return MyDropdown(
                 selectedItem: provider.list![enterPriseIndex]
-                    .formPostData?['doc_detail'][field.fieldName ?? ""],
+                    .formPostData?['detail'][field.fieldName ?? ""],
                 hint: field.label,
                 items: getFormItems(snapshot.data?.data ?? []),
                 onChanged: (value) async {
@@ -626,7 +626,7 @@ class DataFormScreen extends StatelessWidget {
             ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
       ),
       value: provider
-              .list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName ?? ""] ??
+              .list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""] ??
           false,
       onChanged: (bool? value) {
         getCtx()?.read<SurveyCubit>().updateSurveyData(
@@ -639,7 +639,7 @@ class DataFormScreen extends StatelessWidget {
   Widget buildDatePicker(Fields field, SurveyState provider) {
 
     String? dateString =
-        provider.list![enterPriseIndex].formPostData?['doc_detail'][field.fieldName ?? ""];
+        provider.list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""];
     // Initialize the date to the current date and time if it's not set
     if(field.fieldName =="date_and_time_of_the_inspection"){
       if (dateString == null || dateString.isEmpty) {
@@ -840,58 +840,18 @@ class DataFormScreen extends StatelessWidget {
             ),
 
           ),
-          if(provider.list![enterPriseIndex].formPostData?['files']!=null)
+
+
+
+          if(provider.list![enterPriseIndex].formPostData?['files']!=null )
           (provider.list![enterPriseIndex].formPostData?['files'].isNotEmpty)
               ? Wrap(
-            // children: provider.list![enterPriseIndex]
-            //     .formPostData?['files']
-            //     .asMap()
-            //     .entries
-            //     .map<Widget>(
-            //       (entry) {
-            //     final index = entry.key;
-            //     final e = entry.value;
-            //     String fileName=getCtx()!.read<SurveyCubit>().getFileName(e);
-            //     return Stack(
-            //       alignment: Alignment.topRight,
-            //       children: [
-            //         // Main icon
-            //         Padding(
-            //           padding:  EdgeInsets.all(Responsive.padding(getCtx()!, 3)),
-            //           child: Column(
-            //             children: [
-            //               const Icon(Icons.file_present_sharp, size: 50),
-            //               Text(fileName,maxLines: 1,),
-            //             ],
-            //           ),
-            //         ),
-            //
-            //         // Delete button overlay
-            //         Positioned(
-            //           top: 0,
-            //           right: 0,
-            //           child: GestureDetector(
-            //             onTap: () {
-            //               // Remove item from the list using its index
-            //               getCtx()!
-            //                   .read<SurveyCubit>()
-            //                   .removeFiles(enterPriseIndex, field.fieldName, e);
-            //               fileCount--;
-            //             },
-            //             child: const Icon(
-            //               Icons.delete,
-            //               size: 24,
-            //               color: Colors.red,
-            //             ),
-            //           ),
-            //         ),
-            //       ],
-            //     );
-            //   },
-            // ).toList(),
+
             children: provider.list?[enterPriseIndex]
                 .formPostData?['files']
-                ?.map<Widget>((file) => Stack(
+                ?.map<Widget>((file){
+              return file['file_data'] != null
+                  ? Stack(
               alignment: Alignment.topRight,
               children: [
                 // Main icon
@@ -929,7 +889,26 @@ class DataFormScreen extends StatelessWidget {
                   ),
                 ),
               ],
-            ))
+            ):Padding(
+                padding: EdgeInsets.all(Responsive.padding(getCtx()!, 3)),
+                child: Column(
+                  children: [
+                    // Network image
+                    Image.network(
+                      'https://portail.groupstrategy7.com${file['file_url']}', // Placeholder image URL
+                      height: 100,
+                      width: 100,
+                      fit: BoxFit.cover,
+                    ),
+                    Text(
+                      file['file_name'] ?? 'Unnamed File',
+                      maxLines: 1,
+                    ),
+                  ],
+                ),
+              );;
+                }
+            )
                 ?.toList() ??
                 [],
           )

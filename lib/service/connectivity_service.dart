@@ -69,18 +69,17 @@ class ConnectivityService {
         enterpriseData.forEach((key, enterprises) {
           enterprises.asMap().forEach((index, enterprise) async {
             print("Key: $key, Index: $index, EnterPrise: $enterprise, cadname:$enterprise['cadastral_parent']");
-            if (enterprise['name'] == null) {
+            if (enterprise['detail']['name'] == null) {
               getCtx()
                   ?.read<SurveyCubit>()
                   .saveEnterpriseToServer(key, index, enterprise);
             }else{
-              if(enterprise['isModified']==true){
-                await getCtx()?.read<SurveyCubit>().updateEnterprise(enterprise, enterprise['name'],cadName:enterprise['cadastralParent'],index: index);
+              if(enterprise['detail']['isModified']==true){
+                await getCtx()?.read<SurveyCubit>().updateEnterprise(enterprise, enterprise['detail']['name'],cadName:enterprise['detail']['cadastralParent'],index: index);
                 toast(getCtx()!,tr("updatedEnterpriseSuccessfully"));
 
               }
             }
-            // You can now access both `index` and `enterprise` here
           });
         });
       }

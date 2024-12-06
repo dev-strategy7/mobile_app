@@ -332,7 +332,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                           back();
                         }, onSave: () async {
                           if ((data.list ?? []).isNotEmpty) {
-                            if ((data.list?.firstOrNull?.formPostData?['doc_detail'] ?? {})
+                            if ((data.list?.firstOrNull?.formPostData?['detail'] ?? {})
                                 .isNotEmpty) {
                               if (surveyStatus.value.isNotEmpty) {
                                 try {
