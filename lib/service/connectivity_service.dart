@@ -74,6 +74,7 @@ class ConnectivityService {
                   ?.read<SurveyCubit>()
                   .saveEnterpriseToServer(key, index, enterprise);
             }else{
+
               if(enterprise['detail']['isModified']==true){
                 await getCtx()?.read<SurveyCubit>().updateEnterprise(enterprise, enterprise['detail']['name'],cadName:enterprise['detail']['cadastralParent'],index: index);
                 toast(getCtx()!,tr("updatedEnterpriseSuccessfully"));

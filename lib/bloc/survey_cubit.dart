@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
@@ -23,6 +24,7 @@ import 'package:survey_app/model/geo_spatial_data.dart';
 import 'package:survey_app/model/get_all_form_data.dart';
 import 'package:survey_app/model/template_model.dart';
 import 'package:survey_app/service/connectivity_service.dart';
+import 'package:http/http.dart' as http;
 
 class SurveyCubit extends Cubit<SurveyState> {
   SurveyCubit() : super(SurveyState());
@@ -46,15 +48,19 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
   addInEnterpriseName(index, bool isModified) {
-    state.list![index].formPostData?['detail']?.forEach((e, _) {
-      if (e.contains("name_or_business_name")) {
-        state.list![index].companyName =
-            state.list![index].formPostData?['detail']["name_or_business_name"];
+    // Extract keys to safely iterate without modifying the map during iteration
+    var keys = state.list![index].formPostData?['detail']?.keys.toList();
+
+    if (keys != null) {
+      for (var key in keys) {
+        if (key.contains("name_or_business_name")) {
+          state.list![index].companyName = state.list![index].formPostData?['detail']["name_or_business_name"];
+        }
+        if (isModified) {
+          state.list![index].formPostData?['detail']["isModified"] = isModified;
+        }
       }
-      if (isModified) {
-        state.list![index].formPostData?['detail']["isModified"] = isModified;
-      }
-    });
+    }
     emit(state.copyWith(list: state.list));
   }
 
@@ -459,9 +465,10 @@ class SurveyCubit extends Cubit<SurveyState> {
         EnterPriseDetailData? enterpriseData =
             await getEnterPriseData(filter: cadName, isAddSurvey: true);
         state.list = [];
-        enterpriseData?.data?.forEach((e) {
+        enterpriseData?.data?.forEach((e)  {
+          // var responseWithImg=await processFilesWithImages(e);
           state.list?.add(EnterPriseData(
-              companyName: e.nameOrBusinessName,formPostData: {"doctype":"Enterprise","detail":e.toJson(),"files":e.files},
+              companyName: e.nameOrBusinessName,formPostData: {"doctype":"Enterprise","detail":e.toJson()},
           ));
         });
 
@@ -885,17 +892,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         if (localData.isNotEmpty) {
           var response;
           localData.asMap().forEach((i, data) async {
-            // if (data['isFileModified'] == true) {
-            //   if (data["photos_and_documents"] != null) {
-            //     var photoRes =
-            //         await ApiHelper().uploadFile(data["photos_and_documents"]);
-            //     if (photoRes != null) {
-            //       data.remove('isFileModified');
-            //       data["photos_and_documents"] =
-            //           photoRes["message"]["file_url"];
-            //     }
-            //   }
-            // }
+
 
             if (data['detail']['name'] != null) {
               if (data['detail']['isModified'] == true) {
@@ -905,8 +902,11 @@ class SurveyCubit extends Cubit<SurveyState> {
             } else {
               var response = await ApiHelper().createSurvey(data);
               state.list![i].formPostData?['detail']["name"] = response['name'];
+
+             var responseWithImg=await processFilesWithImages(response);
+
               await DbHelper()
-                  .saveEnterprise(response['cadastral_parent'] ?? "", {"doctype":"Enterprise","detail":response,"files":response['files']});
+                  .saveEnterprise(response['cadastral_parent'] ?? "", {"doctype":"Enterprise","detail":responseWithImg});
             }
             return response;
           });
@@ -924,11 +924,53 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
+  Future processFilesWithImages(response) async {
+    // Ensure the 'files' field exists and is a list
+    if (response["files"] != null && response["files"] is List) {
+      // Convert the map to a list of Futures
+      List<Future> futures = response["files"].map<Future>((file) async {
+        var netImgUrl = file['file_url']; // URL of the image
+
+        if (netImgUrl != null) {
+          try {
+            // Download image and convert to bytes
+            Uint8List imgBytes = await downloadImageAsBytes(netImgUrl);
+
+            // Store the image bytes in the 'file' object
+            file['netImg'] = imgBytes; // Store the image bytes as netImg
+          } catch (e) {
+            print('Error downloading image: $e');
+          }
+        }
+      }).toList();
+
+      // Wait for all the Future operations to complete
+      await Future.wait(futures);
+    }
+
+    // Return the modified response
+    return response;
+  }
+
+
+
+  Future downloadImageAsBytes(String imageUrl) async {
+    final response = await http.get(Uri.parse('https://portail.groupstrategy7.com$imageUrl'));
+      print(response);
+    if (response.statusCode == 200) {
+      return response.bodyBytes; // Return the image as Uint8List
+    } else {
+      throw Exception("Failed to load image");
+    }
+  }
+
   saveEnterpriseToServer(String key, int index, data) async {
     try {
       var res = await ApiHelper().createSurvey(data);
+      var responseWithImg=await processFilesWithImages(res);
       if (res != null) {
-        DbHelper().updateEnterprise(key, index, {"doctype":"Enterprise","detail":res,"files":res['files']});
+
+        DbHelper().updateEnterprise(key, index, {"doctype":"Enterprise","detail":responseWithImg});
         toast(getCtx()!, tr("surveySavedSuccessfully"), isError: false);
       }
     } on ApiFailure catch (e) {
@@ -986,7 +1028,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             var enterpriseData =
                 await DbHelper().getEnterprise(cadastral.name ?? "");
             enterpriseData.map((el) {
-              if (el['nameOrBusinessName']?.toLowerCase() !=
+              if (el['detail']['nameOrBusinessName']?.toLowerCase() !=
                   e.companyName?.toLowerCase()) {
                 localData.add(e.formPostData ?? {});
               }
@@ -1056,15 +1098,7 @@ class SurveyCubit extends Cubit<SurveyState> {
       // If we have internet, upload data to the API
       var response;
       for (Map<dynamic, dynamic> data in localData) {
-        // if (data['isFileModified'] == true) {
-        //   if (data["photos_and_documents"] != null) {
-        //     var photoRes =
-        //         await ApiHelper().uploadFile(data["photos_and_documents"]);
-        //     if (photoRes != null) {
-        //       data["photos_and_documents"] = photoRes["message"]["file_url"];
-        //     }
-        //   }
-        // }
+
 
         if (data['detail']['name'] != null) {
           if (data['detail']['isModified'] == true) {
@@ -1126,8 +1160,13 @@ class SurveyCubit extends Cubit<SurveyState> {
   updateEnterprise(data, name, {String? cadName, int? index}) async {
     data['name']=name;
     var response = await ApiHelper().updateSurvey(data);
+
     if (response != null && index != null) {
-      DbHelper().updateEnterprise(cadName ?? "", index, {"doctype":"Enterprise","detail":response,"files":response['files']});
+      var responseWithImg=await processFilesWithImages(response);
+      DbHelper().updateEnterprise(cadName ?? "", index, {"doctype":"Enterprise","detail":responseWithImg});
+    }
+    else{
+      toast(getCtx()!, response.toString(),isError: true);
     }
   }
 

@@ -131,6 +131,7 @@
   "surveySavedSuccessfully": "Survey Saved Successfully",
    "select": "Select",
   "addRow": "Add Row",
-  "deleteSelected": "Delete Selected"
+  "deleteSelected": "Delete Selected",
+  "max5":"Only 5 images are allowed"
 
 }

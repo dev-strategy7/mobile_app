@@ -131,9 +131,8 @@
   "surveySavedSuccessfully": "Enquête enregistrée avec succès",
   "select": "Sélectionner",
   "addRow": "Ajouter une ligne",
-  "deleteSelected":"Supprimer la sélection"
-
-
+  "deleteSelected":"Supprimer la sélection",
+  "max5": "Seulement 5 images sont autorisées."
 
 
 }

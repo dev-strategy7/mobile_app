@@ -83,8 +83,16 @@ class ApiHelper {
           method: Method.post);
       return res['message'];
       // return LoginResponse.fromJson(res);
+    }on ApiFailure catch(e){
+      if (e.code == 403) {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+       createSurvey(body);
+      } else {
+        // hideLoading(context);
+        toast(getCtx()!, e.message.toString(), isError: true);
+      }
     } catch (e) {
-      rethrow;
+      toast(getCtx()!, e.toString(), isError: true);
     }
   }
 
@@ -97,8 +105,16 @@ class ApiHelper {
           method: Method.put);
       return res['data'];
       // return LoginResponse.fromJson(res);
+    } on ApiFailure catch(e){
+      if (e.code == 403) {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        createSurvey(body);
+      } else {
+        // hideLoading(context);
+        toast(getCtx()!, e.message.toString(), isError: true);
+      }
     } catch (e) {
-      rethrow;
+      toast(getCtx()!, e.toString(), isError: true);
     }
   }
 

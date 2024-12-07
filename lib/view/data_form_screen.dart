@@ -31,7 +31,7 @@ class DataFormScreen extends StatelessWidget {
   String? countrycode;
   int tableCount = 0;
   CadastralData? parcelCadastral;
-  int fileCount=0;
+  int fileCount = 0;
 
   DataFormScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
@@ -42,15 +42,13 @@ class DataFormScreen extends StatelessWidget {
         enterPriseIndex = args["enterPriseIndex"];
       }
 
-        if (args.containsKey("parcelCadastral")) {
-          parcelCadastral = args["parcelCadastral"];
-        }
+      if (args.containsKey("parcelCadastral")) {
+        parcelCadastral = args["parcelCadastral"];
+      }
+    }
   }
-  }
 
-
-
-    // Future<List<Fields>?> getTable(Fields field) async {
+  // Future<List<Fields>?> getTable(Fields field) async {
   //   TemplateDocs? tableData;
   //   tableData = await getCtx()
   //       ?.read<SurveyCubit>()
@@ -85,16 +83,15 @@ class DataFormScreen extends StatelessWidget {
         return !((data.fieldType ?? "").toLowerCase().contains("break")) &&
             !((data.fieldName ?? "").toLowerCase().contains("latitude")) &&
             !((data.fieldName ?? "").toLowerCase().contains("longitude")) &&
-            !((data.fieldName ?? "").toLowerCase().contains("status")) ;
+            !((data.fieldName ?? "").toLowerCase().contains("status"));
       }).toList();
       return Scaffold(
         appBar: AppBar(
           title: Text(
             "${(formData?.fieldName ?? "").contains("tax") ? tr("form1") : (formData?.fieldName ?? "").contains("head") ? tr("form2") : (formData?.fieldName ?? "").contains("activity") ? tr("form3") : tr("form4")} ",
             style: getTextTheme(context).bodyLarge?.copyWith(
-                  fontSize: Responsive.fontSize(getCtx()!, 4),
-              color: ColorHelper.textTitle
-                ),
+                fontSize: Responsive.fontSize(getCtx()!, 4),
+                color: ColorHelper.textTitle),
           ),
         ),
         backgroundColor: ColorHelper.limeGreen,
@@ -108,9 +105,9 @@ class DataFormScreen extends StatelessWidget {
               itemBuilder: (context, index) {
                 var data = filteredFields[index];
                 for (var field in filteredFields) {
-                    _controllers[field.fieldName ?? ""] = TextEditingController();
+                  _controllers[field.fieldName ?? ""] = TextEditingController();
                 }
-                if((data.dependsOn??"").contains("eval")){
+                if ((data.dependsOn ?? "").contains("eval")) {
                   return const SizedBox.shrink();
                 }
 
@@ -120,18 +117,17 @@ class DataFormScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       Visibility(
-                        visible: data.fieldType?.toLowerCase() != "check" && data.fieldName?.toLowerCase()!="occupation_type" ,
+                        visible: data.fieldType?.toLowerCase() != "check" &&
+                            data.fieldName?.toLowerCase() != "occupation_type",
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Flexible(
                               child: Text(
-
                                 data.label ?? "",
                                 style: getTextTheme(context)
                                     .titleMedium
                                     ?.copyWith(
-
                                         fontSize:
                                             Responsive.fontSize(context, 3)),
                               ),
@@ -171,55 +167,62 @@ class DataFormScreen extends StatelessWidget {
             var formData = provider.templateData?.customTemplateData![index];
             for (Fields field in formData?.fields ?? []) {
               if (field.required == 1 &&
-                  (provider.list![enterPriseIndex]
-                              .formPostData?['detail'][field.fieldName ?? ""] ==
+                  (provider.list![enterPriseIndex].formPostData?['detail']
+                              [field.fieldName ?? ""] ==
                           null ||
                       provider.list?[enterPriseIndex]
-                          .formPostData?['detail']?[field.fieldName ?? ""]
-                          .toString()
-                          .isEmpty ==true)) {
+                              .formPostData?['detail']?[field.fieldName ?? ""]
+                              .toString()
+                              .isEmpty ==
+                          true)) {
                 isValid = false;
-                errorMessage = "${field.label??""}${tr("isRequired")}!";
+                errorMessage = "${field.label ?? ""}${tr("isRequired")}!";
                 break;
               }
-              if (field.required == 1 &&(field.fieldName == "enterprise_secondary_activities" || field.fieldName == "establishments")) {
-                var tableData = provider.list![enterPriseIndex].formPostData?['detail'][field.fieldName];
+              if (field.required == 1 &&
+                  (field.fieldName == "enterprise_secondary_activities" ||
+                      field.fieldName == "establishments")) {
+                var tableData = provider.list![enterPriseIndex]
+                    .formPostData?['detail'][field.fieldName];
                 var tableLen = tableData.length;
                 var rowCount = int.parse(
-                    provider.list![enterPriseIndex]
-                        .formPostData?['detail'][field.fieldName == "enterprise_secondary_activities" ? "number_of_secondary_activities" : "number_of_establishments"]
-                );
+                    provider.list![enterPriseIndex].formPostData?['detail'][
+                        field.fieldName == "enterprise_secondary_activities"
+                            ? "number_of_secondary_activities"
+                            : "number_of_establishments"]);
 
                 if (tableLen != rowCount) {
                   isValid = false;
-                  errorMessage = "${tr("pleaseAdd")}${rowCount - tableLen}${tr("moreRows")}${field.label}.";
+                  errorMessage =
+                      "${tr("pleaseAdd")}${rowCount - tableLen}${tr("moreRows")}${field.label}.";
                   break;
                 } else {
                   // Iterate over each row in the table data
                   for (var row in tableData) {
                     for (var entry in row.entries) {
-                      if (entry.value == null || entry.value.toString().isEmpty) {
+                      if (entry.value == null ||
+                          entry.value.toString().isEmpty) {
                         isValid = false;
                         errorMessage = "${tr("pleaseFillAll")} ${field.label}.";
                         break;
                       }
                     }
-                    if (!isValid) break; // Break out of the outer loop if invalid
+                    if (!isValid)
+                      break; // Break out of the outer loop if invalid
                   }
                 }
               }
 
-
-
               if (provider.list![enterPriseIndex].formPostData?['detail']
                   .containsKey(field.fieldName)) {
-                var fieldValue = provider
-                    .list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""]
+                var fieldValue = provider.list![enterPriseIndex]
+                    .formPostData?['detail'][field.fieldName ?? ""]
                     .toString()
                     .toLowerCase();
 
-                if ((field.fieldName ?? "").toLowerCase().contains("email")) {
-                  if (!isEmailValid(fieldValue??"")) {
+                if ((field.fieldName ?? "").toLowerCase().contains("email") &&
+                    (fieldValue != "0" && fieldValue != "null")) {
+                  if (!isEmailValid(fieldValue ?? "")) {
                     isValid = false;
                     errorMessage = tr("validMail");
                     break;
@@ -227,19 +230,27 @@ class DataFormScreen extends StatelessWidget {
                 }
                 var nccTaxpayerAccountNumber = provider.list![enterPriseIndex]
                     .formPostData?['detail']["ncc_taxpayer_account_number"];
-                if (field.fieldName == "ncc_tan" && (nccTaxpayerAccountNumber == "Existing NCC" || nccTaxpayerAccountNumber=="NCC existant")) {
+                if (field.fieldName == "ncc_tan" &&
+                    (nccTaxpayerAccountNumber == "Existing NCC" ||
+                        nccTaxpayerAccountNumber == "NCC existant")) {
                   if (!(fieldValue?.length == 8 &&
-                     ( RegExp(r'^(?=(.*\d){7})(?=(.*[A-Z]))[A-Za-z0-9]+$').hasMatch((fieldValue?.toUpperCase()??"")) && fieldValue?.toUpperCase()==provider.list![enterPriseIndex]
-                         .formPostData?['detail'][field.fieldName ?? ""]
-                         .toString()) )) {
+                      (RegExp(r'^(?=(.*\d){7})(?=(.*[A-Z]))[A-Za-z0-9]+$')
+                              .hasMatch((fieldValue?.toUpperCase() ?? "")) &&
+                          fieldValue?.toUpperCase() ==
+                              provider
+                                  .list![enterPriseIndex]
+                                  .formPostData?['detail']
+                                      [field.fieldName ?? ""]
+                                  .toString()))) {
                     isValid = false;
                     errorMessage = tr("nccValidate");
                     break;
                   }
-
                 }
                 if ((field.fieldType ?? "").toLowerCase().contains("phone")) {
-                  if (fieldValue != null && fieldValue.isNotEmpty && fieldValue.length < 10) {
+                  if (fieldValue != null &&
+                      fieldValue.isNotEmpty &&
+                      fieldValue.length < 10) {
                     isValid = false;
                     errorMessage = tr("validPhone");
                     break;
@@ -256,84 +267,88 @@ class DataFormScreen extends StatelessWidget {
               back();
             }
           },
-          child: const Icon(Icons.save,color: ColorHelper.white,),
+          child: const Icon(
+            Icons.save,
+            color: ColorHelper.white,
+          ),
         ),
       );
     });
   }
 
-   buildField(Fields field, SurveyState provider) {
+  buildField(Fields field, SurveyState provider) {
     var fieldType = getFieldType((field.fieldType ?? "").toLowerCase().trim());
     switch (fieldType) {
       case FieldType.textField:
-        if(field.hidden==1) {
+        if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
           return buildTextField(field, provider);
         }
       case FieldType.int:
-        if(field.hidden==1) {
+        if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
           return buildTextField(field, isNumber: true, provider);
         }
       case FieldType.table:
-        if(field.hidden==1) {
+        if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
           return buildTableField(field, provider);
         }
       case FieldType.phone:
-        if(field.hidden==1) {
+        if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
           return buildTextField(field, provider, isPhone: true);
         }
       case FieldType.currency:
-        if(field.hidden==1) {
+        if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
           return buildTextField(field, provider,
-              isCurrency: true, isNumber: true);        }
+              isCurrency: true, isNumber: true);
+        }
 
       case FieldType.dropdown:
-        if(field.fieldName=="occupation_type" && field.hidden==1) {
+        if (field.fieldName == "occupation_type" && field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
           return buildDropdown(field, provider);
         }
       case FieldType.link:
-        if(field.hidden==1) {
+        if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
           return LinkDropdown(
             field: field,
             provider: provider,
             enterPriseIndex: enterPriseIndex,
-          );        }
+          );
+        }
 
       case FieldType.check:
-        if(field.hidden==1) {
+        if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
           return buildCheckbox(field, provider);
         }
       case FieldType.date:
-        if(field.hidden==1) {
+        if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
           return buildDatePicker(field, provider);
         }
       case FieldType.attach:
-        if(field.hidden==1) {
+        if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
-          return buildAttachField(
-              field, provider);
+          return buildAttachField(field, provider);
         }
-         // Placeholder for attachment logic
+      // Placeholder for attachment logic
       case FieldType.location:
-        if(field.hidden==1) {
+        if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
           return buildLocationField(field); // Placeholder for location logic
@@ -344,18 +359,19 @@ class DataFormScreen extends StatelessWidget {
   }
 
   Widget buildTableField(Fields field, SurveyState provider) {
-
-      // Here, you can now build your DataTable or other UI elements
-   return TableFieldWidget(field: field, provider: provider, enterPriseIndex: enterPriseIndex,);
+    // Here, you can now build your DataTable or other UI elements
+    return TableFieldWidget(
+      field: field,
+      provider: provider,
+      enterPriseIndex: enterPriseIndex,
+    );
   }
 
   Widget buildTextField(Fields field, SurveyState provider,
       {bool isNumber = false, bool isPhone = false, bool isCurrency = false}) {
-
-
     if (isPhone) {
-      String phoneNumberData = provider
-              .list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""] ??
+      String phoneNumberData = provider.list![enterPriseIndex]
+              .formPostData?['detail'][field.fieldName ?? ""] ??
           "";
 
 // Check if the string contains ' - '
@@ -370,28 +386,31 @@ class DataFormScreen extends StatelessWidget {
         _controllers[field.fieldName]?.text =
             phoneNumberData.trim(); // Set the whole string as the phone number
       } //
+    } else {
+      final value = provider.list![enterPriseIndex].formPostData?['detail']
+          [field.fieldName ?? ""];
+
+      _controllers[field.fieldName]?.text =
+          (value is int && value == 0) || (value is double && value == 0.0)
+              ? ""
+              : value?.toString() ?? "";
     }
 
-    else {
-      _controllers[field.fieldName]?.text = provider
-              .list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""] ??
-          "";
+    if (field.fieldName == "cadastral_parcel") {
+      _controllers[field.fieldName]?.text =
+          (parcelCadastral?.cadastralParcel ?? "").toString();
     }
-
-    if(field.fieldName=="cadastral_parcel"){
-      _controllers[field.fieldName]?.text=(parcelCadastral?.cadastralParcel??"").toString();
-    }
-    if(field.fieldName=="cadastral_parent"){
-      _controllers[field.fieldName]?.text=(parcelCadastral?.name??"").toString();
+    if (field.fieldName == "cadastral_parent") {
+      _controllers[field.fieldName]?.text =
+          (parcelCadastral?.name ?? "").toString();
     }
 
     List<TextInputFormatter> inputFormatters = [];
     if ((field.options ?? []).isNotEmpty) {
       if (!field.fieldName!.toLowerCase().contains("email")) {
         inputFormatters.add(
-          FilteringTextInputFormatter.allow(
-              RegExp(r'^[a-zA-Z0-9 _-]*')
-          ),// Allow alphanumeric, space, dash, and underscore
+          FilteringTextInputFormatter.allow(RegExp(
+              r'^[a-zA-Z0-9 _-]*')), // Allow alphanumeric, space, dash, and underscore
         );
       }
     }
@@ -459,7 +478,7 @@ class DataFormScreen extends StatelessWidget {
           child: TextFieldWidget(
             fillColor: ColorHelper.white,
             fill: true,
-            readOnly: field.readOnly==1,
+            readOnly: field.readOnly == 1,
             controller: _controllers[field.fieldName],
             labelText: field.label ?? "",
             inputFormat: inputFormatters,
@@ -468,11 +487,9 @@ class DataFormScreen extends StatelessWidget {
                 : (isPhone ? TextInputType.phone : TextInputType.text),
             onChange: (value) {
               if (isPhone) {
-                if(value.isEmpty){
+                if (value.isEmpty) {
                   getCtx()?.read<SurveyCubit>().updateSurveyData(
-                      enterPriseIndex,
-                      field.fieldName ?? "",
-                      "");
+                      enterPriseIndex, field.fieldName ?? "", "");
                 }
                 if (countrycode != null) {
                   getCtx()?.read<SurveyCubit>().updateSurveyData(
@@ -480,12 +497,15 @@ class DataFormScreen extends StatelessWidget {
                       field.fieldName ?? "",
                       "$countrycode-$value");
                 } else {
-                  toast(getCtx()!, tr("pleaseSelectCountryCode"), isError: true);
+                  toast(getCtx()!, tr("pleaseSelectCountryCode"),
+                      isError: true);
                 }
               } else {
                 getCtx()?.read<SurveyCubit>().updateSurveyData(
-                    enterPriseIndex, field.fieldName ?? "", value,
-                   );
+                      enterPriseIndex,
+                      field.fieldName ?? "",
+                      value,
+                    );
               }
             },
           ),
@@ -496,8 +516,8 @@ class DataFormScreen extends StatelessWidget {
 
   Widget buildDropdown(Fields field, SurveyState provider) {
     return MyDropdown(
-        selectedItem: provider
-            .list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""],
+        selectedItem: provider.list![enterPriseIndex].formPostData?['detail']
+            [field.fieldName ?? ""],
         hint: field.label,
         items: getItems(field.options ?? []),
         onChanged: (value) async {
@@ -516,16 +536,14 @@ class DataFormScreen extends StatelessWidget {
                 isUpdateUI: true);
           }
 
-          if(field.fieldName=="taxpayer_type"){
-            var taxValue=value=="Personne physique"?"10":null;
+          if (field.fieldName == "taxpayer_type") {
+            var taxValue = value == "Personne physique" ? "10" : null;
             getCtx()?.read<SurveyCubit>().updateFields(value!);
 
             await getCtx()?.read<SurveyCubit>().updateSurveyData(
                 enterPriseIndex, "legal_form", taxValue,
                 isUpdateUI: true);
-
           }
-
 
           // Check if the field name is "legalperson" and the value is "Yes"
           if (field.fieldName == "legal_person") {
@@ -537,13 +555,15 @@ class DataFormScreen extends StatelessWidget {
                   "rccm_trade_and_personal_property_credit_register", false);
             }
           }
-          if(field.fieldName=="are_you_the_owner"){
-            if(value=='Yes' || value=='Oui'){
-              await getCtx()?.read<SurveyCubit>().setMandatoryField("annual_rental_value", false);
-            }
-            else{
-              await getCtx()?.read<SurveyCubit>().setMandatoryField("annual_rental_value", true);
-
+          if (field.fieldName == "are_you_the_owner") {
+            if (value == 'Yes' || value == 'Oui') {
+              await getCtx()
+                  ?.read<SurveyCubit>()
+                  .setMandatoryField("annual_rental_value", false);
+            } else {
+              await getCtx()
+                  ?.read<SurveyCubit>()
+                  .setMandatoryField("annual_rental_value", true);
             }
           }
         });
@@ -625,8 +645,8 @@ class DataFormScreen extends StatelessWidget {
             .bodyLarge
             ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
       ),
-      value: provider
-              .list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""] ??
+      value: provider.list![enterPriseIndex].formPostData?['detail']
+              [field.fieldName ?? ""] ??
           false,
       onChanged: (bool? value) {
         getCtx()?.read<SurveyCubit>().updateSurveyData(
@@ -637,11 +657,10 @@ class DataFormScreen extends StatelessWidget {
   }
 
   Widget buildDatePicker(Fields field, SurveyState provider) {
-
-    String? dateString =
-        provider.list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""];
+    String? dateString = provider.list![enterPriseIndex].formPostData?['detail']
+        [field.fieldName ?? ""];
     // Initialize the date to the current date and time if it's not set
-    if(field.fieldName =="date_and_time_of_the_inspection"){
+    if (field.fieldName == "date_and_time_of_the_inspection") {
       if (dateString == null || dateString.isEmpty) {
         dateString = DateTime.now().toString();
         getCtx()?.read<SurveyCubit>().updateSurveyData(
@@ -657,7 +676,8 @@ class DataFormScreen extends StatelessWidget {
         selectedTileColor: ColorHelper.white,
         shape: RoundedRectangleBorder(
           side: BorderSide(color: ColorHelper.cyan),
-          borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1.5)),
+          borderRadius:
+              BorderRadius.circular(Responsive.padding(getCtx()!, 1.5)),
         ),
         title: Text(
           field.label ?? "",
@@ -667,8 +687,10 @@ class DataFormScreen extends StatelessWidget {
         subtitle: Text(
           dateString != null && dateString.isNotEmpty
               ? (field.fieldName == "start_of_activity"
-              ? formatDate(DateTime.parse(dateString)) // Format full date-time
-              : formatDateTime(DateTime.parse(dateString)))// Use DateFormat to parse the date string
+                  ? formatDate(
+                      DateTime.parse(dateString)) // Format full date-time
+                  : formatDateTime(DateTime.parse(
+                      dateString))) // Use DateFormat to parse the date string
               : tr("selectDate"),
           style: getTextTheme(getCtx()!)
               .bodyLarge
@@ -682,10 +704,9 @@ class DataFormScreen extends StatelessWidget {
             initialDate: DateTime.now(),
             firstDate: DateTime(1900),
             lastDate: DateTime(2100),
-
           );
-          if (pickedDate != null ) {
-            if(field.fieldName!="start_of_activity"){
+          if (pickedDate != null) {
+            if (field.fieldName != "start_of_activity") {
               TimeOfDay? pickedTime = await showTimePicker(
                 context: getCtx()!,
                 initialTime: TimeOfDay.now(),
@@ -703,36 +724,31 @@ class DataFormScreen extends StatelessWidget {
                 // Format the combined date and time as needed
                 // String formattedDateTime
 
-                getCtx()?.read<SurveyCubit>().updateSurveyData(
-                    enterPriseIndex, field.fieldName ?? "", finalDateTime.toString(),
+                getCtx()?.read<SurveyCubit>().updateSurveyData(enterPriseIndex,
+                    field.fieldName ?? "", finalDateTime.toString(),
                     isUpdateUI: true);
               }
-            }
-            else{
-
+            } else {
               getCtx()?.read<SurveyCubit>().updateSurveyData(
                   enterPriseIndex, field.fieldName ?? "", pickedDate.toString(),
                   isUpdateUI: true);
             }
-
           }
         },
       ),
     );
   }
 
-   getFileSizeInMb(String filePath) async {
+  getFileSizeInMb(String filePath) async {
     try {
       final file = File(filePath);
       final fileSizeInBytes = await file.length();
       final fileSizeInMb = fileSizeInBytes / (1024 * 1024);
       debugPrint("File size: ${fileSizeInMb.toStringAsFixed(2)} MB");
-      if(fileSizeInMb<=10){
-
+      if (fileSizeInMb <= 10) {
         return true;
-      }
-      else{
-        toast(getCtx()!,tr("isValidSize"));
+      } else {
+        toast(getCtx()!, tr("isValidSize"));
 
         return false;
       }
@@ -745,178 +761,290 @@ class DataFormScreen extends StatelessWidget {
   Widget buildAttachField(Fields field, SurveyState provider) {
     // Logic for attachment
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 1)),
-      child: Column(
-        children: [
-          ListTile(
-            selected: true,
-        selectedTileColor: ColorHelper.white,
+        padding:
+            EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 1)),
+        child: Column(
+          children: [
+            ListTile(
+              selected: true,
+              selectedTileColor: ColorHelper.white,
+              contentPadding: EdgeInsets.symmetric(
+                  horizontal: Responsive.padding(getCtx()!, 2),
+                  vertical: Responsive.padding(
+                      getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
+              shape: RoundedRectangleBorder(
+                side: const BorderSide(color: ColorHelper.cyan),
+                borderRadius:
+                    BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
+              ),
+              title: Text(
 
-        contentPadding: EdgeInsets.symmetric(
-                horizontal: Responsive.padding(getCtx()!, 2),
-                vertical: Responsive.padding(
-                    getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
-            shape: RoundedRectangleBorder(
-              side: const BorderSide(color: ColorHelper.cyan),
-              borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
+                field.label ?? "",
+                style: getTextTheme(getCtx()!)
+                    .bodyLarge
+                    ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
+              ),
+              trailing: GestureDetector(
 
-            ),
-            title: Text(
-              // provider.list![enterPriseIndex]
-              //         .formPostData![field.fieldName ?? ""] ??
-                  field.label ??
-                  "",
-              style: getTextTheme(getCtx()!)
-                  .bodyLarge
-                  ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
-            ),
-            trailing: GestureDetector(
-              // onTap: () {
-              //   if (provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""] != null) {
-              //     provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""]="";
-              //     getCtx()!.read<SurveyCubit>().updateSurveyData(enterPriseIndex, field.fieldName!,null,
-              //         isUpdateUI: true);
-              //   }
-              // },
-              child:
-                // provider.list![enterPriseIndex].formPostData?[field.fieldName ?? ""] == null
-              //     ?
-              const Icon(Icons.attach_file)
-                  // : const Icon(Icons.highlight_remove_outlined),
-            ),
+                  child:
+                      const Icon(Icons.attach_file)
+                  ),
+              onTap: () async {
 
-            onTap: () async {
-              List<ConnectivityResult> connectivityStatus =
-              await ConnectivityService().getConnectivityStatus();
-              bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
-                  connectivityStatus.contains(ConnectivityResult.mobile);
+
                 FilePickerResult? result = await FilePicker.platform.pickFiles(
-                  allowMultiple: true,
+                  allowMultiple: false,
                   compressionQuality: 20,
                   type: FileType.custom,
                   allowedExtensions: [
                     'jpg',
                     'png',
                     'jpeg',
-                    'mp4',
-                    'pdf',
-                    'doc',
-                    'docx'
+                    // 'mp4',
+                    // 'pdf',
+                    // 'doc',
+                    // 'docx'
                   ],
                 );
 
                 if (result != null) {
                   PlatformFile? platformFile = result.files.first;
-                 var isValid=await getFileSizeInMb(platformFile.path!);
-                    bool isNew=true;
-                    if(provider.list![enterPriseIndex].formPostData?['files']!=null){
-                      provider.list![enterPriseIndex].formPostData?['files'].forEach((e){
-                          if(e['file_name']== getCtx()!.read<SurveyCubit>().getFileName(platformFile.path!)){
-                            isNew=false;
-                          }
+                  var isValid = await getFileSizeInMb(platformFile.path!);
+                  bool isNew = true;
+                  if (provider.list![enterPriseIndex].formPostData?['files'] !=
+                      null) {
+                    provider.list![enterPriseIndex].formPostData?['files']
+                        .forEach((e) {
+                      if (e['file_name'] ==
+                          getCtx()!
+                              .read<SurveyCubit>()
+                              .getFileName(platformFile.path!)) {
+                        isNew = false;
+                      }
+                    });
+                  }
 
-                      });
-                    }
-
+                  if(fileCount==5){
+                    toast(getCtx()!,tr("max5"),isError: true);
+                  }
                   // Convert PlatformFile to File
-                  if (platformFile.path != null && isValid && isNew && fileCount<5) {
+                  if (platformFile.path != null &&
+                      isValid &&
+                      isNew &&
+                      fileCount < 5) {
                     fileCount++;
                     // Convert file path to Base64
                     File fileTo64 = File(platformFile.path!);
-                    String base64FileData = base64Encode(fileTo64.readAsBytesSync());
-                    var fileName=getCtx()!.read<SurveyCubit>().getFileName(platformFile.path??"");
-                    var file={"file_name":fileName,"file_data":base64FileData};
-                       getCtx()!.read<SurveyCubit>().updateFiles(enterPriseIndex, file ,
-                          isUpdateUI: true,isFileModified:true,isFile: true);
+                    String base64FileData =
+                        base64Encode(fileTo64.readAsBytesSync());
+                    var fileName = getCtx()!
+                        .read<SurveyCubit>()
+                        .getFileName(platformFile.path ?? "");
+                    var file = {
+                      "file_name": fileName,
+                      "file_data": base64FileData
+                    };
+                    getCtx()!.read<SurveyCubit>().updateFiles(
+                        enterPriseIndex, file,
+                        isUpdateUI: true, isFileModified: true, isFile: true);
                   }
 
-              }
-            },
-            subtitle: Text(tr("isValidSize"),
-              style: TextStyle(
-              fontSize:Responsive.fontSize(getCtx()!, 3),    // Customize the font size
-              color: Colors.green, // Customize the color
-            ),
-            ),
 
-          ),
-
-
-
-          if(provider.list![enterPriseIndex].formPostData?['files']!=null )
-          (provider.list![enterPriseIndex].formPostData?['files'].isNotEmpty)
-              ? Wrap(
-
-            children: provider.list?[enterPriseIndex]
-                .formPostData?['files']
-                ?.map<Widget>((file){
-              return file['file_data'] != null
-                  ? Stack(
-              alignment: Alignment.topRight,
-              children: [
-                // Main icon
-                Padding(
-                  padding:
-                  EdgeInsets.all(Responsive.padding(getCtx()!, 3)),
-                  child: Column(
-                    children: [
-                      const Icon(Icons.file_present_sharp, size: 50),
-                      Text(
-                        file['file_name'] ?? '',
-                        maxLines: 1,
-                      ),
-                    ],
-                  ),
+                }
+              },
+              subtitle: Text(
+                tr("isValidSize"),
+                style: TextStyle(
+                  fontSize: Responsive.fontSize(
+                      getCtx()!, 3), // Customize the font size
+                  color: Colors.green, // Customize the color
                 ),
-
-                // Delete button overlay
-                Positioned(
-                  top: 0,
-                  right: 0,
-                  child: GestureDetector(
-                    onTap: () {
-                      // Remove item from the list using its index
-                      getCtx()!
-                          .read<SurveyCubit>()
-                          .removeFiles(enterPriseIndex, file);
-                      fileCount--;
-                    },
-                    child: const Icon(
-                      Icons.delete,
-                      size: 24,
-                      color: Colors.red,
-                    ),
-                  ),
-                ),
-              ],
-            ):Padding(
-                padding: EdgeInsets.all(Responsive.padding(getCtx()!, 3)),
+              ),
+            ),
+            if (provider.list![enterPriseIndex].formPostData?['files'] != null &&
+                provider.list![enterPriseIndex].formPostData?['files'].isNotEmpty)
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: Responsive.padding(getCtx()!, 5),
+                ), // Add space between sections
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center, // Center the column contents vertically
+                  crossAxisAlignment: CrossAxisAlignment.center, // Align content to the start of the column
                   children: [
-                    // Network image
-                    Image.network(
-                      'https://portail.groupstrategy7.com${file['file_url']}', // Placeholder image URL
-                      height: 100,
-                      width: 100,
-                      fit: BoxFit.cover,
+                    Padding(
+                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
+                      child: Text(
+                        "Unsaved Images",
+                        style: TextStyle(
+                          fontSize: Responsive.fontSize(getCtx()!, 5),
+                          color: ColorHelper.orangeButton,
+                        ),
+                      ),
                     ),
-                    Text(
-                      file['file_name'] ?? 'Unnamed File',
-                      maxLines: 1,
+                    Column(
+                      children: provider.list![enterPriseIndex].formPostData?['files']?.map<Widget>((file) {
+                        String? base64String = file['file_data']; // Get the base64 string
+                        Uint8List? bytes = base64String != null
+                            ? base64Decode(base64String) // Decode base64 to bytes
+                            : null;
+
+                        return Padding(
+                          padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 3)),
+                          child: Stack(
+                            alignment: Alignment.topRight,
+                            children: [
+                              // Image with file name
+                              Column(
+                                children: [
+                                  bytes != null
+                                      ? Card(
+                                    elevation: 5.0, // Add shadow
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        Responsive.padding(getCtx()!, 1),
+                                      ), // Rounded corners
+                                    ),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(
+                                        Responsive.padding(getCtx()!, 1),
+                                      ), // Apply rounded corners to the image
+                                      child: Image.memory(
+                                        bytes,
+                                        width: Responsive.screenW(getCtx()!, 30),
+                                        // height: Responsive.screenH(getCtx()!, 30),
+                                        // fit: BoxFit.cover, // Ensures the image fits within the box
+                                      ),
+                                    ),
+                                  )
+                                      : const Icon(
+                                    Icons.file_present_sharp,
+                                    size: 50,
+                                  ),
+                                  const SizedBox(height: 5), // Space between image and file name
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(horizontal: Responsive.padding(getCtx()!, 10)),
+                                    child: Text(
+                                      file['file_name'] ?? '',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: Responsive.fontSize(getCtx()!, 4),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              // Delete button overlay
+                              Positioned(
+                                top: 0,
+                                right: 0,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    // Remove item from the list using its index
+                                    getCtx()!
+                                        .read<SurveyCubit>()
+                                        .removeFiles(enterPriseIndex, file);
+                                    fileCount>0?fileCount--:fileCount;
+                                  },
+                                  child: const Icon(
+                                    Icons.delete,
+                                    size: 24,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList() ??
+                          [],
                     ),
                   ],
                 ),
-              );;
-                }
-            )
-                ?.toList() ??
-                [],
-          )
-              : const SizedBox.shrink()
+              ),
+            const SizedBox.shrink(),
 
-        ],
-      )
-    );
+
+            // Wrap for network images (second section)
+            if (provider.list![enterPriseIndex].formPostData?['detail']['files'] != null)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 5)), // Add space between sections
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center, // Center the column contents vertically
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
+                      child: Text(
+                        "Your Images",
+                        style: TextStyle(
+                          fontSize: Responsive.fontSize(getCtx()!, 5),
+                          color: Colors.green,
+                        ),
+                      ),
+                    ),
+                    Column(
+                      children: provider.list![enterPriseIndex].formPostData?['detail']['files']
+                          ?.map<Widget>((file) {
+                        return Padding(
+                          padding: EdgeInsets.only(bottom: Responsive.padding(getCtx()!, 3)), // Space between images
+                          child: Column(
+                            children: [
+                              file['netImg'] != null
+                                  ? Card(
+                                elevation: 5.0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                                  child: Image.memory(
+                                    file['netImg'], // Display the image from memory if available
+                                    width: Responsive.screenW(getCtx()!, 30),
+                                    // height: Responsive.screenH(getCtx()!, 30),
+                                    // fit: BoxFit.cover,
+                                  ),
+                                ),
+                              )
+                                  : Card(
+                                elevation: 5.0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(
+                                    Responsive.padding(getCtx()!, 1),
+                                  ), //
+                                  child: Image.network(
+                                    'https://portail.groupstrategy7.com${file['file_url']}', // Use correct file URL
+                                    width: Responsive.screenW(getCtx()!, 30),
+                                    // height: Responsive.screenH(getCtx()!, 30),
+                                    // fit: BoxFit.cover,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 5), // Small space between image and text
+                              Padding(
+                                padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(getCtx()!, 10)),
+                                child: Text(
+                                  file['file_name'] ?? 'Unnamed File',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList() ??
+                          [],
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox.shrink(),
+
+          ],
+        ));
   }
 
   Widget buildLocationField(Fields field) {
@@ -933,6 +1061,3 @@ class DataFormScreen extends StatelessWidget {
     );
   }
 }
-
-
-
