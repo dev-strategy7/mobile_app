@@ -800,10 +800,10 @@ class DataFormScreen extends StatelessWidget {
                     'jpg',
                     'png',
                     'jpeg',
-                    // 'mp4',
-                    // 'pdf',
-                    // 'doc',
-                    // 'docx'
+                    'mp4',
+                    'pdf',
+                    'doc',
+                    'docx'
                   ],
                 );
 
@@ -874,7 +874,7 @@ class DataFormScreen extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
                       child: Text(
-                        "Unsaved Images",
+                        "Unsaved Files",
                         style: TextStyle(
                           fontSize: Responsive.fontSize(getCtx()!, 5),
                           color: ColorHelper.orangeButton,
@@ -910,9 +910,16 @@ class DataFormScreen extends StatelessWidget {
                                       ), // Apply rounded corners to the image
                                       child: Image.memory(
                                         bytes,
-                                        width: Responsive.screenW(getCtx()!, 30),
+                                        width: Responsive.screenW(getCtx()!, 20),
                                         // height: Responsive.screenH(getCtx()!, 30),
                                         // fit: BoxFit.cover, // Ensures the image fits within the box
+                                        errorBuilder: (context, error, stackTrace) {
+                                          // Fallback to icon if decoding fails
+                                          return const Icon(
+                                            Icons.file_present_sharp,
+                                            size: 50,
+                                          );
+                                        },
                                       ),
                                     ),
                                   )
@@ -976,7 +983,7 @@ class DataFormScreen extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
                       child: Text(
-                        "Your Images",
+                        "Your Files",
                         style: TextStyle(
                           fontSize: Responsive.fontSize(getCtx()!, 5),
                           color: Colors.green,
@@ -1000,9 +1007,16 @@ class DataFormScreen extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
                                   child: Image.memory(
                                     file['netImg'], // Display the image from memory if available
-                                    width: Responsive.screenW(getCtx()!, 30),
+                                    width: Responsive.screenW(getCtx()!, 20),
                                     // height: Responsive.screenH(getCtx()!, 30),
                                     // fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      // Fallback to icon if decoding fails
+                                      return const Icon(
+                                        Icons.file_present_sharp,
+                                        size: 50,
+                                      );
+                                    },
                                   ),
                                 ),
                               )
@@ -1017,9 +1031,16 @@ class DataFormScreen extends StatelessWidget {
                                   ), //
                                   child: Image.network(
                                     'https://portail.groupstrategy7.com${file['file_url']}', // Use correct file URL
-                                    width: Responsive.screenW(getCtx()!, 30),
+                                    width: Responsive.screenW(getCtx()!, 20),
                                     // height: Responsive.screenH(getCtx()!, 30),
                                     // fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      // Fallback to icon if decoding fails
+                                      return const Icon(
+                                        Icons.file_present_sharp,
+                                        size: 50,
+                                      );
+                                    },
                                   ),
                                 ),
                               ),

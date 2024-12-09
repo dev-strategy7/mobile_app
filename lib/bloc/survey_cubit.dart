@@ -892,8 +892,6 @@ class SurveyCubit extends Cubit<SurveyState> {
         if (localData.isNotEmpty) {
           var response;
           localData.asMap().forEach((i, data) async {
-
-
             if (data['detail']['name'] != null) {
               if (data['detail']['isModified'] == true) {
                 updateEnterprise(data, data['detail']['name'],
@@ -901,10 +899,21 @@ class SurveyCubit extends Cubit<SurveyState> {
               }
             } else {
               var response = await ApiHelper().createSurvey(data);
+              for (var e in state.templateData?.data?.docs![0].fields ?? []) {
+                if ((e.dependsOn ?? "").contains('eval')) {
+                  // Check if response contains the fieldName and remove it
+                  if (response != null && response is Map) {
+                    if (response.containsKey(e.fieldName)) {
+                      response.remove(e.fieldName);  // Remove the field by key
+                    }
+                  }
+                }
+              }
+
               state.list![i].formPostData?['detail']["name"] = response['name'];
 
-             var responseWithImg=await processFilesWithImages(response);
 
+             var responseWithImg=await processFilesWithImages(response);
               await DbHelper()
                   .saveEnterprise(response['cadastral_parent'] ?? "", {"doctype":"Enterprise","detail":responseWithImg});
             }
@@ -966,9 +975,19 @@ class SurveyCubit extends Cubit<SurveyState> {
 
   saveEnterpriseToServer(String key, int index, data) async {
     try {
-      var res = await ApiHelper().createSurvey(data);
-      var responseWithImg=await processFilesWithImages(res);
-      if (res != null) {
+      var response = await ApiHelper().createSurvey(data);
+      for (var e in state.templateData?.data?.docs![0].fields ?? []) {
+        if ((e.dependsOn ?? "").contains('eval')) {
+          // Check if response contains the fieldName and remove it
+          if (response != null && response is Map) {
+            if (response.containsKey(e.fieldName)) {
+              response.remove(e.fieldName);  // Remove the field by key
+            }
+          }
+        }
+      }
+      var responseWithImg=await processFilesWithImages(response);
+      if (response != null) {
 
         DbHelper().updateEnterprise(key, index, {"doctype":"Enterprise","detail":responseWithImg});
         toast(getCtx()!, tr("surveySavedSuccessfully"), isError: false);
@@ -1160,6 +1179,17 @@ class SurveyCubit extends Cubit<SurveyState> {
   updateEnterprise(data, name, {String? cadName, int? index}) async {
     data['name']=name;
     var response = await ApiHelper().updateSurvey(data);
+    for (var e in state.templateData?.data?.docs![0].fields ?? []) {
+      if ((e.dependsOn ?? "").contains('eval')) {
+        // Check if response contains the fieldName and remove it
+        if (response != null && response is Map) {
+          if (response.containsKey(e.fieldName)) {
+            response.remove(e.fieldName);  // Remove the field by key
+          }
+        }
+      }
+    }
+
 
     if (response != null && index != null) {
       var responseWithImg=await processFilesWithImages(response);

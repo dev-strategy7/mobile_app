@@ -103,7 +103,7 @@ class ApiHelper {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.singleCreateAndUpload}", modifiedBody,
           method: Method.put);
-      return res['data'];
+      return res['message'];
       // return LoginResponse.fromJson(res);
     } on ApiFailure catch(e){
       if (e.code == 403) {

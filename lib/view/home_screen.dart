@@ -161,12 +161,10 @@ class MyMapState extends State<MyMap> {
     fetchGeoJson();
 
   }
-  void updateZoomLevel(zoom,visibleBounds) {
+  void updateZoomLevel(zoom) {
     setState(() {
-      print(zoom);
-      // print(visibleBounds);
-
-      if(zoom<17){
+    print(zoom)  ;
+    if(zoom<17){
         geoJsonPolygons=[];
         geoJsonPolygons=geoJsonPolygonsSample;
       }
@@ -212,14 +210,17 @@ class MyMapState extends State<MyMap> {
             final totalPolygons=await Isolate.run(()=>GeoJsonParser().parsePolygons(totalGeoData));
             geoJsonPolygonsTotal.addAll(totalPolygons);// Append parsed polygons
             print(geoJsonPolygonsTotal.length);
+            toast(context, tr("waitUntilMapsLoaded"));
           }
           else {
             print("Failed to fetch GeoJSON: ${wholeRes.statusCode}");
           }
         }
-        initMapLoad();
-        _mapController.move(currentLocation!, 18);
-        _mapController.rotate(0);
+        toast(context, tr("mapLoadedSuccessfully"));
+
+        // initMapLoad();
+        // _mapController.move(currentLocation!, 18);
+        // _mapController.rotate(0);
         await DbHelper().setMapPolygons("_totalPolygons", geoJsonPolygonsTotal);
       }
       else{
@@ -294,13 +295,13 @@ class MyMapState extends State<MyMap> {
                       onMapEvent: (MapEvent event) {
                         event.camera.center;
                         zoom = _mapController.camera.zoom;
-                        updatedPosition=_mapController.camera.visibleBounds;
                         if (event is MapEventMove || event is MapEventDoubleTapZoom) {
-                         updateZoomLevel(zoom,updatedPosition);
+                         updateZoomLevel(zoom);
                         }
                       },
 
                       onMapReady: () {
+
                         setState(() {
                           isMapLoaded = true;
                         });
@@ -312,10 +313,10 @@ class MyMapState extends State<MyMap> {
                       initialCenter: LatLng(
                           position?.latitude ?? currentLocation!.latitude,
                           position?.longitude ?? currentLocation!.longitude),
-                         // initialCenter:   LatLng(5.27024, -4.00193),
+                      //    initialCenter:   LatLng(5.27024, -4.00193),
 
                       // Set fallback if initialPosition is null
-                      initialZoom: 100,
+                      initialZoom: 150,
                       keepAlive: true,
                       minZoom: 2,
                       // onLongPress: (position, latLong) async {
@@ -371,7 +372,7 @@ class MyMapState extends State<MyMap> {
                         width: 80,
                         height: 80,
                         child:
-                            Icon(Icons.location_pin, color: Colors.red),
+                            const Icon(Icons.location_pin, color: Colors.red),
                       ),
                       ...markers,
 
@@ -402,7 +403,7 @@ class MyMapState extends State<MyMap> {
                   onPressed: () {
                     if (currentLocation != null) {
                       initMapLoad();
-                      _mapController.move(currentLocation!, 17);
+                      _mapController.move(currentLocation!, 18);
                       _mapController.rotate(0);
                     } else {
                       // Handle case where initial position is still being determined
@@ -438,8 +439,7 @@ class MyMapState extends State<MyMap> {
           _mapController.move(currentLocation!, 17);
           // currentLocation =
           //     const LatLng(5.295562, -3.976833);
-
-          _mapController.move(currentLocation!, 16);
+          _mapController.move(currentLocation!, 19);
         });
       } else {
         // Handle case where location cannot be obtained (e.g., permission denied)

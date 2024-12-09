@@ -47,7 +47,7 @@ class _LinkDropdownState extends State<LinkDropdown> {
             widget.provider.list![widget.enterPriseIndex].formPostData?['detail'][widget.field.fieldName ?? ""],
             hint: widget.field.label,
             // items: getFormItems(widget.field.enterPriseLegalForm?.data??[]),
-            items: items,
+            items: items??[],
             onChanged: (value) async {
               getCtx()?.read<SurveyCubit>().updateSurveyData(
                   widget.enterPriseIndex, widget.field.fieldName ?? "", value ?? "");
