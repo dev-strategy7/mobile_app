@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:survey_app/helper/color_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/widgets/elevated_button.dart';
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/widgets/elevated_button.dart';
 
 class BottomSheetActionWidget extends StatelessWidget {
   const BottomSheetActionWidget(

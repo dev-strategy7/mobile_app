@@ -169,9 +169,15 @@ String formatTime(DateTime dateTime) {
 String formatDateTime(DateTime dateTime) {
   return '${formatDate(dateTime)} ${formatTime(dateTime)}'; // Combine date and time formats
 }
-String cleanErrorMessage(String errorMessage) {
+String cleanErrorMessage(String errorMessage, {isPhone=false}) {
   // Remove the "rappe.exceptions.InvalidPhoneNumberError:" part
-  String cleanedMessage = errorMessage.replaceAll(RegExp(r"rappe\.exceptions\.InvalidPhoneNumberError:\s*"), "");
+  String cleanedMessage='';
+  if(isPhone){
+     cleanedMessage = errorMessage.replaceAll(RegExp(r"rappe\.exceptions\.InvalidPhoneNumberError:\s*"), "");
+  }
+  else{
+    cleanedMessage = errorMessage.replaceAll(RegExp(r"^.*?:\s*"), "");
+  }
 
   // Remove any HTML tags (anything inside <>)
   cleanedMessage = cleanedMessage.replaceAll(RegExp(r"<.*?>"), "");

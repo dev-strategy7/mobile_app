@@ -2,12 +2,12 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
-import 'package:survey_app/bloc/auth_cubit.dart';
-import 'package:survey_app/helper/color_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/dialog_helper.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/widgets/elevated_button.dart';
+import 'package:REPAE/bloc/auth_cubit.dart';
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/dialog_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/widgets/elevated_button.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -65,7 +65,7 @@ class ProfileScreen extends StatelessWidget {
                     SizedBox(
                       height: Responsive.boxH(context, 35),
                     ),
-                    Text(tr("Version 4.2"))
+                    Text(tr("Version 4.7"))
                   ],
                 ),
               );

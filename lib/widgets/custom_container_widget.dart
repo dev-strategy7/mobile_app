@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:survey_app/helper/color_helper.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
 
 class CustomContainerWidget extends StatelessWidget {
   final String text;

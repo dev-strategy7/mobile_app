@@ -1,8 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:survey_app/helper/color_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
 
 class MyDropdown extends StatefulWidget {
   final String? title;
@@ -53,7 +53,6 @@ class MyDropdownState extends State<MyDropdown> {
         iconSize: Responsive.padding(context, 5),
         underline: Container(), // Removing the underline
         value: selectedItem,
-        // isDense: true,
         style: getTextTheme(context).bodyLarge?.copyWith(
           fontSize: Responsive.fontSize(context, 3),
           color: selectedItem != null ? Colors.black : Colors.grey, // Selected text in black, hint in grey

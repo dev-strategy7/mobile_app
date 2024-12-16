@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
 import 'dart:io';
 import 'package:video_player/video_player.dart';
 

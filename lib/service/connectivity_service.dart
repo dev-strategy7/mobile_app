@@ -4,11 +4,11 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/helper/db_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/dialog_helper.dart';
-import 'package:survey_app/model/enterprise_data_model.dart';
+import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/db_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/dialog_helper.dart';
+
 
 bool isSyncInProgress = false;
 
@@ -58,31 +58,44 @@ class ConnectivityService {
     if (isSyncInProgress) {
       return; // Prevent multiple syncs if one is already in progress
     }
-
-    isSyncInProgress =
-        true; // Set sync flag to true to indicate sync is in progress
-
+    isSyncInProgress = true;
+      await getCtx()!.read<SurveyCubit>().disableScreen(ProcessState.loading);
+    // Set sync flag to true to indicate sync is in progress
     try {
       Map<dynamic,dynamic> enterpriseData =
           await DbHelper().getEnterpriseList();
       if (enterpriseData.isNotEmpty) {
-        enterpriseData.forEach((key, enterprises) {
-          enterprises.asMap().forEach((index, enterprise) async {
-            print("Key: $key, Index: $index, EnterPrise: $enterprise, cadname:$enterprise['cadastral_parent']");
+        for (var key in enterpriseData.keys) {
+          var enterprises = enterpriseData[key];
+          for (var index = 0; index < enterprises.length; index++) {
+            var enterprise = enterprises[index];
+            print("Key: $key, Index: $index, EnterPrise: $enterprise, cadname: ${enterprise['cadastral_parent']}");
+
             if (enterprise['detail']['name'] == null) {
-              getCtx()
+              await getCtx()
                   ?.read<SurveyCubit>()
                   .saveEnterpriseToServer(key, index, enterprise);
-            }else{
-
-              if(enterprise['detail']['isModified']==true){
-                await getCtx()?.read<SurveyCubit>().updateEnterprise(enterprise, enterprise['detail']['name'],cadName:enterprise['detail']['cadastralParent'],index: index);
-                toast(getCtx()!,tr("updatedEnterpriseSuccessfully"));
-
+            } else {
+              if (enterprise['detail']['isModified'] == true) {
+                var res=await getCtx()
+                    ?.read<SurveyCubit>()
+                    .updateEnterprise(
+                  enterprise,
+                  enterprise['detail']['name'],
+                  cadName: enterprise['detail']['cadastral_parent'],
+                  index: index,
+                );
+                if(res!=null){
+                  toast(getCtx()!, "${enterprise['detail']['name_or_business_name']} ${tr("updatedEnterpriseSuccessfully")}");
+                }
+                else{
+                  toast(getCtx()!, "${enterprise['detail']['name_or_business_name']} ${tr("failedToUpdate")}");
+                }
               }
             }
-          });
-        });
+          }
+        }
+
       }
       var data = await DbHelper().getSurveyData();
 
@@ -102,6 +115,8 @@ class ConnectivityService {
       debugPrint("Error syncing $e");
       // toast(getCtx()!, "Error syncing data", isError: true);
     } finally {
+      await getCtx()!.read<SurveyCubit>().disableScreen(ProcessState.none);
+
       isSyncInProgress = false; // Reset the sync flag
     }
   }

@@ -2,9 +2,9 @@ import 'dart:collection';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/model/get_all_form_data.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/model/get_all_form_data.dart';
 
 class SurveyDetailScreen extends StatelessWidget {
   GetAllSurveyData data = GetAllSurveyData();
@@ -29,8 +29,6 @@ class SurveyDetailScreen extends StatelessWidget {
             children: [
               buildDetailItem("name", data.name),
               buildDetailItem("owner", data.owner),
-              // buildDetailItem("Document Status", data.docstatus),
-              // buildDetailItem("Index", idx?.toString()),
               buildDetailItem("nameOrBusinessName", data.nameOrBusinessName),
               buildDetailItem("acronym", data.acronym),
               buildDetailItem("status", data.status),
@@ -42,11 +40,9 @@ class SurveyDetailScreen extends StatelessWidget {
               buildDetailItem("telephone", data.telephone),
               buildDetailItem("email", data.email),
               buildDetailItem("postalAddress", data.postalAddress),
-              // buildDetailItem("NCC Taxpayer Account Number", nccTaxpayerAccountNumber?.toString()),
-              // buildDetailItem("Non-Existent NCC", nonExistentNcc),
+
               buildDetailItem("managerTelephone", data.managerTelephone),
-              // buildDetailItem("Existing NCC", existingNcc),
-              // buildDetailItem("NCC Forgotten", nccForgotten),
+
               buildDetailItem("uli",
                   data.uniqueLandIdentifierOfIvoryCoast),
               buildDetailItem("PADA", data.pada),

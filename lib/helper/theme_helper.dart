@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:survey_app/helper/color_helper.dart';
+import 'package:REPAE/helper/color_helper.dart';
 
 // Light Theme
 final ThemeData lightTheme = ThemeData(

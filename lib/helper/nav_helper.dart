@@ -1,17 +1,17 @@
 import 'dart:collection';
 
 import 'package:flutter/material.dart';
-import 'package:survey_app/view/add_survey_screen.dart';
-import 'package:survey_app/view/cadastral_page.dart';
-import 'package:survey_app/view/dashboard.dart';
-import 'package:survey_app/view/data_form_screen.dart';
-import 'package:survey_app/view/enterprise_detail_screen.dart';
-import 'package:survey_app/view/landing_screem.dart';
-import 'package:survey_app/view/login_screen.dart';
-import 'package:survey_app/view/new_screen.dart';
-import 'package:survey_app/view/sign_up_screen.dart';
-import 'package:survey_app/view/survey_detail_screen.dart';
-import 'package:survey_app/view/web_view.dart';
+import 'package:REPAE/view/add_survey_screen.dart';
+import 'package:REPAE/view/cadastral_page.dart';
+import 'package:REPAE/view/dashboard.dart';
+import 'package:REPAE/view/data_form_screen.dart';
+import 'package:REPAE/view/enterprise_detail_screen.dart';
+import 'package:REPAE/view/landing_screem.dart';
+import 'package:REPAE/view/login_screen.dart';
+import 'package:REPAE/view/new_screen.dart';
+import 'package:REPAE/view/sign_up_screen.dart';
+import 'package:REPAE/view/survey_detail_screen.dart';
+import 'package:REPAE/view/web_view.dart';
 
 import 'dependency.dart';
 import 'nav_observer.dart';

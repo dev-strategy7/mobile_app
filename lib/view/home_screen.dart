@@ -16,15 +16,15 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/helper/db_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/dialog_helper.dart';
-import 'package:survey_app/helper/map_helper.dart';
-import 'package:survey_app/helper/nav_helper.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/db_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/dialog_helper.dart';
+import 'package:REPAE/helper/map_helper.dart';
+import 'package:REPAE/helper/nav_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:http/http.dart' as http;
-import 'package:survey_app/service/connectivity_service.dart';
+import 'package:REPAE/service/connectivity_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -53,37 +53,7 @@ class MyMap extends StatefulWidget {
   MyMapState createState() => MyMapState();
 }
 class GeoJsonParser {
-  // Parse GeoJSON data and extract polygons
-  // List<Polygon> parsePolygons(Map<String, dynamic> geoJsonData) {
-  //   List<Polygon> parsedPolygons = [];
-  //   final features = geoJsonData['features'];
-  //
-  //   for (var feature in features) {
-  //     final geometry = feature['geometry'];
-  //     final type = geometry['type'];
-  //     final coordinates = geometry['coordinates'];
-  //     final numParcel=feature['properties']['NUM_PARCEL']??feature['properties']['NUM_PARC'];
-  //
-  //     if (type == 'Polygon') {
-  //       // Convert Polygon coordinates into LatLng points
-  //       List<LatLng> polygonPoints = coordinates[0]
-  //           .map<LatLng>((coord) => LatLng(double.parse(coord[1].toString()), double.parse(coord[0].toString()))) // LatLng(lat, lng)
-  //           .toList();
-  //
-  //       parsedPolygons.add(
-  //         Polygon(
-  //           points: polygonPoints,
-  //           label: numParcel,
-  //           color: Colors.purpleAccent.withOpacity(0.6),
-  //           borderColor: Colors.black,
-  //           borderStrokeWidth: 2,
-  //         ),
-  //       );
-  //     }
-  //   }
-  //
-  //   return parsedPolygons;
-  // }
+
   List<Polygon> parsePolygons(Map<String, dynamic> geoJsonData) {
     final features = geoJsonData['features'] as List;
 
@@ -163,7 +133,7 @@ class MyMapState extends State<MyMap> {
   }
   void updateZoomLevel(zoom) {
     setState(() {
-    print(zoom)  ;
+
     if(zoom<17){
         geoJsonPolygons=[];
         geoJsonPolygons=geoJsonPolygonsSample;
@@ -209,7 +179,7 @@ class MyMapState extends State<MyMap> {
             final totalGeoData=jsonDecode(wholeRes.body);
             final totalPolygons=await Isolate.run(()=>GeoJsonParser().parsePolygons(totalGeoData));
             geoJsonPolygonsTotal.addAll(totalPolygons);// Append parsed polygons
-            print(geoJsonPolygonsTotal.length);
+            // print(geoJsonPolygonsTotal.length);
             toast(context, tr("waitUntilMapsLoaded"));
           }
           else {
@@ -319,29 +289,37 @@ class MyMapState extends State<MyMap> {
                       initialZoom: 150,
                       keepAlive: true,
                       minZoom: 2,
-                      // onLongPress: (position, latLong) async {
-                      //   debugPrint("object$position");
-                      //   debugPrint("objec111t$latLong");
-                      //   var body = {
-                      //     "long": latLong.longitude.toString(),
-                      //     "lat": latLong.latitude.toString()
-                      //   };
-                      //   var geoRes = await context
-                      //       .read<SurveyCubit>()
-                      //       .getGeoSpatialData(body);
-                      //
-                      //   if (geoRes?.message?.cadastralParcel == null) {
-                      //     toast(context, tr("cadastralDataNotFound"),
-                      //         isError: true);
-                      //   } else {
-                      //     var cadData = getCtx(context)
-                      //         ?.read<SurveyCubit>()
-                      //         .state
-                      //         .cadastralData;
-                      //     await openScreen(addSurvey,
-                      //         args: LinkedHashMap.from({"data": cadData}));
-                      //   }
-                      // }
+                      onLongPress: (position, latLong) async {
+                        debugPrint("object$position");
+                        debugPrint("objec111t$latLong");
+                        var body = {
+                          "long": latLong.longitude.toString(),
+                          "lat": latLong.latitude.toString()
+                        };
+                        var geoRes = await context
+                            .read<SurveyCubit>()
+                            .getGeoSpatialData(body);
+
+                        if (geoRes?.message?.cadastralParcel == null) {
+                          toast(context, tr("cadastralDataNotFound"),
+                              isError: true);
+
+
+                        } else {
+                          showLoader(getCtx()!);
+
+                          var cadData = getCtx(context)
+                              ?.read<SurveyCubit>()
+                              .state
+                              .cadastralData;
+                          await getCtx()!.read<SurveyCubit>().emptyData();
+                          await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
+                          hideLoading(getCtx()!);
+                          await openScreen(addSurvey,
+                              args: LinkedHashMap.from({"data": cadData??[]}));
+                        }
+
+                      }
 
                       ),
 
@@ -383,16 +361,7 @@ class MyMapState extends State<MyMap> {
                         visible: !isMapLoaded,
                         child:
                             const Center(child: CircularProgressIndicator())),
-                    // child: Container(
-                    //     height: MediaQuery.sizeOf(context).height,
-                    //     width: MediaQuery.sizeOf(context).width,
-                    //     color: Colors.transparent,
-                    //     child: const Column(
-                    //       mainAxisAlignment: MainAxisAlignment.center,
-                    //       children: [
-                    //         CircularProgressIndicator(),
-                    //       ],
-                    //     )))
+
                   ],
                 );
               }),

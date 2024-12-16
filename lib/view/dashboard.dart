@@ -1,15 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:survey_app/bloc/auth_cubit.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/helper/color_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/view/new_screen.dart';
-import 'package:survey_app/view/profile_screen.dart';
-import 'package:survey_app/view_model/auth_view_model.dart';
-import 'package:survey_app/view_model/map_view_model.dart';
+import 'package:REPAE/bloc/auth_cubit.dart';
+import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/view/new_screen.dart';
+import 'package:REPAE/view/profile_screen.dart';
+import 'package:REPAE/view_model/auth_view_model.dart';
+import 'package:REPAE/view_model/map_view_model.dart';
 
 import 'home_screen.dart';
 import 'survey_screen.dart';

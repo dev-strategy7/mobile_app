@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "survey_app" "\0"
+            VALUE "FileDescription", "REPAE" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "survey_app" "\0"
+            VALUE "InternalName", "REPAE" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2024 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "survey_app.exe" "\0"
-            VALUE "ProductName", "survey_app" "\0"
+            VALUE "OriginalFilename", "REPAE.exe" "\0"
+            VALUE "ProductName", "REPAE" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

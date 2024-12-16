@@ -1,6 +1,6 @@
 {
   "login": "Login",
-  "login_with": "Login with Survey app",
+  "login_with": "Login with REPAE",
   "userName": "User Name",
   "password": "Password",
   "enterPassword": "Enter your password",
@@ -134,7 +134,12 @@
   "deleteSelected": "Delete Selected",
   "max5":"Only 5 images are allowed",
   "waitUntilMapsLoaded": "Please wait until the maps are loaded.",
-  "mapLoadedSuccessfully": "Map Loaded successfully"
+  "mapLoadedSuccessfully": "Map Loaded successfully",
+  "pleaseEnterValid": "Please Enter a Valid",
+  "failedToUpdate": "Failed to Update",
+  "failedToSave": "Failed to Save",
+  "regionAndMunicipality": "Region and Municipality"
+
 
 
 

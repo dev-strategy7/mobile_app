@@ -4,16 +4,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
-import 'package:survey_app/bloc/auth_cubit.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/helper/color_helper.dart';
-import 'package:survey_app/model/cadestral_survey_model.dart';
-import 'package:survey_app/model/enterprise_data_model.dart';
-import 'package:survey_app/model/enterprise_legal_form_model.dart';
-import 'package:survey_app/model/survey_entry_model.dart';
-import 'package:survey_app/model/template_model.dart';
-import 'package:survey_app/model/user_model.dart';
-import 'package:survey_app/service/connectivity_service.dart';
+import 'package:REPAE/bloc/auth_cubit.dart';
+import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/model/cadestral_survey_model.dart';
+import 'package:REPAE/model/enterprise_data_model.dart';
+import 'package:REPAE/model/enterprise_legal_form_model.dart';
+import 'package:REPAE/model/survey_entry_model.dart';
+import 'package:REPAE/model/template_model.dart';
+import 'package:REPAE/model/user_model.dart';
+import 'package:REPAE/service/connectivity_service.dart';
 
 import 'helper/nav_helper.dart';
 import 'helper/nav_observer.dart';
@@ -58,8 +58,9 @@ void main() async {
   runApp(
     EasyLocalization(
         supportedLocales: const [
-          Locale('en', 'US'),
           Locale('fr', 'FR'),
+          Locale('en', 'US'),
+
         ],
         path: 'language', // <-- change the path of the translation files
         fallbackLocale: const Locale('fr', 'FR'),
@@ -79,7 +80,6 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
 
 

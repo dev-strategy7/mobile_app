@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="survey_app"
+        android:label="REPAE"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -5,15 +5,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
-import 'package:survey_app/bloc/auth_cubit.dart';
-import 'package:survey_app/model/auth_model.dart';
-import 'package:survey_app/model/cadestral_survey_model.dart';
-import 'package:survey_app/model/enterprise_data_model.dart';
-import 'package:survey_app/model/enterprise_legal_form_model.dart';
-import 'package:survey_app/model/geo_spatial_data.dart';
-import 'package:survey_app/model/get_all_form_data.dart';
-import 'package:survey_app/model/template_model.dart';
-import 'package:survey_app/model/user_model.dart';
+import 'package:REPAE/bloc/auth_cubit.dart';
+import 'package:REPAE/model/auth_model.dart';
+import 'package:REPAE/model/cadestral_survey_model.dart';
+import 'package:REPAE/model/enterprise_data_model.dart';
+import 'package:REPAE/model/enterprise_legal_form_model.dart';
+import 'package:REPAE/model/geo_spatial_data.dart';
+import 'package:REPAE/model/get_all_form_data.dart';
+import 'package:REPAE/model/template_model.dart';
+import 'package:REPAE/model/user_model.dart';
 
 import 'api_constant.dart';
 import 'dependency.dart';
@@ -86,10 +86,10 @@ class ApiHelper {
     }on ApiFailure catch(e){
       if (e.code == 403) {
         await getCtx()!.read<AuthCubit>().refreshToken();
-       createSurvey(body);
+       await createSurvey(body);
       } else {
-        // hideLoading(context);
-        toast(getCtx()!, e.message.toString(), isError: true);
+        var cleanMsg = cleanErrorMessage(e.message.toString());
+        toast(getCtx()!, cleanMsg, isError: true);
       }
     } catch (e) {
       toast(getCtx()!, e.toString(), isError: true);
@@ -110,8 +110,16 @@ class ApiHelper {
         await getCtx()!.read<AuthCubit>().refreshToken();
         createSurvey(body);
       } else {
-        // hideLoading(context);
-        toast(getCtx()!, e.message.toString(), isError: true);
+        const errorIndicator = "InvalidPhoneNumberError:";
+        // Check if the error contains the indicator phrase
+        if (e.message.contains(errorIndicator)) {
+          var cleanMsg = cleanErrorMessage(e.message.toString(),isPhone: true);
+          toast(getCtx()!, cleanMsg, isError: true);
+        }
+        else{
+          var cleanMsg = cleanErrorMessage(e.message.toString());
+          toast(getCtx()!, cleanMsg, isError: true);
+        }
       }
     } catch (e) {
       toast(getCtx()!, e.toString(), isError: true);
@@ -124,7 +132,7 @@ class ApiHelper {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.enterPriseTaxRegime}$fieldName${fields??""}", {},
           method: Method.get);
-      print(res);
+
       return EnterPriseLegalForm.fromJson(res);
       // return LoginResponse.fromJson(res);
     } catch (e) {
@@ -181,14 +189,13 @@ class ApiHelper {
       rethrow;
     }
   }
-  Future<CadastralData>createCadPlot(Map body) async {
+  createCadPlot(Map body) async {
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.createCadastral}", body,
           method: Method.post);
-      return CadastralData.fromJson(res);
-      // return LoginResponse.fromJson(res);
+      return CadastralData.fromJson(res['data']);
     } catch (e) {
       rethrow;
     }
@@ -200,6 +207,7 @@ class ApiHelper {
           "$baseUrl${ApiConstant.geoSpatialData}",
           body,
           method:Method.get );
+      if(res==null)return null;
       return GeoSpatialData.fromJson(res);
   }catch(e){
       rethrow;

@@ -4,9 +4,9 @@ import 'dart:ui';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:survey_app/model/cadestral_survey_model.dart';
-import 'package:survey_app/model/survey_entry_model.dart';
-import 'package:survey_app/model/user_model.dart';
+import 'package:REPAE/model/cadestral_survey_model.dart';
+import 'package:REPAE/model/survey_entry_model.dart';
+import 'package:REPAE/model/user_model.dart';
 
 import '../model/template_model.dart';
 
@@ -77,44 +77,7 @@ class DbHelper {
     await box.put(_saveSurveyData, existingData);
   }
 
-  // saveEnterprise(String cadName, EnterPrise data) async {
-  //   var box = Hive.box("saveSurveyData");
-  //   Map<String, List<EnterPrise>> existingData =
-  //       await box.get(_listOfCad, defaultValue: <String, List<EnterPrise>>{});
-  //   if (existingData.containsKey(cadName)) {
-  //     existingData[cadName]?.forEach((e) {
-  //       if (e.nameOrBusinessName?.toLowerCase() !=
-  //           data.nameOrBusinessName?.toLowerCase()) {
-  //         existingData[cadName]!.add(data);
-  //       }
-  //     });
-  //   } else {
-  //     existingData[cadName] = [data];
-  //   }
-  //   await box.put(_listOfCad, existingData);
-  // }
 
-  // saveEnterprise(String cadName, Map<String,dynamic> data) async {
-  //   var box = Hive.box("saveSurveyData");
-  //   Map<String, List<Map<String,dynamic>>> existingData =
-  //   (await box.get(_listOfCad, defaultValue: <String, List<Map<String,dynamic>>>{}));
-  //   if (existingData.containsKey(cadName)) {
-  //     // Check if `data` is already present in the list to avoid duplicates
-  //     bool exists = existingData[cadName]!.any((e) =>
-  //     e['nameOrBusinessName']?.toLowerCase() ==
-  //         data["nameOrBusinessName"]?.toLowerCase());
-  //     if (!exists) {
-  //       existingData[cadName]!.add(data);
-  //     }
-  //   } else {
-  //     // If cadName doesn't exist, add a new list with the data
-  //     List<Map<String,dynamic>> newData=[];
-  //     newData.add(data);
-  //     existingData[cadName] = newData;
-  //   }
-  //
-  //   await box.put(_listOfCad, existingData);
-  // }
   Future<void> saveEnterprise(String cadName, Map<dynamic, dynamic> data) async {
     try {
       var box = Hive.box("saveSurveyData");
@@ -137,6 +100,8 @@ class DbHelper {
 
       // Save the updated data back to Hive
       await box.put(_listOfCad, existingData);
+      print("${data['detail']['email']} is saved in db");
+
 
     } catch (e) {
       print("Error saving enterprise data: $e");
@@ -170,6 +135,7 @@ class DbHelper {
 
     // Save the updated data back to Hive
     await box.put(_listOfCad, existingData);
+    print("${data['detail']['email']} is updated in db");
   }
 
   getEnterprise(String cadName) async {
@@ -194,7 +160,6 @@ class DbHelper {
     var box = Hive.box("saveSurveyData");
     var data =
         await box.get(_listOfCad, defaultValue: <dynamic,dynamic>{});
-
     return data;
   }
 
@@ -204,11 +169,6 @@ class DbHelper {
     return surveyData ?? <SurveyEntryModel>[];
   }
 
-  getSurveyStatus() {
-    var box = Hive.box("saveSurveyData");
-    final status = box.get(_status);
-    return status ?? "";
-  }
 
   deleteSurveyData(index) async {
     var box = Hive.box("saveSurveyData");

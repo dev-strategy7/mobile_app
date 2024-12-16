@@ -4,14 +4,14 @@ import 'dart:math';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/helper/color_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/nav_helper.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/model/cadestral_survey_model.dart';
-import 'package:survey_app/widgets/custom_container_widget.dart';
-import 'package:survey_app/widgets/shimmer.dart';
+import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/nav_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/model/cadestral_survey_model.dart';
+import 'package:REPAE/widgets/custom_container_widget.dart';
+import 'package:REPAE/widgets/shimmer.dart';
 
 class NewScreen extends StatelessWidget {
   List<CadastralData> notCompletedData = [];
@@ -88,9 +88,7 @@ class NewScreen extends StatelessWidget {
 
                                       },
                                       child: CustomContainerWidget(
-                                          text: notCompletedData[index].name ??
-                                              notCompletedData[index].cadastralParcel ??
-                                              "",
+                                          text: '${notCompletedData[index].name ?? notCompletedData[index].cadastralParcel ?? ""} ${notCompletedData[index].region!=null?'\n':''}${notCompletedData[index].region ?? ""} ${(notCompletedData[index].municipality != null && notCompletedData[index].region !=null) ?'-':''} ${notCompletedData[index].municipality ?? ""} ',
                                           child: Container(
                                             margin: const EdgeInsets.only(right: 8),
                                             decoration: BoxDecoration(

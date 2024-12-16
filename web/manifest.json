@@ -1,6 +1,6 @@
 {
-    "name": "survey_app",
-    "short_name": "survey_app",
+    "name": "REPAE",
+    "short_name": "REPAE",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

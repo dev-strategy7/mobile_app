@@ -10,16 +10,17 @@ import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/helper/color_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/dialog_helper.dart';
-import 'package:survey_app/helper/nav_helper.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/model/cadestral_survey_model.dart';
-import 'package:survey_app/widgets/bottom_sheet_action_widget.dart';
-import 'package:survey_app/widgets/custom_container_widget.dart';
-import 'package:survey_app/widgets/textfield_widget.dart';
+import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/dialog_helper.dart';
+import 'package:REPAE/helper/nav_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/model/cadestral_survey_model.dart';
+import 'package:REPAE/service/connectivity_service.dart';
+import 'package:REPAE/widgets/bottom_sheet_action_widget.dart';
+import 'package:REPAE/widgets/custom_container_widget.dart';
+import 'package:REPAE/widgets/textfield_widget.dart';
 
 class AddSurveyScreen extends StatefulWidget {
   AddSurveyScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
@@ -276,38 +277,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                                     ],
                                                   ),
                                                 ),
-                                                // PopupMenuItem<String>(
-                                                //   value: "En attente",
-                                                //   child: Row(
-                                                //     children: [
-                                                //       Container(
-                                                //         decoration: BoxDecoration(
-                                                //             color:
-                                                //                 getSurveyStatusColor(
-                                                //                     SurveyStatus
-                                                //                         .inProgress),
-                                                //             borderRadius:
-                                                //                 BorderRadius
-                                                //                     .circular(10)),
-                                                //         height: 20,
-                                                //         width: 20,
-                                                //       ),
-                                                //       const SizedBox(
-                                                //         width: 8,
-                                                //       ),
-                                                //       Text(
-                                                //         tr('pending'),
-                                                //         style: getTextTheme(context)
-                                                //             .bodyMedium
-                                                //             ?.copyWith(
-                                                //                 fontSize: Responsive
-                                                //                     .fontSize(
-                                                //                         context,
-                                                //                         2)),
-                                                //       ),
-                                                //     ],
-                                                //   ),
-                                                // ),
+
                                               ],
                                               child: const Icon(
                                                   Icons.more_vert_rounded),
@@ -320,14 +290,13 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                               SizedBox(
                                 height: Responsive.boxW(context, 2),
                               ),
-                              // value == 1
-                              // ? const Flexible(
-                              //     flex: 3, child: FilePickerWidget())
-                              // :
+
                               Flexible(flex: 3, child: detailsWidget(context))
                             ],
                           ),
                         ),
+
+                       (data.getTemplateProcessState!=ProcessState.loading)?
                         BottomSheetActionWidget(onCancel: () {
                           back();
                         }, onSave: () async {
@@ -347,9 +316,16 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                   debugPrint(e.toString());
                                 }
                               } else {
-                                await getCtx()!.read<SurveyCubit>().saveSurvey(widget.cadastralData, surveyStatus.value);
-                                back();
-                                toast(getCtx()!,tr("surveySavedSuccessfully"),isError: false);
+                                try{
+                                  var res=await context.read<SurveyCubit>().saveSurvey(widget.cadastralData, surveyStatus.value);
+                                  if(res!=null){
+                                    back();
+                                    toast(getCtx()!,tr("surveySavedSuccessfully"),isError: false);
+                                  }
+                                }
+                                catch(e){
+                                  debugPrint(e.toString());
+                                }
                               }
                             } else {
                               toast(context, tr("pleaseAddAllRequiredField"),
@@ -359,7 +335,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             toast(context, tr("pleaseAddAtleastOneEnterprise"),
                                 isError: true);
                           }
-                        })
+                        }):Text(tr("dataSync"))
                       ],
                     ),
                     Visibility(
@@ -391,16 +367,32 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                 Padding(
                   padding: EdgeInsets.symmetric(
                       vertical: Responsive.padding(context, 3))),
-                  Text(tr("cadastralParcel"),style: getTextTheme(context).bodySmall?.copyWith(
+                  Text(tr("regionAndMunicipality"),style: getTextTheme(context).bodySmall?.copyWith(
+                    fontSize: Responsive.fontSize(context, 3),
+                  ),
+                    textAlign: TextAlign.start,),
+                SizedBox(height: Responsive.boxH(context, 1)),
+
+                TextFieldWidget(
+                  readOnly: true,
+                  fill: true,
+                  fillColor: ColorHelper.white,
+                  initialValue: "${widget.cadastralData.region} ${(widget.cadastralData.region!=null && widget.cadastralData.municipality !=null)?'-':''} ${widget.cadastralData.municipality}",
+                ),
+                SizedBox(
+                  height: Responsive.boxH(context, 3),
+                ),
+                Text(tr("cadastralParcel"),style: getTextTheme(context).bodySmall?.copyWith(
                     fontSize: Responsive.fontSize(context, 3),
                   ),
                       textAlign: TextAlign.start,),
                 SizedBox(height: Responsive.boxH(context, 1)),
 
                 TextFieldWidget(
+                  readOnly: true,
                   fill: true,
-                    fillColor: ColorHelper.white,
-                    initialValue: widget.cadastralData.cadastralParcel,
+                  fillColor: ColorHelper.white,
+                  initialValue: widget.cadastralData.cadastralParcel,
                     // labelText: tr("cadastralParcel"),
                   ),
                 SizedBox(

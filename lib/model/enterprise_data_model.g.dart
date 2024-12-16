@@ -65,8 +65,9 @@ class EnterPriseAdapter extends TypeAdapter<EnterPrise> {
       cadastralParent: fields[45] as String?,
       noOfSecondaryActivities: fields[46] as String?,
       isModified: fields[47] as bool?,
+      taxpayerType: fields[48] as String?,
+      files: (fields[51] as List?)?.cast<dynamic>(),
     )
-      ..taxpayerType = fields[48] as String?
       ..enterpriseSecondaryActivities =
           (fields[49] as List?)?.cast<EnterpriseSecondaryActivities>()
       ..establishments = (fields[50] as List?)?.cast<Establishments>();
@@ -75,7 +76,7 @@ class EnterPriseAdapter extends TypeAdapter<EnterPrise> {
   @override
   void write(BinaryWriter writer, EnterPrise obj) {
     writer
-      ..writeByte(51)
+      ..writeByte(52)
       ..writeByte(0)
       ..write(obj.name)
       ..writeByte(1)
@@ -177,7 +178,9 @@ class EnterPriseAdapter extends TypeAdapter<EnterPrise> {
       ..writeByte(49)
       ..write(obj.enterpriseSecondaryActivities)
       ..writeByte(50)
-      ..write(obj.establishments);
+      ..write(obj.establishments)
+      ..writeByte(51)
+      ..write(obj.files);
   }
 
   @override

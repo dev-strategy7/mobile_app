@@ -3,14 +3,14 @@ import 'dart:collection';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/helper/color_helper.dart';
-import 'package:survey_app/helper/db_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/model/enterprise_data_model.dart';
-import 'package:survey_app/model/template_model.dart';
-import 'package:survey_app/widgets/shimmer.dart';
+import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/db_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/model/enterprise_data_model.dart';
+import 'package:REPAE/model/template_model.dart';
+import 'package:REPAE/widgets/shimmer.dart';
 
 import '../model/cadestral_survey_model.dart';
 

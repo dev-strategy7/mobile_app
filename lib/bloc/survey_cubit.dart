@@ -10,20 +10,20 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:survey_app/bloc/auth_cubit.dart';
-import 'package:survey_app/helper/api_helper.dart';
-import 'package:survey_app/helper/db_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/dialog_helper.dart';
-import 'package:survey_app/helper/map_helper.dart';
-import 'package:survey_app/model/cadastral_cad_plot_model.dart';
-import 'package:survey_app/model/cadestral_survey_model.dart';
-import 'package:survey_app/model/enterprise_data_model.dart';
-import 'package:survey_app/model/enterprise_legal_form_model.dart';
-import 'package:survey_app/model/geo_spatial_data.dart';
-import 'package:survey_app/model/get_all_form_data.dart';
-import 'package:survey_app/model/template_model.dart';
-import 'package:survey_app/service/connectivity_service.dart';
+import 'package:REPAE/bloc/auth_cubit.dart';
+import 'package:REPAE/helper/api_helper.dart';
+import 'package:REPAE/helper/db_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/dialog_helper.dart';
+import 'package:REPAE/helper/map_helper.dart';
+import 'package:REPAE/model/cadastral_cad_plot_model.dart';
+import 'package:REPAE/model/cadestral_survey_model.dart';
+import 'package:REPAE/model/enterprise_data_model.dart';
+import 'package:REPAE/model/enterprise_legal_form_model.dart';
+import 'package:REPAE/model/geo_spatial_data.dart';
+import 'package:REPAE/model/get_all_form_data.dart';
+import 'package:REPAE/model/template_model.dart';
+import 'package:REPAE/service/connectivity_service.dart';
 import 'package:http/http.dart' as http;
 
 class SurveyCubit extends Cubit<SurveyState> {
@@ -45,6 +45,12 @@ class SurveyCubit extends Cubit<SurveyState> {
     } catch (e) {
       toast(getCtx()!, e.toString(), isError: true);
     }
+  }
+
+  disableScreen(processState ){
+    emit(state.copyWith(getTemplateProcessState: processState));
+    // emit(isSyncInProgress as SurveyState);
+
   }
 
   addInEnterpriseName(index, bool isModified) {
@@ -98,8 +104,7 @@ class SurveyCubit extends Cubit<SurveyState> {
       state.list![index].formPostData?['detail'][parentName]!.add(row);
     }
 
-    // Emit the updated state
-    // emit(state.copyWith(list: state.list));
+
   }
 
   void addTableData(int index, String parentName, List<Fields> field) {
@@ -159,15 +164,8 @@ class SurveyCubit extends Cubit<SurveyState> {
       state.list![index].formPostData?['detail'][key] = value;
       state.list![index].formPostData?['detail']["establishments"] = newActivities;
     } else {
-      // if (isFileModified) {
-      //   state.list![index].formPostData?['detail']["isFileModified"] = isFileModified;
-      // }
-      // if (isFile) {
-      //   state.list![index].formPostData?['detail'][key] ??= [];
-      //   state.list![index].formPostData?['detail'][key].add(value);
-      // } else {
+
         state.list![index].formPostData?['detail'][key] = value;
-      // }
     }
 
     // Emit the updated state if required
@@ -792,7 +790,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     } finally {}
   }
 
-  saveSurvey(
+  Future saveSurvey(
     CadastralData cadastral,
     String? status,
   ) async {
@@ -843,11 +841,15 @@ class SurveyCubit extends Cubit<SurveyState> {
               debugPrint("Index: $index, EnterPrise: $enterprise");
 
               if (enterprise['detail']['isModified'] == true) {
+                enterprise['detail']['isPending']=true;
                 await DbHelper()
                     .updateEnterprise(cadastral.name ?? "", index, enterprise);
               } else {
-                await DbHelper()
-                    .saveEnterprise(cadastral.name ?? "", enterprise);
+                if(enterprise['detail']['name']==null){
+                  enterprise['detail']['isPending']=true;
+                  await DbHelper()
+                      .saveEnterprise(cadastral.name ?? "", enterprise);
+                }
               }
               // You can now access both `index` and `enterprise` here
             });
@@ -859,7 +861,8 @@ class SurveyCubit extends Cubit<SurveyState> {
 
       } else {
         List<Map<dynamic, dynamic>> localData = [];
-
+        var response;
+        var allRes=[];
         for (EnterPriseData e in state.list ?? []) {
           if ((e.formPostData?['detail'] ?? {}).isNotEmpty && e.formPostData?['detail']["name_or_business_name"]!=null) {
             // Assign current location
@@ -890,38 +893,68 @@ class SurveyCubit extends Cubit<SurveyState> {
         }
         // Upload the data to the API
         if (localData.isNotEmpty) {
-          var response;
-          localData.asMap().forEach((i, data) async {
-            if (data['detail']['name'] != null) {
-              if (data['detail']['isModified'] == true) {
-                updateEnterprise(data, data['detail']['name'],
+
+          for (int i = 0; i < localData.length; i++) {
+            var data = localData[i];
+
+            if (data['detail']['name'] != null &&
+                data['detail']['isModified'] == true) {
+              if(data['detail']['isPending']!=true) {
+                response = await updateEnterprise(data, data['detail']['name'],
                     cadName: cadastral.name, index: i);
+
+
+                if (response == null) {
+                  toast(getCtx()!,
+                      "${data['detail']['name_or_business_name']} ${tr(
+                          "failedToUpdate")}", isError: true);
+                }
+                allRes.add(response);
               }
             } else {
-              var response = await ApiHelper().createSurvey(data);
-              for (var e in state.templateData?.data?.docs![0].fields ?? []) {
-                if ((e.dependsOn ?? "").contains('eval')) {
-                  // Check if response contains the fieldName and remove it
-                  if (response != null && response is Map) {
-                    if (response.containsKey(e.fieldName)) {
-                      response.remove(e.fieldName);  // Remove the field by key
-                    }
+              if(data['detail']['name']==null){
+                if(data['detail']['isPending']!=true) {
+                  response = await ApiHelper().createSurvey(data);
+
+                  if (response == null) {
+                    toast(getCtx()!,
+                        "${data['detail']['name_or_business_name']} ${tr(
+                            "failedToSave")}", isError: true);
                   }
+                  allRes.add(response);
                 }
               }
+              else{
+                toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("noModifiedData")}");
+              }
 
-              state.list![i].formPostData?['detail']["name"] = response['name'];
+              if (response != null) {
+                // Process response fields
+                for (var e in state.templateData?.data?.docs![0].fields ?? []) {
+                  if ((e.dependsOn ?? "").contains('eval')) {
+                      response.remove(e.fieldName); // Remove unnecessary fields
+                  }
+                }
 
+                state.list![i].formPostData?['detail']["name"] =
+                response['name'];
+                var responseWithImg = await processFilesWithImages(response);
 
-             var responseWithImg=await processFilesWithImages(response);
-              await DbHelper()
-                  .saveEnterprise(response['cadastral_parent'] ?? "", {"doctype":"Enterprise","detail":responseWithImg});
+                await DbHelper().saveEnterprise(
+                  response['cadastral_parent'] ?? "",
+                  {"doctype": "Enterprise", "detail": responseWithImg},
+                );
+              }
             }
-            return response;
-          });
+          }
         }
         emit(state.copyWith(
             createSurveyProcessState: ProcessState.done, list: state.list));
+         if( allRes.any((e) => e == null)){
+           return null;
+         }else{
+           return response;
+         }
       }
     } catch (e) {
       emit(state.copyWith(createSurveyProcessState: ProcessState.error));
@@ -986,11 +1019,16 @@ class SurveyCubit extends Cubit<SurveyState> {
           }
         }
       }
-      var responseWithImg=await processFilesWithImages(response);
+
       if (response != null) {
 
-        DbHelper().updateEnterprise(key, index, {"doctype":"Enterprise","detail":responseWithImg});
-        toast(getCtx()!, tr("surveySavedSuccessfully"), isError: false);
+        var responseWithImg=await processFilesWithImages(response);
+        await DbHelper().updateEnterprise(key, index, {"doctype":"Enterprise","detail":responseWithImg});
+
+        toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("surveySavedSuccessfully")}", isError: false);
+      }
+      else{
+        toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("failedToSave")}", isError: true);
       }
     } on ApiFailure catch (e) {
       debugPrint("save error ${e.message.toString()}");
@@ -1046,12 +1084,19 @@ class SurveyCubit extends Cubit<SurveyState> {
 
             var enterpriseData =
                 await DbHelper().getEnterprise(cadastral.name ?? "");
-            enterpriseData.map((el) {
-              if (el['detail']['nameOrBusinessName']?.toLowerCase() !=
-                  e.companyName?.toLowerCase()) {
-                localData.add(e.formPostData ?? {});
-              }
-            });
+            print(enterpriseData);
+            // if(enterpriseData.length==0){
+            //   localData.add(e.formPostData ?? {});
+            // }
+            // else{
+            //   for (var el in enterpriseData) {
+            //     if (el['detail']['name_or_business_name']?.toLowerCase() !=
+            //         e.companyName?.toLowerCase()) {
+            //       localData.add(e.formPostData ?? {});
+            //     }
+            //   }
+            // }
+
           }
         }
 
@@ -1109,29 +1154,44 @@ class SurveyCubit extends Cubit<SurveyState> {
       return false;
     }
   }
-
   uploadSurveyDataToServer(
       List<Map<dynamic, dynamic>> localData, String cadName, String? status,
       {bool isToastNeed = true, int? removeIndex}) async {
     try {
       // If we have internet, upload data to the API
       var response;
+      var allRes=[];
       for (Map<dynamic, dynamic> data in localData) {
-
 
         if (data['detail']['name'] != null) {
           if (data['detail']['isModified'] == true) {
-            await updateEnterprise(data, data['detail']['name']);
+            response=await updateEnterprise(data, data['detail']['name']);
+            if(response==null){
+              toast(getCtx()!,"${data['detail']['name_or_business_name']} ${tr("failedToUpdate")}",isError: true);
+            }
+            allRes.add(response);
           } else {
             response = EnterPrise();
-            toast(getCtx()!, tr("noModifiedData"), isError: false);
+            toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("noModifiedData")}");
           }
         } else {
-          response = await ApiHelper().createSurvey(data);
+          if(data['detail']['name']==null) {
+            response = await ApiHelper().createSurvey(data);
+
+            if (response == null) {
+              toast(getCtx()!,
+                  "${data['detail']['name_or_business_name']} ${tr("failedToSave")}",
+                  isError: true);
+            }
+            allRes.add(response);
+          }
         }
       }
+      if( allRes.any((e) => e == null)){
+        return null;
+      }
 
-      if (status != null) {
+      if (status != null ) {
         await createCadPlot(cadName: cadName, status: status);
         if (removeIndex != null) {
           await DbHelper().deleteSurveyData(removeIndex);
@@ -1161,7 +1221,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         if (e.message.contains(errorIndicator)) {
           // Extract the substring after "InvalidPhoneNumberError:"
           final displayedError =
-              cleanErrorMessage(e.message.split(errorIndicator).last.trim());
+          cleanErrorMessage(e.message.split(errorIndicator).last.trim());
           toast(getCtx()!, displayedError.toString(), isError: true);
         } else {
           toast(getCtx()!, e.message.toString(), isError: true);
@@ -1175,6 +1235,110 @@ class SurveyCubit extends Cubit<SurveyState> {
       return false;
     }
   }
+
+  // syncDataToServerWithStatus(
+  //     List<Map<dynamic, dynamic>> localData) async {
+  //   try {
+  //     // If we have internet, upload data to the API
+  //     var response;
+  //     var allRes=[];
+  //
+  //     for (Map<dynamic, dynamic> data in localData) {
+  //       if(data['data']!=null){
+  //         if (data['data']['detail']['name'] != null) {
+  //           if (data['data']['detail']['isModified'] == true) {
+  //             response=await updateEnterprise(data['data'], data['data']['detail']['name']);
+  //             if(response==null){
+  //               toast(getCtx()!,"${data['data']['detail']['name_or_business_name']} ${tr("failedToUpdate")}",isError: true);
+  //             }
+  //             allRes.add(response);
+  //           } else {
+  //             response = EnterPrise();
+  //             toast(getCtx()!, "${data['data']['detail']['name_or_business_name']} ${tr("noModifiedData")}");
+  //           }
+  //         } else {
+  //           if(data['data']['detail']['name']==null) {
+  //             response = await ApiHelper().createSurvey(data);
+  //
+  //             if (response == null) {
+  //               toast(getCtx()!,
+  //                   "${data['data']['detail']['name_or_business_name']} ${tr("failedToSave")}",
+  //                   isError: true);
+  //             }
+  //             allRes.add(response);
+  //           }
+  //         }
+  //         if (status != null ) {
+  //         await createCadPlot(cadName: cadName, status: status);
+  //           if (removeIndex != null) {
+  //             await DbHelper().deleteSurveyData(removeIndex);
+  //           }
+  //           await DbHelper().deleteEnterprise(cadName);
+  //           emit(state.copyWith(list: []));
+  //           await getCadastralSurveyData();
+  //
+  //           if (isToastNeed) {
+  //             toast(getCtx()!, tr("surveyCreatedSuccessfully"), isError: false);
+  //           }
+  //           return true;
+  //         } else {
+  //           // If we were offline, just notify that data is saved and exit
+  //           toast(getCtx()!, tr('surveyLocalSuccess'), isError: false);
+  //           return false;
+  //         }
+  //       }else{
+  //         if (status != null ) {
+  //         await createCadPlot(cadName: cadName, status: status);
+  //           if (removeIndex != null) {
+  //             await DbHelper().deleteSurveyData(removeIndex);
+  //           }
+  //           await DbHelper().deleteEnterprise(cadName);
+  //           emit(state.copyWith(list: []));
+  //           await getCadastralSurveyData();
+  //
+  //           if (isToastNeed) {
+  //             toast(getCtx()!, tr("surveyCreatedSuccessfully"), isError: false);
+  //           }
+  //           return true;
+  //         } else {
+  //           // If we were offline, just notify that data is saved and exit
+  //           toast(getCtx()!, tr('surveyLocalSuccess'), isError: false);
+  //           return false;
+  //         }
+  //       }
+  //
+  //     }
+  //     // if( allRes.any((e) => e == null)){
+  //     //   return null;
+  //     // }
+  //
+  //
+  //   } on ApiFailure catch (e) {
+  //     debugPrint("uploadFile error ${e.message.toString()}");
+  //     if (e.code == 403) {
+  //       await getCtx()!.read<AuthCubit>().refreshToken();
+  //       syncDataToServerWithStatus(localData);
+  //     } else {
+  //       const errorIndicator = "InvalidPhoneNumberError:";
+  //
+  //       // Check if the error contains the indicator phrase
+  //       if (e.message.contains(errorIndicator)) {
+  //         // Extract the substring after "InvalidPhoneNumberError:"
+  //         final displayedError =
+  //             cleanErrorMessage(e.message.split(errorIndicator).last.trim());
+  //         toast(getCtx()!, displayedError.toString(), isError: true);
+  //       } else {
+  //         toast(getCtx()!, e.message.toString(), isError: true);
+  //       }
+  //       return false;
+  //     }
+  //   } catch (e) {
+  //     toast(getCtx()!, e.toString(), isError: false);
+  //     // Handle any upload failure
+  //     debugPrint("Error uploading survey data: $e");
+  //     return false;
+  //   }
+  // }
 
   updateEnterprise(data, name, {String? cadName, int? index}) async {
     data['name']=name;
@@ -1190,14 +1354,14 @@ class SurveyCubit extends Cubit<SurveyState> {
       }
     }
 
-
     if (response != null && index != null) {
+      data['detail']['isModified']=false;
+      data.remove('name');
       var responseWithImg=await processFilesWithImages(response);
-      DbHelper().updateEnterprise(cadName ?? "", index, {"doctype":"Enterprise","detail":responseWithImg});
+      await DbHelper().updateEnterprise(cadName ?? "", index, {"doctype":"Enterprise","detail":responseWithImg});
     }
-    else{
-      toast(getCtx()!, response.toString(),isError: true);
-    }
+
+    return response;
   }
 
   changeCurrentLocation(Stream<Position> currentLoc) {
@@ -1236,7 +1400,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
-  Future<CadastralData?> createGeoCadPlot(
+  Future<void> createGeoCadPlot(
       {GeoSpatialData? data, lat, long}) async {
     final ctx = getCtx();
     try {
@@ -1244,11 +1408,16 @@ class SurveyCubit extends Cubit<SurveyState> {
       if (ctx == null) return null;
       var body = {
         "section": data?.message?.section ?? "",
-        "ilots": "",
-        "lots": data?.message?.lots,
+        // "ilots": "",
+        "said_chiefs": [],
+        "supervisors": [],
+        "plate_investigators": [],
+        "investigators": [],
+        // "lots": data?.message?.lots,
+        "municipality": data?.message?.municipality,
         "cadastral_parcel": data?.message?.cadastralParcel,
         "cadastral_parcel_address": data?.message?.address,
-        "user": ctx.read<AuthCubit>().state.userData?.data?.name ?? "",
+        "region": data?.message?.region,
         "latitude": lat,
         "longitude": long,
         "status": "À faire",
@@ -1256,11 +1425,9 @@ class SurveyCubit extends Cubit<SurveyState> {
             "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[$lat,$long]}}]}"
       };
 
-      showLoader(ctx);
       var res = await ApiHelper().createCadPlot(body);
       emit(state.copyWith(cadastralData: res));
 
-      hideLoading(getCtx()!);
     } on ApiFailure catch (e) {
       debugPrint("createSurvey error: ${e.message}");
 
@@ -1274,11 +1441,10 @@ class SurveyCubit extends Cubit<SurveyState> {
     } catch (e) {
       final ctx = getCtx();
       if (ctx != null) {
-        hideLoading(getCtx()!);
         toast(getCtx()!, e.toString(), isError: true);
       }
     }
-    return null;
+    // return null;
   }
 }
 

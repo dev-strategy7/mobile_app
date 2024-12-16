@@ -3,9 +3,9 @@ import 'dart:collection';
 
 import 'package:app_links/app_links.dart';
 import 'package:oauth2/oauth2.dart' as oauth2;
-import 'package:survey_app/helper/api_helper.dart';
-import 'package:survey_app/helper/nav_helper.dart';
-import 'package:survey_app/helper/shared_preference_helper.dart';
+import 'package:REPAE/helper/api_helper.dart';
+import 'package:REPAE/helper/nav_helper.dart';
+import 'package:REPAE/helper/shared_preference_helper.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AuthService {

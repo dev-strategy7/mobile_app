@@ -1,6 +1,6 @@
 {
   "login": "Connexion",
-  "login_with": "Se connecter",
+  "login_with": "Connectez-vous avec REPAE",
   "userName": "Nom d'utilisateur",
   "password": "Mot de passe",
   "enterPassword": "Entrez votre mot de passe",
@@ -134,7 +134,13 @@
   "deleteSelected":"Supprimer la sélection",
   "max5": "Seulement 5 images sont autorisées.",
   "waitUntilMapsLoaded": "Veuillez attendre que les cartes se chargent.",
-  "mapLoadedSuccessfully": "Carte chargée avec succès."
+  "mapLoadedSuccessfully": "Carte chargée avec succès.",
+  "pleaseEnterValid":"Veuillez entrer un(e) valide",
+  "failedToUpdate": "Échec de la mise à jour",
+  "failedToSave": "Échec de l'enregistrement",
+  "regionAndMunicipality": "Région et commune"
+
+
 
 
 

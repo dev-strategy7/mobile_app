@@ -4,15 +4,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
-import 'package:survey_app/bloc/auth_cubit.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/helper/api_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/dialog_helper.dart';
-import 'package:survey_app/helper/nav_helper.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/view_model/auth_view_model.dart';
-import 'package:survey_app/widgets/elevated_button.dart';
+import 'package:REPAE/bloc/auth_cubit.dart';
+import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/api_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/dialog_helper.dart';
+import 'package:REPAE/helper/nav_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/widgets/elevated_button.dart';
 
 class LoginScreen extends StatelessWidget {
   LoginScreen({super.key});
@@ -38,13 +37,7 @@ class LoginScreen extends StatelessWidget {
                 SizedBox(
                   height: Responsive.boxH(context, 15),
                 ),
-                // Text(
-                //   "Survey App",
-                //   style: getTextTheme(context).titleLarge?.copyWith(
-                //       fontSize: Responsive.fontSize(context, 10),
-                //       color: Colors.black),
-                //   textAlign: TextAlign.center,
-                // ),
+
                 Image.asset(
                   'assets/images/logo.png', // Update the path to your image
                   fit: BoxFit.cover,
@@ -66,72 +59,7 @@ class LoginScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Align(
-                              //     alignment: Alignment.center,
-                              //     child: Text(
-                              //       tr("login"),
-                              //       style: getTextTheme(context)
-                              //           .titleLarge
-                              //           ?.copyWith(
-                              //               fontSize: Responsive.fontSize(
-                              //                   context, 5)),
-                              //       textAlign: TextAlign.center,
-                              //     )),
-                              // SizedBox(
-                              //   height: Responsive.boxH(context, 2),
-                              // ),
-                              // Text(
-                              //   tr("userName"),
-                              //   style: getTextTheme(context).bodyLarge?.copyWith(
-                              //       fontSize: Responsive.fontSize(context, 3)),
-                              // ),
-                              // SizedBox(
-                              //   height: Responsive.boxH(context, 1),
-                              // ),
-                              // TextFieldWidget(
-                              //   controller: userName,
-                              //   labelText: tr("enterUserName"),
-                              //   validate: (value) {
-                              //     if (value!.isEmpty) {
-                              //       return tr("nameError");
-                              //     }
-                              //     return null;
-                              //   },
-                              // ),
-                              // SizedBox(
-                              //   height: Responsive.boxH(context, 2),
-                              // ),
-                              // Text(
-                              //   tr("password"),
-                              //   style: getTextTheme(context).bodyLarge?.copyWith(
-                              //       fontSize: Responsive.fontSize(context, 3)),
-                              // ),
-                              // SizedBox(
-                              //   height: Responsive.boxH(context, 1),
-                              // ),
-                              // ValueListenableBuilder(
-                              //     valueListenable: passVisible,
-                              //     builder: (context, bool isVisible, _) {
-                              //       return TextFieldWidget(
-                              //         maxLine: 1,
-                              //         obscure: isVisible,
-                              //         controller: password,
-                              //         labelText: tr("enterPassword"),
-                              //         validate: (value) {
-                              //           if (value!.isEmpty) {
-                              //             return tr("passError");
-                              //           }
-                              //           return null;
-                              //         },
-                              //         suffix: IconButton(
-                              //             onPressed: () {
-                              //               passVisible.value = !passVisible.value;
-                              //             },
-                              //             icon: Icon(!isVisible
-                              //                 ? Icons.visibility
-                              //                 : Icons.visibility_off,size: Responsive.boxW(context, 7),)),
-                              //       );
-                              //     }),
+
                               SizedBox(
                                 height: Responsive.boxH(context, 3),
                               ),

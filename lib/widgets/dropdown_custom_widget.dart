@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart';
 import 'package:provider/provider.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/model/enterprise_legal_form_model.dart';
-import 'package:survey_app/model/template_model.dart';
+import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/model/enterprise_legal_form_model.dart';
+import 'package:REPAE/model/template_model.dart';
 
 import 'dropdown_custom.dart';
 

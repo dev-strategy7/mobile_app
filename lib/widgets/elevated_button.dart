@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
 
 import '../helper/color_helper.dart';
 

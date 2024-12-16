@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 import 'package:provider/provider.dart';
-import 'package:survey_app/bloc/auth_cubit.dart';
-import 'package:survey_app/helper/nav_helper.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/model/loc_data.dart';
-import 'package:survey_app/view_model/auth_view_model.dart';
+import 'package:REPAE/bloc/auth_cubit.dart';
+import 'package:REPAE/helper/nav_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/model/loc_data.dart';
+import 'package:REPAE/view_model/auth_view_model.dart';
 
 import 'dependency.dart';
 

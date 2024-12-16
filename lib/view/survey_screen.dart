@@ -5,14 +5,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/helper/color_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/nav_helper.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/model/cadestral_survey_model.dart';
-import 'package:survey_app/widgets/custom_container_widget.dart';
-import 'package:survey_app/widgets/shimmer.dart';
+import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/nav_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/model/cadestral_survey_model.dart';
+import 'package:REPAE/widgets/custom_container_widget.dart';
+import 'package:REPAE/widgets/shimmer.dart';
 
 class SurveyScreen extends StatelessWidget {
   SurveyScreen({super.key});
@@ -78,7 +78,7 @@ class SurveyScreen extends StatelessWidget {
                                         {"data": completedData[index]}));
                               },
                               child: CustomContainerWidget(
-                                  text: completedData[index].name ?? "")),
+                                  text: '${completedData[index].name ?? ""} ${completedData[index].region!=null?'\n':''}${completedData[index].region ?? ""} ${(completedData[index].municipality != null && completedData[index].region !=null) ?'-':''} ${completedData[index].municipality ?? ""}')),
                         );
                       },
                     )

@@ -1,4 +1,4 @@
-name: survey_app
+name: REPAE
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -62,10 +62,6 @@ dependencies:
   cached_network_image:
   syncfusion_flutter_maps: ^27.1.58
   flutter_map_geojson: ^1.0.8
-
-
-
-
 
 
 dev_dependencies:

@@ -1,6 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
 
 class CustomTabWidget extends StatefulWidget {
   const CustomTabWidget({

@@ -1,10 +1,10 @@
 //
 // import 'package:flutter/material.dart';
-// import 'package:survey_app/helper/api_helper.dart';
-// import 'package:survey_app/helper/dependency.dart';
-// import 'package:survey_app/helper/dialog_helper.dart';
-// import 'package:survey_app/helper/shared_preference_helper.dart';
-// import 'package:survey_app/model/user_model.dart';
+// import 'package:REPAE/helper/api_helper.dart';
+// import 'package:REPAE/helper/dependency.dart';
+// import 'package:REPAE/helper/dialog_helper.dart';
+// import 'package:REPAE/helper/shared_preference_helper.dart';
+// import 'package:REPAE/model/user_model.dart';
 //
 // class AuthViewModel extends ChangeNotifier {
 //   bool _isLoading = false;

@@ -9,20 +9,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:survey_app/bloc/survey_cubit.dart';
-import 'package:survey_app/helper/color_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/dialog_helper.dart';
-import 'package:survey_app/helper/nav_helper.dart';
-import 'package:survey_app/helper/responsive_helper.dart';
-import 'package:survey_app/model/cadestral_survey_model.dart';
-import 'package:survey_app/model/enterprise_legal_form_model.dart';
-import 'package:survey_app/model/template_model.dart';
-import 'package:survey_app/service/connectivity_service.dart';
-import 'package:survey_app/widgets/dropdown_custom.dart';
-import 'package:survey_app/widgets/dropdown_custom_widget.dart';
-import 'package:survey_app/widgets/table_widget.dart';
-import 'package:survey_app/widgets/textfield_widget.dart';
+import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/dialog_helper.dart';
+import 'package:REPAE/helper/nav_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/model/cadestral_survey_model.dart';
+import 'package:REPAE/model/enterprise_legal_form_model.dart';
+import 'package:REPAE/model/template_model.dart';
+import 'package:REPAE/service/connectivity_service.dart';
+import 'package:REPAE/widgets/dropdown_custom.dart';
+import 'package:REPAE/widgets/dropdown_custom_widget.dart';
+import 'package:REPAE/widgets/table_widget.dart';
+import 'package:REPAE/widgets/textfield_widget.dart';
 
 class DataFormScreen extends StatelessWidget {
   int index = 0;
@@ -176,7 +176,7 @@ class DataFormScreen extends StatelessWidget {
                               .isEmpty ==
                           true)) {
                 isValid = false;
-                errorMessage = "${field.label ?? ""}${tr("isRequired")}!";
+                errorMessage = "${field.label ?? ""} ${tr("isRequired")}!";
                 break;
               }
               if (field.required == 1 &&
@@ -194,7 +194,7 @@ class DataFormScreen extends StatelessWidget {
                 if (tableLen != rowCount) {
                   isValid = false;
                   errorMessage =
-                      "${tr("pleaseAdd")}${rowCount - tableLen}${tr("moreRows")}${field.label}.";
+                      "${tr("pleaseAdd")} ${rowCount - tableLen} ${tr("moreRows")} ${field.label}.";
                   break;
                 } else {
                   // Iterate over each row in the table data
@@ -215,6 +215,42 @@ class DataFormScreen extends StatelessWidget {
 
               if (provider.list![enterPriseIndex].formPostData?['detail']
                   .containsKey(field.fieldName)) {
+
+                if(field.fieldName=="acronym" || field.fieldName=="pada"){
+                  var value=provider.list![enterPriseIndex]
+                      .formPostData?['detail'][field.fieldName ?? ""];
+                  if(value!="" && value !=null){
+                    value = value.trim();
+                    _controllers[field.fieldName]?.text = value.toString();
+                    if (!RegExp(r'^[a-zA-Z0-9].*[a-zA-Z0-9]$').hasMatch(value)) {
+                      isValid = false;
+                      errorMessage = "${tr("pleaseEnterValid")} ${field.label}";
+                      break;
+                    }
+                  }
+
+                }
+                if (field.fieldName == "rccm_trade_and_personal_property_credit_register") {
+                  var value = provider.list![enterPriseIndex]
+                      .formPostData?['detail'][field.fieldName ?? ""];
+
+                  if (value!="" && value!=null) {
+                    value = value.trim();
+                    _controllers[field.fieldName]?.text = value.toString();
+                    // Check if the value only contains alphanumeric characters and hyphens
+                    bool isValidFormat = RegExp(r'^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$').hasMatch(value);
+
+                    // Check if the value has trailing hyphens, underscores, or spaces
+                    bool valid = RegExp(r'^[a-zA-Z0-9].*[a-zA-Z0-9]$').hasMatch(value);
+
+                    if (!isValidFormat || !valid) {
+                      isValid = false;
+                      errorMessage="${tr("pleaseEnterValid")} ${field.label}";
+                      break;
+                    }
+                  }
+                }
+
                 var fieldValue = provider.list![enterPriseIndex]
                     .formPostData?['detail'][field.fieldName ?? ""]
                     .toString()
@@ -404,6 +440,15 @@ class DataFormScreen extends StatelessWidget {
       _controllers[field.fieldName]?.text =
           (parcelCadastral?.name ?? "").toString();
     }
+    // if(field.fieldName=="acronym" || field.fieldName=="pada" || field.fieldName=="rccm_trade_and_personal_property_credit_register") {
+    //   var value=provider.list![enterPriseIndex].formPostData?['detail']
+    //   [field.fieldName ?? ""];
+    //   if (value != null && value is String) {
+    //     // Remove starting and ending spaces and special characters
+    //     var trimmedValue = value.trim();
+    //     _controllers[field.fieldName]?.text = trimmedValue.toString();
+    //   }
+    // }
 
     List<TextInputFormatter> inputFormatters = [];
     if ((field.options ?? []).isNotEmpty) {
@@ -442,10 +487,7 @@ class DataFormScreen extends StatelessWidget {
       inputFormatters.add(FilteringTextInputFormatter.digitsOnly);
     }
 
-    if (field.label!.toLowerCase().contains("email")) {
-      // For email input, you can define specific input formatters if needed
-      // Or simply allow full keyboard input (no restrictions)
-    }
+
     return Row(
       children: [
         Visibility(
@@ -504,7 +546,7 @@ class DataFormScreen extends StatelessWidget {
                 getCtx()?.read<SurveyCubit>().updateSurveyData(
                       enterPriseIndex,
                       field.fieldName ?? "",
-                      value,
+                      value.trim(),
                     );
               }
             },
@@ -791,9 +833,8 @@ class DataFormScreen extends StatelessWidget {
                   ),
               onTap: () async {
 
-
                 FilePickerResult? result = await FilePicker.platform.pickFiles(
-                  allowMultiple: false,
+                  allowMultiple: true,
                   compressionQuality: 20,
                   type: FileType.custom,
                   allowedExtensions: [
@@ -808,48 +849,50 @@ class DataFormScreen extends StatelessWidget {
                 );
 
                 if (result != null) {
-                  PlatformFile? platformFile = result.files.first;
-                  var isValid = await getFileSizeInMb(platformFile.path!);
+                  List<PlatformFile>? platformFiles = result.files;
                   bool isNew = true;
-                  if (provider.list![enterPriseIndex].formPostData?['files'] !=
-                      null) {
-                    provider.list![enterPriseIndex].formPostData?['files']
-                        .forEach((e) {
-                      if (e['file_name'] ==
-                          getCtx()!
-                              .read<SurveyCubit>()
-                              .getFileName(platformFile.path!)) {
-                        isNew = false;
-                      }
-                    });
-                  }
 
-                  if(fileCount==5){
-                    toast(getCtx()!,tr("max5"),isError: true);
-                  }
-                  // Convert PlatformFile to File
-                  if (platformFile.path != null &&
-                      isValid &&
-                      isNew &&
-                      fileCount < 5) {
-                    fileCount++;
-                    // Convert file path to Base64
-                    File fileTo64 = File(platformFile.path!);
-                    String base64FileData =
-                        base64Encode(fileTo64.readAsBytesSync());
-                    var fileName = getCtx()!
-                        .read<SurveyCubit>()
-                        .getFileName(platformFile.path ?? "");
-                    var file = {
-                      "file_name": fileName,
-                      "file_data": base64FileData
-                    };
-                    getCtx()!.read<SurveyCubit>().updateFiles(
-                        enterPriseIndex, file,
-                        isUpdateUI: true, isFileModified: true, isFile: true);
-                  }
+                  // Retrieve existing files from the provider
+                  List existingFiles = provider.list![enterPriseIndex].formPostData?['files'] ?? [];
 
+                  for (var platformFile in platformFiles) {
+                    // Check if the file already exists in the list
+                    isNew = !existingFiles.any((e) =>
+                    e['file_name'] ==
+                        getCtx()!
+                            .read<SurveyCubit>()
+                            .getFileName(platformFile.path!));
+                      var isValid=await getFileSizeInMb(platformFile.path!);
 
+                    // Validate conditions for new files
+                    if (fileCount >= 5) {
+                      toast(getCtx()!, tr("max5"), isError: true);
+                      break; // Stop adding files once the limit is reached
+                    }
+
+                    if (platformFile.path != null && isNew && isValid) {
+                      // Increment file count
+                      fileCount++;
+
+                      // Convert the file to Base64
+                      File fileTo64 = File(platformFile.path!);
+                      String base64FileData = base64Encode(fileTo64.readAsBytesSync());
+                      var fileName = getCtx()!
+                          .read<SurveyCubit>()
+                          .getFileName(platformFile.path ?? "");
+
+                      // Create a file entry
+                      var file = {
+                        "file_name": fileName,
+                        "file_data": base64FileData,
+                      };
+
+                      // Update the file list
+                      getCtx()!.read<SurveyCubit>().updateFiles(
+                          enterPriseIndex, file,
+                          isUpdateUI: true, isFileModified: true, isFile: true);
+                    }
+                  }
                 }
               },
               subtitle: Text(
@@ -1008,10 +1051,7 @@ class DataFormScreen extends StatelessWidget {
                                   child: Image.memory(
                                     file['netImg'], // Display the image from memory if available
                                     width: Responsive.screenW(getCtx()!, 20),
-                                    // height: Responsive.screenH(getCtx()!, 30),
-                                    // fit: BoxFit.cover,
                                     errorBuilder: (context, error, stackTrace) {
-                                      // Fallback to icon if decoding fails
                                       return const Icon(
                                         Icons.file_present_sharp,
                                         size: 50,
@@ -1032,8 +1072,7 @@ class DataFormScreen extends StatelessWidget {
                                   child: Image.network(
                                     'https://portail.groupstrategy7.com${file['file_url']}', // Use correct file URL
                                     width: Responsive.screenW(getCtx()!, 20),
-                                    // height: Responsive.screenH(getCtx()!, 30),
-                                    // fit: BoxFit.cover,
+
                                     errorBuilder: (context, error, stackTrace) {
                                       // Fallback to icon if decoding fails
                                       return const Icon(

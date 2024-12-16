@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:survey_app/helper/color_helper.dart';
-import 'package:survey_app/helper/dialog_helper.dart';
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/dialog_helper.dart';
 
 import '../bloc/survey_cubit.dart';
 import '../helper/dependency.dart';

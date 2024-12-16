@@ -2,13 +2,13 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:survey_app/helper/api_helper.dart';
-import 'package:survey_app/helper/db_helper.dart';
-import 'package:survey_app/helper/dependency.dart';
-import 'package:survey_app/helper/dialog_helper.dart';
-import 'package:survey_app/helper/shared_preference_helper.dart';
-import 'package:survey_app/model/user_model.dart';
-import 'package:survey_app/service/connectivity_service.dart';
+import 'package:REPAE/helper/api_helper.dart';
+import 'package:REPAE/helper/db_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/dialog_helper.dart';
+import 'package:REPAE/helper/shared_preference_helper.dart';
+import 'package:REPAE/model/user_model.dart';
+import 'package:REPAE/service/connectivity_service.dart';
 
 
 
