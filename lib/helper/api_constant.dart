@@ -24,6 +24,7 @@ class ApiConstant {
   static const getCount='/api/method/frappe.desk.reportview.get_count';
   static const secondaryActivities='/api/resource/DocType/';
   static const singleCreateAndUpload='/api/method/strategy_custom_app.strategy_custom_app.api.custom.doctype';
-  // static const establishments='/api/resource/DocType/Enterprise Establishment';
+  static const geoServerLayers='/api/resource/Municipality';
+  static const regions='/api/resource/Region';
 
 }

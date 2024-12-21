@@ -1,7 +1,6 @@
 import 'package:hive/hive.dart';
 
-// Add HiveType annotation to the main class
-part 'cadestral_survey_model.g.dart'; // Make sure to generate the .g.dart file
+part 'cadestral_survey_model.g.dart'; // Ensure the .g.dart file is generated
 
 @HiveType(typeId: 8)
 class CadestralSurveyData {
@@ -10,7 +9,7 @@ class CadestralSurveyData {
 
   CadestralSurveyData({this.data});
 
-  CadestralSurveyData.fromJson(Map<String, dynamic> json) {
+  CadestralSurveyData.fromJson( json) {
     if (json['data'] != null) {
       data = <CadastralData>[];
       json['data'].forEach((v) {
@@ -26,6 +25,31 @@ class CadestralSurveyData {
     }
     return data;
   }
+
+  /// Append new data to the existing list
+  void appendData( newSurveyData) {
+    if (newSurveyData['data'] != null) {
+      data ??= <CadastralData>[]; // Initialize the list if null
+      data!.addAll(newSurveyData['data']);
+    }
+  }
+  // void appendData(dynamic newSurveyData) {
+  //   if (newSurveyData is CadestralSurveyData) {
+  //     if (newSurveyData.data != null) {
+  //       data ??= <CadastralData>[]; // Initialize the list if null
+  //       data!.addAll(newSurveyData.data!);
+  //     }
+  //   } else if (newSurveyData is Map<String, dynamic>) {
+  //     // If dynamic data is passed as a map, parse it into CadestralSurveyData
+  //     CadestralSurveyData tempSurveyData = CadestralSurveyData.fromJson(
+  //         newSurveyData);
+  //     if (tempSurveyData.data != null) {
+  //       data ??= <CadastralData>[]; // Initialize the list if null
+  //       data!.addAll(tempSurveyData.data!);
+  //       print(data?.length);
+  //     }
+  //   }
+  // }
 }
 
 @HiveType(typeId: 9)
@@ -109,8 +133,8 @@ class CadastralData {
     this.longitude,
     this.status,
     this.survey,
+    this.region,
     this.municipality,
-    this.region
   });
 
   CadastralData.fromJson(Map<String, dynamic> json) {
@@ -132,8 +156,8 @@ class CadastralData {
     longitude = json['longitude'];
     status = json['status'];
     survey = json['survey'];
-    region=json['region'];
-    municipality=json['municipality'];
+    region = json['region'];
+    municipality = json['municipality'];
   }
 
   Map<String, dynamic> toJson() {

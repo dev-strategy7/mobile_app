@@ -24,7 +24,7 @@ class AuthCubit extends Cubit<AuthState>{
       return true;
     } on ApiFailure catch (e) {
       emit(state.copyWith(authState: Auth.error));
-      toast(getCtx()!, e.toString(), isError: true);
+      toast(getCtx()!, e.message, isError: true);
       debugPrint("login Api error ${e.message.toString()}");
       return false;
     } catch (e) {

@@ -6,7 +6,6 @@ import 'package:http/http.dart';
 import 'package:provider/provider.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/dependency.dart';
-import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/model/enterprise_legal_form_model.dart';
 import 'package:REPAE/model/template_model.dart';
 
@@ -96,27 +95,7 @@ class _LinkDropdownState extends State<LinkDropdown> {
       }
     );
   }
-  getLegalForm(field,)async{
 
-    if(field=="legal_form"){
-
-      surveyData=   getCtx()?.read<SurveyCubit>().enterPriseLegalForm();
-    }
-    else if(field=="tax_regime"){
-      surveyData=   getCtx()?.read<SurveyCubit>().enterPriseTax();
-    }
-    else if(field=="main_activity"){
-      surveyData= getCtx()?.read<SurveyCubit>().enterPriseMainActivity();
-    }
-    else if(field=="activity_type"){
-      surveyData= getCtx()?.read<SurveyCubit>().enterPriseActivity();
-    }
-    // if (surveyData != null && surveyData.data != null) {
-    //   libelList = surveyData.data!.map((data) => data.libel ?? '').toList();
-    //   return libelList;
-    // }
-    return surveyData;
-  }
 }
 getFormItems(List<EnterPriseLegalFormData>? item) {
   if (item == null || item.isEmpty) return null;

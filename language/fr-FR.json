@@ -92,7 +92,7 @@
   "detailsOfSecondaryActivities": "Détails des activités secondaires",
   "numberOfEstablishments": "Nombre d'établissements",
   "photosAndDocuments": "Photos et documents",
-  "cadastralParcel": "Parcelle cadastrale",
+  "cadastralParcel": "Parcelle(s) cadastrale(s)",
   "noEnterpriseData": "Aucune donnée d'entreprise",
   "enterprise_creation_time": "Heure de création de l'entreprise",
   "pada": "Pada",
@@ -138,15 +138,20 @@
   "pleaseEnterValid":"Veuillez entrer un(e) valide",
   "failedToUpdate": "Échec de la mise à jour",
   "failedToSave": "Échec de l'enregistrement",
-  "regionAndMunicipality": "Région et commune"
-
-
-
-
-
-
-
-
+  "regionAndMunicipality": "Région et commune",
+  "checkInternet": "Veuillez vérifier votre connexion Internet.",
+  "cadastral": "Parcelle Cadastrale",
+  "Ilots": "ILOTS",
+  "selectMunicipality": "Sélectionner une commune",
+  "filterByRegion" : "Filtrer par région",
+  "selectDateRange": "Sélectionner la plage de date",
+  "applyFilters": "Appliquer les filtres",
+  "sort": "Trier",
+  "filterCadastral" : "Filtrer",
+  "clearFilters" : "Effacer les filtres",
+  "ascending": "Tri par ordre croissant",
+  "descending": "Tri par ordre décroissant",
+  "close" : "Fermer"
 
 
 }

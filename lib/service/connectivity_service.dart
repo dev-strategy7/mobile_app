@@ -32,6 +32,7 @@ class ConnectivityService {
         // When internet is back, sync offline data if no sync is in progress
         await _syncOfflineData(); // Trigger the sync
       }
+
       _connectivityController
           .add(result); // Emit the current connectivity result
     });

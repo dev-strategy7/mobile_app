@@ -1,6 +1,8 @@
 import 'dart:collection';
 import 'dart:core';
 
+import 'package:REPAE/widgets/common_sortFilter_widget.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,10 +16,66 @@ import 'package:REPAE/model/cadestral_survey_model.dart';
 import 'package:REPAE/widgets/custom_container_widget.dart';
 import 'package:REPAE/widgets/shimmer.dart';
 
-class SurveyScreen extends StatelessWidget {
+import '../service/connectivity_service.dart';
+
+
+class SurveyScreen extends StatefulWidget {
   SurveyScreen({super.key});
 
+  @override
+  State<SurveyScreen> createState() => _SurveyScreenState();
+}
+
+class _SurveyScreenState extends State<SurveyScreen> {
   List<CadastralData> completedData = [];
+  final ScrollController _scrollController = ScrollController();
+  bool _isLoading = false;
+  int fetchedCount = 0;
+  int cadCount=0;
+  bool hasInternet=false;
+
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+  getCadCount() async {
+    cadCount = await getCtx()!.read<SurveyCubit>().getCadastralCount();
+    List<ConnectivityResult> connectivityStatus=  await ConnectivityService().getConnectivityStatus();
+    if(connectivityStatus.contains(ConnectivityResult.none)){
+      cadCount= getCtx()!.read<SurveyCubit>().state.cadastralParcel?.data?.length ??0 ;
+      hasInternet=false;
+    }
+    else{
+      hasInternet=true;
+    }
+  }
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+            _scrollController.position.maxScrollExtent &&
+        !_isLoading) {
+      _fetchMoreData();
+    }
+  }
+
+  Future<void> _fetchMoreData() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    // Simulate a delay for fetching data
+    await Future.delayed(const Duration(seconds: 2));
+    fetchedCount += 50;
+    await getCtx()!
+        .read<SurveyCubit>()
+        .getCadastralSurveyData(limitStart: fetchedCount.toString());
+    setState(() {
+      _isLoading = false;
+    });
+
+    print("scrolled data fetched!");
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +83,7 @@ class SurveyScreen extends StatelessWidget {
       backgroundColor: ColorHelper.limeGreen,
       body: BlocBuilder<SurveyCubit, SurveyState>(
         builder: (context, data) {
+           getCadCount();
           if ((data.cadastralParcel?.data ?? []).isNotEmpty) {
             completedData.clear();
 
@@ -39,72 +98,123 @@ class SurveyScreen extends StatelessWidget {
               }
             }
           }
-          return
-       data.cadState==ProcessState.loading
-                ? ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: 10,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: EdgeInsets.only(
-                            top: Responsive.padding(context, 4),
-                            left: Responsive.padding(context, 5),
-                            right: Responsive.padding(context, 5)),
-                        child: CustomShimmerWidget(
-                            width: Responsive.boxW(context, 95),
-                            height: Responsive.boxW(context, 10)),
-                      );
-                    })
-                :
-              (completedData).isNotEmpty
-                  ? ListView.builder(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: Responsive.padding(context, 5)),
-                      itemCount:
-                          completedData.isNotEmpty ? completedData.length : 1,
-                      shrinkWrap: true,
-                      itemBuilder: (BuildContext context, int index) {
-                        return Padding(
-                          padding: EdgeInsets.only(
-                              top: Responsive.padding(context, 4)),
-                          child: InkWell(
-                              onTap: () {
-                                getCtx()!
-                                    .read<SurveyCubit>()
-                                    .getEnterPriseData(
-                                        filter: completedData[index].name);
-                                openScreen(cadastralPage,
-                                    args: LinkedHashMap.from(
-                                        {"data": completedData[index]}));
-                              },
-                              child: CustomContainerWidget(
-                                  text: '${completedData[index].name ?? ""} ${completedData[index].region!=null?'\n':''}${completedData[index].region ?? ""} ${(completedData[index].municipality != null && completedData[index].region !=null) ?'-':''} ${completedData[index].municipality ?? ""}')),
-                        );
-                      },
-                    )
-                  : SizedBox(
-                      height: MediaQuery.of(context)
-                          .size
-                          .height, // Take full available height
-                      child: Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          // Center vertically
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          // Center horizontally
+          if ((data.cadastralParcel?.data ?? []).isEmpty) {
+            completedData.clear();
+          }
+          if (data.cadState == ProcessState.loading) {
+            fetchedCount = 0;
+          }
+
+          return Column(
+            children: [
+              sortFilter(filter: [["status", "in", ["complété"]]],cadastralCount: cadCount,connectivityStatus:hasInternet),
+
+              Expanded(
+                child: data.cadState == ProcessState.loading
+                    ? ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: 10,
+                        itemBuilder: (context, index) {
+                          return Padding(
+                            padding: EdgeInsets.only(
+                                top: Responsive.padding(context, 4),
+                                left: Responsive.padding(context, 5),
+                                right: Responsive.padding(context, 5)),
+                            child: CustomShimmerWidget(
+                                width: Responsive.boxW(context, 95),
+                                height: Responsive.boxW(context, 10)),
+                          );
+                        })
+                    : Stack(children: [
+                        Column(
                           children: [
-                            Text(
-                              tr('no_completed_data'),
-                              textAlign:
-                                  TextAlign.center, // Align text in the center
-                              style: getTextTheme(context).bodyMedium?.copyWith(
-                                  fontSize: Responsive.fontSize(context,
-                                      3)), // Customize font size if needed
-                            ),
+                            (completedData).isNotEmpty
+                                ? Flexible(
+                                    child: Scrollbar(
+                                      child: ListView.builder(
+                                        controller: _scrollController,
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal:
+                                                Responsive.padding(context, 5)),
+                                        itemCount: completedData.isNotEmpty
+                                            ? completedData.length
+                                            : 1,
+                                        shrinkWrap: true,
+                                        itemBuilder:
+                                            (BuildContext context, int index) {
+                                          return Padding(
+                                            padding: EdgeInsets.only(
+                                                top: Responsive.padding(context, 4)),
+                                            child: InkWell(
+                                                onTap: () {
+                                                  getCtx()!
+                                                      .read<SurveyCubit>()
+                                                      .getEnterPriseData(
+                                                          filter: completedData[index]
+                                                              .name);
+                                                  openScreen(cadastralPage,
+                                                      args: LinkedHashMap.from({
+                                                        "data": completedData[index]
+                                                      }));
+                                                },
+                                                child: CustomContainerWidget(
+                                                  text:
+                                                      '${completedData[index].name ?? ""} ${completedData[index].region != null ? '\n' : ''}${completedData[index].region ?? ""} ${(completedData[index].municipality != null && completedData[index].region != null) ? '-' : ''} ${completedData[index].municipality ?? ""}',
+                                                  section:
+                                                      'Section : ${completedData[index].section ?? ' -'}',
+                                                  lots:
+                                                      'LOTS : ${completedData[index].lots ?? ' -'}',
+                                                  ilots:
+                                                      '${tr('Ilots')} : ${completedData[index].ilots ?? ' -'}',
+                                                  cadastral:
+                                                      '${tr('cadastral')} : ${completedData[index].cadastralParcel ?? ' -'}',
+                                                  createDate:
+                                                      '${tr('creation')} : ${formatDate((completedData[index].creation != null) ? DateTime.parse(completedData[index].creation ?? "") : DateTime.now())}',
+                                                  isCadastral: true,
+                                                )),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  )
+                                : Expanded(
+                                  child: SizedBox(
+                                      height: MediaQuery.of(context)
+                                          .size
+                                          .height, // Take full available height
+                                      child: Center(
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          // Center vertically
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          // Center horizontally
+                                          children: [
+                                            Text(
+                                              tr('no_completed_data'),
+                                              textAlign: TextAlign
+                                                  .center, // Align text in the center
+                                              style: getTextTheme(context)
+                                                  .bodyMedium
+                                                  ?.copyWith(
+                                                      fontSize: Responsive.fontSize(
+                                                          context,
+                                                          3)), // Customize font size if needed
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                ),
+                            Visibility(
+                                visible: _isLoading,
+                                child:
+                                const Center(child: CircularProgressIndicator())),
                           ],
                         ),
-                      ),
-                    );
+                      ]),
+              ),
+            ],
+          );
         },
       ),
     );

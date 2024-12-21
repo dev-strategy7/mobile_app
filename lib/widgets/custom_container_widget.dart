@@ -1,3 +1,7 @@
+import 'dart:ffi';
+
+import 'package:REPAE/helper/dependency.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
@@ -6,8 +10,13 @@ class CustomContainerWidget extends StatelessWidget {
   final String text;
   final Widget?child;
   final Color? color;
-
-  const CustomContainerWidget({super.key, required this.text, this.child,this.color});
+  final String? section;
+  final String? lots;
+  final String? ilots;
+  final String? cadastral;
+  final String? createDate;
+  final bool isCadastral;
+  const CustomContainerWidget({super.key, required this.text, this.child,this.color, this.lots,this.ilots, this.cadastral, this.createDate, this.section,this.isCadastral=false });
 
   @override
   Widget build(BuildContext context) {
@@ -28,8 +37,8 @@ class CustomContainerWidget extends StatelessWidget {
             child??const SizedBox(),
             Expanded(
               child: Text(
-                text,
-                style: TextStyle(fontSize: Responsive.fontSize(context, 3)),
+                '$text ${isCadastral?'\n${section??""}  ${lots??""}  ${ilots??""}\n${cadastral??""}\n${createDate??""}':''}',
+                style: TextStyle(fontSize: Responsive.fontSize(context, 2.7)),
               ),
             ),
             Icon(

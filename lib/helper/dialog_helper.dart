@@ -1,4 +1,5 @@
 
+import 'package:REPAE/helper/color_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -109,7 +110,7 @@ hideLoading(BuildContext context) {
 
 Widget buildLoader(BuildContext context) {
   return LoadingAnimationWidget.fourRotatingDots(
-    color: Colors.purple,
+    color: ColorHelper.orangeButton,
     size: 80,
   );
 }

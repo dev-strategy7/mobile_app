@@ -13,3 +13,15 @@ class DevEnv extends Env {
   String redirectUrl="https://portail.groupstrategy7.com/callback";
 
 }
+class ProdEnv extends Env {
+  @override
+  String hostUrl="https://portail-repae.com";
+  // String hostUrl="https://51c129782aabee.lhr.life";
+
+  @override
+  String clientId="8685c0ca3f";
+  //   String clientId="ur451rdh7p";
+  @override
+  String redirectUrl="https://portail-repae.com/callback";
+
+}

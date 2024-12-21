@@ -377,7 +377,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                   readOnly: true,
                   fill: true,
                   fillColor: ColorHelper.white,
-                  initialValue: "${widget.cadastralData.region} ${(widget.cadastralData.region!=null && widget.cadastralData.municipality !=null)?'-':''} ${widget.cadastralData.municipality}",
+                  initialValue: "${widget.cadastralData.region??''} ${(widget.cadastralData.region!=null && widget.cadastralData.municipality !=null)?'-':''} ${widget.cadastralData.municipality??''}",
                 ),
                 SizedBox(
                   height: Responsive.boxH(context, 3),
@@ -431,15 +431,17 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                               textAlign: TextAlign.start,
                             ),
                             Container(
+                              width: Responsive.padding(context, 20),
                               margin: EdgeInsets.all(
                                   Responsive.padding(context, 1)),
                               padding: EdgeInsets.all(
-                                  Responsive.padding(context, 1)),
+                                  Responsive.padding(context, 2)),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(8.0),
                                 color: ColorHelper.latBg,
                               ),
                               child: Text(
+                                textAlign: TextAlign.center,
                                 double.parse(locationParts[0].trim())
                                     .toStringAsFixed(4), // Latitude
                                 style: TextStyle(color: ColorHelper.lat, fontSize:
@@ -449,7 +451,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(width: 10.0), // Space between the two boxes
+                         SizedBox(width: Responsive.boxW(context, 5)), // Space between the two boxes
                         // Box for latitude
                         Column(
                           children: [
@@ -461,15 +463,17 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                               textAlign: TextAlign.start,
                             ),
                             Container(
+                              width: Responsive.padding(context, 20),
                               margin: EdgeInsets.all(
                                   Responsive.padding(context, 1)),
                               padding: EdgeInsets.all(
-                                  Responsive.padding(context, 1)),
+                                  Responsive.padding(context, 2)),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(8.0),
                                 color: ColorHelper.longBg,
                               ),
                               child: Text(
+                                textAlign: TextAlign.center,
                                 double.parse(locationParts[1].trim())
                                     .toStringAsFixed(4), // Latitude
                                 style: TextStyle(color:ColorHelper.long , fontSize:

@@ -98,7 +98,7 @@
   "detailsOfSecondaryActivities":"Details Of Secondary Activities",
   "numberOfEstablishments": "Number Of Establishments",
   "photosAndDocuments": "Photos And Documents",
-  "cadastralParcel": "Cadastral Parcel",
+  "cadastralParcel": "Cadastral(s) Parcel(s)",
   "noEnterpriseData": "No Enterprise Data",
   "selectDate": "Select Date",
   "noLegalFormsAvailable": "No legal forms available",
@@ -138,8 +138,20 @@
   "pleaseEnterValid": "Please Enter a Valid",
   "failedToUpdate": "Failed to Update",
   "failedToSave": "Failed to Save",
-  "regionAndMunicipality": "Region and Municipality"
-
+  "regionAndMunicipality": "Region and Municipality",
+  "checkInternet": "Please check your internet connection",
+  "cadastral": "Cadastral Parcel",
+  "Ilots": "ISLANDS",
+  "selectMunicipality": "Select Municipality",
+  "filterByRegion": "Filter by Region",
+  "selectDateRange": "Select Date Range",
+  "applyFilters": "Apply Filters",
+  "sort": "Sort",
+  "filterCadastral": "Filter",
+  "clearFilters": "Clear Filters",
+  "ascending": "Sort Ascending",
+  "descending": "Sort Descending",
+  "close" : "Close"
 
 
 

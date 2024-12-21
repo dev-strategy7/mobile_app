@@ -7,14 +7,14 @@ class GeoSpatialData {
   GeoSpatialData.fromJson(Map<String, dynamic> json) {
     sessionExpired = json['session_expired'];
     message =
-    json['message'] != null ? new Message.fromJson(json['message']) : null;
+    json['message'] != null ?  Message.fromJson(json['message']) : null;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['session_expired'] = this.sessionExpired;
-    if (this.message != null) {
-      data['message'] = this.message!.toJson();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['session_expired'] = sessionExpired;
+    if (message != null) {
+      data['message'] = message!.toJson();
     }
     return data;
   }
@@ -26,7 +26,7 @@ class Message {
   String? municipality;
   String? cadastralParcel;
   String? lots;
-  Null? ilots;
+  String? ilots;
   String? section;
 
   Message(
@@ -49,14 +49,14 @@ class Message {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['address'] = this.address;
-    data['region'] = this.region;
-    data['municipality'] = this.municipality;
-    data['cadastral_parcel'] = this.cadastralParcel;
-    data['lots'] = this.lots;
-    data['ilots'] = this.ilots;
-    data['section'] = this.section;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['address'] = address;
+    data['region'] = region;
+    data['municipality'] = municipality;
+    data['cadastral_parcel'] = cadastralParcel;
+    data['lots'] = lots;
+    data['ilots'] = ilots;
+    data['section'] = section;
     return data;
   }
 }

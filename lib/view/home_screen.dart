@@ -88,12 +88,13 @@ class GeoJsonParser {
 
 
 class MyMapState extends State<MyMap> {
-  late var _mapController = MapController();
+  late final _mapController = MapController();
   var zoom;
   LatLng? currentLocation = const LatLng(0, 0);
   bool isMapLoaded = false;
   late LatLngBounds updatedPosition;
   int selectedIndex = 5;
+  var layerData=[];
 
   // late StreamSubscription<Position> positionStream;
   List<Marker> markers = [];
@@ -171,7 +172,7 @@ class MyMapState extends State<MyMap> {
       await ConnectivityService().getConnectivityStatus();
       bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
           connectivityStatus.contains(ConnectivityResult.mobile);
-
+      // ( "https://geoserver.groupstrategy7.com/geoserver/${item['geoserver_layer_name'].split(':').first.trim()}/wms?service=WMS&version=1.1.0&request=GetMap&layers=${item['geoserver_layer_name'].split(':').first.trim()}%3A${item['geoserver_layer_name'].split(':').last.trim()}&bbox=-4.391468731177871%2C5.3080548569289245%2C-4.347291358814732%2C5.3430173190905546&width=768&height=607&srs=EPSG%3A4326&styles=&format=geojson",)
       if(hasInternet){
         for(var i=0;i<geoJsonUrl.length ;i++){
           final wholeRes=await http.get(Uri.parse(geoJsonUrl[i]));
@@ -206,13 +207,14 @@ class MyMapState extends State<MyMap> {
     }
   }
   Future<void> fetchGeoJsonSample() async {
+     // layerData= await getCtx()!.read<SurveyCubit>().getAllLayers();
 
     try {
       List<ConnectivityResult> connectivityStatus =
       await ConnectivityService().getConnectivityStatus();
      bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
           connectivityStatus.contains(ConnectivityResult.mobile);
-
+      // "https://geoserver.groupstrategy7.com/geoserver/${item['initial_geoserver_layer_name'].split(':').first.trim()}/wms?service=WMS&version=1.1.0&request=GetMap&layers=${item['initial_geoserver_layer_name'].split(":").first.trim()}%3A${item['initial_geoserver_layer_name'].split(':').last.trim()}&bbox=-4.404918829933076%2C5.307492822223735%2C-4.34685235236303%2C5.343196803390676&width=768&height=472&srs=EPSG%3A4326&styles=&format=geojson",)
       if(hasInternet){
         for(var i=0;i<sampleGeoJsonUrl.length ;i++){
           final sampleRes=await http.get(Uri.parse(sampleGeoJsonUrl[i]));
@@ -220,7 +222,6 @@ class MyMapState extends State<MyMap> {
             final sampleGeoData=jsonDecode(sampleRes.body);
             final samplePolygons=GeoJsonParser().parsePolygons(sampleGeoData);
             geoJsonPolygonsSample.addAll(samplePolygons);
-
           }
           else {
             print("Failed to fetch GeoJSON: ${sampleRes.statusCode}");
@@ -289,7 +290,9 @@ class MyMapState extends State<MyMap> {
                       initialZoom: 150,
                       keepAlive: true,
                       minZoom: 2,
+
                       onLongPress: (position, latLong) async {
+
                         debugPrint("object$position");
                         debugPrint("objec111t$latLong");
                         var body = {
@@ -301,20 +304,18 @@ class MyMapState extends State<MyMap> {
                             .getGeoSpatialData(body);
 
                         if (geoRes?.message?.cadastralParcel == null) {
-                          toast(context, tr("cadastralDataNotFound"),
+                          toast(getCtx()!, tr("cadastralDataNotFound"),
                               isError: true);
-
 
                         } else {
                           showLoader(getCtx()!);
-
-                          var cadData = getCtx(context)
+                          var cadData = getCtx(getCtx())
                               ?.read<SurveyCubit>()
                               .state
                               .cadastralData;
                           await getCtx()!.read<SurveyCubit>().emptyData();
                           await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
-                          hideLoading(getCtx()!);
+                          await hideLoading(getCtx()!);
                           await openScreen(addSurvey,
                               args: LinkedHashMap.from({"data": cadData??[]}));
                         }
@@ -362,9 +363,12 @@ class MyMapState extends State<MyMap> {
                         child:
                             const Center(child: CircularProgressIndicator())),
 
+
                   ],
                 );
-              }),
+
+              }
+              ),
           Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -398,6 +402,7 @@ class MyMapState extends State<MyMap> {
   void initMapLoad() async{
 
     MapHelper().checkLocationPermission().then((_) async {
+
       LatLng? currentPosition = await MapHelper().getCurrentLocation();
       if (currentPosition != null) {
         if(!mounted) return;
@@ -433,7 +438,8 @@ class MyMapState extends State<MyMap> {
 
   Future<void> getDataFromServer() async {
     var vm = getCtx()!.read<SurveyCubit>();
-    await vm.getCadastralSurveyData();
+    vm.state.currentFilter=[];
+    await vm.getCadastralSurveyData(pageLimit:'300',sort: 'creation desc');
     if(!mounted) return;
     setState(() {
       vm.state.cadastralParcel?.data?.forEach((element) {

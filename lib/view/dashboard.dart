@@ -37,7 +37,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() {
       _currentIndex = index;
     });
-    if(index==1||index==2){
+    if(index==1){
+      getCtx()!.read<SurveyCubit>().state.currentFilter=[["status", "in", ["À faire"]]];
+      getCtx()!.read<SurveyCubit>().getCadastralSurveyData( );
+    }
+    else if(index==2){
+      getCtx()!.read<SurveyCubit>().state.currentFilter=[["status", "in", ["complété"]]];
       getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
     }
   }

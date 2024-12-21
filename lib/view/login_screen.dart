@@ -142,6 +142,9 @@ class LoginScreen extends StatelessWidget {
         hideLoading(getCtx()!);
         openScreen(homeScreen, requiresAsInitial: true);
       }
+      else{
+        hideLoading(getCtx()!);
+      }
     }
   }
 }
