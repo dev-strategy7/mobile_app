@@ -100,6 +100,7 @@ class MyMapState extends State<MyMap> {
   List<Marker> markers = [];
   Stream<Position>? positionStream;
   String? cacheDirectory;
+  bool _isLongPressInProgress = false;
 
 
 
@@ -292,6 +293,9 @@ class MyMapState extends State<MyMap> {
                       minZoom: 2,
 
                       onLongPress: (position, latLong) async {
+                        if (_isLongPressInProgress) return;
+
+                        _isLongPressInProgress = true; // Mark the long press action as in progress
 
                         debugPrint("object$position");
                         debugPrint("objec111t$latLong");
@@ -319,6 +323,10 @@ class MyMapState extends State<MyMap> {
                           await openScreen(addSurvey,
                               args: LinkedHashMap.from({"data": cadData??[]}));
                         }
+
+                        Future.delayed(Duration(seconds: 1), () {
+                          _isLongPressInProgress = false;
+                        });
 
                       }
 

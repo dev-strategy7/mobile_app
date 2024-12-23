@@ -151,7 +151,11 @@
   "clearFilters": "Clear Filters",
   "ascending": "Sort Ascending",
   "descending": "Sort Descending",
-  "close" : "Close"
+  "close" : "Close",
+  "selectedRegion" : "Selected Region",
+  "selectedMunicipality" : "Selected Municipality",
+  "selectedDate" : "Selected Date",
+  "someFieldsMissing": "Some fields are missed in"
 
 
 

@@ -99,7 +99,7 @@ class EnterpriseDetailScreen extends StatelessWidget {
                             .isEmpty==true)) {
                   isValid = false;
                   errorMessage =
-                      "Some fields are missed in ${formData.fieldName!.contains("tax") ? "TaxPayer" : formData.fieldName!.contains("head") ? "Head office Details" : formData.fieldName!.contains("activity") ? "Activities" : "Observation"} Tab";
+                      "${tr("someFieldsMissing")} ${formData.fieldName!.contains("tax") ? tr('form1') : formData.fieldName!.contains("head") ? tr('form2') : formData.fieldName!.contains("activity") ? tr('form3'): tr('form4')} Tab";
                   break;
                 }
               }

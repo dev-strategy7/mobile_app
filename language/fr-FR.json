@@ -151,7 +151,23 @@
   "clearFilters" : "Effacer les filtres",
   "ascending": "Tri par ordre croissant",
   "descending": "Tri par ordre décroissant",
-  "close" : "Fermer"
+  "close" : "Fermer",
+  "selectedRegion": "Région sélectionnée",
+  "selectedMunicipality": "Municipalité sélectionnée",
+  "selectedDate": "Date sélectionnée",
+  "someFieldsMissing": "Certains champs sont manquants dans"
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 }

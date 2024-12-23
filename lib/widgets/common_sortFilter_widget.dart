@@ -38,12 +38,10 @@ class _sortFilterState extends State<sortFilter> {
     });
   }
   getMunicipalityList() async {
-    if(widget.connectivityStatus)
     municipalities = await getCtx()!.read<SurveyCubit>().getMunicipalities();
   }
 
   getRegionsList() async {
-    if(widget.connectivityStatus)
     regions = await getCtx()!.read<SurveyCubit>().getRegions();
   }
 
@@ -202,7 +200,7 @@ class _sortFilterState extends State<sortFilter> {
                                 maxHeight: MediaQuery.of(context)
                                     .size
                                     .height *
-                                    0.4, // Limit height to 60% of screen
+                                    0.6, // Limit height to 60% of screen
                               ),
                               child: SizedBox(
                                 width: double.maxFinite,

@@ -226,8 +226,15 @@ class SurveyCubit extends Cubit<SurveyState> {
 
   Future<List> getMunicipalities()async{
     try {
-      var res = await ApiHelper().municipalityList();
-      return res;
+      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+
+      if (connectivityStatus.contains(ConnectivityResult.none)) {
+       return [];
+      }
+      else{
+        var res = await ApiHelper().municipalityList();
+        return res;
+      }
     } on ApiFailure catch (e) {
       debugPrint("getMunicipalityList error ${e.message.toString()}");
       if (e.code == 403) {
@@ -246,8 +253,15 @@ class SurveyCubit extends Cubit<SurveyState> {
 
   Future<List> getRegions()async{
     try {
-      var res = await ApiHelper().regionsList();
-      return res;
+      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+
+      if (connectivityStatus.contains(ConnectivityResult.none)) {
+       return [];
+      }
+      else{
+        var res = await ApiHelper().regionsList();
+        return res;
+      }
     } on ApiFailure catch (e) {
       debugPrint("getRegionsList error ${e.message.toString()}");
       if (e.code == 403) {
@@ -360,7 +374,6 @@ class SurveyCubit extends Cubit<SurveyState> {
         Map<String, String>? queryParameters;
 
 
-
         var activityBody = {
           'doctype': 'Enterprise Main Activity',
           'distinct': 'False'
@@ -400,8 +413,8 @@ class SurveyCubit extends Cubit<SurveyState> {
 
         }
 
-        if (state.cadastralParcel != null && state.currentFilter?.length==0) {
-          DbHelper().setSurveyList(state.cadastralParcel);
+        if (state.currentFilter?.length==0) {
+          await DbHelper().setSurveyList(res);
         }
         emit(state.copyWith(cadState: (limitStart==null)?ProcessState.done:ProcessState.none, cadastralParcel:(limitStart!=null && int.parse(limitStart)>0)?state.cadastralParcel:res ));
       }
@@ -427,7 +440,7 @@ class SurveyCubit extends Cubit<SurveyState> {
    if (connectivityStatus.contains(ConnectivityResult.none)) {
      return 0;
    }else{
-     var cadBody = {'doctype': 'Cadastral Parcel', 'distinct': 'False'};
+     var cadBody = {'doctype': 'Cadastral Parcel', 'distinct': 'False','filters':state.currentFilter};
      var countRes = await ApiHelper().getCount(cadBody);
      return countRes;
    }
