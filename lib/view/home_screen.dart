@@ -249,160 +249,180 @@ class MyMapState extends State<MyMap> {
 
     return Scaffold(
       body: Stack(
-        alignment: Alignment.bottomRight,
+        alignment: Alignment.center,
         children: [
-          StreamBuilder<Position>(
-              stream: positionStream,
-              builder: (context, snapshot) {
-                final Position? position =
-                    snapshot.hasData ? snapshot.data : null;
-
-                if (!snapshot.hasData) {
-                } else {}
-
-                return FlutterMap(
-                  mapController: _mapController,
-
-                  options: MapOptions(
-                      onMapEvent: (MapEvent event) {
-                        event.camera.center;
-                        zoom = _mapController.camera.zoom;
-                        if (event is MapEventMove || event is MapEventDoubleTapZoom) {
-                         updateZoomLevel(zoom);
-                        }
-                      },
-
-                      onMapReady: () {
-
-                        setState(() {
-                          isMapLoaded = true;
-                        });
-                      },
-
-                      interactionOptions:
-                          const InteractionOptions(rotationThreshold: 100),
-
-                      initialCenter: LatLng(
-                          position?.latitude ?? currentLocation!.latitude,
-                          position?.longitude ?? currentLocation!.longitude),
-                      //    initialCenter:   LatLng(5.27024, -4.00193),
-
-                      // Set fallback if initialPosition is null
-                      initialZoom: 150,
-                      keepAlive: true,
-                      minZoom: 2,
-
-                      onLongPress: (position, latLong) async {
-                        if (_isLongPressInProgress) return;
-
-                        _isLongPressInProgress = true; // Mark the long press action as in progress
-
-                        debugPrint("object$position");
-                        debugPrint("objec111t$latLong");
-                        var body = {
-                          "long": latLong.longitude.toString(),
-                          "lat": latLong.latitude.toString()
-                        };
-                        var geoRes = await context
-                            .read<SurveyCubit>()
-                            .getGeoSpatialData(body);
-
-                        if (geoRes?.message?.cadastralParcel == null) {
-                          toast(getCtx()!, tr("cadastralDataNotFound"),
-                              isError: true);
-
-                        } else {
-                          showLoader(getCtx()!);
-                          var cadData = getCtx(getCtx())
-                              ?.read<SurveyCubit>()
-                              .state
-                              .cadastralData;
-                          await getCtx()!.read<SurveyCubit>().emptyData();
-                          await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
-                          await hideLoading(getCtx()!);
-                          await openScreen(addSurvey,
-                              args: LinkedHashMap.from({"data": cadData??[]}));
-                        }
-
-                        Future.delayed(Duration(seconds: 1), () {
-                          _isLongPressInProgress = false;
-                        });
-
-                      }
-
-                      ),
-
-                  children: [
-
-                    TileLayer(
-
-                      urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                      subdomains: ['a', 'b', 'c'],
-                      userAgentPackageName: 'com.example.app',
-
-                      tileProvider: CachedTileProvider(
-                        store: HiveCacheStore(
-                          cacheDirectory,
-                        ), // Cache duration (optional)
-                      ),
-
-                    ),
-                      PolygonLayer(polygons: geoJsonPolygons),
-
-                    MarkerLayer(markers: [
-                       Marker(
-                        point:
-                        LatLng(
-                            position?.latitude ?? currentLocation!.latitude,
-                            position?.longitude ?? currentLocation!.longitude),
-                        // LatLng(5.295562, -3.976833),
-                        width: 80,
-                        height: 80,
-                        child:
-                            const Icon(Icons.location_pin, color: Colors.red),
-                      ),
-                      ...markers,
-
-                    ]),
-                    // PolygonLayer with data-driven colored polygons
-
-                    Visibility(
-                        visible: !isMapLoaded,
-                        child:
-                            const Center(child: CircularProgressIndicator())),
-
-
-                  ],
-                );
-
-              }
-              ),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.end,
+          Stack(
+            alignment: Alignment.bottomRight,
             children: [
-              IconButton(
-                  onPressed: () {
-                    if (currentLocation != null) {
-                      initMapLoad();
-                      _mapController.move(currentLocation!, 18);
-                      _mapController.rotate(0);
-                    } else {
-                      // Handle case where initial position is still being determined
-                      debugPrint('Map is still loading initial location');
-                    }
-                  },
-                  icon: Container(
-                      decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(
-                              Responsive.padding(context, 8))),
-                      padding: EdgeInsets.all(Responsive.padding(context, 4)),
-                      child: const Icon(Icons.location_searching,
-                          color: Colors.blue))),
+              StreamBuilder<Position>(
+                  stream: positionStream,
+                  builder: (context, snapshot) {
+                    final Position? position =
+                        snapshot.hasData ? snapshot.data : null;
+
+                    if (!snapshot.hasData) {
+                    } else {}
+
+                    return FlutterMap(
+                      mapController: _mapController,
+
+                      options: MapOptions(
+                          onMapEvent: (MapEvent event) {
+                            event.camera.center;
+                            zoom = _mapController.camera.zoom;
+                            if (event is MapEventMove || event is MapEventDoubleTapZoom) {
+                             updateZoomLevel(zoom);
+                            }
+                          },
+
+                          onMapReady: () {
+
+                            setState(() {
+                              isMapLoaded = true;
+                            });
+                          },
+
+                          interactionOptions:
+                              const InteractionOptions(rotationThreshold: 100),
+
+                          initialCenter: LatLng(
+                              position?.latitude ?? currentLocation!.latitude,
+                              position?.longitude ?? currentLocation!.longitude),
+                          //    initialCenter:   LatLng(5.27024, -4.00193),
+
+                          // Set fallback if initialPosition is null
+                          initialZoom: 150,
+                          keepAlive: true,
+                          minZoom: 2,
+
+                          onLongPress: (position, latLong) async {
+                            if (_isLongPressInProgress) return;
+                              setState(() {
+                                _isLongPressInProgress = true; // Mark the long press action as in progress
+
+                              });
+
+
+                            var body = {
+                              "long": latLong.longitude.toString(),
+                              "lat": latLong.latitude.toString()
+                            };
+                            var geoRes = await context
+                                .read<SurveyCubit>()
+                                .getGeoSpatialData(body);
+
+                            if (geoRes?.message?.cadastralParcel == null) {
+                              toast(getCtx()!, tr("cadastralDataNotFound"),
+                                  isError: true);
+
+                            } else {
+                              // showLoader(getCtx()!);
+                              var cadData = getCtx(getCtx())
+                                  ?.read<SurveyCubit>()
+                                  .state
+                                  .cadastralData;
+                              await getCtx()!.read<SurveyCubit>().emptyData();
+                              await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
+                              // await hideLoading(getCtx()!);
+                              await openScreen(addSurvey,
+                                  args: LinkedHashMap.from({"data": cadData??[]}));
+
+                            }
+
+                            Future.delayed(const Duration(seconds: 0), () {
+                              setState(() {
+                                _isLongPressInProgress = false; // Mark the long press action as in progress
+
+                              });
+                            });
+
+                          }
+
+                          ),
+
+                      children: [
+
+                        TileLayer(
+
+                          urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                          subdomains: ['a', 'b', 'c'],
+                          userAgentPackageName: 'com.example.app',
+
+                          tileProvider: CachedTileProvider(
+                            store: HiveCacheStore(
+                              cacheDirectory,
+                            ), // Cache duration (optional)
+                          ),
+
+                        ),
+                          PolygonLayer(polygons: geoJsonPolygons),
+
+                        MarkerLayer(markers: [
+                           Marker(
+                            point:
+                            LatLng(
+                                position?.latitude ?? currentLocation!.latitude,
+                                position?.longitude ?? currentLocation!.longitude),
+                            // LatLng(5.295562, -3.976833),
+                            width: 80,
+                            height: 80,
+                            child:
+                                const Icon(Icons.location_pin, color: Colors.red),
+                          ),
+                          ...markers,
+
+                        ]),
+                        // PolygonLayer with data-driven colored polygons
+
+                        Visibility(
+                            visible: !isMapLoaded,
+                            child:
+                                const Center(child: CircularProgressIndicator())),
+
+                      ],
+                    );
+
+                  }
+                  ),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  IconButton(
+                      onPressed: () {
+                        if (currentLocation != null) {
+                          initMapLoad();
+                          _mapController.move(currentLocation!, 18);
+                          _mapController.rotate(0);
+                        } else {
+                          // Handle case where initial position is still being determined
+                          debugPrint('Map is still loading initial location');
+                        }
+                      },
+                      icon: Container(
+                          decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(
+                                  Responsive.padding(context, 8))),
+                          padding: EdgeInsets.all(Responsive.padding(context, 4)),
+                          child: const Icon(Icons.location_searching,
+                              color: Colors.blue))),
+                ],
+              ),
+
             ],
           ),
-
-        ],
+          Visibility(
+              visible: _isLongPressInProgress,
+              child: Container(
+                  height: MediaQuery.sizeOf(context).height,
+                  width: MediaQuery.sizeOf(context).width,
+                  color: Colors.transparent,
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircularProgressIndicator(),
+                    ],
+                  ))),        ],
       ),
     );
   }

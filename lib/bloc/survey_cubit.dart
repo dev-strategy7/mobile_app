@@ -55,6 +55,23 @@ class SurveyCubit extends Cubit<SurveyState> {
     emit(state.copyWith(cadState: processState));
   }
 
+  showSelectedRegionFilter(){
+    String selectedRegion = state.currentFilter
+        ?.firstWhere((filter) => filter.contains('region'), orElse: () => null)?[2] ?? "";
+    return selectedRegion!=""?'${tr('selectedRegion')}: $selectedRegion':'';
+
+  }
+  showSelectedMunicipalityFilter(){
+    String selectedMunicipality = state.currentFilter
+        ?.firstWhere((filter) => filter.contains('municipality'), orElse: () => null)?[2] ?? "";
+    return selectedMunicipality!=""?'${tr('selectedMunicipality')}: $selectedMunicipality':'';
+  }
+  showSelectedDateFilter(){
+    String selectedDateRange = state.currentFilter
+        ?.firstWhere((filter) => filter.contains('created_datetime'), orElse: () => null)?[2]?.join(" ${tr("to")} ") ?? "";
+    return   selectedDateRange!=""?'${tr('selectedDate')}: $selectedDateRange':"";
+  }
+
   addInEnterpriseName(index, bool isModified) {
     // Extract keys to safely iterate without modifying the map during iteration
     var keys = state.list![index].formPostData?['detail']?.keys.toList();
@@ -242,7 +259,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         await getMunicipalities();
         getCtx();
       } else {
-        debugPrint("getMunicipalityList ${e.toString()}");
+        debugPrint("getMunicipalityList ${e.message.toString()}");
         getCtx();
       }
     } catch (error) {
@@ -1557,7 +1574,7 @@ class SurveyCubit extends Cubit<SurveyState> {
 
       if (e.code == 403) {
         // Token refresh logic
-        await ctx?.read<AuthCubit>().refreshToken();
+          await ctx?.read<AuthCubit>().refreshToken();
         await createGeoCadPlot(data: data); // Reattempt after refreshing token
       } else {
         toast(getCtx()!, e.message, isError: true);

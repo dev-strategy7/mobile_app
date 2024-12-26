@@ -125,7 +125,7 @@ class AuthCubit extends Cubit<AuthState>{
       SharedPreferenceHelper().setToken(res.accessToken ?? "");
       SharedPreferenceHelper().setRefreshToken(res.refreshToken ?? "");
     } on ApiFailure catch (e) {
-      toast(getCtx()!, e.toString(), isError: true);
+      toast(getCtx()!, e.message.toString(), isError: true);
       debugPrint("refreshToken Api error ${e.message.toString()}");
     } catch (e) {
       toast(getCtx()!, e.toString(), isError: true);

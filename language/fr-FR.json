@@ -144,18 +144,19 @@
   "Ilots": "ILOTS",
   "selectMunicipality": "Sélectionner une commune",
   "filterByRegion" : "Filtrer par région",
-  "selectDateRange": "Sélectionner la plage de date",
+  "selectDateRange": "Sélectionner la plage de dates",
   "applyFilters": "Appliquer les filtres",
   "sort": "Trier",
   "filterCadastral" : "Filtrer",
-  "clearFilters" : "Effacer les filtres",
+  "clearFilters" : "Réinitialiser",
   "ascending": "Tri par ordre croissant",
   "descending": "Tri par ordre décroissant",
   "close" : "Fermer",
   "selectedRegion": "Région sélectionnée",
   "selectedMunicipality": "Municipalité sélectionnée",
   "selectedDate": "Date sélectionnée",
-  "someFieldsMissing": "Certains champs sont manquants dans"
+  "someFieldsMissing": "Certains champs sont manquants dans",
+  "to": "au"
 
 
 

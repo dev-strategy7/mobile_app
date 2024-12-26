@@ -65,7 +65,7 @@ class ProfileScreen extends StatelessWidget {
                     SizedBox(
                       height: Responsive.boxH(context, 35),
                     ),
-                    Text(tr("Version 4.9"))
+                    Text(tr("Version 5.2"))
                   ],
                 ),
               );

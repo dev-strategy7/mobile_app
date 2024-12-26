@@ -148,14 +148,15 @@
   "applyFilters": "Apply Filters",
   "sort": "Sort",
   "filterCadastral": "Filter",
-  "clearFilters": "Clear Filters",
+  "clearFilters": "Reset",
   "ascending": "Sort Ascending",
   "descending": "Sort Descending",
   "close" : "Close",
   "selectedRegion" : "Selected Region",
   "selectedMunicipality" : "Selected Municipality",
   "selectedDate" : "Selected Date",
-  "someFieldsMissing": "Some fields are missed in"
+  "someFieldsMissing": "Some fields are missed in",
+  "to": "to"
 
 
 

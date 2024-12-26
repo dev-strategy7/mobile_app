@@ -24,10 +24,6 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
   DateTimeRange? creationDateFilter;
   bool isLoading = false;
 
-  @override
-  void initState() {
-    super.initState();
-  }
 
   // Apply filters based on user inputs
   Future<void> applyFilters() async {
@@ -90,10 +86,10 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                     fillColor: ColorHelper.white,
                     labelText: tr('filterByRegion'),
                     border: const OutlineInputBorder(),
-                    enabledBorder: OutlineInputBorder(
+                    enabledBorder: const OutlineInputBorder(
                       borderSide: BorderSide(color: ColorHelper.cyan, width: 1), // Border when not focused
                     ),
-                    focusedBorder: OutlineInputBorder(
+                    focusedBorder: const OutlineInputBorder(
                       borderSide: BorderSide(color: ColorHelper.cyan, width: 1), // Border when focused
                     ),
                   ),
@@ -114,17 +110,9 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
 
                 // if (regionFilter != null)
                   Padding(
-                    padding: EdgeInsets.only(top: 8.0),
+                    padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                     child: Text(
-                          () {
-
-                          String selectedRegion = filteredData
-                              ?.firstWhere((filter) => filter.contains('region'), orElse: () => null)?[2] ?? "";
-
-
-                          return selectedRegion!=""?'${tr('selectedRegion')}: $selectedRegion':'';
-
-                      }(),
+                      getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
                       style: TextStyle(
                         fontSize: MediaQuery.of(context).size.width * 0.03,
                         color: ColorHelper.text,
@@ -175,18 +163,9 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                   },
                 ),
                   Padding(
-                    padding: EdgeInsets.only(top: 8.0),
+                    padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                     child: Text(
-                          () {
-
-                        String selectedMunicipality = filteredData
-                            ?.firstWhere((filter) => filter.contains('municipality'), orElse: () => null)?[2] ?? "";
-
-
-                        return selectedMunicipality!=""?'${tr('selectedMunicipality')}: $selectedMunicipality':'';
-
-
-                      }(),
+                      getCtx()!.read<SurveyCubit>().showSelectedMunicipalityFilter(),
                       style: TextStyle(
                         fontSize: MediaQuery.of(context).size.width * 0.03,
                         color: ColorHelper.text,
@@ -242,7 +221,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                   Padding(
                     padding:  EdgeInsets.all(Responsive.padding(context, 3)),
                     child: Text(
-                      ' ${formatDate(creationDateFilter!.start)} to ${formatDate(creationDateFilter!.end)}',
+                      ' ${formatDate(creationDateFilter!.start)} ${tr("to")} ${formatDate(creationDateFilter!.end)}',
                         style: TextStyle(
                             fontSize: MediaQuery.of(context).size.width * 0.03,
                             fontWeight: FontWeight.normal,
@@ -252,15 +231,8 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                 // if (creationDateFilter != null)
                   Padding(
                     padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
-                    child: Text(
-                          () {
-
-                        String selectedDateRange = filteredData
-                            ?.firstWhere((filter) => filter.contains('created_datetime'), orElse: () => null)?[2]?.join(" to ") ?? "";
-
-                        return   selectedDateRange!=""?'${tr('selectedDate')}: $selectedDateRange':"";
-
-                      }(),  style: TextStyle(
+                    child: Text(getCtx()!.read<SurveyCubit>().showSelectedDateFilter(),
+                      style: TextStyle(
                         fontSize: MediaQuery.of(context).size.width * 0.03,
                         color: ColorHelper.text,
                       ),

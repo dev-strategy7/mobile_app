@@ -36,7 +36,6 @@ class _NewScreenState extends State<NewScreen> {
     super.initState();
     _scrollController.addListener(_onScroll);
 
-
   }
   getCadCount() async {
     cadCount = await getCtx()!.read<SurveyCubit>().getCadastralCount();
@@ -55,7 +54,8 @@ class _NewScreenState extends State<NewScreen> {
     if (_scrollController.position.pixels >=
             _scrollController.position.maxScrollExtent &&
         !_isLoading) {
-      _fetchMoreData();
+        _fetchMoreData();
+
     }
   }
 
@@ -135,7 +135,7 @@ class _NewScreenState extends State<NewScreen> {
                                   ? Flexible(
                                       child: Scrollbar(
                                         child: ListView.builder(
-                                          controller: _scrollController,
+                                          controller: (cadCount>(data.cadastralParcel?.data?.length??0))?_scrollController:null,
                                           padding: EdgeInsets.symmetric(
                                               horizontal:
                                                   Responsive.padding(context, 5)),

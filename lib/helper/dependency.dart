@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:translator/translator.dart';
 
 import 'nav_observer.dart';
 
@@ -107,16 +106,7 @@ class CurrencyInputFormatter extends TextInputFormatter {
   }
 }
 
-getTranslatedString(String input) async {
-  var locale = getCtx()?.locale.toString() ?? "";
-  final translator = GoogleTranslator();
 
-  return await translator
-      .translate(input, from: 'en', to: locale.contains("fr") ? "fr" : "en")
-      .then((value) {
-  });
-
-}
 
 enum SurveyStatus { todo, inProgress, completed, issue }
 

@@ -7,14 +7,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../bloc/survey_cubit.dart';
 import '../helper/dependency.dart';
-import '../service/connectivity_service.dart';
 import 'filter_widget.dart';
 
 class sortFilter extends StatefulWidget {
-   List filter;
-   int cadastralCount;
-   bool connectivityStatus;
-   sortFilter({super.key,required this.filter,required this.cadastralCount,required this.connectivityStatus});
+  List filter;
+  int cadastralCount;
+  bool connectivityStatus;
+  sortFilter(
+      {super.key,
+      required this.filter,
+      required this.cadastralCount,
+      required this.connectivityStatus});
   @override
   State<sortFilter> createState() => _sortFilterState();
 }
@@ -37,6 +40,7 @@ class _sortFilterState extends State<sortFilter> {
       }
     });
   }
+
   getMunicipalityList() async {
     municipalities = await getCtx()!.read<SurveyCubit>().getMunicipalities();
   }
@@ -45,31 +49,38 @@ class _sortFilterState extends State<sortFilter> {
     regions = await getCtx()!.read<SurveyCubit>().getRegions();
   }
 
+  var filteredData = getCtx()!.read<SurveyCubit>().state.currentFilter;
+
+  @override
+  void initState() {
+    getMunicipalityList();
+    getRegionsList();
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
-
-      getMunicipalityList();
-      getRegionsList();
-
     return Column(
       children: [
         Padding(
           padding: EdgeInsets.symmetric(
-              horizontal: Responsive.padding(context, 5),vertical: Responsive.padding(context, 2)),
+              horizontal: Responsive.padding(context, 5),
+              vertical: Responsive.padding(context, 2)),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Padding(
-                  padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2)),
+                  padding: EdgeInsets.symmetric(
+                      horizontal: Responsive.padding(context, 2)),
                   child: ElevatedButton.icon(
                     iconAlignment: IconAlignment.start,
                     style: ElevatedButton.styleFrom(
                       elevation: 2,
-                      backgroundColor:
-                      Theme.of(context).primaryColor,
+                      backgroundColor: Theme.of(context).primaryColor,
                       shadowColor: Colors.transparent,
-                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2)),
+                      padding: EdgeInsets.symmetric(
+                          horizontal: Responsive.padding(context, 2)),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(6)),
                     ),
@@ -85,16 +96,15 @@ class _sortFilterState extends State<sortFilter> {
                               width: double.maxFinite,
                               child: Column(
                                 children: [
-
                                   ListTile(
-                                    title:  Text(
-                                        tr('descending'),
-                                        style: getTextTheme(getCtx()!).labelSmall?.copyWith(
-                                            fontSize: Responsive.fontSize(getCtx()!,4),
-                                            fontWeight: FontWeight.normal,
-                                            color: ColorHelper.text
-                                        )
-                                    ),
+                                    title: Text(tr('descending'),
+                                        style: getTextTheme(getCtx()!)
+                                            .labelSmall
+                                            ?.copyWith(
+                                                fontSize: Responsive.fontSize(
+                                                    getCtx()!, 4),
+                                                fontWeight: FontWeight.normal,
+                                                color: ColorHelper.text)),
                                     leading: Radio<String>(
                                       activeColor: ColorHelper.cyan,
                                       value: 'descending',
@@ -104,19 +114,19 @@ class _sortFilterState extends State<sortFilter> {
                                           _sortOrder = value!;
                                         });
                                         _sortData(); // Apply sorting immediately
-                                        Navigator.of(context)
-                                            .pop();
+                                        Navigator.of(context).pop();
                                       },
                                     ),
                                   ),
                                   ListTile(
-                                    title:  Text(
-                                        tr('ascending'),
-                                        style: getTextTheme(getCtx()!).labelSmall?.copyWith(
-                                        fontSize: Responsive.fontSize(getCtx()!,4),
-                                        fontWeight: FontWeight.normal,
-                                        color: ColorHelper.text
-                                    )),
+                                    title: Text(tr('ascending'),
+                                        style: getTextTheme(getCtx()!)
+                                            .labelSmall
+                                            ?.copyWith(
+                                                fontSize: Responsive.fontSize(
+                                                    getCtx()!, 4),
+                                                fontWeight: FontWeight.normal,
+                                                color: ColorHelper.text)),
                                     leading: Radio<String>(
                                       activeColor: ColorHelper.cyan,
                                       value: 'ascending',
@@ -126,8 +136,7 @@ class _sortFilterState extends State<sortFilter> {
                                           _sortOrder = value!;
                                         });
                                         _sortData(); // Apply sorting immediately
-                                        Navigator.of(context)
-                                            .pop();
+                                        Navigator.of(context).pop();
                                       },
                                     ),
                                   ),
@@ -137,164 +146,196 @@ class _sortFilterState extends State<sortFilter> {
                             actions: [
                               TextButton(
                                 onPressed: () {
-                                  Navigator.of(context)
-                                      .pop(); // Close dialog
+                                  Navigator.of(context).pop(); // Close dialog
                                 },
-                                child:  Text(tr('close'),
-                                  style: getTextTheme(getCtx()!).labelSmall?.copyWith(
-                                    fontSize: Responsive.fontSize(getCtx()!,3),
-                                    fontWeight: FontWeight.normal,
-                                    color: ColorHelper.text
-                                ),),
+                                child: Text(
+                                  tr('close'),
+                                  style: getTextTheme(getCtx()!)
+                                      .labelSmall
+                                      ?.copyWith(
+                                          fontSize:
+                                              Responsive.fontSize(getCtx()!, 3),
+                                          fontWeight: FontWeight.normal,
+                                          color: ColorHelper.text),
+                                ),
                               ),
                             ],
                           );
                         },
                       );
                     },
-                    icon:  Icon(
+                    icon: Icon(
                       size: Responsive.fontSize(context, 4),
                       Icons.swap_vert_outlined,
                       color: Colors.white,
                     ),
-                    label: Text(tr('sort'),
-
+                    label: Text(
+                      tr('sort'),
                       style: getTextTheme(getCtx()!).labelSmall?.copyWith(
                           fontSize: Responsive.fontSize(getCtx()!, 3),
                           fontWeight: FontWeight.normal,
-                          color: Colors.white
-                      ),
+                          color: Colors.white),
                     ),
                   ),
                 ),
               ),
-
-
-        widget.connectivityStatus ?
-              Expanded(
-                child: Padding(
-                  padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2)),
-                  child: ElevatedButton.icon(
-                    iconAlignment: IconAlignment.start,
-                    style: ElevatedButton.styleFrom(
-                      elevation: 2,
-                      backgroundColor:
-                      Theme.of(context).primaryColor,
-                      shadowColor: Colors.transparent,
-                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2)),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6)),
-                    ),
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-
-                          return AlertDialog(
-                            shadowColor: ColorHelper.cyan,
-
-                            backgroundColor: ColorHelper.limeGreen,
-                            scrollable: true,
-                            content: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxHeight: MediaQuery.of(context)
-                                    .size
-                                    .height *
-                                    0.6, // Limit height to 60% of screen
-                              ),
-                              child: SizedBox(
-                                width: double.maxFinite,
-                                child: MultiFilterWidget(
-                                  municipalities: municipalities,
-                                  regions: regions,
-                                  data: widget.filter// Pass relevant data here
-                                ),
-                              ),
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context)
-                                      .pop(); // Close dialog
-                                },
-                                child:  Text(tr('close'),
-                                  style: getTextTheme(getCtx()!).labelSmall?.copyWith(
-                                    fontSize: Responsive.fontSize(getCtx()!,4),
-                                    fontWeight: FontWeight.normal,
-                                    color: ColorHelper.text
-                                ),),
-                              ),
-                            ],
-                          );
-                        },
-                      );
-                    },
-                    icon:  Icon(
-                      size: Responsive.fontSize(context, 4),
-                      Icons.filter_list,
-                      color: Colors.white,
-                    ),
-
-                    label: Text(
-                      tr('filterCadastral'),
-                      style: getTextTheme(getCtx()!).labelSmall?.copyWith(
-                          fontSize: Responsive.fontSize(getCtx()!, 3),
-                          fontWeight: FontWeight.normal,
-                          color: Colors.white
-                      ),
-                    ),
-                    // ],
-                    // ),
-                  ),
-                ),
-              ):Container(),
-              getCtx()!.read<SurveyCubit>().state.filterOn ==
-                  true
+              widget.connectivityStatus
                   ? Expanded(
-                child: Padding(
-                  padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2)),
-                  child: ElevatedButton.icon(
-                    iconAlignment: IconAlignment.start,
-                    style: ElevatedButton.styleFrom(
-                      elevation: 2,
-                      backgroundColor:
-                      Theme.of(context).primaryColor,
-                      shadowColor: Colors.transparent,
-                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2)),
-                      shape: RoundedRectangleBorder(
-                          borderRadius:
-                          BorderRadius.circular(6)),
-                    ),
-                    onPressed: () {
-                      getCtx()!
-                          .read<SurveyCubit>()
-                          .state
-                          .currentFilter = widget.filter;
-                      getCtx()!
-                          .read<SurveyCubit>()
-                          .getCadastralSurveyData();
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: Responsive.padding(context, 2)),
+                        child: ElevatedButton.icon(
+                          iconAlignment: IconAlignment.start,
+                          style: ElevatedButton.styleFrom(
+                            elevation: 2,
+                            backgroundColor: Theme.of(context).primaryColor,
+                            shadowColor: Colors.transparent,
+                            padding: EdgeInsets.symmetric(
+                                horizontal: Responsive.padding(context, 2)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6)),
+                          ),
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return AlertDialog(
+                                  shadowColor: ColorHelper.cyan,
+                                  backgroundColor: ColorHelper.limeGreen,
+                                  scrollable: true,
+                                  content: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxHeight: MediaQuery.of(context)
+                                              .size
+                                              .height *
+                                          0.6, // Limit height to 60% of screen
+                                    ),
+                                    child: SizedBox(
+                                      width: double.maxFinite,
+                                      child: MultiFilterWidget(
+                                        municipalities: municipalities,
+                                        regions: regions,
+                                        data: widget.filter,
+                                        // Pass relevant data here
+                                      ),
+                                    ),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(context)
+                                            .pop(); // Close dialog
+                                      },
+                                      child: Text(
+                                        tr('close'),
+                                        style: getTextTheme(getCtx()!)
+                                            .labelSmall
+                                            ?.copyWith(
+                                                fontSize: Responsive.fontSize(
+                                                    getCtx()!, 4),
+                                                fontWeight: FontWeight.normal,
+                                                color: ColorHelper.text),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          },
+                          icon: Icon(
+                            size: Responsive.fontSize(context, 4),
+                            Icons.filter_list,
+                            color: Colors.white,
+                          ),
 
-                    },
-                    icon:  Icon(
-                      size: Responsive.fontSize(context, 4),
-                      Icons.clear,
-                      color: Colors.white,
-                    ),
-                    label: Text(
-                        tr('clearFilters'),
-                        style: getTextTheme(getCtx()!).labelSmall?.copyWith(
-                            fontSize: Responsive.fontSize(getCtx()!,2.5),
-                            fontWeight: FontWeight.normal,
-                            color: Colors.white
-                        )
-                    ),
-                  ),
-                ),
-              )
+                          label: Text(
+                            tr('filterCadastral'),
+                            style: getTextTheme(getCtx()!).labelSmall?.copyWith(
+                                fontSize: Responsive.fontSize(getCtx()!, 3),
+                                fontWeight: FontWeight.normal,
+                                color: Colors.white),
+                          ),
+                          // ],
+                          // ),
+                        ),
+                      ),
+                    )
+                  : Container(),
+              getCtx()!.read<SurveyCubit>().state.filterOn == true
+                  ? Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: Responsive.padding(context, 2)),
+                        child: ElevatedButton.icon(
+                          iconAlignment: IconAlignment.start,
+                          style: ElevatedButton.styleFrom(
+                            elevation: 2,
+                            backgroundColor: Theme.of(context).primaryColor,
+                            shadowColor: Colors.transparent,
+                            padding: EdgeInsets.symmetric(
+                                horizontal: Responsive.padding(context, 2)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6)),
+                          ),
+                          onPressed: () {
+                            getCtx()!.read<SurveyCubit>().state.currentFilter =
+                                widget.filter;
+                            getCtx()!
+                                .read<SurveyCubit>()
+                                .getCadastralSurveyData();
+                          },
+                          icon: Icon(
+                            size: Responsive.fontSize(context, 4),
+                            Icons.clear,
+                            color: Colors.white,
+                          ),
+                          label: Text(tr('clearFilters'),
+                              style: getTextTheme(getCtx()!)
+                                  .labelSmall
+                                  ?.copyWith(
+                                      fontSize:
+                                          Responsive.fontSize(getCtx()!, 2.5),
+                                      fontWeight: FontWeight.normal,
+                                      color: Colors.white)),
+                        ),
+                      ),
+                    )
                   : Container(),
             ],
           ),
         ),
+        getCtx()!.read<SurveyCubit>().state.filterOn==true
+            ? Container(
+                // color: ColorHelper.white,
+                margin: EdgeInsets.symmetric(
+                  horizontal: Responsive.padding(context, 5),
+                  vertical: Responsive.padding(context, 2),
+                ),
+
+                child: Wrap(
+                  alignment: WrapAlignment.start,
+                  spacing: Responsive.padding(context, 1), // Horizontal space between items
+                  runSpacing: Responsive.padding(context, 1), //
+                  children: [
+                    _buildFilterRow(
+                        context,
+                        getCtx()!
+                            .read<SurveyCubit>()
+                            .showSelectedRegionFilter()),
+                    _buildFilterRow(
+                        context,
+                        getCtx()!
+                            .read<SurveyCubit>()
+                            .showSelectedMunicipalityFilter()),
+                    _buildFilterRow(
+                        context,
+                        getCtx()!
+                            .read<SurveyCubit>()
+                            .showSelectedDateFilter()),
+                  ].where((row) => row != null).cast<Widget>().toList(),
+                ),
+              )
+            : Container(),
         Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
@@ -302,18 +343,46 @@ class _sortFilterState extends State<sortFilter> {
               padding: EdgeInsets.symmetric(
                   horizontal: Responsive.padding(context, 6)),
               child: Text(
-                "${widget.connectivityStatus?widget.cadastralCount:getCtx()!.read<SurveyCubit>().state.cadastralParcel?.data?.length} ${tr('cadastralParcel')} ",
-                style: getTextTheme(context)
-                    .bodySmall
-                    ?.copyWith(
-                  fontSize: Responsive.fontSize(context, 3),
-                ),
+                "${widget.connectivityStatus ? widget.cadastralCount : getCtx()!.read<SurveyCubit>().state.cadastralParcel?.data?.length} ${tr('cadastralParcel')} ",
+                style: getTextTheme(context).bodySmall?.copyWith(
+                      fontSize: Responsive.fontSize(context, 3),
+                    ),
               ),
             ),
           ],
         ),
       ],
     );
-
   }
+  Widget? _buildFilterRow(BuildContext context, String filterValue) {
+    if (filterValue.isEmpty) return null;
+    // Trim text on the left side of the colon
+    final String value = filterValue.contains(':')
+        ? filterValue.split(':').last.trim()
+        : filterValue;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 1)),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: Responsive.padding(context, 2),
+          vertical: Responsive.padding(context, 2),
+        ),
+        decoration: BoxDecoration(
+          color: ColorHelper.white,
+          borderRadius: BorderRadius.circular(Responsive.fontSize(context, 5)),
+          border: Border.all(color: ColorHelper.cyan, width: 1),
+        ),
+        child: Text(
+          value,
+          style: getTextTheme(context).bodySmall?.copyWith(
+            fontSize: Responsive.fontSize(context, 3),
+            color: ColorHelper.text,
+          ),
+        ),
+      ),
+    );
+  }
+
 }
+
+
