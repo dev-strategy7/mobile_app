@@ -111,10 +111,10 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                         options: MapOptions(
                                           initialCenter: LatLng(
                                             double.parse(
-                                                (widget.cadastralData.latitude)
+                                                (widget.cadastralData.latitude??'0')
                                                     .toString()),
                                             double.parse(
-                                                (widget.cadastralData.longitude)
+                                                (widget.cadastralData.longitude??'0')
                                                     .toString()),
                                           ),
                                           // initialCenter:LatLng(position?.latitude??userLocation.latitude, position?.longitude??userLocation.longitude),
@@ -143,10 +143,10 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                             Marker(
                                                 point: LatLng(
                                                   double.parse((widget
-                                                          .cadastralData.latitude)
+                                                          .cadastralData.latitude??'0')
                                                       .toString()),
                                                   double.parse((widget
-                                                          .cadastralData.longitude)
+                                                          .cadastralData.longitude??'0')
                                                       .toString()),
                                                 ),
                                                 child: CircleAvatar(
@@ -379,6 +379,52 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                   fillColor: ColorHelper.white,
                   initialValue: "${widget.cadastralData.region??''} ${(widget.cadastralData.region!=null && widget.cadastralData.municipality !=null)?'-':''} ${widget.cadastralData.municipality??''}",
                 ),
+
+                SizedBox(
+                  height: Responsive.boxH(context, 3),
+                ),
+                Text(tr("Section"),style: getTextTheme(context).bodySmall?.copyWith(
+                    fontSize: Responsive.fontSize(context, 3),
+                  ),
+                    textAlign: TextAlign.start,),
+                SizedBox(height: Responsive.boxH(context, 1)),
+
+                TextFieldWidget(
+                  readOnly: true,
+                  fill: true,
+                  fillColor: ColorHelper.white,
+                  initialValue: widget.cadastralData.section??'',
+                ),
+                SizedBox(
+                  height: Responsive.boxH(context, 3),
+                ),
+                Text(tr("Lots"),style: getTextTheme(context).bodySmall?.copyWith(
+                    fontSize: Responsive.fontSize(context, 3),
+                  ),
+                    textAlign: TextAlign.start,),
+                SizedBox(height: Responsive.boxH(context, 1)),
+
+                TextFieldWidget(
+                  readOnly: true,
+                  fill: true,
+                  fillColor: ColorHelper.white,
+                  initialValue: widget.cadastralData.lots??'',
+                ),
+                SizedBox(
+                  height: Responsive.boxH(context, 3),
+                ),
+                Text(tr("Ilots"),style: getTextTheme(context).bodySmall?.copyWith(
+                    fontSize: Responsive.fontSize(context, 3),
+                  ),
+                    textAlign: TextAlign.start,),
+                SizedBox(height: Responsive.boxH(context, 1)),
+
+                TextFieldWidget(
+                  readOnly: true,
+                  fill: true,
+                  fillColor: ColorHelper.white,
+                  initialValue: widget.cadastralData.ilots??'',
+                ),
                 SizedBox(
                   height: Responsive.boxH(context, 3),
                 ),
@@ -393,7 +439,6 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                   fill: true,
                   fillColor: ColorHelper.white,
                   initialValue: widget.cadastralData.cadastralParcel,
-                    // labelText: tr("cadastralParcel"),
                   ),
                 SizedBox(
                   height: Responsive.boxH(context, 3),
@@ -442,7 +487,9 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                               ),
                               child: Text(
                                 textAlign: TextAlign.center,
-                                double.parse(locationParts[0].trim())
+                                  (locationParts[0].trim().isNotEmpty == true
+                                      ? double.parse(locationParts[0].trim())
+                                      : 0.0)
                                     .toStringAsFixed(4), // Latitude
                                 style: TextStyle(color: ColorHelper.lat, fontSize:
                                 Responsive.fontSize(context, 3))
@@ -474,7 +521,9 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                               ),
                               child: Text(
                                 textAlign: TextAlign.center,
-                                double.parse(locationParts[1].trim())
+                                (locationParts[1].trim().isNotEmpty == true
+                                    ? double.parse(locationParts[1].trim())
+                                    : 0.0)
                                     .toStringAsFixed(4), // Latitude
                                 style: TextStyle(color:ColorHelper.long , fontSize:
                                 Responsive.fontSize(context, 3)),

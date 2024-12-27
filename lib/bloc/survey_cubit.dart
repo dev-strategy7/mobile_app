@@ -1043,8 +1043,6 @@ class SurveyCubit extends Cubit<SurveyState> {
               if(data['detail']['isPending']!=true) {
                 response = await updateEnterprise(data, data['detail']['name'],
                     cadName: cadastral.name, index: i);
-
-
                 if (response == null) {
                   toast(getCtx()!,
                       "${data['detail']['name_or_business_name']} ${tr(
@@ -1065,9 +1063,9 @@ class SurveyCubit extends Cubit<SurveyState> {
                   allRes.add(response);
                 }
               }
-              else{
-                toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("noModifiedData")}");
-              }
+              // else{
+              //   toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("noModifiedData")}");
+              // }
 
               if (response != null) {
                 // Process response fields
@@ -1166,7 +1164,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         var responseWithImg=await processFilesWithImages(response);
         await DbHelper().updateEnterprise(key, index, {"doctype":"Enterprise","detail":responseWithImg});
 
-        toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("surveySavedSuccessfully")}", isError: false);
+        // toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("surveySavedSuccessfully")}", isError: false);
       }
       else{
         toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("failedToSave")}", isError: true);
@@ -1313,7 +1311,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             allRes.add(response);
           } else {
             response = EnterPrise();
-            toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("noModifiedData")}");
+            // toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("noModifiedData")}");
           }
         } else {
           if(data['detail']['name']==null) {

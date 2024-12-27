@@ -86,10 +86,7 @@ class ConnectivityService {
                   cadName: enterprise['detail']['cadastral_parent'],
                   index: index,
                 );
-                if(res!=null){
-                  toast(getCtx()!, "${enterprise['detail']['name_or_business_name']} ${tr("updatedEnterpriseSuccessfully")}");
-                }
-                else{
+                if(res==null){
                   toast(getCtx()!, "${enterprise['detail']['name_or_business_name']} ${tr("failedToUpdate")}");
                 }
               }
