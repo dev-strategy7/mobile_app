@@ -1,0 +1,1944 @@
+{
+  "data": [
+    {
+      "name": "ADM0101",
+      "libel": "Administration générale (Institutions, etc.)",
+      "activity_id": "ADM0101"
+    },
+    {
+      "name": "ADM0102",
+      "libel": "Administration économique (EPIC, EPA, instituts de recherche)",
+      "activity_id": "ADM0102"
+    },
+    {
+      "name": "ADM0103",
+      "libel": "Santé publique (hôpitaux universitaires, hôpitaux, centres de santé, autres)",
+      "activity_id": "ADM0103"
+    },
+    {
+      "name": "ADM0104",
+      "libel": "Éducation publique (universités, grandes écoles)",
+      "activity_id": "ADM0104"
+    },
+    {
+      "name": "ADM0105",
+      "libel": "Autres services à prérogative publique",
+      "activity_id": "ADM0105"
+    },
+    {
+      "name": "ADM0201",
+      "libel": "Sécurité sociale obligatoire (CGRAE)",
+      "activity_id": "ADM0201"
+    },
+    {
+      "name": "AGE0101",
+      "libel": "Culture et transformation de noix de palme",
+      "activity_id": "AGE0101"
+    },
+    {
+      "name": "AGE0102",
+      "libel": "Culture et transformation de noix de coco et de coprah",
+      "activity_id": "AGE0102"
+    },
+    {
+      "name": "AGE0103",
+      "libel": "Culture et transformation du soja et du karité",
+      "activity_id": "AGE0103"
+    },
+    {
+      "name": "AGE0104",
+      "libel": "Autres cultures oléagineuses et transformation",
+      "activity_id": "AGE0104"
+    },
+    {
+      "name": "AGE0201",
+      "libel": "Culture et transformation d'ananas",
+      "activity_id": "AGE0201"
+    },
+    {
+      "name": "AGE0202",
+      "libel": "Culture et transformation des oranges",
+      "activity_id": "AGE0202"
+    },
+    {
+      "name": "AGE0203",
+      "libel": "Culture et transformation de mangues",
+      "activity_id": "AGE0203"
+    },
+    {
+      "name": "AGE0204",
+      "libel": "Culture et transformation d'autres fruits et légumes",
+      "activity_id": "AGE0204"
+    },
+    {
+      "name": "AGE0301",
+      "libel": "Culture et transformation de céréales",
+      "activity_id": "AGE0301"
+    },
+    {
+      "name": "AGE0302",
+      "libel": "Culture et transformation de tubercules",
+      "activity_id": "AGE0302"
+    },
+    {
+      "name": "AGE0401",
+      "libel": "Culture et transformation de canne à sucre",
+      "activity_id": "AGE0401"
+    },
+    {
+      "name": "AGE0402",
+      "libel": "Culture et transformation de coton",
+      "activity_id": "AGE0402"
+    },
+    {
+      "name": "AGE0403",
+      "libel": "Culture et transformation d'hévéa",
+      "activity_id": "AGE0403"
+    },
+    {
+      "name": "AGE0404",
+      "libel": "Autres cultures et transformation de produits agricoles",
+      "activity_id": "AGE0404"
+    },
+    {
+      "name": "AGR0101",
+      "libel": "Cultures de céréales (y compris le blé)",
+      "activity_id": "AGR0101"
+    },
+    {
+      "name": "AGR0102",
+      "libel": "Culture de tubercules et de bananes plantains",
+      "activity_id": "AGR0102"
+    },
+    {
+      "name": "AGR0103",
+      "libel": "Culture de légumes et de condiments",
+      "activity_id": "AGR0103"
+    },
+    {
+      "name": "AGR0104",
+      "libel": "Culture de fruits",
+      "activity_id": "AGR0104"
+    },
+    {
+      "name": "AGR0105",
+      "libel": "Culture d'autres cultures vivrières",
+      "activity_id": "AGR0105"
+    },
+    {
+      "name": "AGR0106",
+      "libel": "Pêche et aquaculture",
+      "activity_id": "AGR0106"
+    },
+    {
+      "name": "AGR0201",
+      "libel": "Culture de cacao",
+      "activity_id": "AGR0201"
+    },
+    {
+      "name": "AGR0202",
+      "libel": "Culture de café",
+      "activity_id": "AGR0202"
+    },
+    {
+      "name": "AGR0203",
+      "libel": "Culture de coton",
+      "activity_id": "AGR0203"
+    },
+    {
+      "name": "AGR0204",
+      "libel": "Culture de bananes sucrées",
+      "activity_id": "AGR0204"
+    },
+    {
+      "name": "AGR0205",
+      "libel": "Culture d'ananas",
+      "activity_id": "AGR0205"
+    },
+    {
+      "name": "AGR0206",
+      "libel": "Cultures oléagineuses (palme, noix de coco, coprah, karité, soja)",
+      "activity_id": "AGR0206"
+    },
+    {
+      "name": "AGR0207",
+      "libel": "Autres cultures d'exportation",
+      "activity_id": "AGR0207"
+    },
+    {
+      "name": "AGR0208",
+      "libel": "Horticulture, plantes et semences (fleurs, boutures, etc.)",
+      "activity_id": "AGR0208"
+    },
+    {
+      "name": "AGR0301",
+      "libel": "Foresterie",
+      "activity_id": "AGR0301"
+    },
+    {
+      "name": "AGR0302",
+      "libel": "Exploitation forestière (troncs, bois, bois de chauffage, bois industriel)",
+      "activity_id": "AGR0302"
+    },
+    {
+      "name": "AGR0401",
+      "libel": "Élevage de bétail",
+      "activity_id": "AGR0401"
+    },
+    {
+      "name": "AGR0402",
+      "libel": "Élevage de moutons et de chèvres",
+      "activity_id": "AGR0402"
+    },
+    {
+      "name": "AGR0403",
+      "libel": "Produits d'origine animale (œufs, miel, lait frais, produits de chasse, etc.)",
+      "activity_id": "AGR0403"
+    },
+    {
+      "name": "AGR0404",
+      "libel": "Élevage de volailles (élevage de poules, pintades, dindes, cailles, etc.)",
+      "activity_id": "AGR0404"
+    },
+    {
+      "name": "AGR0405",
+      "libel": "Élevage de porcs",
+      "activity_id": "AGR0405"
+    },
+    {
+      "name": "AGR0406",
+      "libel": "Élevage d'équidés et d'autres animaux (chevaux, chiens, escargots, autruches et autres animaux terrestres non classés ailleurs)",
+      "activity_id": "AGR0406"
+    },
+    {
+      "name": "AGR0501",
+      "libel": "Activités annexes à l'élevage (insémination artificielle, etc.) et tous services rendus aux éleveurs, à l'exclusion des services vétérinaires.",
+      "activity_id": "AGR0501"
+    },
+    {
+      "name": "AGR0502",
+      "libel": "Activités accessoires à l'agriculture (traitement et protection des cultures, préparation des terres, etc.)",
+      "activity_id": "AGR0502"
+    },
+    {
+      "name": "AGR0503",
+      "libel": "Activités liées à la pêche, à l'aquaculture et à l'élevage de poissons",
+      "activity_id": "AGR0503"
+    },
+    {
+      "name": "AGR0601",
+      "libel": "Poissons (poissons de mer, poissons d'eau douce, poissons frais ou réfrigérés, alevins et poissons d'élevage)",
+      "activity_id": "AGR0601"
+    },
+    {
+      "name": "AGR0602",
+      "libel": "Autres pêches et aquacultures (élevage de poissons, tortues, crocodiles, crustacés et autres produits marins : algues, éponges naturelles, etc.)",
+      "activity_id": "AGR0602"
+    },
+    {
+      "name": "ART0101",
+      "libel": "Boucher chevillard, boucher",
+      "activity_id": "ART0101"
+    },
+    {
+      "name": "ART0102",
+      "libel": "Charcuterie",
+      "activity_id": "ART0102"
+    },
+    {
+      "name": "ART0103",
+      "libel": "Boulanger",
+      "activity_id": "ART0103"
+    },
+    {
+      "name": "ART0104",
+      "libel": "Pâtissier",
+      "activity_id": "ART0104"
+    },
+    {
+      "name": "ART0105",
+      "libel": "Glacier, fabricant de caillé",
+      "activity_id": "ART0105"
+    },
+    {
+      "name": "ART0106",
+      "libel": "Moulin à céréales, légumes et tubercules, décortiqueurs de café et de cacao, etc.",
+      "activity_id": "ART0106"
+    },
+    {
+      "name": "ART0107",
+      "libel": "Fabricant d'attiéké",
+      "activity_id": "ART0107"
+    },
+    {
+      "name": "ART0108",
+      "libel": "Fumeur de poisson",
+      "activity_id": "ART0108"
+    },
+    {
+      "name": "ART0109",
+      "libel": "Producteur d'huile",
+      "activity_id": "ART0109"
+    },
+    {
+      "name": "ART0110",
+      "libel": "Fabricant de boissons (alcoolisées et non alcoolisées)",
+      "activity_id": "ART0110"
+    },
+    {
+      "name": "ART0111",
+      "libel": "Emballage d'eau et fabricant de glace",
+      "activity_id": "ART0111"
+    },
+    {
+      "name": "ART0112",
+      "libel": "Petits maquis (garba, alloco, kiosque, viande braisée, poisson braisé, etc.)",
+      "activity_id": "ART0112"
+    },
+    {
+      "name": "ART0201",
+      "libel": "Chaudronnier",
+      "activity_id": "ART0201"
+    },
+    {
+      "name": "ART0202",
+      "libel": "Employé",
+      "activity_id": "ART0202"
+    },
+    {
+      "name": "ART0203",
+      "libel": "Verrier",
+      "activity_id": "ART0203"
+    },
+    {
+      "name": "ART0204",
+      "libel": "Carreleur",
+      "activity_id": "ART0204"
+    },
+    {
+      "name": "ART0205",
+      "libel": "Menuisier",
+      "activity_id": "ART0205"
+    },
+    {
+      "name": "ART0206",
+      "libel": "Opérateur de machines",
+      "activity_id": "ART0206"
+    },
+    {
+      "name": "ART0207",
+      "libel": "Couvreur (tôles, tuiles)",
+      "activity_id": "ART0207"
+    },
+    {
+      "name": "ART0208",
+      "libel": "Électricien électronique",
+      "activity_id": "ART0208"
+    },
+    {
+      "name": "ART0209",
+      "libel": "Étanchéité des bâtiments",
+      "activity_id": "ART0209"
+    },
+    {
+      "name": "ART0210",
+      "libel": "Technicien en réfrigération",
+      "activity_id": "ART0210"
+    },
+    {
+      "name": "ART0211",
+      "libel": "Maçon",
+      "activity_id": "ART0211"
+    },
+    {
+      "name": "ART0212",
+      "libel": "Fabricant de tuiles et de briques",
+      "activity_id": "ART0212"
+    },
+    {
+      "name": "ART0213",
+      "libel": "Peintre en bâtiment",
+      "activity_id": "ART0213"
+    },
+    {
+      "name": "ART0214",
+      "libel": "Plâtrier",
+      "activity_id": "ART0214"
+    },
+    {
+      "name": "ART0215",
+      "libel": "Plombier",
+      "activity_id": "ART0215"
+    },
+    {
+      "name": "ART0301",
+      "libel": "Cordonnier",
+      "activity_id": "ART0301"
+    },
+    {
+      "name": "ART0302",
+      "libel": "Forgeron",
+      "activity_id": "ART0302"
+    },
+    {
+      "name": "ART0303",
+      "libel": "Ébéniste",
+      "activity_id": "ART0303"
+    },
+    {
+      "name": "ART0304",
+      "libel": "Quincailler",
+      "activity_id": "ART0304"
+    },
+    {
+      "name": "ART0305",
+      "libel": "Serrurier",
+      "activity_id": "ART0305"
+    },
+    {
+      "name": "ART0306",
+      "libel": "Fonderie",
+      "activity_id": "ART0306"
+    },
+    {
+      "name": "ART0307",
+      "libel": "Graveur de pierre",
+      "activity_id": "ART0307"
+    },
+    {
+      "name": "ART0308",
+      "libel": "Marbrier",
+      "activity_id": "ART0308"
+    },
+    {
+      "name": "ART0309",
+      "libel": "Articles en cuir",
+      "activity_id": "ART0309"
+    },
+    {
+      "name": "ART0310",
+      "libel": "Menuisier, fabricant de cercueils",
+      "activity_id": "ART0310"
+    },
+    {
+      "name": "ART0311",
+      "libel": "Fabricant de caisses et d'emballages",
+      "activity_id": "ART0311"
+    },
+    {
+      "name": "ART0312",
+      "libel": "Constructeur et réparateur de pirogues",
+      "activity_id": "ART0312"
+    },
+    {
+      "name": "ART0313",
+      "libel": "Bijoutier",
+      "activity_id": "ART0313"
+    },
+    {
+      "name": "ART0314",
+      "libel": "Sculpteur",
+      "activity_id": "ART0314"
+    },
+    {
+      "name": "ART0315",
+      "libel": "Tourneur sur bois",
+      "activity_id": "ART0315"
+    },
+    {
+      "name": "ART0316",
+      "libel": "Tanneur",
+      "activity_id": "ART0316"
+    },
+    {
+      "name": "ART0317",
+      "libel": "Producteur de charbon",
+      "activity_id": "ART0317"
+    },
+    {
+      "name": "ART0401",
+      "libel": "Graphiste",
+      "activity_id": "ART0401"
+    },
+    {
+      "name": "ART0402",
+      "libel": "Graphiste",
+      "activity_id": "ART0402"
+    },
+    {
+      "name": "ART0403",
+      "libel": "Reporter (photographe, caméraman)",
+      "activity_id": "ART0403"
+    },
+    {
+      "name": "ART0404",
+      "libel": "Sérigraphe",
+      "activity_id": "ART0404"
+    },
+    {
+      "name": "ART0405",
+      "libel": "Distributeur de journaux",
+      "activity_id": "ART0405"
+    },
+    {
+      "name": "ART0501",
+      "libel": "Chaudronnier",
+      "activity_id": "ART0501"
+    },
+    {
+      "name": "ART0502",
+      "libel": "Technicien électricien",
+      "activity_id": "ART0502"
+    },
+    {
+      "name": "ART0503",
+      "libel": "Fabricant d'articles textiles (tisserands, etc.)",
+      "activity_id": "ART0503"
+    },
+    {
+      "name": "ART0504",
+      "libel": "Fabricant et réparateur d'objets en plastique (pots de fleurs, mannequins, bâches, voiles, etc.)",
+      "activity_id": "ART0504"
+    },
+    {
+      "name": "ART0505",
+      "libel": "Spécialiste en réfrigération",
+      "activity_id": "ART0505"
+    },
+    {
+      "name": "ART0506",
+      "libel": "Horloger",
+      "activity_id": "ART0506"
+    },
+    {
+      "name": "ART0507",
+      "libel": "Réparateurs de voitures (petits garages, etc.)",
+      "activity_id": "ART0507"
+    },
+    {
+      "name": "ART0508",
+      "libel": "Vulcanisateur",
+      "activity_id": "ART0508"
+    },
+    {
+      "name": "ART0509",
+      "libel": "Réparateur de cycles et de motos",
+      "activity_id": "ART0509"
+    },
+    {
+      "name": "ART0510",
+      "libel": "Réparateur d'appareils et d'électronique",
+      "activity_id": "ART0510"
+    },
+    {
+      "name": "ART0511",
+      "libel": "Tournage-fraisage",
+      "activity_id": "ART0511"
+    },
+    {
+      "name": "ART0601",
+      "libel": "Céramiste",
+      "activity_id": "ART0601"
+    },
+    {
+      "name": "ART0602",
+      "libel": "Décorateur",
+      "activity_id": "ART0602"
+    },
+    {
+      "name": "ART0603",
+      "libel": "Encadreur de tableaux",
+      "activity_id": "ART0603"
+    },
+    {
+      "name": "ART0604",
+      "libel": "Fleuriste",
+      "activity_id": "ART0604"
+    },
+    {
+      "name": "ART0605",
+      "libel": "Peintre décoratif",
+      "activity_id": "ART0605"
+    },
+    {
+      "name": "ART0606",
+      "libel": "Peintre artiste",
+      "activity_id": "ART0606"
+    },
+    {
+      "name": "ART0607",
+      "libel": "Potiers",
+      "activity_id": "ART0607"
+    },
+    {
+      "name": "ART0608",
+      "libel": "Revêtements de sol",
+      "activity_id": "ART0608"
+    },
+    {
+      "name": "ART0609",
+      "libel": "Tapissier",
+      "activity_id": "ART0609"
+    },
+    {
+      "name": "ART0701",
+      "libel": "Bonnetier",
+      "activity_id": "ART0701"
+    },
+    {
+      "name": "ART0702",
+      "libel": "Hatter",
+      "activity_id": "ART0702"
+    },
+    {
+      "name": "ART0703",
+      "libel": "Coiffeur",
+      "activity_id": "ART0703"
+    },
+    {
+      "name": "ART0704",
+      "libel": "Couturier, modéliste, styliste",
+      "activity_id": "ART0704"
+    },
+    {
+      "name": "ART0705",
+      "libel": "Esthéticien",
+      "activity_id": "ART0705"
+    },
+    {
+      "name": "ART0706",
+      "libel": "Fabricant de savons et de cosmétiques",
+      "activity_id": "ART0706"
+    },
+    {
+      "name": "ART0801",
+      "libel": "Masseur",
+      "activity_id": "ART0801"
+    },
+    {
+      "name": "ART0802",
+      "libel": "Naturopathe",
+      "activity_id": "ART0802"
+    },
+    {
+      "name": "ART0804",
+      "libel": "Pharmacopée traditionnelle",
+      "activity_id": "ART0804"
+    },
+    {
+      "name": "ART0901",
+      "libel": "Teinturier, blanchisseur",
+      "activity_id": "ART0901"
+    },
+    {
+      "name": "ART0902",
+      "libel": "Toiletteur pour animaux",
+      "activity_id": "ART0902"
+    },
+    {
+      "name": "ART0903",
+      "libel": "Lavage (voitures, tapis et divers)",
+      "activity_id": "ART0903"
+    },
+    {
+      "name": "ART0904",
+      "libel": "Cirage de chaussures",
+      "activity_id": "ART0904"
+    },
+    {
+      "name": "ART0905",
+      "libel": "Services funéraires (activités mortuaires autres que le transport mortuaire (corbillard))",
+      "activity_id": "ART0905"
+    },
+    {
+      "name": "BTP0101",
+      "libel": "Préparation de sites (terrains, etc.)",
+      "activity_id": "BTP0101"
+    },
+    {
+      "name": "BTP0102",
+      "libel": "Forage et sondage",
+      "activity_id": "BTP0102"
+    },
+    {
+      "name": "BTP0103",
+      "libel": "Génie civil (construction de routes, structures d'ingénierie et réseaux, etc.)",
+      "activity_id": "BTP0103"
+    },
+    {
+      "name": "BTP0104",
+      "libel": "Autres travaux publics",
+      "activity_id": "BTP0104"
+    },
+    {
+      "name": "BTP0201",
+      "libel": "Promotions immobilières",
+      "activity_id": "BTP0201"
+    },
+    {
+      "name": "BTP0202",
+      "libel": "Construction de bâtiments (maçonnerie, gros œuvre, réparations)",
+      "activity_id": "BTP0202"
+    },
+    {
+      "name": "BTP0203",
+      "libel": "Travaux d'installation (électricité, plomberie, téléphonie, etc.)",
+      "activity_id": "BTP0203"
+    },
+    {
+      "name": "BTP0204",
+      "libel": "Travaux de finition (carrelage et autres revêtements de sol et muraux, menuiserie, vitrage, peinture, etc.)",
+      "activity_id": "BTP0204"
+    },
+    {
+      "name": "BTP0205",
+      "libel": "Entretien général des bâtiments (électricité, peinture, étanchéité)",
+      "activity_id": "BTP0205"
+    },
+    {
+      "name": "BTP0206",
+      "libel": "Autres travaux de bâtiment",
+      "activity_id": "BTP0206"
+    },
+    {
+      "name": "CCE0101",
+      "libel": "Alimentation et tabac",
+      "activity_id": "CCE0101"
+    },
+    {
+      "name": "CCE0102",
+      "libel": "Produits alimentaires généraux et de commodité (boutique, supermarché, etc.)",
+      "activity_id": "CCE0102"
+    },
+    {
+      "name": "CCE0103",
+      "libel": "Commerce de riz et de sucre",
+      "activity_id": "CCE0103"
+    },
+    {
+      "name": "CCE0104",
+      "libel": "Distribution de produits d'épicerie et de pain",
+      "activity_id": "CCE0104"
+    },
+    {
+      "name": "CCE0105",
+      "libel": "Commerce général de produits importés",
+      "activity_id": "CCE0105"
+    },
+    {
+      "name": "CCE0106",
+      "libel": "Commerce d'aliments pour animaux de bétail",
+      "activity_id": "CCE0106"
+    },
+    {
+      "name": "CCE0107",
+      "libel": "Commerce de nourriture pour animaux de compagnie",
+      "activity_id": "CCE0107"
+    },
+    {
+      "name": "CCE0201",
+      "libel": "Exportations de café et de cacao",
+      "activity_id": "CCE0201"
+    },
+    {
+      "name": "CCE0202",
+      "libel": "Exportations de bois",
+      "activity_id": "CCE0202"
+    },
+    {
+      "name": "CCE0203",
+      "libel": "Exportations d'ananas",
+      "activity_id": "CCE0203"
+    },
+    {
+      "name": "CCE0204",
+      "libel": "Exportations de bananes",
+      "activity_id": "CCE0204"
+    },
+    {
+      "name": "CCE0205",
+      "libel": "Exportations de coton",
+      "activity_id": "CCE0205"
+    },
+    {
+      "name": "CCE0206",
+      "libel": "Exportations d'huile de palme, d'arachides, de soja, de coton, de noix de coco, etc.",
+      "activity_id": "CCE0206"
+    },
+    {
+      "name": "CCE0207",
+      "libel": "Exportation de latex",
+      "activity_id": "CCE0207"
+    },
+    {
+      "name": "CCE0208",
+      "libel": "Autres exportations (karité, acajou, noix de cajou, etc.)",
+      "activity_id": "CCE0208"
+    },
+    {
+      "name": "CCE0209",
+      "libel": "Acheteur de produits agricoles et de transformation",
+      "activity_id": "CCE0209"
+    },
+    {
+      "name": "CCE0301",
+      "libel": "Boucherie et charcuterie",
+      "activity_id": "CCE0301"
+    },
+    {
+      "name": "CCE0302",
+      "libel": "Commerce de poissons et d'autres espèces maritimes et d'eau douce",
+      "activity_id": "CCE0302"
+    },
+    {
+      "name": "CCE0303",
+      "libel": "Produits de volaille et produits avicoles (œufs)",
+      "activity_id": "CCE0303"
+    },
+    {
+      "name": "CCE0304",
+      "libel": "Commerce de bétail (bœuf, mouton, chèvres, etc.)",
+      "activity_id": "CCE0304"
+    },
+    {
+      "name": "CCE0401",
+      "libel": "Commerce d'équipements agricoles, forestiers et industriels",
+      "activity_id": "CCE0401"
+    },
+    {
+      "name": "CCE0402",
+      "libel": "Commerce de véhicules à moteur neufs",
+      "activity_id": "CCE0402"
+    },
+    {
+      "name": "CCE0403",
+      "libel": "Vente de pièces et d'accessoires automobiles et d'autres moteurs",
+      "activity_id": "CCE0403"
+    },
+    {
+      "name": "CCE0404",
+      "libel": "Vente de cycles, de motos et d'accessoires",
+      "activity_id": "CCE0404"
+    },
+    {
+      "name": "CCE0405",
+      "libel": "Vente de véhicules d'occasion",
+      "activity_id": "CCE0405"
+    },
+    {
+      "name": "CCE0406",
+      "libel": "Vente de pièces et d'accessoires automobiles d'occasion et d'autres moteurs",
+      "activity_id": "CCE0406"
+    },
+    {
+      "name": "CCE0407",
+      "libel": "Commerce d'équipements et de fournitures industrielles",
+      "activity_id": "CCE0407"
+    },
+    {
+      "name": "CCE0501",
+      "libel": "Commerce de gaz domestique",
+      "activity_id": "CCE0501"
+    },
+    {
+      "name": "CCE0502",
+      "libel": "Entreprises pétrolières distribuant des carburants et des lubrifiants",
+      "activity_id": "CCE0502"
+    },
+    {
+      "name": "CCE0503",
+      "libel": "Stations-service",
+      "activity_id": "CCE0503"
+    },
+    {
+      "name": "CCE0601",
+      "libel": "Parfumerie et vente de produits de beauté et cosmétiques",
+      "activity_id": "CCE0601"
+    },
+    {
+      "name": "CCE0602",
+      "libel": "Commerce d'engrais, d'insecticides et d'autres produits chimiques",
+      "activity_id": "CCE0602"
+    },
+    {
+      "name": "CCE0701",
+      "libel": "Pharmacies, commerce de produits pharmaceutiques et vétérinaires",
+      "activity_id": "CCE0701"
+    },
+    {
+      "name": "CCE0702",
+      "libel": "Commerce de matériaux et équipements sanitaires",
+      "activity_id": "CCE0702"
+    },
+    {
+      "name": "CCE0801",
+      "libel": "Commerce de tissus et de pagnes",
+      "activity_id": "CCE0801"
+    },
+    {
+      "name": "CCE0802",
+      "libel": "Commerce de vêtements neufs et d'occasion (friperie)",
+      "activity_id": "CCE0802"
+    },
+    {
+      "name": "CCE0803",
+      "libel": "Accessoires de vêtements",
+      "activity_id": "CCE0803"
+    },
+    {
+      "name": "CCE0804",
+      "libel": "Commerce de chaussures et de souliers neufs et d'occasion",
+      "activity_id": "CCE0804"
+    },
+    {
+      "name": "CCE0805",
+      "libel": "Articles en cuir - bagages",
+      "activity_id": "CCE0805"
+    },
+    {
+      "name": "CCE0901",
+      "libel": "Commerce de bois autre que les exportations (troncs, bois d'œuvre, contreplaqué)",
+      "activity_id": "CCE0901"
+    },
+    {
+      "name": "CCE0902",
+      "libel": "Commerce de meubles en kit et de produits en bois assemblés",
+      "activity_id": "CCE0902"
+    },
+    {
+      "name": "CCE0903",
+      "libel": "Commerce de charbon et de bois de chauffage",
+      "activity_id": "CCE0903"
+    },
+    {
+      "name": "CCE1001",
+      "libel": "Commerce d'appareils électroménagers, de radio-télévision, d'autres équipements domestiques et de pièces de rechange",
+      "activity_id": "CCE1001"
+    },
+    {
+      "name": "CCE1002",
+      "libel": "Vente de vaisselle, ustensiles de cuisine et contenants",
+      "activity_id": "CCE1002"
+    },
+    {
+      "name": "CCE1101",
+      "libel": "Commerce de métaux, de matériaux de construction et de briques (fer, tôles, etc.)",
+      "activity_id": "CCE1101"
+    },
+    {
+      "name": "CCE1102",
+      "libel": "Commerce de matériaux électriques, sanitaires et de plomberie",
+      "activity_id": "CCE1102"
+    },
+    {
+      "name": "CCE1201",
+      "libel": "Quincaillerie, droguerie (peinture, diluant, colorants, etc.)",
+      "activity_id": "CCE1201"
+    },
+    {
+      "name": "CCE1301",
+      "libel": "Commerce de cartes de recharge (télécommunications, banque électronique, etc.)",
+      "activity_id": "CCE1301"
+    },
+    {
+      "name": "CCE1302",
+      "libel": "Commerce d'équipements et d'accessoires de télécommunications (téléphones fixes et mobiles, fax, etc.)",
+      "activity_id": "CCE1302"
+    },
+    {
+      "name": "CCE1303",
+      "libel": "Lunettes optiques",
+      "activity_id": "CCE1303"
+    },
+    {
+      "name": "CCE1304",
+      "libel": "Commerce d'autres équipements électriques et électroniques",
+      "activity_id": "CCE1304"
+    },
+    {
+      "name": "CCE1401",
+      "libel": "Vente d'équipements photographiques et cinématographiques et de cassettes vidéo",
+      "activity_id": "CCE1401"
+    },
+    {
+      "name": "CCE1402",
+      "libel": "Commerce de matériel informatique et de consommables",
+      "activity_id": "CCE1402"
+    },
+    {
+      "name": "CCE1403",
+      "libel": "Commerce d'instruments de musique et de consommables (disques, cassettes audio, etc.)",
+      "activity_id": "CCE1403"
+    },
+    {
+      "name": "CCE1501",
+      "libel": "Papeterie et fournitures de bureau",
+      "activity_id": "CCE1501"
+    },
+    {
+      "name": "CCE1502",
+      "libel": "Mobilier et équipement de bureau",
+      "activity_id": "CCE1502"
+    },
+    {
+      "name": "CCE1601",
+      "libel": "Grands magasins et chaînes de magasins",
+      "activity_id": "CCE1601"
+    },
+    {
+      "name": "CCE1701",
+      "libel": "Vente de marchandises générales (autre commerce général)",
+      "activity_id": "CCE1701"
+    },
+    {
+      "name": "CCE1702",
+      "libel": "Autres magasins spécialisés",
+      "activity_id": "CCE1702"
+    },
+    {
+      "name": "CCE1801",
+      "libel": "Commerce de fleurs naturelles et artificielles",
+      "activity_id": "CCE1801"
+    },
+    {
+      "name": "CCE1802",
+      "libel": "Bijoux, montres, cadeaux, produits de luxe",
+      "activity_id": "CCE1802"
+    },
+    {
+      "name": "CCE1803",
+      "libel": "Commerce de jouets",
+      "activity_id": "CCE1803"
+    },
+    {
+      "name": "CCE1804",
+      "libel": "Agencement, décoration",
+      "activity_id": "CCE1804"
+    },
+    {
+      "name": "CCE1901",
+      "libel": "Commerce de boissons, vins et spiritueux (caves, dépôts, sous-dépôts)",
+      "activity_id": "CCE1901"
+    },
+    {
+      "name": "CCE2001",
+      "libel": "Commerce d'emballages et d'autres plastiques",
+      "activity_id": "CCE2001"
+    },
+    {
+      "name": "IND0101",
+      "libel": "Transformation du café et du cacao",
+      "activity_id": "IND0101"
+    },
+    {
+      "name": "IND0102",
+      "libel": "Moulage de riz",
+      "activity_id": "IND0102"
+    },
+    {
+      "name": "IND0103",
+      "libel": "Transformation du coton",
+      "activity_id": "IND0103"
+    },
+    {
+      "name": "IND0104",
+      "libel": "Transformation de fruits et de céréales",
+      "activity_id": "IND0104"
+    },
+    {
+      "name": "IND0201",
+      "libel": "Exploration et extraction d'hydrocarbures et de gaz naturel",
+      "activity_id": "IND0201"
+    },
+    {
+      "name": "IND0202",
+      "libel": "Extraction de métaux précieux (or, argent, etc.), pierres précieuses (diamants, émeraudes, rubis, etc.)",
+      "activity_id": "IND0202"
+    },
+    {
+      "name": "IND0203",
+      "libel": "Extraction de sel brut",
+      "activity_id": "IND0203"
+    },
+    {
+      "name": "IND0204",
+      "libel": "Extraction d'autres produits",
+      "activity_id": "IND0204"
+    },
+    {
+      "name": "IND0301",
+      "libel": "Raffinage de pétrole",
+      "activity_id": "IND0301"
+    },
+    {
+      "name": "IND0302",
+      "libel": "Production de bitume",
+      "activity_id": "IND0302"
+    },
+    {
+      "name": "IND0303",
+      "libel": "Fabrication de lubrifiants et d'autres produits pétroliers",
+      "activity_id": "IND0303"
+    },
+    {
+      "name": "IND0401",
+      "libel": "Industrie de la viande et des produits carnés (peaux et cuirs bruts, etc.)",
+      "activity_id": "IND0401"
+    },
+    {
+      "name": "IND0402",
+      "libel": "Industrie des poissons et des produits de la mer",
+      "activity_id": "IND0402"
+    },
+    {
+      "name": "IND0501",
+      "libel": "Production de farine de blé",
+      "activity_id": "IND0501"
+    },
+    {
+      "name": "IND0502",
+      "libel": "Production d'aliments pour animaux de bétail",
+      "activity_id": "IND0502"
+    },
+    {
+      "name": "IND0503",
+      "libel": "Autres produits à base de céréales",
+      "activity_id": "IND0503"
+    },
+    {
+      "name": "IND0601",
+      "libel": "Transformation du cacao et usines de chocolat",
+      "activity_id": "IND0601"
+    },
+    {
+      "name": "IND0602",
+      "libel": "Transformation du café",
+      "activity_id": "IND0602"
+    },
+    {
+      "name": "IND0701",
+      "libel": "Production de pétrole brut et de tourteaux de pétrole",
+      "activity_id": "IND0701"
+    },
+    {
+      "name": "IND0702",
+      "libel": "Production d'huiles raffinées, de margarines et de graisses",
+      "activity_id": "IND0702"
+    },
+    {
+      "name": "IND0801",
+      "libel": "Boulangerie",
+      "activity_id": "IND0801"
+    },
+    {
+      "name": "IND0802",
+      "libel": "Fabrication de pâtes",
+      "activity_id": "IND0802"
+    },
+    {
+      "name": "IND0803",
+      "libel": "Pâtisseries",
+      "activity_id": "IND0803"
+    },
+    {
+      "name": "IND0804",
+      "libel": "Biscuits",
+      "activity_id": "IND0804"
+    },
+    {
+      "name": "IND0901",
+      "libel": "Production de lait conditionné (liquide, en poudre)",
+      "activity_id": "IND0901"
+    },
+    {
+      "name": "IND0902",
+      "libel": "Production de sucre (sucre de canne brut ou raffiné, sirop de sucre)",
+      "activity_id": "IND0902"
+    },
+    {
+      "name": "IND0903",
+      "libel": "Confiserie (bonbons, etc.)",
+      "activity_id": "IND0903"
+    },
+    {
+      "name": "IND0904",
+      "libel": "Fabrication de produits à base de fruits et légumes (jus et conserves)",
+      "activity_id": "IND0904"
+    },
+    {
+      "name": "IND0905",
+      "libel": "Fabrication d'autres produits alimentaires non laitiers",
+      "activity_id": "IND0905"
+    },
+    {
+      "name": "IND0906",
+      "libel": "Production de beurre et de fromage",
+      "activity_id": "IND0906"
+    },
+    {
+      "name": "IND0907",
+      "libel": "Autres industries laitières",
+      "activity_id": "IND0907"
+    },
+    {
+      "name": "IND1001",
+      "libel": "Brassage et malterie",
+      "activity_id": "IND1001"
+    },
+    {
+      "name": "IND1002",
+      "libel": "Production d'autres boissons alcoolisées (vin, champagne, gin, etc.)",
+      "activity_id": "IND1002"
+    },
+    {
+      "name": "IND1003",
+      "libel": "Production de boissons non alcoolisées (y compris l'eau minérale)",
+      "activity_id": "IND1003"
+    },
+    {
+      "name": "IND1101",
+      "libel": "Industrie du tabac, fabrication de produits du tabac",
+      "activity_id": "IND1101"
+    },
+    {
+      "name": "IND1201",
+      "libel": "Fabrication de fibres et de fils textiles",
+      "activity_id": "IND1201"
+    },
+    {
+      "name": "IND1202",
+      "libel": "Tissage, fabrication de jersey et finissage textile (teinture, impression)",
+      "activity_id": "IND1202"
+    },
+    {
+      "name": "IND1203",
+      "libel": "Fabrication d'autres produits textiles",
+      "activity_id": "IND1203"
+    },
+    {
+      "name": "IND1204",
+      "libel": "Industrie de l'habillement",
+      "activity_id": "IND1204"
+    },
+    {
+      "name": "IND1301",
+      "libel": "Fabrication de cuir et de produits en cuir",
+      "activity_id": "IND1301"
+    },
+    {
+      "name": "IND1302",
+      "libel": "Fabrication de chaussures, sauf chaussures en plastique",
+      "activity_id": "IND1302"
+    },
+    {
+      "name": "IND1401",
+      "libel": "Sciage (scieries, etc.), découpe, pelage, placage, rabotage, imprégnation du bois",
+      "activity_id": "IND1401"
+    },
+    {
+      "name": "IND1402",
+      "libel": "Fabrication d'articles en bois assemblés, d'emballages et d'objets en bois divers",
+      "activity_id": "IND1402"
+    },
+    {
+      "name": "IND1501",
+      "libel": "Industrie du papier et du carton (y compris l'emballage)",
+      "activity_id": "IND1501"
+    },
+    {
+      "name": "IND1502",
+      "libel": "Édition de livres, brochures, journaux",
+      "activity_id": "IND1502"
+    },
+    {
+      "name": "IND1503",
+      "libel": "Édition, reproduction et distribution d'œuvres musicales",
+      "activity_id": "IND1503"
+    },
+    {
+      "name": "IND1504",
+      "libel": "Impression, reproduction, sérigraphie, calligraphie",
+      "activity_id": "IND1504"
+    },
+    {
+      "name": "IND1601",
+      "libel": "Industrie chimique de base",
+      "activity_id": "IND1601"
+    },
+    {
+      "name": "IND1602",
+      "libel": "Fabrication d'engrais et de produits azotés",
+      "activity_id": "IND1602"
+    },
+    {
+      "name": "IND1603",
+      "libel": "Fabrication de savons, détergents et cosmétiques",
+      "activity_id": "IND1603"
+    },
+    {
+      "name": "IND1604",
+      "libel": "Fabrication de produits phytosanitaires et d'insecticides",
+      "activity_id": "IND1604"
+    },
+    {
+      "name": "IND1605",
+      "libel": "Fabrication de produits pharmaceutiques",
+      "activity_id": "IND1605"
+    },
+    {
+      "name": "IND1606",
+      "libel": "Fabrication de peintures, vernis, additifs et encres d'imprimerie",
+      "activity_id": "IND1606"
+    },
+    {
+      "name": "IND1607",
+      "libel": "Autres produits chimiques",
+      "activity_id": "IND1607"
+    },
+    {
+      "name": "IND1701",
+      "libel": "Fabrication de caoutchouc sec",
+      "activity_id": "IND1701"
+    },
+    {
+      "name": "IND1702",
+      "libel": "Fabrication d'articles en plastique",
+      "activity_id": "IND1702"
+    },
+    {
+      "name": "IND1703",
+      "libel": "Fabrication de produits en caoutchouc",
+      "activity_id": "IND1703"
+    },
+    {
+      "name": "IND1704",
+      "libel": "Fabrication de chaussures en plastique",
+      "activity_id": "IND1704"
+    },
+    {
+      "name": "IND1801",
+      "libel": "Verre et articles en verre",
+      "activity_id": "IND1801"
+    },
+    {
+      "name": "IND1802",
+      "libel": "Fabrication de matériaux de construction",
+      "activity_id": "IND1802"
+    },
+    {
+      "name": "IND1803",
+      "libel": "Travaux de ciment, structures en béton ou en pierre, produits en asphalte, produits bitumineux, etc.",
+      "activity_id": "IND1803"
+    },
+    {
+      "name": "IND1804",
+      "libel": "Fabrication d'autres produits minéraux non métalliques (céramiques, briques cuites, etc.)",
+      "activity_id": "IND1804"
+    },
+    {
+      "name": "IND1901",
+      "libel": "Métallurgie : Transformation de l'acier primaire",
+      "activity_id": "IND1901"
+    },
+    {
+      "name": "IND1902",
+      "libel": "Fabrication de métaux",
+      "activity_id": "IND1902"
+    },
+    {
+      "name": "IND1903",
+      "libel": "Soudage, chaudronnerie, travail des métaux et revêtement des métaux",
+      "activity_id": "IND1903"
+    },
+    {
+      "name": "IND1904",
+      "libel": "Fabrication de poteaux et de tours",
+      "activity_id": "IND1904"
+    },
+    {
+      "name": "IND2001",
+      "libel": "Fabrication de machines générales et d'appareils mécaniques",
+      "activity_id": "IND2001"
+    },
+    {
+      "name": "IND2002",
+      "libel": "Fabrication de machines à usage spécial",
+      "activity_id": "IND2002"
+    },
+    {
+      "name": "IND2003",
+      "libel": "Fabrication d'appareils électroménagers",
+      "activity_id": "IND2003"
+    },
+    {
+      "name": "IND2004",
+      "libel": "Fabrication de machines de bureau et d'équipements informatiques",
+      "activity_id": "IND2004"
+    },
+    {
+      "name": "IND2005",
+      "libel": "Fabrication de machines et d'équipements électriques n.c.a.",
+      "activity_id": "IND2005"
+    },
+    {
+      "name": "IND2101",
+      "libel": "Fabrication d'équipements audiovisuels et de communication (télévision, radio, caméras, vidéo, téléphones fixes et mobiles, etc.)",
+      "activity_id": "IND2101"
+    },
+    {
+      "name": "IND2102",
+      "libel": "Fabrication d'instruments médicaux, d'optique (lunettes, lentilles) et de montres, etc.",
+      "activity_id": "IND2102"
+    },
+    {
+      "name": "IND2201",
+      "libel": "Fabrication de véhicules routiers",
+      "activity_id": "IND2201"
+    },
+    {
+      "name": "IND2202",
+      "libel": "Assemblage automobile",
+      "activity_id": "IND2202"
+    },
+    {
+      "name": "IND2203",
+      "libel": "Construction et réparation navale",
+      "activity_id": "IND2203"
+    },
+    {
+      "name": "IND2204",
+      "libel": "Fabrication d'accessoires de véhicules (carrosserie, sièges, pneus, etc.)",
+      "activity_id": "IND2204"
+    },
+    {
+      "name": "IND2205",
+      "libel": "Fabrication d'autres équipements de transport (remorques, etc.)",
+      "activity_id": "IND2205"
+    },
+    {
+      "name": "IND2301",
+      "libel": "Fabrication de meubles",
+      "activity_id": "IND2301"
+    },
+    {
+      "name": "IND2302",
+      "libel": "Menuiserie, tapisserie, fabrication d'articles en bois autres que les meubles (portes, fenêtres, panneaux en bois)",
+      "activity_id": "IND2302"
+    },
+    {
+      "name": "IND2303",
+      "libel": "Diverses industries",
+      "activity_id": "IND2303"
+    },
+    {
+      "name": "IND2401",
+      "libel": "Production d'électricité, collecte, transmission et distribution",
+      "activity_id": "IND2401"
+    },
+    {
+      "name": "IND2402",
+      "libel": "Captage, traitement et distribution d'eau (eau potable distribuée)",
+      "activity_id": "IND2402"
+    },
+    {
+      "name": "IND2403",
+      "libel": "Production et distribution de combustibles gazeux",
+      "activity_id": "IND2403"
+    },
+    {
+      "name": "IND2404",
+      "libel": "Production de crème glacée",
+      "activity_id": "IND2404"
+    },
+    {
+      "name": "NO",
+      "libel": "Activité inconnue",
+      "activity_id": "NO"
+    },
+    {
+      "name": "OTHER",
+      "libel": "Autres",
+      "activity_id": "OTHER"
+    },
+    {
+      "name": "SCE0101",
+      "libel": "Entretien et réparation de véhicules (garages, mécaniciens, tôlerie, peinture)",
+      "activity_id": "SCE0101"
+    },
+    {
+      "name": "SCE0102",
+      "libel": "Entretien et réparation de vélos et de motos",
+      "activity_id": "SCE0102"
+    },
+    {
+      "name": "SCE0103",
+      "libel": "Entretien et réparation de machines",
+      "activity_id": "SCE0103"
+    },
+    {
+      "name": "SCE0104",
+      "libel": "Réparations de biens personnels et ménagers",
+      "activity_id": "SCE0104"
+    },
+    {
+      "name": "SCE0105",
+      "libel": "Entretien du matériel informatique, des équipements de bureau et d'autres appareils",
+      "activity_id": "SCE0105"
+    },
+    {
+      "name": "SCE0106",
+      "libel": "Entretien des réseaux (téléphone, électricité, informatique, etc.)",
+      "activity_id": "SCE0106"
+    },
+    {
+      "name": "SCE0201",
+      "libel": "Hôtels",
+      "activity_id": "SCE0201"
+    },
+    {
+      "name": "SCE0202",
+      "libel": "Motels (chambres d'hôtes)",
+      "activity_id": "SCE0202"
+    },
+    {
+      "name": "SCE0203",
+      "libel": "Restaurants et bars",
+      "activity_id": "SCE0203"
+    },
+    {
+      "name": "SCE0204",
+      "libel": "Autres restaurants (maquis structurés, snacks, shawarma, etc.)",
+      "activity_id": "SCE0204"
+    },
+    {
+      "name": "SCE0205",
+      "libel": "Boîtes de nuit et casinos",
+      "activity_id": "SCE0205"
+    },
+    {
+      "name": "SCE0206",
+      "libel": "Tourisme et loisirs",
+      "activity_id": "SCE0206"
+    },
+    {
+      "name": "SCE0301",
+      "libel": "Transport ferroviaire",
+      "activity_id": "SCE0301"
+    },
+    {
+      "name": "SCE0302",
+      "libel": "Transport urbain de passagers par route (taxis, entreprises de transport, etc.)",
+      "activity_id": "SCE0302"
+    },
+    {
+      "name": "SCE0303",
+      "libel": "Transport maritime et lagunaire",
+      "activity_id": "SCE0303"
+    },
+    {
+      "name": "SCE0304",
+      "libel": "Transport aérien",
+      "activity_id": "SCE0304"
+    },
+    {
+      "name": "SCE0305",
+      "libel": "Activités auxiliaires au transport : manutention et stockage",
+      "activity_id": "SCE0305"
+    },
+    {
+      "name": "SCE0306",
+      "libel": "Transport routier de passagers interurbains",
+      "activity_id": "SCE0306"
+    },
+    {
+      "name": "SCE0307",
+      "libel": "Transport routier (y compris le transport mortuaire)",
+      "activity_id": "SCE0307"
+    },
+    {
+      "name": "SCE0308",
+      "libel": "Transport par pipeline",
+      "activity_id": "SCE0308"
+    },
+    {
+      "name": "SCE0309",
+      "libel": "Transit",
+      "activity_id": "SCE0309"
+    },
+    {
+      "name": "SCE0310",
+      "libel": "Exploitation d'infrastructures de transport (ports, aéroports, gares routières, parkings temporaires, routes à péage, etc.)",
+      "activity_id": "SCE0310"
+    },
+    {
+      "name": "SCE0311",
+      "libel": "Activités portuaires (pilotage, remorquage portuaire, consignation maritime)",
+      "activity_id": "SCE0311"
+    },
+    {
+      "name": "SCE0312",
+      "libel": "Activités aéroportuaires (infrastructures aéroportuaires, consignataires aériens, contrôle de l'espace aérien, etc.)",
+      "activity_id": "SCE0312"
+    },
+    {
+      "name": "SCE0313",
+      "libel": "Agences de voyage (commercialisation de billets d'avion et de mer, guides touristiques, etc.)",
+      "activity_id": "SCE0313"
+    },
+    {
+      "name": "SCE0314",
+      "libel": "Organisations de transport de fret",
+      "activity_id": "SCE0314"
+    },
+    {
+      "name": "SCE0315",
+      "libel": "Transport de fonds et de colis",
+      "activity_id": "SCE0315"
+    },
+    {
+      "name": "SCE0316",
+      "libel": "Autres activités auxiliaires de transport (avitaillement, etc.)",
+      "activity_id": "SCE0316"
+    },
+    {
+      "name": "SCE0401",
+      "libel": "Activités postales et de messagerie",
+      "activity_id": "SCE0401"
+    },
+    {
+      "name": "SCE0402",
+      "libel": "Télécommunications, fournisseurs d'accès Internet",
+      "activity_id": "SCE0402"
+    },
+    {
+      "name": "SCE0501",
+      "libel": "Intermédiation financière et boursière",
+      "activity_id": "SCE0501"
+    },
+    {
+      "name": "SCE0502",
+      "libel": "Banques",
+      "activity_id": "SCE0502"
+    },
+    {
+      "name": "SCE0503",
+      "libel": "Assurances et réassurances (sauf sécurité sociale)",
+      "activity_id": "SCE0503"
+    },
+    {
+      "name": "SCE0504",
+      "libel": "Activités auxiliaires financières et d'assurance (courtage, etc.)",
+      "activity_id": "SCE0504"
+    },
+    {
+      "name": "SCE0505",
+      "libel": "Institutions de microfinance (coopératives financières)",
+      "activity_id": "SCE0505"
+    },
+    {
+      "name": "SCE0506",
+      "libel": "Sociétés de participations",
+      "activity_id": "SCE0506"
+    },
+    {
+      "name": "SCE0507",
+      "libel": "Bureaux de change",
+      "activity_id": "SCE0507"
+    },
+    {
+      "name": "SCE0508",
+      "libel": "Sociétés de leasing",
+      "activity_id": "SCE0508"
+    },
+    {
+      "name": "SCE0509",
+      "libel": "Sociétés de transfert d'argent",
+      "activity_id": "SCE0509"
+    },
+    {
+      "name": "SCE0601",
+      "libel": "Location de biens immobiliers et production de services de logement (agences immobilières)",
+      "activity_id": "SCE0601"
+    },
+    {
+      "name": "SCE0602",
+      "libel": "Services fournis par des sociétés immobilières non commerciales",
+      "activity_id": "SCE0602"
+    },
+    {
+      "name": "SCE0603",
+      "libel": "Propriétaires (particuliers)",
+      "activity_id": "SCE0603"
+    },
+    {
+      "name": "SCE0701",
+      "libel": "Location d'équipements de transport",
+      "activity_id": "SCE0701"
+    },
+    {
+      "name": "SCE0702",
+      "libel": "Location de machines et d'équipements n.c.a. (équipements agricoles)",
+      "activity_id": "SCE0702"
+    },
+    {
+      "name": "SCE0703",
+      "libel": "Location de machines de bureau et d'équipements informatiques",
+      "activity_id": "SCE0703"
+    },
+    {
+      "name": "SCE0704",
+      "libel": "Location d'équipements de génie civil",
+      "activity_id": "SCE0704"
+    },
+    {
+      "name": "SCE0705",
+      "libel": "Location de matériel de construction",
+      "activity_id": "SCE0705"
+    },
+    {
+      "name": "SCE0706",
+      "libel": "Location de main-d'œuvre",
+      "activity_id": "SCE0706"
+    },
+    {
+      "name": "SCE0707",
+      "libel": "Location de biens personnels et ménagers n.e.c. (cassettes vidéo, meubles, équipements ménagers)",
+      "activity_id": "SCE0707"
+    },
+    {
+      "name": "SCE0708",
+      "libel": "Autres locations",
+      "activity_id": "SCE0708"
+    },
+    {
+      "name": "SCE0801",
+      "libel": "Consultation en informatique et développement de logiciels",
+      "activity_id": "SCE0801"
+    },
+    {
+      "name": "SCE0802",
+      "libel": "Services de conseil juridique, comptable, fiscal, en gestion et de recouvrement de créances",
+      "activity_id": "SCE0802"
+    },
+    {
+      "name": "SCE0803",
+      "libel": "Architecture, ingénierie et autres activités techniques (conseil technique)",
+      "activity_id": "SCE0803"
+    },
+    {
+      "name": "SCE0804",
+      "libel": "Autres activités (TI, traitement des données, banques, agences de recrutement, etc.)",
+      "activity_id": "SCE0804"
+    },
+    {
+      "name": "SCE0901",
+      "libel": "Fournisseurs de pétrole",
+      "activity_id": "SCE0901"
+    },
+    {
+      "name": "SCE0902",
+      "libel": "Entrepreneurs miniers",
+      "activity_id": "SCE0902"
+    },
+    {
+      "name": "SCE1001",
+      "libel": "R&D médicale et pharmaceutique",
+      "activity_id": "SCE1001"
+    },
+    {
+      "name": "SCE1002",
+      "libel": "Recherche et développement en agronomie",
+      "activity_id": "SCE1002"
+    },
+    {
+      "name": "SCE1003",
+      "libel": "Recherche et développement en sciences sociales, etc.",
+      "activity_id": "SCE1003"
+    },
+    {
+      "name": "SCE1101",
+      "libel": "Bureau d'études",
+      "activity_id": "SCE1101"
+    },
+    {
+      "name": "SCE1102",
+      "libel": "Contrôle qualité",
+      "activity_id": "SCE1102"
+    },
+    {
+      "name": "SCE1103",
+      "libel": "Contrôle technique des véhicules",
+      "activity_id": "SCE1103"
+    },
+    {
+      "name": "SCE1201",
+      "libel": "Publicité, promotion de produits",
+      "activity_id": "SCE1201"
+    },
+    {
+      "name": "SCE1202",
+      "libel": "Hôtesse et mannequin",
+      "activity_id": "SCE1202"
+    },
+    {
+      "name": "SCE1301",
+      "libel": "Nettoyage des locaux et des espaces",
+      "activity_id": "SCE1301"
+    },
+    {
+      "name": "SCE1302",
+      "libel": "Surveillance, sécurité et gardiennage",
+      "activity_id": "SCE1302"
+    },
+    {
+      "name": "SCE1303",
+      "libel": "Détectives privés",
+      "activity_id": "SCE1303"
+    },
+    {
+      "name": "SCE1304",
+      "libel": "Autres services (photographie aérienne, etc.)",
+      "activity_id": "SCE1304"
+    },
+    {
+      "name": "SCE1401",
+      "libel": "Bureaux de liaison",
+      "activity_id": "SCE1401"
+    },
+    {
+      "name": "SCE1402",
+      "libel": "Sociétés de portefeuille",
+      "activity_id": "SCE1402"
+    },
+    {
+      "name": "SCE1501",
+      "libel": "Éducation préscolaire et primaire",
+      "activity_id": "SCE1501"
+    },
+    {
+      "name": "SCE1502",
+      "libel": "Éducation secondaire générale et professionnelle",
+      "activity_id": "SCE1502"
+    },
+    {
+      "name": "SCE1503",
+      "libel": "Éducation supérieure générale et professionnelle",
+      "activity_id": "SCE1503"
+    },
+    {
+      "name": "SCE1504",
+      "libel": "Formation continue et autres activités d'enseignement (auto-école, école de couture, musique, danse, etc.)",
+      "activity_id": "SCE1504"
+    },
+    {
+      "name": "SCE1601",
+      "libel": "Santé humaine (cliniques, cabinets médicaux ou dentaires, infirmeries locales, laboratoires d'analyses biologiques, etc.)",
+      "activity_id": "SCE1601"
+    },
+    {
+      "name": "SCE1602",
+      "libel": "Services vétérinaires",
+      "activity_id": "SCE1602"
+    },
+    {
+      "name": "SCE1603",
+      "libel": "Action sociale (CNPS, etc.)",
+      "activity_id": "SCE1603"
+    },
+    {
+      "name": "SCE1701",
+      "libel": "Traitement des eaux usées (entreprises d'assainissement, ramasseurs d'ordures, génie civil, etc.)",
+      "activity_id": "SCE1701"
+    },
+    {
+      "name": "SCE1702",
+      "libel": "Nettoyage de rue et gestion des déchets",
+      "activity_id": "SCE1702"
+    },
+    {
+      "name": "SCE1703",
+      "libel": "Élagage",
+      "activity_id": "SCE1703"
+    },
+    {
+      "name": "SCE1801",
+      "libel": "Organisations d'employeurs, professionnelles, religieuses, politiques, syndicales, sportives et récréatives (ONG, clubs sportifs, etc.)",
+      "activity_id": "SCE1801"
+    },
+    {
+      "name": "SCE1802",
+      "libel": "Coopératives agricoles",
+      "activity_id": "SCE1802"
+    },
+    {
+      "name": "SCE1901",
+      "libel": "Coiffure, soins de beauté",
+      "activity_id": "SCE1901"
+    },
+    {
+      "name": "SCE1902",
+      "libel": "Couture et haute couture",
+      "activity_id": "SCE1902"
+    },
+    {
+      "name": "SCE1903",
+      "libel": "Lavage et nettoyage textile (nettoyage à sec)",
+      "activity_id": "SCE1903"
+    },
+    {
+      "name": "SCE2001",
+      "libel": "Cybercafé, traitement de texte et photocopie, cabines téléphoniques, centres d'appel",
+      "activity_id": "SCE2001"
+    },
+    {
+      "name": "SCE2002",
+      "libel": "Agences de presse",
+      "activity_id": "SCE2002"
+    },
+    {
+      "name": "SCE2101",
+      "libel": "Activités cinématographiques",
+      "activity_id": "SCE2101"
+    },
+    {
+      "name": "SCE2102",
+      "libel": "Radio et télévision (y compris locales)",
+      "activity_id": "SCE2102"
+    },
+    {
+      "name": "SCE2103",
+      "libel": "Promotion de spectacles",
+      "activity_id": "SCE2103"
+    },
+    {
+      "name": "SCE2104",
+      "libel": "Laboratoire photo",
+      "activity_id": "SCE2104"
+    },
+    {
+      "name": "SCE2105",
+      "libel": "Activités de médiathèques, musées, réserves naturelles (zoo, parcs nationaux, etc.)",
+      "activity_id": "SCE2105"
+    },
+    {
+      "name": "SCE2106",
+      "libel": "Activités récréatives, culturelles et sportives (centres sportifs, gymnases, pêche sportive, clubs nautiques, etc.)",
+      "activity_id": "SCE2106"
+    },
+    {
+      "name": "SCE2201",
+      "libel": "Jeux de hasard (casino, PMU, LOTO, etc.)",
+      "activity_id": "SCE2201"
+    },
+    {
+      "name": "SCE2301",
+      "libel": "Services domestiques",
+      "activity_id": "SCE2301"
+    },
+    {
+      "name": "SCE2302",
+      "libel": "Autres services personnels (services funéraires autres que le transport de corps, etc.)",
+      "activity_id": "SCE2302"
+    }
+  ]
+}

@@ -40,6 +40,7 @@ void main() async {
   // Hive.registerAdapter(EnterPriseDataAdapter());
   Hive.registerAdapter(SurveyEntryModelAdapter());
   Hive.registerAdapter(EnterPriseAdapter());
+  Hive.registerAdapter(RoleAdapter());
 
   await Future.wait([
     Hive.openBox("surveyAppData"),
@@ -79,8 +80,6 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-
-
 }
   // This widget is the root of your application.
   @override
@@ -96,8 +95,6 @@ class _MyAppState extends State<MyApp> {
         onGenerateRoute: generateRoute,
         theme: lightTheme,
         // theme: ColorHelper.paleOrange,
-
-
         // Light theme
         // darkTheme: darkTheme,
         // Dark theme

@@ -32,7 +32,7 @@ class EnterPriseDetailData {
 }
 
 
-@HiveType(typeId: 13)
+@HiveType(typeId: 14)
 class EnterPrise  {
   @HiveField(0)
   String? name;

@@ -69,8 +69,8 @@ class CadastralDataAdapter extends TypeAdapter<CadastralData> {
       longitude: fields[15] as String?,
       status: fields[16] as String?,
       survey: fields[17] as String?,
-      municipality: fields[19] as String?,
       region: fields[18] as String?,
+      municipality: fields[19] as String?,
     );
   }
 

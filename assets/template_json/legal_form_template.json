@@ -1,0 +1,104 @@
+{
+  "data": [
+    {
+      "name": "10",
+      "libel": "Personne physique",
+      "code": "10"
+    },
+    {
+      "name": "103",
+      "libel": "Société par actions simplifiée unipersonnelle",
+      "code": "103"
+    },
+    {
+      "name": "20",
+      "libel": "Société à responsabilité limitée",
+      "code": "20"
+    },
+    {
+      "name": "21",
+      "libel": "Société à responsabilité limitée unipersonnelle",
+      "code": "21"
+    },
+    {
+      "name": "30",
+      "libel": "Société à responsabilité limitée",
+      "code": "30"
+    },
+    {
+      "name": "31",
+      "libel": "Société d'état",
+      "code": "31"
+    },
+    {
+      "name": "32",
+      "libel": "Établissement public administratif",
+      "code": "32"
+    },
+    {
+      "name": "34",
+      "libel": "Société semi-publique",
+      "code": "34"
+    },
+    {
+      "name": "35",
+      "libel": "Établissement public industriel et commercial",
+      "code": "35"
+    },
+    {
+      "name": "36",
+      "libel": "Autorités publiques nationales",
+      "code": "36"
+    },
+    {
+      "name": "37",
+      "libel": "Autorités publiques décentralisées",
+      "code": "37"
+    },
+    {
+      "name": "38",
+      "libel": "Société anonyme unipersonnelle",
+      "code": "38"
+    },
+    {
+      "name": "40",
+      "libel": "Société en commandite",
+      "code": "40"
+    },
+    {
+      "name": "45",
+      "libel": "Filiales",
+      "code": "45"
+    },
+    {
+      "name": "50",
+      "libel": "Société en commandite par actions",
+      "code": "50"
+    },
+    {
+      "name": "55",
+      "libel": "Joint-venture",
+      "code": "55"
+    },
+    {
+      "name": "60",
+      "libel": "Association",
+      "code": "60"
+    },
+    {
+      "name": "65",
+      "libel": "Opcvm - fonds mutuels",
+      "code": "65"
+    },
+    {
+      "name": "70",
+      "libel": "Société civile",
+      "code": "70"
+    },
+    {
+      "name": "71",
+      "libel": "Société civile de gestion immobilière",
+      "code": "71"
+    }
+  ]
+}

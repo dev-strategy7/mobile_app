@@ -5,6 +5,7 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:math';
 
+import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -63,7 +64,11 @@ class GeoJsonParser {
         .map((feature) {
       final geometry = feature['geometry'];
       final coordinates = geometry['coordinates'];
-      final numParcel = feature['properties']['NUM_PARCEL'] ?? feature['properties']['NUM_PARC'];
+      var numParcel = feature['properties']['NUM_PARCEL'] ?? feature['properties']['NUM_PARC'];
+      var section = feature['properties']['NOM_SECTIO'] ?? feature['properties']['NUMERO_SEC'] ?? feature['properties']['SECTIONS'] ;
+      var label='';
+
+       label='${section??""} ${numParcel!=null?'-':''} ${numParcel??""}';
 
       // Convert Polygon coordinates into LatLng points
       final List<LatLng> polygonPoints = (coordinates[0] as List)
@@ -75,7 +80,7 @@ class GeoJsonParser {
 
       return Polygon(
         points: polygonPoints,
-        label: numParcel,
+        label: label,
         color: Colors.purpleAccent.withOpacity(0.6),
         borderColor: Colors.black,
         borderStrokeWidth: 2,
@@ -105,15 +110,15 @@ class MyMapState extends State<MyMap> {
 
 
   final List<String> geoJsonUrl=[
-    "https://geoserver.groupstrategy7.com/geoserver/donness_app_recensement_updates/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement_updates%3Alots&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675553%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.groupstrategy7.com/geoserver/lots_dabou_update/wms?service=WMS&version=1.1.0&request=GetMap&layers=lots_dabou_update%3AIlot_Dabou&bbox=-4.391468731177871%2C5.3080548569289245%2C-4.347291358814732%2C5.3430173190905546&width=768&height=607&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.groupstrategy7.com/geoserver/lots_abiosso_update/wms?service=WMS&version=1.1.0&request=GetMap&layers=lots_abiosso_update%3ALot_Aboisso&bbox=-3.2344213043448913%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20LOTS&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675544%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMobile%20lot_Dabou&bbox=-4.391468731177871%2C5.3080548569289245%2C-4.347291358814732%2C5.3430173190905546&width=768&height=607&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Lot_Aboisso&bbox=-3.234421304344891%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson"
   ];
 
   final List<String> sampleGeoJsonUrl=[
-    "https://geoserver.groupstrategy7.com/geoserver/marcory_2/wms?service=WMS&version=1.1.0&request=GetMap&layers=marcory_2%3ASection&bbox=-3.998893050288066%2C5.269779511350836%2C-3.952643378102213%2C5.319460655688499&width=714&height=768&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.groupstrategy7.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3ASection_Dabou&bbox=-4.404918829933076%2C5.307492822223735%2C-4.34685235236303%2C5.343196803390676&width=768&height=472&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.groupstrategy7.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3ASection_Aboisso&bbox=-3.234541758932181%2C5.440428854646875%2C-3.1763260936140765%2C5.492220636324138&width=768&height=683&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20SECTION&bbox=-3.998893050288066%2C5.269779511350837%2C-3.952643378102213%2C5.319460655688514&width=714&height=768&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMobile%20Section_Dabou&bbox=-4.404918829933076%2C5.307492822223735%2C-4.34685235236303%2C5.343196803390676&width=768&height=472&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Section_Aboisso&bbox=-3.234541758932181%2C5.440428854646875%2C-3.1763260936140765%2C5.492220636324138&width=768&height=683&srs=EPSG%3A4326&styles=&format=geojson"
   ];
 
   List<Polygon> geoJsonPolygonsTotal = [];
@@ -167,46 +172,58 @@ class MyMapState extends State<MyMap> {
 
 
    fetchGeoJson() async {
-
     try {
+      var data=getCtx()!.read<SurveyCubit>().state.geoPolygons;
+
+      if(data.isNotEmpty && data.length>55000){
+         geoJsonPolygonsTotal=getCtx()!.read<SurveyCubit>().state.geoPolygons;
+        return;
+      }
       List<ConnectivityResult> connectivityStatus =
       await ConnectivityService().getConnectivityStatus();
       bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
           connectivityStatus.contains(ConnectivityResult.mobile);
       // ( "https://geoserver.groupstrategy7.com/geoserver/${item['geoserver_layer_name'].split(':').first.trim()}/wms?service=WMS&version=1.1.0&request=GetMap&layers=${item['geoserver_layer_name'].split(':').first.trim()}%3A${item['geoserver_layer_name'].split(':').last.trim()}&bbox=-4.391468731177871%2C5.3080548569289245%2C-4.347291358814732%2C5.3430173190905546&width=768&height=607&srs=EPSG%3A4326&styles=&format=geojson",)
       if(hasInternet){
+        if(!mounted)return;
+        toast(context, tr("waitUntilMapsLoaded"));
         for(var i=0;i<geoJsonUrl.length ;i++){
           final wholeRes=await http.get(Uri.parse(geoJsonUrl[i]));
           if(wholeRes.statusCode==200 ){
             final totalGeoData=jsonDecode(wholeRes.body);
             final totalPolygons=await Isolate.run(()=>GeoJsonParser().parsePolygons(totalGeoData));
-            geoJsonPolygonsTotal.addAll(totalPolygons);// Append parsed polygons
-            // print(geoJsonPolygonsTotal.length);
-            toast(context, tr("waitUntilMapsLoaded"));
+            geoJsonPolygonsTotal.addAll(totalPolygons);
+            print(geoJsonPolygonsTotal.length);
+
           }
           else {
             print("Failed to fetch GeoJSON: ${wholeRes.statusCode}");
           }
         }
+
+        await DbHelper().setMapPolygons("_totalPolygons", geoJsonPolygonsTotal);
+        await getCtx()!.read<SurveyCubit>().getGeoPolygons();
+
+        if(!mounted)return;
         toast(context, tr("mapLoadedSuccessfully"));
 
-        // initMapLoad();
-        // _mapController.move(currentLocation!, 18);
-        // _mapController.rotate(0);
-        await DbHelper().setMapPolygons("_totalPolygons", geoJsonPolygonsTotal);
+
       }
       else{
-        geoJsonPolygonsTotal=await DbHelper().getMapPolygons("_totalPolygons");
+        // geoJsonPolygonsTotal=await DbHelper().getMapPolygons("_totalPolygons");
+        getCtx()!.read<SurveyCubit>().getGeoPolygons();
+        geoJsonPolygonsTotal=getCtx()!.read<SurveyCubit>().state.geoPolygons;
         print("Total polygons fetched successfully from db");
 
       }
-      getCtx()!.read<SurveyCubit>().getGeoPolygons(geoJsonPolygonsTotal);
 
 
     } catch (e) {
       print("Error fetching GeoJSON: $e");
     }
   }
+
+
   Future<void> fetchGeoJsonSample() async {
      // layerData= await getCtx()!.read<SurveyCubit>().getAllLayers();
 
@@ -236,13 +253,23 @@ class MyMapState extends State<MyMap> {
 
       }
 
-      getCtx()!.read<SurveyCubit>().getGeoPolygons(geoJsonPolygonsSample);
+      // getCtx()!.read<SurveyCubit>().getGeoPolygons(geoJsonPolygonsSample);
 
     } catch (e) {
       print("Error fetching GeoJSON: $e");
     }
   }
+  checkRole(){
+    var roles=getCtx()!.read<AuthCubit>().state.userData?.data?.roles??[];
+    for(var role in roles){
+      var userRole=role.role;
+      if( userRole=="Survey Admin"){
+        return true;
+      }
+    }
+    return false;
 
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -268,6 +295,7 @@ class MyMapState extends State<MyMap> {
 
                       options: MapOptions(
                           onMapEvent: (MapEvent event) {
+
                             event.camera.center;
                             zoom = _mapController.camera.zoom;
                             if (event is MapEventMove || event is MapEventDoubleTapZoom) {
@@ -295,7 +323,7 @@ class MyMapState extends State<MyMap> {
                           keepAlive: true,
                           minZoom: 2,
 
-                          onLongPress: (position, latLong) async {
+                          onLongPress: checkRole()? (position, latLong) async {
                             if (_isLongPressInProgress) return;
                               setState(() {
                                 _isLongPressInProgress = true; // Mark the long press action as in progress
@@ -322,6 +350,7 @@ class MyMapState extends State<MyMap> {
                                   .state
                                   .cadastralData;
                               await getCtx()!.read<SurveyCubit>().emptyData();
+                              await getCtx()!.read<SurveyCubit>().getCurrentLocation();
                               await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
                               // await hideLoading(getCtx()!);
                               await openScreen(addSurvey,
@@ -332,11 +361,10 @@ class MyMapState extends State<MyMap> {
                             Future.delayed(const Duration(seconds: 0), () {
                               setState(() {
                                 _isLongPressInProgress = false; // Mark the long press action as in progress
-
                               });
                             });
 
-                          }
+                          }:null,
 
                           ),
 
@@ -420,7 +448,7 @@ class MyMapState extends State<MyMap> {
                   child: const Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      CircularProgressIndicator(),
+                      CircularProgressIndicator(color: Colors.red),
                     ],
                   ))),        ],
       ),
@@ -428,10 +456,10 @@ class MyMapState extends State<MyMap> {
   }
 
   void initMapLoad() async{
-
     MapHelper().checkLocationPermission().then((_) async {
 
       LatLng? currentPosition = await MapHelper().getCurrentLocation();
+      print(currentPosition);
       if (currentPosition != null) {
         if(!mounted) return;
 
@@ -478,14 +506,13 @@ class MyMapState extends State<MyMap> {
                 double.parse(element.longitude ?? "0.0")),
             child: InkWell(
 
-                onTap: () async {
+                onTap: checkRole() ? () async {
                   showLoader(getCtx()!);
 
                   if (status == SurveyStatus.todo) {
 
                   await context.read<SurveyCubit>().getCurrentLocation();
                   await getCtx()!.read<SurveyCubit>().emptyData();
-
                   await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
                   await Future.delayed(const Duration(seconds: 2));
                   hideLoading(getCtx()!);
@@ -501,7 +528,7 @@ class MyMapState extends State<MyMap> {
                     hideLoading(getCtx()!);
                     openScreen(cadastralPage);
                 }
-              },
+              }:null,
               child: CircleAvatar(
                 radius: 15, // Adjust the size
                 backgroundColor: Colors.white, // Marke

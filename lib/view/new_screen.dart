@@ -28,7 +28,6 @@ class _NewScreenState extends State<NewScreen> {
   final ScrollController _scrollController = ScrollController();
   bool _isLoading = false;
   int fetchedCount = 0;
-  int cadCount=0;
   bool hasInternet=false;
 
   @override
@@ -37,8 +36,7 @@ class _NewScreenState extends State<NewScreen> {
     _scrollController.addListener(_onScroll);
 
   }
-  getCadCount() async {
-    cadCount = await getCtx()!.read<SurveyCubit>().getCadastralCount();
+  checkInternet() async {
 
     List<ConnectivityResult> connectivityStatus=  await ConnectivityService().getConnectivityStatus();
 
@@ -63,6 +61,7 @@ class _NewScreenState extends State<NewScreen> {
     setState(() {
       _isLoading = true;
     });
+    double currentScrollOffset = _scrollController.offset;
 
     // Simulate a delay for fetching data
     await Future.delayed(const Duration(seconds: 2));
@@ -73,6 +72,13 @@ class _NewScreenState extends State<NewScreen> {
     setState(() {
       _isLoading = false;
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(currentScrollOffset);
+      }
+    });
+
+    // Restore scroll position
 
     debugPrint("scrolled data fetched!");
   }
@@ -84,7 +90,7 @@ class _NewScreenState extends State<NewScreen> {
       backgroundColor: ColorHelper.limeGreen,
       body: BlocBuilder<SurveyCubit, SurveyState>(
         builder: (context, data) {
-          getCadCount();
+          checkInternet();
           if ((data.cadastralParcel?.data ?? []).isNotEmpty) {
             notCompletedData.clear();
 
@@ -109,7 +115,7 @@ class _NewScreenState extends State<NewScreen> {
 
           return Column(
             children: [
-          sortFilter(filter: [["status", "in", ["À faire"]]],cadastralCount: cadCount,connectivityStatus:hasInternet),
+          sortFilter(filter: [["status", "in", ["À faire"]]],connectivityStatus:hasInternet),
           Expanded(
                 child: data.cadState == ProcessState.loading
                     ? ListView.builder(
@@ -135,7 +141,7 @@ class _NewScreenState extends State<NewScreen> {
                                   ? Flexible(
                                       child: Scrollbar(
                                         child: ListView.builder(
-                                          controller: (cadCount>(data.cadastralParcel?.data?.length??0))?_scrollController:null,
+                                          controller: ( (getCtx()!.read<SurveyCubit>().state.cadCount??0)>(data.cadastralParcel?.data?.length??0) && hasInternet)?_scrollController:ScrollController(),
                                           padding: EdgeInsets.symmetric(
                                               horizontal:
                                                   Responsive.padding(context, 5)),
@@ -169,6 +175,9 @@ class _NewScreenState extends State<NewScreen> {
                                                             "data": notCompletedData[
                                                                 index]
                                                           }));
+                                                      await getCtx(context)
+                                                          ?.read<SurveyCubit>().getCurrentLocation();
+
                                                     }
                                                   } catch (e) {
                                                     debugPrint(

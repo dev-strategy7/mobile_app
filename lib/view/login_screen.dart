@@ -138,7 +138,8 @@ class LoginScreen extends StatelessWidget {
       var loginData = await getCtx()!.read<AuthCubit>().login(body);
       if (loginData) {
         await getCtx()!.read<AuthCubit>().getUserData();
-         getCtx()!.read<SurveyCubit>().getTemplateData(context);
+        // await getCtx()!.read<SurveyCubit>().getCurrentLocation();
+        getCtx()!.read<SurveyCubit>().getTemplateData(context);
         hideLoading(getCtx()!);
         openScreen(homeScreen, requiresAsInitial: true);
       }

@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
@@ -24,31 +25,60 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   int _currentIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+
+  }
+
   // List of widgets for each screen/tab
-  final List<Widget> _screens = [
+   List<Widget> _screens = [
     const HomeScreen(),
-    NewScreen(),
-     SurveyScreen(),
+          NewScreen(),
+          SurveyScreen(),
     const ProfileScreen(),
   ];
+
 
   // Update the current index when tapping on a BottomNavigationBarItem
   void _onTabTapped(int index) {
     setState(() {
       _currentIndex = index;
     });
-    if(index==1){
-      getCtx()!.read<SurveyCubit>().state.currentFilter=[["status", "in", ["À faire"]]];
-      getCtx()!.read<SurveyCubit>().getCadastralSurveyData( );
+    if(!checkRole()){
+      if(index==1){
+        getCtx()!.read<SurveyCubit>().state.currentFilter=[["status", "in", ["complété"]]];
+        getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+      }
     }
-    else if(index==2){
-      getCtx()!.read<SurveyCubit>().state.currentFilter=[["status", "in", ["complété"]]];
-      getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+    else{
+      if(index==1){
+        getCtx()!.read<SurveyCubit>().state.currentFilter=[["status", "in", ["À faire"]]];
+        getCtx()!.read<SurveyCubit>().getCadastralSurveyData( );
+      }
+      else if(index==2){
+        getCtx()!.read<SurveyCubit>().state.currentFilter=[["status", "in", ["complété"]]];
+        getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+      }
     }
+
+  }
+
+  checkRole(){
+    if(getCtx()!.read<AuthCubit>().state.userData?.data?.name=="Administrator")return true;
+    var roles= getCtx()!.read<AuthCubit>().state.userData?.data?.roles??[];
+    for(var role in roles){
+      var userRole=role.role;
+      if(userRole=="Investigator" || userRole=="Investigator Assessment Agent" || userRole=="Survey Admin"){
+        return true;
+      }
+    }
+    return false;
   }
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -97,35 +127,58 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ],
       ),
-      body: _screens[_currentIndex], // Display the current screen
-      bottomNavigationBar: SizedBox(
+      body:BlocBuilder<AuthCubit, AuthState>(
+        buildWhen: (oldState,newState){
+           var oldData=oldState.userData?.data?.name;
+          var newData=newState.userData?.data?.name;
+          return oldData!=newData;
+        },
+        builder: (context,state) {
+
+          if(!checkRole()){
+            _screens = [
+              const HomeScreen(),
+              SurveyScreen(),
+              const ProfileScreen(),
+            ];
+
+            print(_screens);
+          }
+          return _screens[_currentIndex];
+
+        }
+      ),
+          bottomNavigationBar: SizedBox(
           height: MediaQuery.of(context).size.shortestSide > 600 ? 80 : 70, // Custom height for tablets
-          child: BottomNavigationBar(
-            backgroundColor: ColorHelper.white,
-            type: BottomNavigationBarType.fixed,
-            selectedItemColor: Theme.of(context).primaryColor,
-          currentIndex: _currentIndex,
-          onTap: _onTabTapped,
-          items:  [
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.home),
-              label: tr("home"),
-            ),
+      child: BottomNavigationBar(
+        backgroundColor: ColorHelper.white,
+        type: BottomNavigationBarType.fixed,
+        selectedItemColor: Theme.of(context).primaryColor,
+        currentIndex: _currentIndex,
+        onTap: _onTabTapped,
+        items:  [
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.home),
+            label: tr("home"),
+          ),
+          if(checkRole())
             BottomNavigationBarItem(
               icon: const Icon(Icons.edit),
               label: tr("followUps"),
             ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.add_chart_sharp),
-              label: tr("surveys"),
-            ),
-            BottomNavigationBarItem(
-              icon: const Icon(Icons.person),
-              label: tr("profile"),
-            ),
-          ],
-        ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.add_chart_sharp),
+            label: tr("surveys"),
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.person),
+            label: tr("profile"),
+          ),
+        ],
       ),
+    ),
+
+    // Display the current screen
     );
   }
 }

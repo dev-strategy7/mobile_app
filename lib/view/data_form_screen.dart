@@ -48,30 +48,6 @@ class DataFormScreen extends StatelessWidget {
     }
   }
 
-  // Future<List<Fields>?> getTable(Fields field) async {
-  //   TemplateDocs? tableData;
-  //   tableData = await getCtx()
-  //       ?.read<SurveyCubit>()
-  //       .enterPriseSecondaryActivities(getCtx(), field.options![0]);
-  //   return tableData?.docs![0].fields;
-  // }
-
-  getLegalForm(field) async {
-    EnterPriseLegalForm? surveyData;
-
-    if (field == "legal_form") {
-      surveyData = await getCtx()?.read<SurveyCubit>().enterPriseLegalForm();
-    } else if (field == "tax_regime") {
-      surveyData = await getCtx()?.read<SurveyCubit>().enterPriseTax();
-    } else if (field == "main_activity") {
-      surveyData = await getCtx()?.read<SurveyCubit>().enterPriseMainActivity();
-    } else if (field == "activity_type") {
-      surveyData = await getCtx()?.read<SurveyCubit>().enterPriseActivity();
-    }
-
-    return surveyData;
-  }
-
   // To store the form values dynamically
 
   @override
@@ -440,15 +416,7 @@ class DataFormScreen extends StatelessWidget {
       _controllers[field.fieldName]?.text =
           (parcelCadastral?.name ?? "").toString();
     }
-    // if(field.fieldName=="acronym" || field.fieldName=="pada" || field.fieldName=="rccm_trade_and_personal_property_credit_register") {
-    //   var value=provider.list![enterPriseIndex].formPostData?['detail']
-    //   [field.fieldName ?? ""];
-    //   if (value != null && value is String) {
-    //     // Remove starting and ending spaces and special characters
-    //     var trimmedValue = value.trim();
-    //     _controllers[field.fieldName]?.text = trimmedValue.toString();
-    //   }
-    // }
+
 
     List<TextInputFormatter> inputFormatters = [];
     if ((field.options ?? []).isNotEmpty) {
@@ -611,58 +579,6 @@ class DataFormScreen extends StatelessWidget {
         });
   }
 
-  Widget buildLinkDropdown(Fields field, SurveyState provider) {
-    // Fetch the SurveyCubit provider and the enterprise legal form data
-    return FutureBuilder(
-        future: getLegalForm(field.fieldName),
-        builder: (BuildContext context, AsyncSnapshot snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            // Show loading indicator while waiting for data
-            return const Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-            // Handle error case
-            return Center(child: Text('Error: ${snapshot.error}'));
-          } else if (!snapshot.hasData || snapshot.data!.data!.isEmpty) {
-            // Handle case where no data is returned
-            return Center(child: Text(tr("noLegalFormsAvailable")));
-          } else {
-            // Successfully fetched data
-
-            return MyDropdown(
-                selectedItem: provider.list![enterPriseIndex]
-                    .formPostData?['detail'][field.fieldName ?? ""],
-                hint: field.label,
-                items: getFormItems(snapshot.data?.data ?? []),
-                onChanged: (value) async {
-                  getCtx()?.read<SurveyCubit>().updateSurveyData(
-                      enterPriseIndex, field.fieldName ?? "", value ?? "");
-
-                  if (field.fieldName == "ncc_taxpayer_account_number") {
-                    var tanValue = value == "NCC Forgotten"
-                        ? "11111111A"
-                        : value == "Non Existent NCC"
-                            ? "0000000A"
-                            : "";
-                    getCtx()?.read<SurveyCubit>().updateSurveyData(
-                        enterPriseIndex, "ncc_tan", tanValue,
-                        isUpdateUI: true);
-                  }
-                  // Check if the field name is "legalperson" and the value is "Yes"
-                  if (field.fieldName == "legal_person") {
-                    if (value == "Yes" || value == "Oui") {
-                      await getCtx()?.read<SurveyCubit>().setMandatoryField(
-                          "rccm_trade_and_personal_property_credit_register",
-                          true);
-                    } else {
-                      await getCtx()?.read<SurveyCubit>().setMandatoryField(
-                          "rccm_trade_and_personal_property_credit_register",
-                          false);
-                    }
-                  }
-                });
-          }
-        });
-  }
 
   getItems(List<String> item) {
     return item
@@ -671,13 +587,6 @@ class DataFormScreen extends StatelessWidget {
         .toList();
   }
 
-  getFormItems(List<EnterPriseLegalFormData> item) {
-    return item
-        .map((data) =>
-            DropdownMenuItem(value: data.name, child: Text(data.libel ?? "")))
-        .toSet()
-        .toList();
-  }
 
   Widget buildCheckbox(Fields field, SurveyState provider) {
     return CheckboxListTile(

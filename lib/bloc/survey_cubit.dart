@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -71,6 +72,11 @@ class SurveyCubit extends Cubit<SurveyState> {
         ?.firstWhere((filter) => filter.contains('created_datetime'), orElse: () => null)?[2]?.join(" ${tr("to")} ") ?? "";
     return   selectedDateRange!=""?'${tr('selectedDate')}: $selectedDateRange':"";
   }
+  showSelectedSectionFilter(){
+    String selectedSection = state.currentFilter
+        ?.firstWhere((filter) => filter.contains('section'), orElse: () => null)?[2] ?? "";
+    return   selectedSection!=""?'${tr('selectedDate')}: $selectedSection':"";
+  }
 
   addInEnterpriseName(index, bool isModified) {
     // Extract keys to safely iterate without modifying the map during iteration
@@ -104,8 +110,8 @@ class SurveyCubit extends Cubit<SurveyState> {
           getCurrentAddress: state.getCurrentAddress));
     }
   }
-    getGeoPolygons(geoPolygons){
-    state.geoPolygons=geoPolygons;
+    getGeoPolygons()async{
+      state.geoPolygons=await DbHelper().getMapPolygons("_totalPolygons");
     emit(state.copyWith(geoPolygons: state.geoPolygons));
     }
   // Method to update the data of a specific ent object
@@ -241,22 +247,22 @@ class SurveyCubit extends Cubit<SurveyState> {
 
 
 
-  Future<List> getMunicipalities()async{
+  Future<List> getMunicipalitiesRegion()async{
     try {
       List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
 
       if (connectivityStatus.contains(ConnectivityResult.none)) {
-       return [];
+       state.municipalitiesRegions=[];
       }
       else{
         var res = await ApiHelper().municipalityList();
-        return res;
+        state.municipalitiesRegions= res;
       }
     } on ApiFailure catch (e) {
       debugPrint("getMunicipalityList error ${e.message.toString()}");
       if (e.code == 403) {
         await getCtx()!.read<AuthCubit>().refreshToken();
-        await getMunicipalities();
+        await getMunicipalitiesRegion();
         getCtx();
       } else {
         debugPrint("getMunicipalityList ${e.message.toString()}");
@@ -391,13 +397,13 @@ class SurveyCubit extends Cubit<SurveyState> {
         Map<String, String>? queryParameters;
 
 
-        var activityBody = {
-          'doctype': 'Enterprise Main Activity',
-          'distinct': 'False'
-        };
-        var countActivityRes = await ApiHelper().getCount(activityBody);
-
-        state.dropDownCount = countActivityRes;
+        // var activityBody = {
+        //   'doctype': 'Enterprise Main Activity',
+        //   'distinct': 'False'
+        // };
+        // var countActivityRes = await ApiHelper().getCount(activityBody);
+        //
+        // state.dropDownCount = countActivityRes;
         // Set up the filters based on the status
 
         // Define the query parameters, including filters
@@ -429,6 +435,10 @@ class SurveyCubit extends Cubit<SurveyState> {
           print(state.cadastralParcel?.data?.length);
 
         }
+        else{
+          await getCadastralCount();
+        }
+
 
         if (state.currentFilter?.length==0) {
           await DbHelper().setSurveyList(res);
@@ -452,15 +462,12 @@ class SurveyCubit extends Cubit<SurveyState> {
     return null;
   }
  getCadastralCount()async{
-   List<ConnectivityResult> connectivityStatus =
-   await ConnectivityService().getConnectivityStatus();
-   if (connectivityStatus.contains(ConnectivityResult.none)) {
-     return 0;
-   }else{
+
      var cadBody = {'doctype': 'Cadastral Parcel', 'distinct': 'False','filters':state.currentFilter};
      var countRes = await ApiHelper().getCount(cadBody);
-     return countRes;
-   }
+     state.cadCount=countRes;
+
+   emit(state.copyWith(cadCount: state.cadCount));
 
   }
 
@@ -558,7 +565,6 @@ class SurveyCubit extends Cubit<SurveyState> {
   getTemplateData(BuildContext context, [String? cadName]) async {
     try {
       emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
-      await getCurrentLocation();
       // Check for connectivity status
       List<ConnectivityResult> connectivityStatus =
           await ConnectivityService().getConnectivityStatus();
@@ -592,24 +598,26 @@ class SurveyCubit extends Cubit<SurveyState> {
           return false;
         }
       } else {
-        // If there is internet connection, fetch data from the API
-        var queryParameters = {
-          'doctype': "Enterprise", // Request all fields
-          'with_parent': "1"
-        };
-
-        // Fetch template data from API
-        var res = await ApiHelper().getTemplates(queryParameters);
-
-        EnterPriseDetailData? enterpriseData =
-            await getEnterPriseData(filter: cadName, isAddSurvey: true);
-        state.list = [];
-        enterpriseData?.data?.forEach((e)  {
-          // var responseWithImg=await processFilesWithImages(e);
-          state.list?.add(EnterPriseData(
+        if(cadName!=null){
+          EnterPriseDetailData? enterpriseData =
+          await getEnterPriseData(filter: cadName, isAddSurvey: true);
+          state.list = [];
+          enterpriseData?.data?.forEach((e)  {
+            // var responseWithImg=await processFilesWithImages(e);
+            state.list?.add(EnterPriseData(
               companyName: e.nameOrBusinessName,formPostData: {"doctype":"Enterprise","detail":e.toJson()},
-          ));
-        });
+            ));
+          });
+        }
+
+
+
+        // Read the file as a string
+        final jsonString = await rootBundle.loadString('assets/template_json/templates.json');
+
+        // Parse the JSON string
+        final jsonData = json.decode(jsonString);
+        var res=Template.fromJson(jsonData);
 
         emit(state.copyWith(templateData: res, list: state.list));
 
@@ -617,41 +625,67 @@ class SurveyCubit extends Cubit<SurveyState> {
         for (var e in state.templateData?.data?.docs![0].fields ?? []) {
           if (e.fieldType?.toLowerCase() == "link" &&
               e.fieldName != "cadastral parent") {
-            String filter = '';
+            // String filter = '';
+            var jsonString='';
             if (e.fieldName == "legal_form") {
-              filter = '?fields=["name", "libel", "code"]';
+              jsonString = await rootBundle.loadString('assets/template_json/legal_form_template.json');
+              var data = json.decode(jsonString);
+
+              var res=EnterPriseLegalForm.fromJson(data);
+              state.dataRes = res;
             } else if (e.fieldName == "tax_regime") {
-              filter = '?fields=["name", "libelle_regime", "code_regime"]';
+              jsonString = await rootBundle.loadString('assets/template_json/tax_regime_template.json');
+              var data = json.decode(jsonString);
+              var res=EnterPriseLegalForm.fromJson(data);
+              e.enterPriseLegalForm =res;
             } else if (e.fieldName == "main_activity") {
-              filter =
-                  '?fields=["name", "libel", "activity_id","type_id"]&limit_page_length=${state.dropDownCount}';
+              jsonString = await rootBundle.loadString('assets/template_json/main_activity_template.json');
+              var data = json.decode(jsonString);
+              var res=EnterPriseLegalForm.fromJson(data);
+              state.mainActivityRes = res;
             } else if (e.fieldName == "activity_type") {
-              filter = '?fields=["name", "libel", "activity_type_id"]';
+              jsonString = await rootBundle.loadString('assets/template_json/activity_type_template.json');
+              var data = json.decode(jsonString);
+              var res=EnterPriseLegalForm.fromJson(data);
+              e.enterPriseLegalForm =res;
             }
 
-            if (filter.isNotEmpty &&
-                e.options != null &&
-                e.options!.isNotEmpty) {
-              // Fetch the associated data from APi
-
-              var res =
-                  await ApiHelper().enterPriseTaxRegime(filter, e.options![0]);
-              e.enterPriseLegalForm = res;
-              if (e.fieldName == "legal_form") {
-                state.dataRes = res;
-              } else if (e.fieldName == "main_activity") {
-                state.mainActivityRes = res;
-              }
-            }
-          } else if (e.fieldType?.toLowerCase() == "table") {
+            // if (filter.isNotEmpty &&
+            //     e.options != null &&
+            //     e.options!.isNotEmpty) {
+            //   // Fetch the associated data from APi
+            //
+            //   var res =
+            //       await ApiHelper().enterPriseTaxRegime(filter, e.options![0]);
+            //   e.enterPriseLegalForm = res;
+            //   if (e.fieldName == "main_activity") {
+            //     state.mainActivityRes = res;
+            //   }
+            // }
+          }
+          else if (e.fieldType?.toLowerCase() == "table") {
             // Fetch secondary activities data from API
-            var res =
-                await enterPriseSecondaryActivities(getCtx()!, e.options![0]);
-            e.templateTableData = res;
+            var jsonString='';
+            if(e.options![0]=='Main Customer'){
+               jsonString = await rootBundle.loadString('assets/template_json/main_customer_template.json');
+            }
+            if(e.options![0]=='Main suppliers'){
+              jsonString = await rootBundle.loadString('assets/template_json/main_suppliers_template.json');
+
+            }
+            if(e.options![0]=='Enterprise Secondary Activities'){
+              jsonString = await rootBundle.loadString('assets/template_json/enterprise_secondary_activities_template.json');
+
+            }
+            if(e.options![0]=='Enterprise Establishment'){
+              jsonString = await rootBundle.loadString('assets/template_json/enterprise_establishment_template.json');
+            }
+            var tableData = json.decode(jsonString);
+            var res=Template.fromJson(tableData);
+            e.templateTableData = res.data;
           }
         }
 
-        // After successfully fetching the template data, save it locally
         if (state.templateData != null) {
           await DbHelper().setTemplateDataToLocal(state.templateData);
         }
@@ -1596,6 +1630,7 @@ enum ProcessState {
 
 class SurveyState {
   bool? filterOn;
+  List? municipalitiesRegions;
   List? currentFilter;
   LatLng? currentLocation ;
   List<EnterPriseData>? list = [];
@@ -1615,7 +1650,7 @@ class SurveyState {
   Stream<Position>? currentPosition;
   EnterPriseLegalForm? dataRes;
   EnterPriseLegalForm? mainActivityRes;
-  int? dropDownCount;
+  int? cadCount;
   List<Polygon> geoPolygons=[];
 
   // bool isLoading = false;
@@ -1623,6 +1658,7 @@ class SurveyState {
   SurveyState(
       {this.list,
         this.filterOn,
+        this.municipalitiesRegions,
         this.currentFilter,
       this.cadState = ProcessState.none,
           this.geoPolygons=const[],
@@ -1642,14 +1678,15 @@ class SurveyState {
       this.getCurrentAddress,
       this.dataRes,
       this.mainActivityRes,
-      this.dropDownCount});
+      this.cadCount});
 
   SurveyState copyWith(
           {List<EnterPriseData>? list,
             bool? filterOn,
+            List? municipalitiesRegions,
             List<Polygon>? geoPolygons,
             List? currentFilter,
-          int? dropDownCount,
+          int? cadCount,
           LatLng? currentLocation,
           ProcessState? cadState,
           Template? templateData,
@@ -1669,10 +1706,11 @@ class SurveyState {
           ProcessState? createSurveyProcessState}) =>
       SurveyState(
         list: list ?? this.list,
+        municipalitiesRegions: municipalitiesRegions ?? this.municipalitiesRegions,
         filterOn: filterOn ?? this.filterOn,
         currentFilter: currentFilter ?? this.currentFilter,
         geoPolygons: geoPolygons ?? this.geoPolygons,
-        dropDownCount: dropDownCount ?? this.dropDownCount,
+        cadCount: cadCount ?? this.cadCount,
         dataRes: dataRes ?? this.dataRes,
         mainActivityRes: mainActivityRes ?? this.mainActivityRes,
         currentLocation: currentLocation ?? this.currentLocation,

@@ -8,7 +8,7 @@ part of 'survey_entry_model.dart';
 
 class SurveyEntryModelAdapter extends TypeAdapter<SurveyEntryModel> {
   @override
-  final int typeId = 12;
+  final int typeId = 13;
 
   @override
   SurveyEntryModel read(BinaryReader reader) {

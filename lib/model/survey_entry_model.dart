@@ -3,7 +3,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 part 'survey_entry_model.g.dart';
 
-@HiveType(typeId: 12) // Add a unique typeId for the class Template
+@HiveType(typeId: 13) // Add a unique typeId for the class Template
 
 class SurveyEntryModel {
   @HiveField(0)

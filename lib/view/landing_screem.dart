@@ -8,6 +8,8 @@ import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/helper/shared_preference_helper.dart';
 import 'package:REPAE/service/connectivity_service.dart';
 
+import '../helper/db_helper.dart';
+
 class LandingScreen extends StatefulWidget {
   const LandingScreen({super.key});
 
@@ -20,12 +22,13 @@ class _LandingScreenState extends State<LandingScreen> {
 
   @override
   void initState() {
+    getData(context);
+
     super.initState();
     _connectivityService = ConnectivityService();
   }
   @override
   Widget build(BuildContext context) {
-    getData(context);
     return const Scaffold(
       body: Center(child: CircularProgressIndicator()),
     );
@@ -36,11 +39,14 @@ class _LandingScreenState extends State<LandingScreen> {
     if (data.isNotEmpty) {
       try {
         await getCtx()!.read<AuthCubit>().getUserData();
-        await getCtx()!.read<SurveyCubit>().getTemplateData(context);
+        await getCtx()!.read<SurveyCubit>().getGeoPolygons();
+
+         getCtx()!.read<SurveyCubit>().getTemplateData(context);
       } catch (e) {
         rethrow;
       } finally {
         openScreen(homeScreen, requiresAsInitial: true);
+         getCtx()!.read<SurveyCubit>().getCurrentLocation();
       }
     } else {
       openScreen(loginScreen, requiresAsInitial: true);

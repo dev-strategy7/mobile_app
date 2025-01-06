@@ -31,7 +31,6 @@ class _SurveyScreenState extends State<SurveyScreen> {
   final ScrollController _scrollController = ScrollController();
   bool _isLoading = false;
   int fetchedCount = 0;
-  int cadCount=0;
   bool hasInternet=false;
 
 
@@ -40,11 +39,9 @@ class _SurveyScreenState extends State<SurveyScreen> {
     super.initState();
     _scrollController.addListener(_onScroll);
   }
-  getCadCount() async {
-    cadCount = await getCtx()!.read<SurveyCubit>().getCadastralCount();
+  checkInternet() async {
     List<ConnectivityResult> connectivityStatus=  await ConnectivityService().getConnectivityStatus();
     if(connectivityStatus.contains(ConnectivityResult.none)){
-      cadCount= getCtx()!.read<SurveyCubit>().state.cadastralParcel?.data?.length ??0 ;
       hasInternet=false;
     }
     else{
@@ -63,6 +60,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
     setState(() {
       _isLoading = true;
     });
+    double currentScrollOffset = _scrollController.offset;
 
     // Simulate a delay for fetching data
     await Future.delayed(const Duration(seconds: 2));
@@ -72,6 +70,11 @@ class _SurveyScreenState extends State<SurveyScreen> {
         .getCadastralSurveyData(limitStart: fetchedCount.toString());
     setState(() {
       _isLoading = false;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.jumpTo(currentScrollOffset);
+      }
     });
 
     print("scrolled data fetched!");
@@ -83,7 +86,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
       backgroundColor: ColorHelper.limeGreen,
       body: BlocBuilder<SurveyCubit, SurveyState>(
         builder: (context, data) {
-           getCadCount();
+          checkInternet();
           if ((data.cadastralParcel?.data ?? []).isNotEmpty) {
             completedData.clear();
 
@@ -107,7 +110,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
           return Column(
             children: [
-              sortFilter(filter: [["status", "in", ["complété"]]],cadastralCount: cadCount,connectivityStatus:hasInternet),
+              sortFilter(filter: [["status", "in", ["complété"]]],connectivityStatus:hasInternet),
 
               Expanded(
                 child: data.cadState == ProcessState.loading
@@ -132,7 +135,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
                                 ? Flexible(
                                     child: Scrollbar(
                                       child: ListView.builder(
-                                        controller: _scrollController,
+                                        controller:(( getCtx()!.read<SurveyCubit>().state.cadCount??0) > (data.cadastralParcel?.data?.length??0) && hasInternet) ? _scrollController:ScrollController(),
                                         padding: EdgeInsets.symmetric(
                                             horizontal:
                                                 Responsive.padding(context, 5)),

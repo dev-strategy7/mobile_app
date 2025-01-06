@@ -183,20 +183,25 @@ class DbHelper {
    }
 
    getMapPolygons(key)async{
-    var box=Hive.box("mapCadastral");
+    var box= Hive.box("mapCadastral");
     var data=await box.get(key,defaultValue:[]);
-    List<dynamic> polygonsData = jsonDecode(data);
-    return polygonsData.map<Polygon>((data) {
-      return Polygon(
-        points: (data['points'] as List).map<LatLng>((point) {
-          return LatLng( point['lat'],  point['lng']);
-        }).toList(),
-        label: data['label'],
-        color: Color(data['color']),
-        borderColor: Color(data['borderColor']),
-        borderStrokeWidth: data['borderStrokeWidth'],
-      );
-    }).toList();
+    if(data.length>0) {
+      List<dynamic> polygonsData = jsonDecode(data);
+      return polygonsData.map<Polygon>((data) {
+        return Polygon(
+          points: (data['points'] as List).map<LatLng>((point) {
+            return LatLng(point['lat'], point['lng']);
+          }).toList(),
+          label: data['label'],
+          color: Color(data['color']),
+          borderColor: Color(data['borderColor']),
+          borderStrokeWidth: data['borderStrokeWidth'],
+        );
+      }).toList();
+    }
+    else{
+      return <Polygon<Object>>[];
+    }
    }
 
    setMapPolygons(key,polygons)async{

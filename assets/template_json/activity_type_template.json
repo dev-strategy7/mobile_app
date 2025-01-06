@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "name": "Commerce",
+      "libel": "Commerce",
+      "activity_type_id": "2"
+    },
+    {
+      "name": "Industrie",
+      "libel": "Industrie",
+      "activity_type_id": "1"
+    },
+    {
+      "name": "Services",
+      "libel": "Services",
+      "activity_type_id": "3"
+    }
+  ]
+}

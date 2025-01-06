@@ -50,7 +50,7 @@ class ProfileScreen extends StatelessWidget {
                      height: Responsive.boxH(context, 2),
                     ),
                     MyButton(
-
+                
                       width: double.maxFinite,
                         borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
                         onPressed: () {
@@ -62,10 +62,11 @@ class ProfileScreen extends StatelessWidget {
                               .titleMedium
                               ?.copyWith(color: Colors.white),
                         )),
-                    SizedBox(
-                      height: Responsive.boxH(context, 35),
-                    ),
-                    Text(tr("Version 5.2"))
+                    // SizedBox(
+                    //   height: Responsive.boxH(context, 35),
+                    // ),
+                    Expanded(child: Container()),
+                    Text(tr("Version 5.6"))
                   ],
                 ),
               );

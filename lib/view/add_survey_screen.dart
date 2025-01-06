@@ -122,7 +122,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                               const InteractionOptions(
                                                   flags: InteractiveFlag.none),
                                           // Set fallback if initialPosition is null
-                                          initialZoom: 17,
+                                          initialZoom: 19,
                                           keepAlive: true,
                                           minZoom: 2,
                                         ),
@@ -149,6 +149,8 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                                           .cadastralData.longitude??'0')
                                                       .toString()),
                                                 ),
+                                                // point:LatLng(position?.latitude??userLocation.latitude, position?.longitude??userLocation.longitude),
+
                                                 child: CircleAvatar(
                                                   child: Container(
                                                     decoration: BoxDecoration(
@@ -383,7 +385,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                 SizedBox(
                   height: Responsive.boxH(context, 3),
                 ),
-                Text(tr("Section"),style: getTextTheme(context).bodySmall?.copyWith(
+                Text("Section",style: getTextTheme(context).bodySmall?.copyWith(
                     fontSize: Responsive.fontSize(context, 3),
                   ),
                     textAlign: TextAlign.start,),
@@ -398,7 +400,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                 SizedBox(
                   height: Responsive.boxH(context, 3),
                 ),
-                Text(tr("Lots"),style: getTextTheme(context).bodySmall?.copyWith(
+                Text("Lots",style: getTextTheme(context).bodySmall?.copyWith(
                     fontSize: Responsive.fontSize(context, 3),
                   ),
                     textAlign: TextAlign.start,),

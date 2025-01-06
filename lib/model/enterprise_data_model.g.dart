@@ -8,7 +8,7 @@ part of 'enterprise_data_model.dart';
 
 class EnterPriseAdapter extends TypeAdapter<EnterPrise> {
   @override
-  final int typeId = 13;
+  final int typeId = 14;
 
   @override
   EnterPrise read(BinaryReader reader) {

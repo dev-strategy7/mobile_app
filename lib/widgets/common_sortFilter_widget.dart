@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../bloc/survey_cubit.dart';
@@ -11,22 +14,19 @@ import 'filter_widget.dart';
 
 class sortFilter extends StatefulWidget {
   List filter;
-  int cadastralCount;
   bool connectivityStatus;
   sortFilter(
       {super.key,
       required this.filter,
-      required this.cadastralCount,
       required this.connectivityStatus});
   @override
   State<sortFilter> createState() => _sortFilterState();
 }
 
 class _sortFilterState extends State<sortFilter> {
-  var municipalities;
-  var regions;
-  String _sortOrder = "descending";
 
+  String _sortOrder = "descending";
+ var sections;
   void _sortData() {
     setState(() {
       if (_sortOrder == "ascending") {
@@ -41,20 +41,17 @@ class _sortFilterState extends State<sortFilter> {
     });
   }
 
-  getMunicipalityList() async {
-    municipalities = await getCtx()!.read<SurveyCubit>().getMunicipalities();
+  getMunicipalityRegionList() async {
+    await getCtx()!.read<SurveyCubit>().getMunicipalitiesRegion();
+     var sectionJson = await rootBundle.loadString('assets/sections/section.json');
+    sections=json.decode(sectionJson);
   }
 
-  getRegionsList() async {
-    regions = await getCtx()!.read<SurveyCubit>().getRegions();
-  }
 
-  var filteredData = getCtx()!.read<SurveyCubit>().state.currentFilter;
 
   @override
   void initState() {
-    getMunicipalityList();
-    getRegionsList();
+    getMunicipalityRegionList();
     super.initState();
   }
 
@@ -109,14 +106,22 @@ class _sortFilterState extends State<sortFilter> {
                                       activeColor: ColorHelper.cyan,
                                       value: 'descending',
                                       groupValue: _sortOrder,
-                                      onChanged: (value) {
-                                        setState(() {
-                                          _sortOrder = value!;
-                                        });
-                                        _sortData(); // Apply sorting immediately
-                                        Navigator.of(context).pop();
-                                      },
+                                      onChanged: null,
+                                      // (value) {
+                                      //   setState(() {
+                                      //     _sortOrder = value!;
+                                      //   });
+                                      //   _sortData(); // Apply sorting immediately
+                                      //   Navigator.of(context).pop();
+                                      // },
                                     ),
+                                    onTap: () {
+                                      setState(() {
+                                        _sortOrder = 'descending';
+                                      });
+                                      _sortData(); // Apply sorting immediately
+                                      Navigator.of(context).pop();
+                                    },
                                   ),
                                   ListTile(
                                     title: Text(tr('ascending'),
@@ -131,14 +136,22 @@ class _sortFilterState extends State<sortFilter> {
                                       activeColor: ColorHelper.cyan,
                                       value: 'ascending',
                                       groupValue: _sortOrder,
-                                      onChanged: (value) {
-                                        setState(() {
-                                          _sortOrder = value!;
-                                        });
-                                        _sortData(); // Apply sorting immediately
-                                        Navigator.of(context).pop();
-                                      },
+                                      onChanged:null,
+                                      // (value) {
+                                      //   setState(() {
+                                      //     _sortOrder = value!;
+                                      //   });
+                                      //   _sortData(); // Apply sorting immediately
+                                      //   Navigator.of(context).pop();
+                                      // },
                                     ),
+                                    onTap: () {
+                                      setState(() {
+                                        _sortOrder = 'ascending';
+                                      });
+                                      _sortData(); // Apply sorting immediately
+                                      Navigator.of(context).pop();
+                                    },
                                   ),
                                 ],
                               ),
@@ -213,8 +226,8 @@ class _sortFilterState extends State<sortFilter> {
                                     child: SizedBox(
                                       width: double.maxFinite,
                                       child: MultiFilterWidget(
-                                        municipalities: municipalities,
-                                        regions: regions,
+                                        // regions: regions,
+                                        sections: sections,
                                         data: widget.filter,
                                         // Pass relevant data here
                                       ),
@@ -332,6 +345,11 @@ class _sortFilterState extends State<sortFilter> {
                         getCtx()!
                             .read<SurveyCubit>()
                             .showSelectedDateFilter()),
+                    _buildFilterRow(
+                        context,
+                        getCtx()!
+                            .read<SurveyCubit>()
+                            .showSelectedSectionFilter()),
                   ].where((row) => row != null).cast<Widget>().toList(),
                 ),
               )
@@ -343,7 +361,7 @@ class _sortFilterState extends State<sortFilter> {
               padding: EdgeInsets.symmetric(
                   horizontal: Responsive.padding(context, 6)),
               child: Text(
-                "${widget.connectivityStatus ? widget.cadastralCount : getCtx()!.read<SurveyCubit>().state.cadastralParcel?.data?.length} ${tr('cadastralParcel')} ",
+                "${widget.connectivityStatus ? getCtx()!.read<SurveyCubit>().state.cadCount: getCtx()!.read<SurveyCubit>().state.cadastralParcel?.data?.length} ${tr('cadastralParcel')} ",
                 style: getTextTheme(context).bodySmall?.copyWith(
                       fontSize: Responsive.fontSize(context, 3),
                     ),
@@ -364,7 +382,7 @@ class _sortFilterState extends State<sortFilter> {
       padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 1)),
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: Responsive.padding(context, 2),
+          horizontal: Responsive.padding(context,3),
           vertical: Responsive.padding(context, 2),
         ),
         decoration: BoxDecoration(

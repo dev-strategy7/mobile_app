@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../bloc/survey_cubit.dart';
@@ -9,10 +12,9 @@ import '../helper/responsive_helper.dart';
 
 class MultiFilterWidget extends StatefulWidget {
   List? data = [];
-  var municipalities;
-  var regions;
+  var sections;
   MultiFilterWidget(
-      {super.key, required this.data, this.municipalities, this.regions});
+      {super.key, required this.data,this.sections});
 
   @override
   _MultiFilterWidgetState createState() => _MultiFilterWidgetState();
@@ -21,11 +23,29 @@ class MultiFilterWidget extends StatefulWidget {
 class _MultiFilterWidgetState extends State<MultiFilterWidget> {
   String? regionFilter;
   String? municipalityFilter;
+  String? sectionFilter;
   DateTimeRange? creationDateFilter;
   bool isLoading = false;
+  var municipalitiesRegions=getCtx()!.read<SurveyCubit>().state.municipalitiesRegions??[];
+  @override
+  void initState() {
+    print("initstate");
+    super.initState();
+    // Load initial filters from the state
+    final filters = getCtx()!.read<SurveyCubit>().state.currentFilter;
+    for (var filter in filters??[]) {
+      if (filter[0] == "region") {
+        regionFilter = filter[2];
+      } else if (filter[0] == "municipality") {
+        municipalityFilter = filter[2];
+      }else if(filter[0]=="section"){
+        sectionFilter=filter[2];
+      }
+      }
 
+    }
 
-  // Apply filters based on user inputs
+    //filters based on user inputs
   Future<void> applyFilters() async {
  // Simulate API call delay.
 
@@ -40,6 +60,10 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
 // Add the municipality filter if it's not null
       if (municipalityFilter != null) {
         filter.add(["municipality", "=", municipalityFilter]);
+      }
+
+      if (sectionFilter != null) {
+        filter.add(["section", "=", sectionFilter]);
       }
 
 // Add the creation date filter if it's not null
@@ -59,10 +83,32 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
 
     });
   }
-  var filteredData = getCtx()!.read<SurveyCubit>().state.currentFilter;
+  String? determineMunicipalityFilter() {
+    if (regionFilter != null && regionFilter!.isNotEmpty) {
+      // Check if municipalityFilter is valid for the selected region
+      final isValid = municipalitiesRegions.any(
+            (municipality) =>
+        municipality['region'] == regionFilter &&
+            municipality['municipality'] == municipalityFilter,
+      );
 
+      if (isValid) {
+        return municipalityFilter; // Keep current value if valid
+      }
+
+      // Automatically select the first municipality in the region
+      final firstValidMunicipality = municipalitiesRegions.firstWhere(
+            (municipality) => municipality['region'] == regionFilter,
+        orElse: () => null,
+      );
+      return firstValidMunicipality?['municipality'];
+    }
+    return null; // Reset if no valid region is selected
+  }
   @override
   Widget build(BuildContext context) {
+
+
     return Scaffold(
       backgroundColor: ColorHelper.limeGreen,
       body: Column(
@@ -93,18 +139,19 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                       borderSide: BorderSide(color: ColorHelper.cyan, width: 1), // Border when focused
                     ),
                   ),
-                  items: widget.regions
-                      ?.map<DropdownMenuItem<String>>(
+                  items: municipalitiesRegions
+                      .map<DropdownMenuItem<String>>(
                           (region) => DropdownMenuItem<String>(
-                                value: region['name'],
-                                child: Text(region['name'] ?? ""),
+                                value: region['region'],
+                                child: Text(region['region'] ?? ""),
                               ))
                       .toList(),
                   onChanged: (value) {
                     setState(() {
                       regionFilter = value;
+                      municipalityFilter = determineMunicipalityFilter();
+                      sectionFilter=null;
                     });
-
                   },
                 ),
 
@@ -132,7 +179,8 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
               children: [
                 DropdownButtonFormField<String>(
                   dropdownColor: ColorHelper.limeGreen,
-                  value: municipalityFilter,
+                      value: municipalityFilter,
+
                   decoration: InputDecoration(
                     floatingLabelStyle: TextStyle( fontSize: MediaQuery.of(context).size.width * 0.03,
                         fontWeight: FontWeight.normal,
@@ -149,18 +197,33 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                       borderSide: BorderSide(color: ColorHelper.cyan, width: 1), // Border when focused
                     ),
                   ),
-                  items: widget.municipalities
-                      ?.map<DropdownMenuItem<String>>(
-                          (municipality) => DropdownMenuItem<String>(
-                                value: municipality['name'],
-                                child: Text(municipality['name'] ?? ""),
-                              ))
-                      .toList(),
+                  items: (regionFilter != null && regionFilter.toString().isNotEmpty)
+                    ? municipalitiesRegions
+                    .where((municipality) => regionFilter == municipality['region']) // Filter when condition is met
+                    .map<DropdownMenuItem<String>>(
+                      (municipality) => DropdownMenuItem<String>(
+                    value: municipality['municipality'],
+                    child: Text(municipality['municipality'] ?? ""),
+                  ),
+                )
+                    .toList()
+
+                    : municipalitiesRegions
+                    .map<DropdownMenuItem<String>>(
+                      (municipality) => DropdownMenuItem<String>(
+                    value: municipality['municipality'],
+                    child: Text(municipality['municipality'] ?? ""),
+                  ),
+                )
+                    .toList(),
+
                   onChanged: (value) {
                     setState(() {
                       municipalityFilter = value;
+                      sectionFilter=null;
                     });
                   },
+
                 ),
                   Padding(
                     padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
@@ -177,9 +240,53 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
 
           ),
 
-          // Creation Date Filter
           Padding(
             padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DropdownButtonFormField<String>(
+                  dropdownColor: ColorHelper.limeGreen,
+                  value: sectionFilter,
+                  decoration: InputDecoration(
+                    floatingLabelStyle: TextStyle( fontSize: MediaQuery.of(context).size.width * 0.03,
+                        fontWeight: FontWeight.normal,
+                        color: ColorHelper.text),
+                    focusColor: ColorHelper.white,
+                    filled: true,
+                    fillColor: ColorHelper.white,// Ensures the background color is applied
+                    labelText: tr('selectSection'),
+                    border: const OutlineInputBorder(),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: ColorHelper.cyan, width: 1), // Border when not focused
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: ColorHelper.cyan, width: 1), // Border when focused
+                    ),
+                  ),
+                  items: (widget.sections[municipalityFilter ?? ""])
+                      ?.map<DropdownMenuItem<String>>((item) {
+                    return DropdownMenuItem<String>(
+                      value: item?? '',
+                      child: Text(item ?? ''),
+                    );
+                  }).toList() ?? [],
+
+                  onChanged: (value) {
+                    setState(() {
+                      sectionFilter = value;
+                    });
+                  },
+                ),
+
+              ],
+            ),
+
+          ),
+
+          // Creation Date Filter
+          Padding(
+            padding: EdgeInsets.all(Responsive.padding(getCtx()!, 2)),
             child: Column(
 
               children: [
@@ -245,7 +352,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
 
           // Apply Filters Button
           Padding(
-            padding: EdgeInsets.all(Responsive.padding(context, 4)),
+            padding: EdgeInsets.all(Responsive.padding(context, 2)),
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 elevation: 6,
@@ -280,4 +387,5 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
       ),
     );
   }
+
 }

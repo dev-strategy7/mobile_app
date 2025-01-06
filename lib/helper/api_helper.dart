@@ -51,7 +51,7 @@ class ApiHelper {
    municipalityList()async{
     try{
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.geoServerLayers}${'?fields=["name"]'}",{},
+          "$baseUrl${ApiConstant.geoServerLayers}${'?fields=["municipality","region"]'}",{},
           method: Method.get);
       return res['data'];
     }catch(e){
@@ -322,9 +322,13 @@ class ApiHelper {
     // Encode the body manually
 
     try {
-      var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.getTemplateConstant}", queryParameters,
-          method: Method.get);
+      // var res = await ApiHelper.makeReq(
+      //     "$baseUrl${ApiConstant.getTemplateConstant}", queryParameters,
+      //     method: Method.get);
+      var res;
+      if(queryParameters['doctype']=="Enterprise"){
+        // res=
+      }
       if(res!=null){
         return Template.fromJson(res);
       }
@@ -337,25 +341,25 @@ class ApiHelper {
     }
   }
 
-  Future<TemplateDocs> getSecondaryActivities(data) async {
-    // Encode the body manually
-
-    try {
-      var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.secondaryActivities}$data", {},
-          method: Method.get);
-      if(res!=null){
-        return TemplateDocs.fromJson(res);
-
-      }
-      else{
-        return TemplateDocs();
-      }
-      // return LoginResponse.fromJson(res);
-    } catch (e) {
-      rethrow;
-    }
-  }
+  // Future<TemplateDocs> getSecondaryActivities(data) async {
+  //   // Encode the body manually
+  //
+  //   try {
+  //     var res = await ApiHelper.makeReq(
+  //         "$baseUrl${ApiConstant.secondaryActivities}$data", {},
+  //         method: Method.get);
+  //     if(res!=null){
+  //       return TemplateDocs.fromJson(res);
+  //
+  //     }
+  //     else{
+  //       return TemplateDocs();
+  //     }
+  //     // return LoginResponse.fromJson(res);
+  //   } catch (e) {
+  //     rethrow;
+  //   }
+  // }
 
   // Future<TemplateDocs> getEstablishments() async {
   //   // Encode the body manually

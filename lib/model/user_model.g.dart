@@ -54,19 +54,22 @@ class DataAdapter extends TypeAdapter<Data> {
       name: fields[0] as String?,
       email: fields[1] as String?,
       fullName: fields[2] as String?,
+      roles: (fields[3] as List?)?.cast<Role>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, Data obj) {
     writer
-      ..writeByte(3)
+      ..writeByte(4)
       ..writeByte(0)
       ..write(obj.name)
       ..writeByte(1)
       ..write(obj.email)
       ..writeByte(2)
-      ..write(obj.fullName);
+      ..write(obj.fullName)
+      ..writeByte(3)
+      ..write(obj.roles);
   }
 
   @override
@@ -76,6 +79,43 @@ class DataAdapter extends TypeAdapter<Data> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is DataAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class RoleAdapter extends TypeAdapter<Role> {
+  @override
+  final int typeId = 12;
+
+  @override
+  Role read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return Role(
+      name: fields[0] as String?,
+      role: fields[1] as String?,
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, Role obj) {
+    writer
+      ..writeByte(2)
+      ..writeByte(0)
+      ..write(obj.name)
+      ..writeByte(1)
+      ..write(obj.role);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RoleAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
