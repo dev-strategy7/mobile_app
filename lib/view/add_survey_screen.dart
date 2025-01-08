@@ -305,13 +305,24 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                           if ((data.list ?? []).isNotEmpty) {
                             if ((data.list?.firstOrNull?.formPostData?['detail'] ?? {})
                                 .isNotEmpty) {
+                              var status= await context.read<SurveyCubit>().getCurrentStatus(widget.cadastralData.name);
+
                               if (surveyStatus.value.isNotEmpty) {
                                 try {
-                                  var res = await context
-                                      .read<SurveyCubit>()
-                                      .createSurvey(
-                                          widget.cadastralData, surveyStatus.value);
-                                  if (res) {
+                                  var createRes;
+                                  if(status=="À faire"){
+                                     createRes = await context
+                                        .read<SurveyCubit>()
+                                        .createSurvey(
+                                        widget.cadastralData, surveyStatus.value);
+                                  }
+                                  else{
+                                    back();
+                                    await getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+                                  }
+
+
+                                  if (createRes) {
                                     back();
                                   }
                                 } catch (e) {
@@ -319,8 +330,16 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 }
                               } else {
                                 try{
-                                  var res=await context.read<SurveyCubit>().saveSurvey(widget.cadastralData, surveyStatus.value);
-                                  if(res!=null){
+                                  var saveRes;
+                                  if(status=="À faire"){
+                                    saveRes=await context.read<SurveyCubit>().saveSurvey(widget.cadastralData, surveyStatus.value);
+                                  }
+                                  else{
+                                    back();
+                                    await getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+                                  }
+
+                                  if(saveRes!=null){
                                     back();
                                     toast(getCtx()!,tr("surveySavedSuccessfully"),isError: false);
                                   }

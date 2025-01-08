@@ -349,6 +349,12 @@ class MyMapState extends State<MyMap> {
                                   ?.read<SurveyCubit>()
                                   .state
                                   .cadastralData;
+                              if(cadData==null){
+                                setState(() {
+                                  _isLongPressInProgress = false; // Mark the long press action as in progress
+                                });
+                                return;
+                              }
                               await getCtx()!.read<SurveyCubit>().emptyData();
                               await getCtx()!.read<SurveyCubit>().getCurrentLocation();
                               await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);

@@ -27,7 +27,7 @@ import 'shared_preference_helper.dart';
 
 enum Method { post, get, put, patch, delete }
 
-Env environment = DevEnv();
+Env environment = ProdEnv();
 
 final baseUrl = environment.hostUrl;
 
@@ -42,9 +42,35 @@ class ApiHelper {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.getTokenConstant}", encodedBody,
           isForm: true, method: Method.post);
+      print(res);
       return AuthTokenModel.fromJson(res);
       // return LoginResponse.fromJson(res);
     } catch (e) {
+      rethrow;
+    }
+  }
+  getCadastralStatus(name)async{
+    try{
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.createCadastral}/$name",{},
+          method: Method.get);
+      return res['data']['status'];
+    }catch(e){
+      rethrow;
+    }
+  }
+
+  checkTokenValidity()async{
+    try{
+      var token=await SharedPreferenceHelper().getToken();
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.checkTokenValid}",{
+            "token": token,
+           "token_type_hint":"access_token"
+      },
+          method: Method.post);
+      return res['active'];
+    }catch(e){
       rethrow;
     }
   }
@@ -68,6 +94,7 @@ class ApiHelper {
       rethrow;
     }
   }
+
   uploadFile(file) async {
     try {
       List<File> files = [];
@@ -422,6 +449,7 @@ class ApiHelper {
       Uri url = Uri.parse(uRl);
       http.Response response;
       var token = await SharedPreferenceHelper().getToken();
+      print(token);
 
       // Common headers
       var headers = isForm

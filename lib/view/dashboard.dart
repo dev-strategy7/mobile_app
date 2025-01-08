@@ -9,8 +9,7 @@ import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/view/new_screen.dart';
 import 'package:REPAE/view/profile_screen.dart';
-import 'package:REPAE/view_model/auth_view_model.dart';
-import 'package:REPAE/view_model/map_view_model.dart';
+
 
 import 'home_screen.dart';
 import 'survey_screen.dart';
@@ -129,7 +128,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       body:BlocBuilder<AuthCubit, AuthState>(
         buildWhen: (oldState,newState){
-           var oldData=oldState.userData?.data?.name;
+          var oldData=oldState.userData?.data?.name;
           var newData=newState.userData?.data?.name;
           return oldData!=newData;
         },

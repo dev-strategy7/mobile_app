@@ -245,7 +245,10 @@ class SurveyCubit extends Cubit<SurveyState> {
     emit(state.copyWith(templateData: state.templateData));
   }
 
-
+  isTokenValid()async{
+    var res = await ApiHelper().checkTokenValidity();
+    emit(state.copyWith(isTokenValid:res));
+  }
 
   Future<List> getMunicipalitiesRegion()async{
     try {
@@ -261,9 +264,17 @@ class SurveyCubit extends Cubit<SurveyState> {
     } on ApiFailure catch (e) {
       debugPrint("getMunicipalityList error ${e.message.toString()}");
       if (e.code == 403) {
-        await getCtx()!.read<AuthCubit>().refreshToken();
-        await getMunicipalitiesRegion();
-        getCtx();
+        await isTokenValid();
+        if(state.isTokenValid==false && e.message.contains("PermissionError")){
+          await getCtx()!.read<AuthCubit>().refreshToken();
+          await getMunicipalitiesRegion();
+          getCtx();
+        }
+        else{
+          debugPrint("User do not have permission to access this api");
+          return[];
+        }
+
       } else {
         debugPrint("getMunicipalityList ${e.message.toString()}");
         getCtx();
@@ -274,32 +285,6 @@ class SurveyCubit extends Cubit<SurveyState> {
     return [];
   }
 
-  Future<List> getRegions()async{
-    try {
-      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
-
-      if (connectivityStatus.contains(ConnectivityResult.none)) {
-       return [];
-      }
-      else{
-        var res = await ApiHelper().regionsList();
-        return res;
-      }
-    } on ApiFailure catch (e) {
-      debugPrint("getRegionsList error ${e.message.toString()}");
-      if (e.code == 403) {
-        await getCtx()!.read<AuthCubit>().refreshToken();
-        await getRegions();
-        getCtx();
-      } else {
-        debugPrint("getRegionsList ${e.toString()}");
-        getCtx();
-      }
-    } catch (error) {
-      debugPrint("getRegionsList ${error.toString()}");
-    }
-    return [];
-  }
 
 
   emptySurveyData(index) {
@@ -330,9 +315,17 @@ class SurveyCubit extends Cubit<SurveyState> {
     } on ApiFailure catch (e) {
       debugPrint("getGeoSpatialData error ${e.message.toString()}");
       if (e.code == 403) {
-        await getCtx()!.read<AuthCubit>().refreshToken();
-        await getGeoSpatialData(body);
-        getCtx();
+        await isTokenValid();
+        if(state.isTokenValid==false && e.message.contains("PermissionError")){
+          await getCtx()!.read<AuthCubit>().refreshToken();
+          await getGeoSpatialData(body);
+          getCtx();
+        }
+        else{
+          debugPrint("User do not have permission to access this api");
+          return null;
+        }
+
       } else {
         if(e.message.contains('GeocoderUnavailable')){
           return null;
@@ -366,6 +359,32 @@ class SurveyCubit extends Cubit<SurveyState> {
       debugPrint("getGeoServerLayers ${error.toString()}");
     }
     return null;
+  }
+
+  getCurrentStatus(cadName)async{
+    try{
+       var res=await ApiHelper().getCadastralStatus(cadName);
+      return res;
+    }on ApiFailure catch(e){
+      // emit(state.copyWith(cadState: ProcessState.error));
+      debugPrint("cadastralParcel error ${e.message.toString()}");
+      if (e.code == 403) {
+        await isTokenValid();
+        if(state.isTokenValid==false && e.message.contains("PermissionError")) {
+          await getCtx()!.read<AuthCubit>().refreshToken();
+          getCtx();
+        }
+        else{
+          debugPrint("User do not have permission to access this api");
+        }
+
+      } else {
+        getCtx();
+      }
+    }
+    catch(e){
+      debugPrint("cadastralParcel ${e.toString()}");
+    }
   }
 
   Future<CadestralSurveyData?> getCadastralSurveyData({ List? filter,String? limitStart,String? sort,String? pageLimit}) async {
@@ -449,8 +468,15 @@ class SurveyCubit extends Cubit<SurveyState> {
       emit(state.copyWith(cadState: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 403) {
-        await getCtx()!.read<AuthCubit>().refreshToken();
-        getCtx();
+        await isTokenValid();
+        if(state.isTokenValid==false && e.message.contains("PermissionError")) {
+          await getCtx()!.read<AuthCubit>().refreshToken();
+          getCtx();
+        }
+        else{
+          debugPrint("User do not have permission to access this api");
+        }
+
       } else {
         getCtx();
       }
@@ -508,8 +534,15 @@ class SurveyCubit extends Cubit<SurveyState> {
       emit(state.copyWith(enterPriseLoadingState: ProcessState.error));
       debugPrint("Enterprise error ${e.message.toString()}");
       if (e.code == 403) {
-        await getCtx()!.read<AuthCubit>().refreshToken();
-        await getEnterPriseData(filter: filter, isAddSurvey: isAddSurvey);
+        await isTokenValid();
+        if(state.isTokenValid==false && e.message.contains("PermissionError")){
+          await getCtx()!.read<AuthCubit>().refreshToken();
+          await getEnterPriseData(filter: filter, isAddSurvey: isAddSurvey);
+        }
+        else{
+          debugPrint("User do not have permission to access this api");
+        }
+
       } else {
         getCtx();
       }
@@ -1606,8 +1639,15 @@ class SurveyCubit extends Cubit<SurveyState> {
 
       if (e.code == 403) {
         // Token refresh logic
+        await isTokenValid();
+        if(state.isTokenValid==false && e.message.contains("PermissionError")) {
           await ctx?.read<AuthCubit>().refreshToken();
-        await createGeoCadPlot(data: data); // Reattempt after refreshing token
+          await createGeoCadPlot(data: data);
+          return;
+        }
+        else{
+        debugPrint("User do not have permission to access this api");
+        }// Reattempt after refreshing token
       } else {
         toast(getCtx()!, e.message, isError: true);
       }
@@ -1629,6 +1669,7 @@ enum ProcessState {
 }
 
 class SurveyState {
+  bool isTokenValid=false;
   bool? filterOn;
   List? municipalitiesRegions;
   List? currentFilter;
@@ -1657,6 +1698,7 @@ class SurveyState {
   // bool isEnterPriseLoading = false;
   SurveyState(
       {this.list,
+         this.isTokenValid=false,
         this.filterOn,
         this.municipalitiesRegions,
         this.currentFilter,
@@ -1683,6 +1725,7 @@ class SurveyState {
   SurveyState copyWith(
           {List<EnterPriseData>? list,
             bool? filterOn,
+            bool isTokenValid=false,
             List? municipalitiesRegions,
             List<Polygon>? geoPolygons,
             List? currentFilter,
@@ -1706,6 +1749,7 @@ class SurveyState {
           ProcessState? createSurveyProcessState}) =>
       SurveyState(
         list: list ?? this.list,
+        isTokenValid: isTokenValid  ,
         municipalitiesRegions: municipalitiesRegions ?? this.municipalitiesRegions,
         filterOn: filterOn ?? this.filterOn,
         currentFilter: currentFilter ?? this.currentFilter,

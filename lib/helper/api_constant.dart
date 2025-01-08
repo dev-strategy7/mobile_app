@@ -2,6 +2,7 @@
 class ApiConstant {
   static const getTokenConstant =
       "/api/method/frappe.integrations.oauth2.get_token";
+  static const checkTokenValid="/api/method/frappe.integrations.oauth2.introspect_token";
   static const signUpConstant =
       "/api/method/frappe.core.doctype.user.user.sign_up";
   // static const getTemplateConstant = "/api/resource/DocType/Enterprise";
