@@ -7,7 +7,6 @@ import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/helper/dialog_helper.dart';
 import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
-import 'package:REPAE/view_model/auth_view_model.dart';
 import 'package:REPAE/widgets/elevated_button.dart';
 import 'package:REPAE/widgets/textfield_widget.dart';
 

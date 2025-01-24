@@ -16,6 +16,7 @@ import 'package:REPAE/model/cadestral_survey_model.dart';
 import 'package:REPAE/widgets/custom_container_widget.dart';
 import 'package:REPAE/widgets/shimmer.dart';
 
+import '../bloc/auth_cubit.dart';
 import '../service/connectivity_service.dart';
 
 class NewScreen extends StatefulWidget {
@@ -82,7 +83,17 @@ class _NewScreenState extends State<NewScreen> {
 
     debugPrint("scrolled data fetched!");
   }
-
+  checkRole(){
+    if(getCtx()!.read<AuthCubit>().state.userData?.data?.name=="Administrator")return true;
+    var roles= getCtx()!.read<AuthCubit>().state.userData?.data?.roles??[];
+    for(var role in roles){
+      var userRole=role.role;
+      if(userRole=="Investigator" || userRole=="Investigator Assessment Agent" ){
+        return true;
+      }
+    }
+    return false;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +110,7 @@ class _NewScreenState extends State<NewScreen> {
               var status = getSurveyStatus(parcel.status ?? "");
 
               // Check if the status is not completed
-              if (status == SurveyStatus.todo) {
+              if (status == SurveyStatus.todo && checkRole() ) {
                 notCompletedData.add(
                     parcel); // No need to use null check as we're in a non-null context
               }

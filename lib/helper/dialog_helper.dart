@@ -9,7 +9,6 @@ import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/model/loc_data.dart';
-import 'package:REPAE/view_model/auth_view_model.dart';
 
 import 'dependency.dart';
 

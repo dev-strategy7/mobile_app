@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/service/connectivity_service.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -95,35 +96,35 @@ class ApiHelper {
     }
   }
 
-  uploadFile(file) async {
-    try {
-      List<File> files = [];
-
-      for (var f in file) {
-        files.add(File(f));
-      }
-      // var res=await makeReq("$baseUrl${ApiConstant.uploadFile}", file,method: Method.post);
-      var res = await makeReqWithoutSSLChecking(
-        "$baseUrl${ApiConstant.uploadFile}",
-        {"is_private": 0},
-        method: Method.post,
-        isMultipart: true,
-        files: files,
-      );
-      return res;
-      // return LoginResponse.fromJson(res);
-    } on ApiFailure catch (e) {
-      if (e.code == 403) {
-        await getCtx()!.read<AuthCubit>().refreshToken();
-        uploadFile(file);
-      } else {
-        // hideLoading(context);
-        toast(getCtx()!, e.message.toString(), isError: true);
-      }
-    } catch (e) {
-      toast(getCtx()!, e.toString(), isError: true);
-    }
-  }
+  // uploadFile(file) async {
+  //   try {
+  //     List<File> files = [];
+  //
+  //     for (var f in file) {
+  //       files.add(File(f));
+  //     }
+  //     // var res=await makeReq("$baseUrl${ApiConstant.uploadFile}", file,method: Method.post);
+  //     var res = await makeReqWithoutSSLChecking(
+  //       "$baseUrl${ApiConstant.uploadFile}",
+  //       {"is_private": 0},
+  //       method: Method.post,
+  //       isMultipart: true,
+  //       files: files,
+  //     );
+  //     return res;
+  //     // return LoginResponse.fromJson(res);
+  //   } on ApiFailure catch (e) {
+  //     if (e.code == 403) {
+  //       await getCtx()!.read<AuthCubit>().refreshToken();
+  //       uploadFile(file);
+  //     } else {
+  //       // hideLoading(context);
+  //       toast(getCtx()!, e.message.toString(), isError: true);
+  //     }
+  //   } catch (e) {
+  //     toast(getCtx()!, e.toString(), isError: true);
+  //   }
+  // }
 
   createSurvey(Map body) async {
     // Encode the body manual
@@ -132,11 +133,18 @@ class ApiHelper {
           "$baseUrl${ApiConstant.singleCreateAndUpload}", body,
           method: Method.post);
       return res['message'];
-      // return LoginResponse.fromJson(res);
-    } on ApiFailure catch (e) {
+    }
+    on ApiFailure catch (e) {
       if (e.code == 403) {
-        await getCtx()!.read<AuthCubit>().refreshToken();
-        await createSurvey(body);
+        // getCtx()!.read<SurveyCubit>().isTokenValid();
+        // if(getCtx()!.read<SurveyCubit>().state.isTokenValid==false && e.message.contains("PermissionError")) {
+          await getCtx()!.read<AuthCubit>().refreshToken();
+          await createSurvey(body);
+        // }
+        // else{
+        //   debugPrint("User do not have permission to access this api");
+        // }
+
       } else {
         var cleanMsg = cleanErrorMessage(e.message.toString());
         toast(getCtx()!, cleanMsg, isError: true);
@@ -157,8 +165,15 @@ class ApiHelper {
       // return LoginResponse.fromJson(res);
     } on ApiFailure catch (e) {
       if (e.code == 403) {
-        await getCtx()!.read<AuthCubit>().refreshToken();
-        createSurvey(body);
+        // getCtx()!.read<SurveyCubit>().isTokenValid();
+        // if(getCtx()!.read<SurveyCubit>().state.isTokenValid==false && e.message.contains("PermissionError")) {
+          await getCtx()!.read<AuthCubit>().refreshToken();
+          updateSurvey(body);
+        // }
+        // else{
+        //   debugPrint("User do not have permission to access this api");
+        // }
+
       } else {
         const errorIndicator = "InvalidPhoneNumberError:";
         // Check if the error contains the indicator phrase
@@ -339,48 +354,27 @@ class ApiHelper {
           "$baseUrl${ApiConstant.signUpConstant}", body,
           method: Method.post);
       return res;
-      // return LoginResponse.fromJson(res);
     } catch (e) {
       rethrow;
     }
   }
 
-  Future<Template> getTemplates(queryParameters) async {
-    // Encode the body manually
-
-    try {
-      // var res = await ApiHelper.makeReq(
-      //     "$baseUrl${ApiConstant.getTemplateConstant}", queryParameters,
-      //     method: Method.get);
-      var res;
-      if(queryParameters['doctype']=="Enterprise"){
-        // res=
-      }
-      if(res!=null){
-        return Template.fromJson(res);
-      }
-      else{
-        return Template();
-      }
-      // return LoginResponse.fromJson(res);
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  // Future<TemplateDocs> getSecondaryActivities(data) async {
+  // Future<Template> getTemplates(queryParameters) async {
   //   // Encode the body manually
   //
   //   try {
-  //     var res = await ApiHelper.makeReq(
-  //         "$baseUrl${ApiConstant.secondaryActivities}$data", {},
-  //         method: Method.get);
+  //     // var res = await ApiHelper.makeReq(
+  //     //     "$baseUrl${ApiConstant.getTemplateConstant}", queryParameters,
+  //     //     method: Method.get);
+  //     var res;
+  //     if(queryParameters['doctype']=="Enterprise"){
+  //       // res=
+  //     }
   //     if(res!=null){
-  //       return TemplateDocs.fromJson(res);
-  //
+  //       return Template.fromJson(res);
   //     }
   //     else{
-  //       return TemplateDocs();
+  //       return Template();
   //     }
   //     // return LoginResponse.fromJson(res);
   //   } catch (e) {
@@ -388,33 +382,7 @@ class ApiHelper {
   //   }
   // }
 
-  // Future<TemplateDocs> getEstablishments() async {
-  //   // Encode the body manually
-  //
-  //   try {
-  //     var res = await ApiHelper.makeReq(
-  //         "$baseUrl${ApiConstant.establishments}",{},
-  //         method: Method.get);
-  //     return TemplateDocs.fromJson(res);
-  //     // return LoginResponse.fromJson(res);
-  //   } catch (e) {
-  //     rethrow;
-  //   }
-  // }
 
-  Future<GetAllSurveyModel> getAllSurvey() async {
-    // Encode the body manually
-
-    try {
-      var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.getAllSurvey}", {},
-          method: Method.get);
-      return GetAllSurveyModel.fromJson(res);
-      // return LoginResponse.fromJson(res);
-    } catch (e) {
-      rethrow;
-    }
-  }
 
   Future<UserData> getUserDetail() async {
     // Encode the body manually
@@ -632,105 +600,7 @@ class ApiHelper {
       toast(getCtx()!, tr("checkInternet"),isError: true);
     }
 
-  // }
 
-    // try {
-      // Uri url = Uri.parse(uRl);
-      // http.Response response;
-      // var token = await SharedPreferenceHelper().getToken();
-      //
-      // // Common headers
-      // var headers = isForm
-      //     ? {
-      //   'Content-Type': 'application/x-www-form-urlencoded',
-      //   'Accept': "application/json",
-      // }
-      //     : {
-      //   'Content-Type': 'application/json',
-      //   'authorization': "Bearer $token",
-      // };
-      // try {
-      //   debugPrint(
-      //       "API : ${method.toString()} url : $url \nrequest : ${body.toString()} \nheader: $headers");
-      //   switch (method) {
-      //     case Method.post:
-      //       response = await http.post(url,
-      //           headers: headers,
-      //           body: jsonEncode(body),
-      //           encoding: Encoding.getByName("utf-8"));
-      //       break;
-      //     case Method.get:
-      //       if (body != null &&
-      //           body is Map &&
-      //           body.isNotEmpty &&
-      //           body is Map<String, dynamic>) {
-      //         String queryString = Uri(queryParameters: body).query;
-      //         url = Uri.parse("$uRl?$queryString");
-      //       }
-      //       response = await http.get(url, headers: headers);
-      //       break;
-      //     case Method.put:
-      //       response = await http.put(url,
-      //           headers: headers,
-      //           body: jsonEncode(body),
-      //           encoding: Encoding.getByName("utf-8"));
-      //       break;
-      //     case Method.patch:
-      //       response = await http.patch(url,
-      //           headers: headers,
-      //           body: jsonEncode(body),
-      //           encoding: Encoding.getByName("utf-8"));
-      //       break;
-      //     case Method.delete:
-      //       response = await http.delete(url,
-      //           headers: headers,
-      //           body: jsonEncode(body),
-      //           encoding: Encoding.getByName("utf-8"));
-      //       break;
-      //
-      //     default:
-      //       response = await http.post(url,
-      //           headers: headers,
-      //           body: jsonEncode(body),
-      //           encoding: Encoding.getByName("utf-8"));
-      //   }
-      // } catch (e) {
-      //   debugPrint(e.toString());
-      //   throw ApiFailure(400, e.toString());
-      // }
-      // debugPrint(
-      //     "Response: ${response.body} , StatusCode: ${response.statusCode}");
-      // var statusCode = response.statusCode;
-      // if (statusCode == 200 || statusCode == 201) {
-      //   return json.decode(response.body);
-      // } else if (statusCode == 204) {
-      //   return "$method completed Successfully";
-      // } else if (statusCode == 400 || statusCode == 401) {
-      //   var body = json.decode(response.body);
-// if (showError) {
-// Future.delayed(const Duration(milliseconds: 100), () {
-//   customToast(
-//     status: ToastStatusEnum.error,
-//     message: body?["error"] ?? "Something Went Wrong",
-//   );
-// });
-// }
-//         if (body is Map && body.containsKey('error')) {
-    //       throw ApiFailure(statusCode, (body["error"] ?? "").toString());
-    //     } else {
-    //       throw ApiFailure(statusCode, (body?["error"] ?? "").toString());
-    //     }
-    //   } else {
-    //     var body = json.decode(response.body);
-    //     if (body is Map && body.containsKey('error')) {
-    //       throw ApiFailure(statusCode, (body["error"] ?? "").toString());
-    //     } else {
-    //       throw ApiFailure(statusCode, "Something went wrong");
-    //     }
-    //   }
-    // } on SocketException catch (_) {
-    //   throw ApiFailure(404, "No Internet Connection");
-    // }
   }
 }
 

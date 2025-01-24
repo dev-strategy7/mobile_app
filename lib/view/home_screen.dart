@@ -259,17 +259,19 @@ class MyMapState extends State<MyMap> {
       print("Error fetching GeoJSON: $e");
     }
   }
+
   checkRole(){
-    var roles=getCtx()!.read<AuthCubit>().state.userData?.data?.roles??[];
+    if(getCtx()!.read<AuthCubit>().state.userData?.data?.name=="Administrator")return true;
+    var roles= getCtx()!.read<AuthCubit>().state.userData?.data?.roles??[];
     for(var role in roles){
       var userRole=role.role;
-      if( userRole=="Survey Admin"){
+      if(userRole=="Investigator" || userRole=="Investigator Assessment Agent" ){
         return true;
       }
     }
     return false;
-
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -323,7 +325,7 @@ class MyMapState extends State<MyMap> {
                           keepAlive: true,
                           minZoom: 2,
 
-                          onLongPress: checkRole()? (position, latLong) async {
+                          onLongPress: getCtx()!.read<AuthCubit>().state.userData?.data?.name=='Administrator'? (position, latLong) async {
                             if (_isLongPressInProgress) return;
                               setState(() {
                                 _isLongPressInProgress = true; // Mark the long press action as in progress
@@ -461,6 +463,8 @@ class MyMapState extends State<MyMap> {
     );
   }
 
+
+
   void initMapLoad() async{
     MapHelper().checkLocationPermission().then((_) async {
 
@@ -512,7 +516,7 @@ class MyMapState extends State<MyMap> {
                 double.parse(element.longitude ?? "0.0")),
             child: InkWell(
 
-                onTap: checkRole() ? () async {
+                onTap: () async {
                   showLoader(getCtx()!);
 
                   if (status == SurveyStatus.todo) {
@@ -534,7 +538,7 @@ class MyMapState extends State<MyMap> {
                     hideLoading(getCtx()!);
                     openScreen(cadastralPage);
                 }
-              }:null,
+              },
               child: CircleAvatar(
                 radius: 15, // Adjust the size
                 backgroundColor: Colors.white, // Marke

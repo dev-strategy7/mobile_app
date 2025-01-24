@@ -50,11 +50,8 @@ class SurveyCubit extends Cubit<SurveyState> {
 
   disableScreen(processState){
     emit(state.copyWith(getTemplateProcessState: processState));
-    // emit(isSyncInProgress as SurveyState);
   }
-  showShimmer(processState){
-    emit(state.copyWith(cadState: processState));
-  }
+
 
   showSelectedRegionFilter(){
     String selectedRegion = state.currentFilter
@@ -96,7 +93,6 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
   getCurrentLocation() async {
-    // emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
     List<ConnectivityResult> connectivityStatus =
         await ConnectivityService().getConnectivityStatus();
     if (!connectivityStatus.contains(ConnectivityResult.none)) {
@@ -245,10 +241,10 @@ class SurveyCubit extends Cubit<SurveyState> {
     emit(state.copyWith(templateData: state.templateData));
   }
 
-  isTokenValid()async{
-    var res = await ApiHelper().checkTokenValidity();
-    emit(state.copyWith(isTokenValid:res));
-  }
+  // isTokenValid()async{
+  //   var res = await ApiHelper().checkTokenValidity();
+  //   emit(state.copyWith(isTokenValid:res));
+  // }
 
   Future<List> getMunicipalitiesRegion()async{
     try {
@@ -264,16 +260,16 @@ class SurveyCubit extends Cubit<SurveyState> {
     } on ApiFailure catch (e) {
       debugPrint("getMunicipalityList error ${e.message.toString()}");
       if (e.code == 403) {
-        await isTokenValid();
-        if(state.isTokenValid==false && e.message.contains("PermissionError")){
+        // await isTokenValid();
+        // if(state.isTokenValid==false && e.message.contains("PermissionError")){
           await getCtx()!.read<AuthCubit>().refreshToken();
           await getMunicipalitiesRegion();
           getCtx();
-        }
-        else{
-          debugPrint("User do not have permission to access this api");
-          return[];
-        }
+        // }
+        // else{
+        //   debugPrint("User do not have permission to access this api");
+        //   return[];
+        // }
 
       } else {
         debugPrint("getMunicipalityList ${e.message.toString()}");
@@ -286,13 +282,6 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
 
-
-  emptySurveyData(index) {
-    if ((state.list ?? []).isNotEmpty) {
-      state.list![index].formPostData!.clear();
-      emit(state.copyWith(list: state.list));
-    }
-  }
 
   emptyData() {
     state.list = [];
@@ -315,16 +304,16 @@ class SurveyCubit extends Cubit<SurveyState> {
     } on ApiFailure catch (e) {
       debugPrint("getGeoSpatialData error ${e.message.toString()}");
       if (e.code == 403) {
-        await isTokenValid();
-        if(state.isTokenValid==false && e.message.contains("PermissionError")){
+        // await isTokenValid();
+        // if(state.isTokenValid==false && e.message.contains("PermissionError")){
           await getCtx()!.read<AuthCubit>().refreshToken();
           await getGeoSpatialData(body);
           getCtx();
-        }
-        else{
-          debugPrint("User do not have permission to access this api");
-          return null;
-        }
+        // }
+        // else{
+        //   debugPrint("User do not have permission to access this api");
+        //   return null;
+        // }
 
       } else {
         if(e.message.contains('GeocoderUnavailable')){
@@ -369,14 +358,14 @@ class SurveyCubit extends Cubit<SurveyState> {
       // emit(state.copyWith(cadState: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 403) {
-        await isTokenValid();
-        if(state.isTokenValid==false && e.message.contains("PermissionError")) {
+        // await isTokenValid();
+        // if(state.isTokenValid==false && e.message.contains("PermissionError")) {
           await getCtx()!.read<AuthCubit>().refreshToken();
           getCtx();
-        }
-        else{
-          debugPrint("User do not have permission to access this api");
-        }
+        // }
+        // else{
+        //   debugPrint("User do not have permission to access this api");
+        // }
 
       } else {
         getCtx();
@@ -468,14 +457,14 @@ class SurveyCubit extends Cubit<SurveyState> {
       emit(state.copyWith(cadState: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 403) {
-        await isTokenValid();
-        if(state.isTokenValid==false && e.message.contains("PermissionError")) {
+        // await isTokenValid();
+        // if(state.isTokenValid==false && e.message.contains("PermissionError")) {
           await getCtx()!.read<AuthCubit>().refreshToken();
           getCtx();
-        }
-        else{
-          debugPrint("User do not have permission to access this api");
-        }
+        // }
+        // else{
+        //   debugPrint("User do not have permission to access this api");
+        // }
 
       } else {
         getCtx();
@@ -534,14 +523,14 @@ class SurveyCubit extends Cubit<SurveyState> {
       emit(state.copyWith(enterPriseLoadingState: ProcessState.error));
       debugPrint("Enterprise error ${e.message.toString()}");
       if (e.code == 403) {
-        await isTokenValid();
-        if(state.isTokenValid==false && e.message.contains("PermissionError")){
+        // await isTokenValid();
+        // if(state.isTokenValid==false && e.message.contains("PermissionError")){
           await getCtx()!.read<AuthCubit>().refreshToken();
           await getEnterPriseData(filter: filter, isAddSurvey: isAddSurvey);
-        }
-        else{
-          debugPrint("User do not have permission to access this api");
-        }
+        // }
+        // else{
+        //   debugPrint("User do not have permission to access this api");
+        // }
 
       } else {
         getCtx();
@@ -554,46 +543,18 @@ class SurveyCubit extends Cubit<SurveyState> {
     return null;
   }
 
-  Future<EnterPriseLegalForm> enterPriseLegalForm() async {
-    try {
-      var fields = '?fields=["name", "libel", "code"]';
-      var res = await ApiHelper().enterPriseLegal(fields);
-      return EnterPriseLegalForm.fromJson(res);
-    } catch (e) {
-      rethrow;
-    }
-  }
+  // Future<EnterPriseLegalForm> enterPriseLegalForm() async {
+  //   try {
+  //     var fields = '?fields=["name", "libel", "code"]';
+  //     var res = await ApiHelper().enterPriseLegal(fields);
+  //     return EnterPriseLegalForm.fromJson(res);
+  //   } catch (e) {
+  //     rethrow;
+  //   }
+  // }
 
-  enterPriseTax() async {
-    try {
-      // var res = await ApiHelper().enterPriseTaxRegime(fields);
-      // return EnterPriseLegalForm.fromJson(res);
-    } catch (e) {
-      rethrow;
-    }
-  }
 
-  Future<EnterPriseLegalForm> enterPriseActivity() async {
-    try {
-      var fields = '?fields=["name", "libel", "activity_type_id"]';
 
-      var res = await ApiHelper().enterPriseActivityType(fields);
-      return EnterPriseLegalForm.fromJson(res);
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  Future<EnterPriseLegalForm> enterPriseMainActivity() async {
-    try {
-      var fields = '?fields=["name", "libel", "activity_id"]';
-
-      var res = await ApiHelper().enterPriseMainActivity(fields);
-      return EnterPriseLegalForm.fromJson(res);
-    } catch (e) {
-      rethrow;
-    }
-  }
 
   getTemplateData(BuildContext context, [String? cadName]) async {
     try {
@@ -683,18 +644,6 @@ class SurveyCubit extends Cubit<SurveyState> {
               e.enterPriseLegalForm =res;
             }
 
-            // if (filter.isNotEmpty &&
-            //     e.options != null &&
-            //     e.options!.isNotEmpty) {
-            //   // Fetch the associated data from APi
-            //
-            //   var res =
-            //       await ApiHelper().enterPriseTaxRegime(filter, e.options![0]);
-            //   e.enterPriseLegalForm = res;
-            //   if (e.fieldName == "main_activity") {
-            //     state.mainActivityRes = res;
-            //   }
-            // }
           }
           else if (e.fieldType?.toLowerCase() == "table") {
             // Fetch secondary activities data from API
@@ -889,31 +838,31 @@ class SurveyCubit extends Cubit<SurveyState> {
     // Emit the updated state with the new EnterPriseLegalForm objects
   }
 
-  Future<TemplateDocs?> enterPriseSecondaryActivities(context, option) async {
-    try {
-      var queryParameters = {
-        'doctype': option.toString().toLowerCase(), // Request all fields
-        'with_parent': "1"
-      };
-      var res = await ApiHelper().getTemplates(queryParameters);
-      return res.data;
-    } on ApiFailure catch (e) {
-      debugPrint("enterPriseSecondaryActivities error ${e.message.toString()}");
-      if (e.code == 403) {
-        await getCtx()!.read<AuthCubit>().refreshToken();
-        enterPriseSecondaryActivities(context, option);
-      } else {
-        toast(getCtx(context)!, e.message.toString(), isError: true);
-        return TemplateDocs();
-      }
-      return TemplateDocs();
-    } catch (e) {
-      // toast(getCtx(context)!, e.toString(), isError: true);
-      debugPrint("enterPriseSecondaryActivities ${e.toString()}");
-      // rethrow;
-      return TemplateDocs();
-    }
-  }
+  // Future<TemplateDocs?> enterPriseSecondaryActivities(context, option) async {
+  //   try {
+  //     var queryParameters = {
+  //       'doctype': option.toString().toLowerCase(), // Request all fields
+  //       'with_parent': "1"
+  //     };
+  //     var res = await ApiHelper().getTemplates(queryParameters);
+  //     return res.data;
+  //   } on ApiFailure catch (e) {
+  //     debugPrint("enterPriseSecondaryActivities error ${e.message.toString()}");
+  //     if (e.code == 403) {
+  //       await getCtx()!.read<AuthCubit>().refreshToken();
+  //       enterPriseSecondaryActivities(context, option);
+  //     } else {
+  //       toast(getCtx(context)!, e.message.toString(), isError: true);
+  //       return TemplateDocs();
+  //     }
+  //     return TemplateDocs();
+  //   } catch (e) {
+  //     // toast(getCtx(context)!, e.toString(), isError: true);
+  //     debugPrint("enterPriseSecondaryActivities ${e.toString()}");
+  //     // rethrow;
+  //     return TemplateDocs();
+  //   }
+  // }
 
   void deleteSelectedRows(
       List<int> selectedIndices, int enterPriseIndex, String? fieldName) {
@@ -971,32 +920,32 @@ class SurveyCubit extends Cubit<SurveyState> {
     // Update the corresponding field in formPostData
   }
 
-  uploadFile(context, File file, index, key) async {
-    showLoader(context);
-    try {
-      var res = await ApiHelper().uploadFile(file.path);
-      updateSurveyData(index, key, res["message"]["file_url"],
-          isUpdateUI: true);
-      hideLoading(context);
-      return true;
-    } on ApiFailure catch (e) {
-      // toast(getCtx(context)!, e.toString(), isError: true);
-      debugPrint("uploadFile error ${e.message.toString()}");
-      if (e.code == 403) {
-        await getCtx()!.read<AuthCubit>().refreshToken();
-        uploadFile(context, file, index, key);
-      } else {
-        hideLoading(context);
-        toast(getCtx(context)!, e.message, isError: true);
-        return false;
-      }
-    } catch (e) {
-      hideLoading(context);
-      toast(getCtx(context)!, e.toString(), isError: true);
-      debugPrint("uploadFile ${e.toString()}");
-      return false;
-    } finally {}
-  }
+  // uploadFile(context, File file, index, key) async {
+  //   showLoader(context);
+  //   try {
+  //     var res = await ApiHelper().uploadFile(file.path);
+  //     updateSurveyData(index, key, res["message"]["file_url"],
+  //         isUpdateUI: true);
+  //     hideLoading(context);
+  //     return true;
+  //   } on ApiFailure catch (e) {
+  //     // toast(getCtx(context)!, e.toString(), isError: true);
+  //     debugPrint("uploadFile error ${e.message.toString()}");
+  //     if (e.code == 403) {
+  //       await getCtx()!.read<AuthCubit>().refreshToken();
+  //       uploadFile(context, file, index, key);
+  //     } else {
+  //       hideLoading(context);
+  //       toast(getCtx(context)!, e.message, isError: true);
+  //       return false;
+  //     }
+  //   } catch (e) {
+  //     hideLoading(context);
+  //     toast(getCtx(context)!, e.toString(), isError: true);
+  //     debugPrint("uploadFile ${e.toString()}");
+  //     return false;
+  //   } finally {}
+  // }
 
   Future saveSurvey(
     CadastralData cadastral,
@@ -1231,7 +1180,6 @@ class SurveyCubit extends Cubit<SurveyState> {
         var responseWithImg=await processFilesWithImages(response);
         await DbHelper().updateEnterprise(key, index, {"doctype":"Enterprise","detail":responseWithImg});
 
-        // toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("surveySavedSuccessfully")}", isError: false);
       }
       else{
         toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("failedToSave")}", isError: true);
@@ -1628,7 +1576,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         "longitude": long,
         "status": "À faire",
         "survey":
-            "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[$lat,$long]}}]}"
+            "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[$long,$lat]}}]}"
       };
 
       var res = await ApiHelper().createCadPlot(body);
@@ -1639,15 +1587,15 @@ class SurveyCubit extends Cubit<SurveyState> {
 
       if (e.code == 403) {
         // Token refresh logic
-        await isTokenValid();
-        if(state.isTokenValid==false && e.message.contains("PermissionError")) {
+        // await isTokenValid();
+        // if(state.isTokenValid==false && e.message.contains("PermissionError")) {
           await ctx?.read<AuthCubit>().refreshToken();
           await createGeoCadPlot(data: data);
-          return;
-        }
-        else{
-        debugPrint("User do not have permission to access this api");
-        }// Reattempt after refreshing token
+          // return;
+        // }
+        // else{
+        // debugPrint("User do not have permission to access this api");
+        // }// Reattempt after refreshing token
       } else {
         toast(getCtx()!, e.message, isError: true);
       }
