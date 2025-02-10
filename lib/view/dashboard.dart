@@ -42,13 +42,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     setState(() {
       _currentIndex = index;
     });
-    // if(!checkRole()){
-    //   if(index==1){
-    //     getCtx()!.read<SurveyCubit>().state.currentFilter=[["status", "in", ["complété"]]];
-    //     getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-    //   }
-    // }
-    // else{
+
       if(index==1){
         getCtx()!.read<SurveyCubit>().state.currentFilter=[["status", "in", ["À faire"]]];
         getCtx()!.read<SurveyCubit>().getCadastralSurveyData( );
@@ -57,21 +51,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         getCtx()!.read<SurveyCubit>().state.currentFilter=[["status", "in", ["complété"]]];
         getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
       }
-    // }
+
 
   }
 
-  // checkRole(){
-  //   if(getCtx()!.read<AuthCubit>().state.userData?.data?.name=="Administrator")return true;
-  //   var roles= getCtx()!.read<AuthCubit>().state.userData?.data?.roles??[];
-  //   for(var role in roles){
-  //     var userRole=role.role;
-  //     if(userRole=="Investigator" || userRole=="Investigator Assessment Agent" ){
-  //       return true;
-  //     }
-  //   }
-  //   return false;
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -125,38 +108,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       body:_screens[_currentIndex],
-      // BlocBuilder<AuthCubit, AuthState>(
-      //   // buildWhen: (oldState,newState){
-      //   //   var oldData=oldState.userData?.data?.name;
-      //   //   var newData=newState.userData?.data?.name;
-      //   //   return oldData!=newData;
-      //   // },
-      //   builder: (context,state) {
-      //
-      //     if(!checkRole()){
-      //       _screens = [
-      //         const HomeScreen(),
-      //         SurveyScreen(),
-      //         const ProfileScreen(),
-      //       ];
-      //
-      //     }
-      //     else{
-      //       _screens=[
-      //         const HomeScreen(),
-      //         NewScreen(),
-      //         SurveyScreen(),
-      //         const ProfileScreen(),
-      //       ];
-      //     }
-      //     print("printing the current screens");
-      //     print(getCtx()!.read<AuthCubit>().state.userData?.data?.name);
-      //     print(checkRole());
-      //     print(_screens);
-      //     return _screens[_currentIndex];
-      //
-      //   }
-      // ),
+
           bottomNavigationBar: SizedBox(
           height: MediaQuery.of(context).size.shortestSide > 600 ? 80 : 70, // Custom height for tablets
         child: BottomNavigationBar(

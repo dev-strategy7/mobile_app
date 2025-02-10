@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:REPAE/helper/dev_env.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -1152,8 +1154,8 @@ class SurveyCubit extends Cubit<SurveyState> {
 
 
   Future downloadImageAsBytes(String imageUrl) async {
-    final response = await http.get(Uri.parse('https://portail.groupstrategy7.com$imageUrl'));
-      print(response);
+    final response = await http.get(Uri.parse('$baseUrl$imageUrl'));
+      print(baseUrl);
     if (response.statusCode == 200) {
       return response.bodyBytes; // Return the image as Uint8List
     } else {
@@ -1620,6 +1622,7 @@ class SurveyState {
   bool isTokenValid=false;
   bool? filterOn;
   List? municipalitiesRegions;
+  List<PlatformFile>? userCameraData;
   List? currentFilter;
   LatLng? currentLocation ;
   List<EnterPriseData>? list = [];
@@ -1648,6 +1651,7 @@ class SurveyState {
       {this.list,
          this.isTokenValid=false,
         this.filterOn,
+        this.userCameraData,
         this.municipalitiesRegions,
         this.currentFilter,
       this.cadState = ProcessState.none,
@@ -1673,6 +1677,7 @@ class SurveyState {
   SurveyState copyWith(
           {List<EnterPriseData>? list,
             bool? filterOn,
+            List<PlatformFile>? userCameraData,
             bool isTokenValid=false,
             List? municipalitiesRegions,
             List<Polygon>? geoPolygons,
@@ -1698,6 +1703,7 @@ class SurveyState {
       SurveyState(
         list: list ?? this.list,
         isTokenValid: isTokenValid  ,
+        userCameraData: userCameraData ?? this.userCameraData,
         municipalitiesRegions: municipalitiesRegions ?? this.municipalitiesRegions,
         filterOn: filterOn ?? this.filterOn,
         currentFilter: currentFilter ?? this.currentFilter,

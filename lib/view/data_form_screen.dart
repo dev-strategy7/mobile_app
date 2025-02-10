@@ -1,6 +1,8 @@
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'package:REPAE/widgets/camera.dart';
+import 'package:camera/camera.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -696,7 +698,7 @@ class DataFormScreen extends StatelessWidget {
       final fileSizeInBytes = await file.length();
       final fileSizeInMb = fileSizeInBytes / (1024 * 1024);
       debugPrint("File size: ${fileSizeInMb.toStringAsFixed(2)} MB");
-      if (fileSizeInMb <= 10) {
+      if (fileSizeInMb <= 20) {
         return true;
       } else {
         toast(getCtx()!, tr("isValidSize"));
@@ -708,40 +710,80 @@ class DataFormScreen extends StatelessWidget {
       return false;
     }
   }
+  processFiles(result,isCam,provider)async {
+    if (result != null) {
+      List<PlatformFile>?platformFiles = result;
 
-  Widget buildAttachField(Fields field, SurveyState provider) {
-    // Logic for attachment
-    return Padding(
-        padding:
-            EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 1)),
-        child: Column(
+      bool isNew = true;
+
+      // Retrieve existing files from the provider
+      List existingFiles = provider.list![enterPriseIndex].formPostData?['files'] ?? [];
+
+      for (var platformFile in platformFiles??[]) {
+        // Check if the file already exists in the list
+        isNew = !existingFiles.any((e) =>
+        e['file_name'] ==
+            getCtx()!
+                .read<SurveyCubit>()
+                .getFileName(platformFile.path!));
+        var isValid=await getFileSizeInMb(platformFile.path!);
+
+        // Validate conditions for new files
+        if (fileCount >= 5) {
+          toast(getCtx()!, tr("max5"), isError: true);
+          break; // Stop adding files once the limit is reached
+        }
+
+        if (platformFile.path != null && isNew && isValid) {
+          // Increment file count
+          fileCount++;
+
+          // Convert the file to Base64
+          File fileTo64 = File(platformFile.path!);
+          String base64FileData = base64Encode(fileTo64.readAsBytesSync());
+          var fileName = getCtx()!
+              .read<SurveyCubit>()
+              .getFileName(platformFile.path ?? "");
+
+          // Create a file entry
+          var file = {
+            "file_name": fileName,
+            "file_data": base64FileData,
+          };
+
+          // Update the file list
+          getCtx()!.read<SurveyCubit>().updateFiles(
+              enterPriseIndex, file,
+              isUpdateUI: true, isFileModified: true, isFile: true);
+        }
+      }
+    }
+  }
+  void _useCamera(provider,field) {
+    showModalBottomSheet(
+      context: getCtx()!,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Responsive.boxW(getCtx()!, 5))),
+      ),
+      builder: (BuildContext context) {
+
+        return Wrap(
           children: [
             ListTile(
-              selected: true,
-              selectedTileColor: ColorHelper.white,
-              contentPadding: EdgeInsets.symmetric(
-                  horizontal: Responsive.padding(getCtx()!, 2),
-                  vertical: Responsive.padding(
-                      getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
-              shape: RoundedRectangleBorder(
-                side: const BorderSide(color: ColorHelper.cyan),
-                borderRadius:
-                    BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
-              ),
-              title: Text(
-
-                field.label ?? "",
-                style: getTextTheme(getCtx()!)
-                    .bodyLarge
-                    ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
-              ),
-              trailing: GestureDetector(
-
-                  child:
-                      const Icon(Icons.attach_file)
-                  ),
+              leading: Icon(Icons.camera),
+              title: Text(tr("captureMedia")),
               onTap: () async {
+                Navigator.pop(context);
+                await openScreen(camera);
+                await processFiles([...?getCtx()!.read<SurveyCubit>().state.userCameraData], true,provider);
+              },
 
+            ),
+            ListTile(
+              leading: Icon(Icons.attach_file),
+
+              onTap: () async {
+                Navigator.pop(context);
                 FilePickerResult? result = await FilePicker.platform.pickFiles(
                   allowMultiple: true,
                   compressionQuality: 20,
@@ -756,63 +798,64 @@ class DataFormScreen extends StatelessWidget {
                     'docx'
                   ],
                 );
+                await processFiles(result?.files, false,provider);
 
-                if (result != null) {
-                  List<PlatformFile>? platformFiles = result.files;
-                  bool isNew = true;
-
-                  // Retrieve existing files from the provider
-                  List existingFiles = provider.list![enterPriseIndex].formPostData?['files'] ?? [];
-
-                  for (var platformFile in platformFiles) {
-                    // Check if the file already exists in the list
-                    isNew = !existingFiles.any((e) =>
-                    e['file_name'] ==
-                        getCtx()!
-                            .read<SurveyCubit>()
-                            .getFileName(platformFile.path!));
-                      var isValid=await getFileSizeInMb(platformFile.path!);
-
-                    // Validate conditions for new files
-                    if (fileCount >= 5) {
-                      toast(getCtx()!, tr("max5"), isError: true);
-                      break; // Stop adding files once the limit is reached
-                    }
-
-                    if (platformFile.path != null && isNew && isValid) {
-                      // Increment file count
-                      fileCount++;
-
-                      // Convert the file to Base64
-                      File fileTo64 = File(platformFile.path!);
-                      String base64FileData = base64Encode(fileTo64.readAsBytesSync());
-                      var fileName = getCtx()!
-                          .read<SurveyCubit>()
-                          .getFileName(platformFile.path ?? "");
-
-                      // Create a file entry
-                      var file = {
-                        "file_name": fileName,
-                        "file_data": base64FileData,
-                      };
-
-                      // Update the file list
-                      getCtx()!.read<SurveyCubit>().updateFiles(
-                          enterPriseIndex, file,
-                          isUpdateUI: true, isFileModified: true, isFile: true);
-                    }
-                  }
-                }
               },
-              subtitle: Text(
+              title: Text(
                 tr("isValidSize"),
                 style: TextStyle(
                   fontSize: Responsive.fontSize(
-                      getCtx()!, 3), // Customize the font size
+                      getCtx()!, 4), // Customize the font size
                   color: Colors.green, // Customize the color
                 ),
               ),
             ),
+
+
+          ],
+        );
+      },
+    );
+  }
+
+  Widget buildAttachField(Fields field, SurveyState provider) {
+    // Logic for attachment
+    return Padding(
+        padding:
+            EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 1)),
+        child: Column(
+          children: [
+
+            ListTile(
+                selected: true,
+                selectedTileColor: ColorHelper.white,
+                contentPadding: EdgeInsets.symmetric(
+                    horizontal: Responsive.padding(getCtx()!, 2),
+                    vertical: Responsive.padding(
+                        getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
+                shape: RoundedRectangleBorder(
+                  side: const BorderSide(color: ColorHelper.cyan),
+                  borderRadius:
+                  BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
+                ),
+                title: Text(
+
+                  field.label ?? "",
+                  style: getTextTheme(getCtx()!)
+                      .bodyLarge
+                      ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
+                ),
+                trailing: GestureDetector(
+                    child:
+                    const Icon(Icons.attach_file)
+                ),
+              onTap: (){
+                  _useCamera(provider,field);
+              },
+            ),
+
+
+
             if (provider.list![enterPriseIndex].formPostData?['files'] != null &&
                 provider.list![enterPriseIndex].formPostData?['files'].isNotEmpty)
               Padding(
@@ -826,7 +869,7 @@ class DataFormScreen extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
                       child: Text(
-                        "Unsaved Files",
+                       tr("unsaved"),
                         style: TextStyle(
                           fontSize: Responsive.fontSize(getCtx()!, 5),
                           color: ColorHelper.orangeButton,

@@ -125,7 +125,7 @@
   "syncCompleted": "Syncing is Completed",
   "noInternet": "No internet connection and no local data found.",
   "surveyLocalSuccess": "Survey data saved locally. Waiting for internet connection.",
-  "isValidSize":  "File size should be less than 10Mb",
+  "isValidSize":  "File size should be less than 20Mb",
   "updatedEnterpriseSuccessfully": "Enterprise updated Successfully",
   "noModifiedData": "Enterprise already saved",
   "surveySavedSuccessfully": "Survey Saved Successfully",
@@ -157,7 +157,9 @@
   "selectedDate" : "Selected Date",
   "someFieldsMissing": "Some fields are missed in",
   "to": "to",
-  "selectSection": "Select Section"
+  "selectSection": "Select Section",
+  "captureMedia": "Capture your photo or video",
+  "unsaved": "Unsaved Files"
 
 
 

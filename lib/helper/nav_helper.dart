@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:REPAE/widgets/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/view/add_survey_screen.dart';
 import 'package:REPAE/view/cadastral_page.dart';
@@ -27,6 +28,7 @@ const String webView = "/webViewScreen";
 const String dataFormScreen = "/dataFormScreen";
 const String surveyDetailScreen = "/surveyDetailScreen";
 const String cadastralPage= "/cadastralPage";
+const String camera='/camera';
 
 // Custom transition builder function
 Route<Object?> _customPageRoute(Widget page, {required String name}) {
@@ -79,6 +81,8 @@ Route<Object?>? getRoute(String? name,
       return _customPageRoute( DataFormScreen(args), name: name!);
     case surveyDetailScreen:
       return _customPageRoute(SurveyDetailScreen(args), name: name!);
+    case camera:
+      return _customPageRoute(CameraScreen(), name: name!);
     // case roomScreen:
     //   return _customPageRoute(
     //     ChangeNotifierProvider(

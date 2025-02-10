@@ -125,7 +125,7 @@
   "syncCompleted": "La synchronisation est terminée.",
   "noInternet": "Aucune connexion internet et aucune donnée locale trouvée.",
   "surveyLocalSuccess": "Données du sondage sauvegardées localement. En attente de la connexion internet.",
-  "isValidSize": "La taille du fichier doit être inférieure à 10 Mo.",
+  "isValidSize": "La taille du fichier doit être inférieure à 20 Mo.",
   "updatedEnterpriseSuccessfully": "Entreprise mise à jour avec succès",
   "noModifiedData": "Entreprise déjà enregistrée",
   "surveySavedSuccessfully": "Enquête enregistrée avec succès",
@@ -157,7 +157,9 @@
   "selectedDate": "Date sélectionnée",
   "someFieldsMissing": "Certains champs sont manquants dans",
   "to": "au",
-  "selectSection": "Sélectionner une section"
+  "selectSection": "Sélectionner une section",
+  "captureMedia": "Capturez votre photo ou vidéo",
+  "unsaved": "Fichiers non enregistrés"
 
 
 
