@@ -6,13 +6,16 @@ import 'dart:isolate';
 import 'dart:math';
 
 import 'package:REPAE/bloc/auth_cubit.dart';
+import 'package:REPAE/helper/color_helper.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
+import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
@@ -26,6 +29,7 @@ import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:http/http.dart' as http;
 import 'package:REPAE/service/connectivity_service.dart';
+import 'package:r_tree/r_tree.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -127,6 +131,11 @@ class MyMapState extends State<MyMap> {
   GeoJsonParser myGeoJson = GeoJsonParser();
   // Parse GeoJSON data and extract polygons
 
+  RTree<Marker> spatialTree = RTree(); // R-tree for fast lookup
+
+  Timer? _debounce;
+  LatLngBounds? _previousBounds;
+  double? _previousZoom;
 
   @override
   void initState() {
@@ -271,11 +280,59 @@ class MyMapState extends State<MyMap> {
     }
     return false;
   }
+  // 🚀 Fast retrieval: Load only markers inside visible bounds
+  Future<void> loadMarkersInBounds(LatLngBounds bounds, double zoom) async {
+    // **Debounce to prevent rapid calls**
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () async {
+
+      // **Avoid redundant processing for the same bounds and zoom**
+      if (_previousBounds == bounds && _previousZoom == zoom) return;
+
+      _previousBounds = bounds;
+      _previousZoom = zoom;
+
+      final searchBounds = Rectangle<num>(
+        bounds.southWest.longitude,
+        bounds.southWest.latitude,
+        bounds.northEast.longitude - bounds.southWest.longitude,
+        bounds.northEast.latitude - bounds.southWest.latitude,
+      );
+
+      List<RTreeDatum<Marker>> searchResults = spatialTree.search(searchBounds).toList();
+      List<Marker> allMarkers = searchResults.map((datum) => datum.value).toList();
+      allMarkers.shuffle();
+
+      List<Marker> newMarkers = allMarkers; // Default: Show all markers
+      int markersToShowCount = 0;
+
+      if (zoom < 12) {
+        print("Zoom level is 12, clustering markers.");
+        markersToShowCount = (allMarkers.length * 0.17).toInt();
+      } else if (zoom < 17) {
+        print("Zoom level is 17, clustering markers.");
+        markersToShowCount = (allMarkers.length * 0.20).toInt();
+      } else {
+        // When zoom is 15 or higher, show ALL markers
+        print("Zoom level is high, showing all markers.");
+        markersToShowCount = allMarkers.length;
+      }
+
+
+      if (markersToShowCount > 0) {
+        newMarkers = allMarkers.take(markersToShowCount).toList();
+      }
+
+      // **Update state only if markers have changed**
+      if (!listEquals(newMarkers, markers)) {
+          markers = newMarkers;
+      }
+    });
+  }
 
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       body: Stack(
         alignment: Alignment.center,
@@ -302,6 +359,8 @@ class MyMapState extends State<MyMap> {
                             zoom = _mapController.camera.zoom;
                             if (event is MapEventMove || event is MapEventDoubleTapZoom) {
                              updateZoomLevel(zoom);
+                             var bounds = _mapController.camera.visibleBounds; // Get visible area
+                             loadMarkersInBounds(bounds, zoom);  // Update markers based on zoom and bounds
                             }
                           },
 
@@ -331,7 +390,6 @@ class MyMapState extends State<MyMap> {
                                 _isLongPressInProgress = true; // Mark the long press action as in progress
 
                               });
-
 
                             var body = {
                               "long": latLong.longitude.toString(),
@@ -383,6 +441,7 @@ class MyMapState extends State<MyMap> {
                           urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                           subdomains: ['a', 'b', 'c'],
                           userAgentPackageName: 'com.example.app',
+                          retinaMode: RetinaMode.isHighDensity(context),
 
                           tileProvider: CachedTileProvider(
                             store: HiveCacheStore(
@@ -405,10 +464,24 @@ class MyMapState extends State<MyMap> {
                             child:
                                 const Icon(Icons.location_pin, color: Colors.red),
                           ),
-                          ...markers,
+                          // ...markers,
 
                         ]),
                         // PolygonLayer with data-driven colored polygons
+                        MarkerClusterLayerWidget(
+                          options: MarkerClusterLayerOptions(
+                            disableClusteringAtZoom: 18, // Show individual markers after zoom level 17
+                            markers: markers, // Directly use markers without unnecessary copying
+                            size: const Size(30, 30), // Set size for cluster icons
+                            maxClusterRadius:60, // Optimize clustering behavior
+                            zoomToBoundsOnClick: true, // Ensure clicking zooms to cluster
+                            spiderfyCircleRadius: 30, // Improves spacing when un-clustered
+                          builder: (context, clusterMarkers) {
+                              return clusterMarkers.first.child;
+
+                            },
+                          ),
+                        ),
 
                         Visibility(
                             visible: !isMapLoaded,
@@ -504,44 +577,54 @@ class MyMapState extends State<MyMap> {
 
   Future<void> getDataFromServer() async {
     var vm = getCtx()!.read<SurveyCubit>();
-    vm.state.currentFilter=[];
-    await vm.getCadastralSurveyData(pageLimit:'300',sort: 'creation desc');
-    if(!mounted) return;
+    vm.state.currentFilter = [];
+    await vm.getCadastralSurveyData(pageLimit: '*', sort: 'creation desc');
+    if (!mounted) return;
+
     setState(() {
+      // Clear markers before adding new ones
+      // markers.clear();
+
       vm.state.cadastralParcel?.data?.forEach((element) {
         var status = getSurveyStatus((element.status ?? "").toLowerCase());
         if (status == SurveyStatus.todo || status == SurveyStatus.completed) {
-          markers.add(Marker(
-            point: LatLng(double.parse(element.latitude ?? "0.0"),
-                double.parse(element.longitude ?? "0.0")),
+          LatLng markerPosition = LatLng(
+            double.parse(element.latitude ?? "0.0"),
+            double.parse(element.longitude ?? "0.0"),
+          );
+
+          // Create a bounding box for the marker (we're assuming a small area around each marker)
+          final bounds = Rectangle<num>(
+              markerPosition.longitude - 0.0001,  // Slightly adjust bounds for better indexing
+              markerPosition.latitude - 0.0001,   // Slightly adjust bounds for better indexing
+              0.0002, // Width of the bounding box
+              0.0002  // Height of the bounding box
+          );
+
+          Marker marker = Marker(
+            point: markerPosition,
             child: InkWell(
+              onTap: () async {
+                showLoader(getCtx()!);
 
-                onTap: () async {
-                  showLoader(getCtx()!);
-
-                  if (status == SurveyStatus.todo) {
-
+                if (status == SurveyStatus.todo) {
                   await context.read<SurveyCubit>().getCurrentLocation();
                   await getCtx()!.read<SurveyCubit>().emptyData();
                   await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
                   await Future.delayed(const Duration(seconds: 2));
                   hideLoading(getCtx()!);
 
-                  openScreen(addSurvey,
-                      args: LinkedHashMap.from({"data": element}));
+                  openScreen(addSurvey, args: LinkedHashMap.from({"data": element}));
                 } else if (status == SurveyStatus.completed) {
-
-                    await getCtx()!
-                        .read<SurveyCubit>()
-                        .getEnterPriseData(
-                        filter: element.name);
-                    hideLoading(getCtx()!);
-                    openScreen(cadastralPage);
+                  await getCtx()!.read<SurveyCubit>().getEnterPriseData(
+                      filter: element.name);
+                  hideLoading(getCtx()!);
+                  openScreen(cadastralPage);
                 }
               },
               child: CircleAvatar(
-                radius: 15, // Adjust the size
-                backgroundColor: Colors.white, // Marke
+                radius: 15,
+                backgroundColor: Colors.white,
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
@@ -552,11 +635,14 @@ class MyMapState extends State<MyMap> {
                 ),
               ),
             ),
-          ));
+          );
+
+          // Add the marker to the spatial tree with the bounds and marker
+          spatialTree.add([RTreeDatum<Marker>(bounds, marker)]);
+          // Store marker for display on the map
+          // markers.add(marker);
         }
       });
-
     });
-
   }
 }
