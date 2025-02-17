@@ -14,6 +14,7 @@ import 'package:REPAE/view/sign_up_screen.dart';
 import 'package:REPAE/view/survey_detail_screen.dart';
 import 'package:REPAE/view/web_view.dart';
 
+import '../view/cadastral_properties.dart';
 import 'dependency.dart';
 import 'nav_observer.dart';
 
@@ -29,6 +30,7 @@ const String dataFormScreen = "/dataFormScreen";
 const String surveyDetailScreen = "/surveyDetailScreen";
 const String cadastralPage= "/cadastralPage";
 const String camera='/camera';
+const String properties='/propertiesPage';
 
 // Custom transition builder function
 Route<Object?> _customPageRoute(Widget page, {required String name}) {
@@ -83,6 +85,8 @@ Route<Object?>? getRoute(String? name,
       return _customPageRoute(SurveyDetailScreen(args), name: name!);
     case camera:
       return _customPageRoute(CameraScreen(), name: name!);
+    case properties:
+      return _customPageRoute(CadastralProperties(args), name: name!);
     // case roomScreen:
     //   return _customPageRoute(
     //     ChangeNotifierProvider(

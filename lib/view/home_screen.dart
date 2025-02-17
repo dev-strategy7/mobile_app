@@ -30,6 +30,9 @@ import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:http/http.dart' as http;
 import 'package:REPAE/service/connectivity_service.dart';
 import 'package:r_tree/r_tree.dart';
+import 'package:rxdart/rxdart.dart';
+
+import '../widgets/marker_widget.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -111,6 +114,8 @@ class MyMapState extends State<MyMap> {
   String? cacheDirectory;
   bool _isLongPressInProgress = false;
 
+  // ✅ Use BehaviorSubject for reactive state management
+  final _mapEvents = BehaviorSubject<MapEvent>();
 
 
   final List<String> geoJsonUrl=[
@@ -133,9 +138,7 @@ class MyMapState extends State<MyMap> {
 
   RTree<Marker> spatialTree = RTree(); // R-tree for fast lookup
 
-  Timer? _debounce;
-  LatLngBounds? _previousBounds;
-  double? _previousZoom;
+
 
   @override
   void initState() {
@@ -145,8 +148,62 @@ class MyMapState extends State<MyMap> {
     initMapLoad();
     fetchGeoJsonSample();
     fetchGeoJson();
+    _listenToMapEvents();
 
   }
+
+
+  @override
+  void dispose() {
+    _mapEvents.close(); // ✅ Dispose stream to prevent memory leaks
+    super.dispose();
+  }
+  void _listenToMapEvents() {
+    _mapEvents
+        .debounceTime(const Duration(milliseconds: 500)) // ✅ Debounce rapid updates
+        .distinct((prev, next) => prev.camera.zoom == next.camera.zoom) // ✅ Avoid redundant updates
+        .listen((event) {
+      _handleMapUpdate(event);
+    });
+  }
+
+  void _handleMapUpdate(MapEvent event) async{
+    double zoom = _mapController.camera.zoom;
+    LatLngBounds bounds = _mapController.camera.visibleBounds;
+
+    // print("Processing Map Update: Zoom = $zoom");
+
+    final searchBounds = Rectangle<num>(
+      bounds.southWest.longitude,
+      bounds.southWest.latitude,
+      bounds.northEast.longitude - bounds.southWest.longitude,
+      bounds.northEast.latitude - bounds.southWest.latitude,
+    );
+
+    List<RTreeDatum<Marker>> searchResults = spatialTree.search(searchBounds).toList();
+    List<Marker> allMarkers = searchResults.map((datum) => datum.value).toList();
+    allMarkers.shuffle();
+    List<Marker> newMarkers;
+
+    if (zoom < 12) {
+      // print("Zoom level is 12, clustering markers.");
+      newMarkers = allMarkers.take((allMarkers.length * 0.17).toInt()).toList();
+    } else if (zoom < 17) {
+      // print("Zoom level is 15, clustering markers.");
+      newMarkers = allMarkers.take((allMarkers.length * 0.20).toInt()).toList();
+    } else {
+      // print("Zoom level is high, showing all markers.");
+      newMarkers = allMarkers; // ✅ Show all markers for zoom >= 15
+    }
+
+    // ✅ Only update UI if marker list has changed
+    if (!listEquals(newMarkers, markers)) {
+      setState(() {
+        markers = newMarkers;
+      });
+    }
+  }
+
   void updateZoomLevel(zoom) {
     setState(() {
 
@@ -280,55 +337,7 @@ class MyMapState extends State<MyMap> {
     }
     return false;
   }
-  // 🚀 Fast retrieval: Load only markers inside visible bounds
-  Future<void> loadMarkersInBounds(LatLngBounds bounds, double zoom) async {
-    // **Debounce to prevent rapid calls**
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 300), () async {
 
-      // **Avoid redundant processing for the same bounds and zoom**
-      if (_previousBounds == bounds && _previousZoom == zoom) return;
-
-      _previousBounds = bounds;
-      _previousZoom = zoom;
-
-      final searchBounds = Rectangle<num>(
-        bounds.southWest.longitude,
-        bounds.southWest.latitude,
-        bounds.northEast.longitude - bounds.southWest.longitude,
-        bounds.northEast.latitude - bounds.southWest.latitude,
-      );
-
-      List<RTreeDatum<Marker>> searchResults = spatialTree.search(searchBounds).toList();
-      List<Marker> allMarkers = searchResults.map((datum) => datum.value).toList();
-      allMarkers.shuffle();
-
-      List<Marker> newMarkers = allMarkers; // Default: Show all markers
-      int markersToShowCount = 0;
-
-      if (zoom < 12) {
-        print("Zoom level is 12, clustering markers.");
-        markersToShowCount = (allMarkers.length * 0.17).toInt();
-      } else if (zoom < 17) {
-        print("Zoom level is 17, clustering markers.");
-        markersToShowCount = (allMarkers.length * 0.20).toInt();
-      } else {
-        // When zoom is 15 or higher, show ALL markers
-        print("Zoom level is high, showing all markers.");
-        markersToShowCount = allMarkers.length;
-      }
-
-
-      if (markersToShowCount > 0) {
-        newMarkers = allMarkers.take(markersToShowCount).toList();
-      }
-
-      // **Update state only if markers have changed**
-      if (!listEquals(newMarkers, markers)) {
-          markers = newMarkers;
-      }
-    });
-  }
 
 
   @override
@@ -359,9 +368,10 @@ class MyMapState extends State<MyMap> {
                             zoom = _mapController.camera.zoom;
                             if (event is MapEventMove || event is MapEventDoubleTapZoom) {
                              updateZoomLevel(zoom);
-                             var bounds = _mapController.camera.visibleBounds; // Get visible area
-                             loadMarkersInBounds(bounds, zoom);  // Update markers based on zoom and bounds
+                             // var bounds = _mapController.camera.visibleBounds; // Get visible area
+                             // loadMarkersInBounds(bounds, zoom);  // Update markers based on zoom and bounds
                             }
+                            _mapEvents.add(event);
                           },
 
                           onMapReady: () {
@@ -441,7 +451,6 @@ class MyMapState extends State<MyMap> {
                           urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                           subdomains: ['a', 'b', 'c'],
                           userAgentPackageName: 'com.example.app',
-                          retinaMode: RetinaMode.isHighDensity(context),
 
                           tileProvider: CachedTileProvider(
                             store: HiveCacheStore(
@@ -472,13 +481,9 @@ class MyMapState extends State<MyMap> {
                           options: MarkerClusterLayerOptions(
                             disableClusteringAtZoom: 18, // Show individual markers after zoom level 17
                             markers: markers, // Directly use markers without unnecessary copying
-                            size: const Size(30, 30), // Set size for cluster icons
-                            maxClusterRadius:60, // Optimize clustering behavior
-                            zoomToBoundsOnClick: true, // Ensure clicking zooms to cluster
-                            spiderfyCircleRadius: 30, // Improves spacing when un-clustered
+
                           builder: (context, clusterMarkers) {
                               return clusterMarkers.first.child;
-
                             },
                           ),
                         ),
@@ -622,18 +627,7 @@ class MyMapState extends State<MyMap> {
                   openScreen(cadastralPage);
                 }
               },
-              child: CircleAvatar(
-                radius: 15,
-                backgroundColor: Colors.white,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: getSurveyStatusColor(status),
-                  ),
-                  height: 20,
-                  width: 20,
-                ),
-              ),
+              child: CustomMarker(color: getSurveyStatusColor(status)),
             ),
           );
 
