@@ -457,7 +457,11 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 }));
                           },
                           child: CustomContainerWidget(color: ColorHelper.cyan,
-                              text: data.list![index].companyName ?? "")),
+                              text: data.list![index].companyName ?? "",
+                            unSaved: data.list![index].formPostData?['detail']?['unsaved'],
+                          )
+
+                      ),
                     );
                     } else {
                       return const SizedBox.shrink();

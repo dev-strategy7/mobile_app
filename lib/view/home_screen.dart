@@ -180,15 +180,15 @@ class MyMapState extends State<MyMap> {
       bounds.northEast.latitude - bounds.southWest.latitude,
     );
 
-    List<RTreeDatum<Marker>> searchResults = spatialTree.search(searchBounds).toList();
+      List<RTreeDatum<Marker>> searchResults = spatialTree.search(searchBounds).toList();
     List<Marker> allMarkers = searchResults.map((datum) => datum.value).toList();
     allMarkers.shuffle();
     List<Marker> newMarkers;
 
-    if (zoom < 12) {
+    if (zoom < 12 && allMarkers.length>1000) {
       // print("Zoom level is 12, clustering markers.");
       newMarkers = allMarkers.take((allMarkers.length * 0.17).toInt()).toList();
-    } else if (zoom < 17) {
+    } else if (zoom < 17 && allMarkers.length>1000) {
       // print("Zoom level is 15, clustering markers.");
       newMarkers = allMarkers.take((allMarkers.length * 0.20).toInt()).toList();
     } else {
@@ -473,7 +473,7 @@ class MyMapState extends State<MyMap> {
                             child:
                                 const Icon(Icons.location_pin, color: Colors.red),
                           ),
-                          // ...markers,
+
 
                         ]),
                         // PolygonLayer with data-driven colored polygons
@@ -613,9 +613,10 @@ class MyMapState extends State<MyMap> {
                 showLoader(getCtx()!);
 
                 if (status == SurveyStatus.todo) {
+                  var cadastralName=element.name;
                   await context.read<SurveyCubit>().getCurrentLocation();
                   await getCtx()!.read<SurveyCubit>().emptyData();
-                  await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
+                  await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!,cadastralName);
                   await Future.delayed(const Duration(seconds: 2));
                   hideLoading(getCtx()!);
 

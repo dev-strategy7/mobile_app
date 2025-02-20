@@ -49,7 +49,8 @@ void main() async {
     Hive.openBox("saveSurveyData"),
     Hive.openBox('hiveCacheStore'),
     Hive.openBox("saveSurvey"),
-    Hive.openBox("mapCadastral")
+    Hive.openBox("mapCadastral"),
+    Hive.openBox("unsavedSurvey")
 
   ]);
 

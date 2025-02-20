@@ -16,7 +16,8 @@ class CustomContainerWidget extends StatelessWidget {
   final String? cadastral;
   final String? createDate;
   final bool isCadastral;
-  const CustomContainerWidget({super.key, required this.text, this.child,this.color, this.lots,this.ilots, this.cadastral, this.createDate, this.section,this.isCadastral=false });
+  final bool? unSaved;
+  const CustomContainerWidget({super.key, required this.text, this.child,this.color, this.lots,this.ilots, this.cadastral, this.createDate, this.section,this.isCadastral=false,this.unSaved=false });
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +42,11 @@ class CustomContainerWidget extends StatelessWidget {
                 style: TextStyle(fontSize: Responsive.fontSize(context, 2.7)),
               ),
             ),
+            (unSaved==true)?Icon(
+              Icons.dangerous,
+              size: Responsive.padding(context, 5),
+              color: Colors.red,
+            ):Container(),
             Icon(
               Icons.arrow_forward_ios,
               size: Responsive.padding(context, 5),

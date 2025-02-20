@@ -96,35 +96,8 @@ class ApiHelper {
     }
   }
 
-  // uploadFile(file) async {
-  //   try {
-  //     List<File> files = [];
-  //
-  //     for (var f in file) {
-  //       files.add(File(f));
-  //     }
-  //     // var res=await makeReq("$baseUrl${ApiConstant.uploadFile}", file,method: Method.post);
-  //     var res = await makeReqWithoutSSLChecking(
-  //       "$baseUrl${ApiConstant.uploadFile}",
-  //       {"is_private": 0},
-  //       method: Method.post,
-  //       isMultipart: true,
-  //       files: files,
-  //     );
-  //     return res;
-  //     // return LoginResponse.fromJson(res);
-  //   } on ApiFailure catch (e) {
-  //     if (e.code == 403) {
-  //       await getCtx()!.read<AuthCubit>().refreshToken();
-  //       uploadFile(file);
-  //     } else {
-  //       // hideLoading(context);
-  //       toast(getCtx()!, e.message.toString(), isError: true);
-  //     }
-  //   } catch (e) {
-  //     toast(getCtx()!, e.toString(), isError: true);
-  //   }
-  // }
+
+
 
   createSurvey(Map body) async {
     // Encode the body manual

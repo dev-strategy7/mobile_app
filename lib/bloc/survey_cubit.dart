@@ -39,7 +39,7 @@ class SurveyCubit extends Cubit<SurveyState> {
 
   addEnterPrise() {
     try {
-      state.list?.add(EnterPriseData(
+      state.list?.insert(0,EnterPriseData(
           companyName: "${tr("enterprise")} ${(state.list?.length ?? 0) + 1}",
           formPostData: {  "doctype": "Enterprise",
             "detail":{}
@@ -407,16 +407,6 @@ class SurveyCubit extends Cubit<SurveyState> {
         Map<String, String>? queryParameters;
 
 
-        // var activityBody = {
-        //   'doctype': 'Enterprise Main Activity',
-        //   'distinct': 'False'
-        // };
-        // var countActivityRes = await ApiHelper().getCount(activityBody);
-        //
-        // state.dropDownCount = countActivityRes;
-        // Set up the filters based on the status
-
-        // Define the query parameters, including filters
 
 
         queryParameters = {
@@ -545,18 +535,6 @@ class SurveyCubit extends Cubit<SurveyState> {
     return null;
   }
 
-  // Future<EnterPriseLegalForm> enterPriseLegalForm() async {
-  //   try {
-  //     var fields = '?fields=["name", "libel", "code"]';
-  //     var res = await ApiHelper().enterPriseLegal(fields);
-  //     return EnterPriseLegalForm.fromJson(res);
-  //   } catch (e) {
-  //     rethrow;
-  //   }
-  // }
-
-
-
 
   getTemplateData(BuildContext context, [String? cadName]) async {
     try {
@@ -598,12 +576,22 @@ class SurveyCubit extends Cubit<SurveyState> {
           EnterPriseDetailData? enterpriseData =
           await getEnterPriseData(filter: cadName, isAddSurvey: true);
           state.list = [];
+         var unsavedEnterprise=await DbHelper().getUnsavedEnterprises(cadName);
+          // enterpriseData?.data?.addAll([...?unsavedEnterprise?.data]);
           enterpriseData?.data?.forEach((e)  {
             // var responseWithImg=await processFilesWithImages(e);
             state.list?.add(EnterPriseData(
               companyName: e.nameOrBusinessName,formPostData: {"doctype":"Enterprise","detail":e.toJson()},
             ));
           });
+
+          for(var el in unsavedEnterprise){
+            state.list?.add(EnterPriseData(
+              companyName: el['detail']['name_or_business_name'],
+              formPostData: el,
+            ));
+          }
+
         }
 
 
@@ -840,31 +828,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     // Emit the updated state with the new EnterPriseLegalForm objects
   }
 
-  // Future<TemplateDocs?> enterPriseSecondaryActivities(context, option) async {
-  //   try {
-  //     var queryParameters = {
-  //       'doctype': option.toString().toLowerCase(), // Request all fields
-  //       'with_parent': "1"
-  //     };
-  //     var res = await ApiHelper().getTemplates(queryParameters);
-  //     return res.data;
-  //   } on ApiFailure catch (e) {
-  //     debugPrint("enterPriseSecondaryActivities error ${e.message.toString()}");
-  //     if (e.code == 403) {
-  //       await getCtx()!.read<AuthCubit>().refreshToken();
-  //       enterPriseSecondaryActivities(context, option);
-  //     } else {
-  //       toast(getCtx(context)!, e.message.toString(), isError: true);
-  //       return TemplateDocs();
-  //     }
-  //     return TemplateDocs();
-  //   } catch (e) {
-  //     // toast(getCtx(context)!, e.toString(), isError: true);
-  //     debugPrint("enterPriseSecondaryActivities ${e.toString()}");
-  //     // rethrow;
-  //     return TemplateDocs();
-  //   }
-  // }
+
 
   void deleteSelectedRows(
       List<int> selectedIndices, int enterPriseIndex, String? fieldName) {
@@ -922,32 +886,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     // Update the corresponding field in formPostData
   }
 
-  // uploadFile(context, File file, index, key) async {
-  //   showLoader(context);
-  //   try {
-  //     var res = await ApiHelper().uploadFile(file.path);
-  //     updateSurveyData(index, key, res["message"]["file_url"],
-  //         isUpdateUI: true);
-  //     hideLoading(context);
-  //     return true;
-  //   } on ApiFailure catch (e) {
-  //     // toast(getCtx(context)!, e.toString(), isError: true);
-  //     debugPrint("uploadFile error ${e.message.toString()}");
-  //     if (e.code == 403) {
-  //       await getCtx()!.read<AuthCubit>().refreshToken();
-  //       uploadFile(context, file, index, key);
-  //     } else {
-  //       hideLoading(context);
-  //       toast(getCtx(context)!, e.message, isError: true);
-  //       return false;
-  //     }
-  //   } catch (e) {
-  //     hideLoading(context);
-  //     toast(getCtx(context)!, e.toString(), isError: true);
-  //     debugPrint("uploadFile ${e.toString()}");
-  //     return false;
-  //   } finally {}
-  // }
+
 
   Future saveSurvey(
     CadastralData cadastral,
@@ -1071,12 +1010,20 @@ class SurveyCubit extends Cubit<SurveyState> {
             } else {
               if(data['detail']['name']==null){
                 if(data['detail']['isPending']!=true) {
+
                   response = await ApiHelper().createSurvey(data);
 
                   if (response == null) {
+                    data['detail']['unsaved']=true;
+                    await DbHelper().storeUnsavedEnterprises(data['detail']['cadastral_parent'],data);
                     toast(getCtx()!,
                         "${data['detail']['name_or_business_name']} ${tr(
                             "failedToSave")}", isError: true);
+                  }
+                  else{
+                    data['detail'].remove('unsaved');
+                    await DbHelper().deleteUnsavedEnterprise(data['detail']['cadastral_parent'],data['detail']['name_or_business_name']);
+
                   }
                   allRes.add(response);
                 }

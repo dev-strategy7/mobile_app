@@ -10,13 +10,14 @@ import 'package:REPAE/model/user_model.dart';
 
 import '../model/template_model.dart';
 
-class DbHelper {
+class
+DbHelper {
   static const String _template = "template";
   static const String _surveyList = "surveyList";
   static const String _userData = "userData";
   static const String _saveSurveyData = "saveSurveyData";
   static const String _listOfCad = "listOfCad";
-  static const String _status = "_status";
+  static const String _unsaved = "unsaved";
 
 
   // Set Template data to the local database
@@ -219,5 +220,72 @@ class DbHelper {
     print('Polygons saved as JSON.');
 
    }
-// Check how many templates are stored in the box
+
+   storeUnsavedEnterprises(cadName,Map<dynamic, dynamic> data)async{
+     var box = Hive.box("unsavedSurvey");
+
+// Retrieve the existing data or initialize an empty map if not present
+     Map<dynamic, dynamic> existingData =
+     await box.get(_unsaved, defaultValue: <dynamic, dynamic>{});
+
+// Ensure `cadName` exists as a list in the map
+     if (!existingData.containsKey(cadName)) {
+       existingData[cadName] = []; // Initialize if not present
+     }
+
+     List<dynamic> enterprises = existingData[cadName];
+
+// Find the index of the existing entry (if any)
+     int existingIndex = enterprises.indexWhere((e) =>
+     e['detail']['name_or_business_name']?.toLowerCase() ==
+         data['detail']["name_or_business_name"]?.toLowerCase());
+
+     if (existingIndex != -1) {
+       // If found, update the existing entry
+       enterprises[existingIndex] = data;
+     } else {
+       // If not found, add the new entry
+       enterprises.add(data);
+     }
+
+// Save the updated data back to Hive
+     existingData[cadName] = enterprises; // Ensure the modified list is stored
+     await box.put(_unsaved, existingData);
+
+   }
+   getUnsavedEnterprises(cadName)async{
+    var box = Hive.box("unsavedSurvey");
+    var data =
+    await box.get(_unsaved, defaultValue: <dynamic,dynamic>{});
+
+    // Return the list for `cadName` if it exists, otherwise an empty list
+    return data[cadName] ?? [];
+   }
+
+  Future<void> deleteUnsavedEnterprise(String cadName, String nameOrBusinessName) async {
+    var box = Hive.box("unsavedSurvey");
+    Map<dynamic, dynamic> data = await box.get(_unsaved, defaultValue: <dynamic, dynamic>{});
+
+    if (data.containsKey(cadName)) {
+      List<dynamic> enterprises = data[cadName];
+
+      // Remove enterprise only if 'detail' does not contain 'unsaved'
+      enterprises.removeWhere((e) =>
+      e is Map &&
+          e.containsKey('detail') &&
+          e['detail'].containsKey('name_or_business_name') &&
+          e['detail']['name_or_business_name'].toLowerCase() == nameOrBusinessName.toLowerCase() );
+
+      // If the list becomes empty after deletion, remove the cadName entry
+      if (enterprises.isEmpty) {
+        data.remove(cadName);
+      } else {
+        data[cadName] = enterprises; // Update modified list
+      }
+
+      // Save updated data back to Hive
+      await box.put(_unsaved, data);
+    }
+  }
+
 }
