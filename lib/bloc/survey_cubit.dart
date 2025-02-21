@@ -243,10 +243,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     emit(state.copyWith(templateData: state.templateData));
   }
 
-  // isTokenValid()async{
-  //   var res = await ApiHelper().checkTokenValidity();
-  //   emit(state.copyWith(isTokenValid:res));
-  // }
+
 
   Future<List> getMunicipalitiesRegion()async{
     try {
@@ -261,19 +258,16 @@ class SurveyCubit extends Cubit<SurveyState> {
       }
     } on ApiFailure catch (e) {
       debugPrint("getMunicipalityList error ${e.message.toString()}");
-      if (e.code == 403) {
-        // await isTokenValid();
-        // if(state.isTokenValid==false && e.message.contains("PermissionError")){
+      if (e.code == 401) {
           await getCtx()!.read<AuthCubit>().refreshToken();
           await getMunicipalitiesRegion();
           getCtx();
-        // }
-        // else{
-        //   debugPrint("User do not have permission to access this api");
-        //   return[];
-        // }
-
-      } else {
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+          debugPrint("User do not have permission to access this api");
+      }
+      else {
         debugPrint("getMunicipalityList ${e.message.toString()}");
         getCtx();
       }
@@ -305,19 +299,16 @@ class SurveyCubit extends Cubit<SurveyState> {
       return res;
     } on ApiFailure catch (e) {
       debugPrint("getGeoSpatialData error ${e.message.toString()}");
-      if (e.code == 403) {
-        // await isTokenValid();
-        // if(state.isTokenValid==false && e.message.contains("PermissionError")){
+      if (e.code == 401) {
           await getCtx()!.read<AuthCubit>().refreshToken();
           await getGeoSpatialData(body);
           getCtx();
-        // }
-        // else{
-        //   debugPrint("User do not have permission to access this api");
-        //   return null;
-        // }
-
-      } else {
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
         if(e.message.contains('GeocoderUnavailable')){
           return null;
         }
@@ -338,7 +329,7 @@ class SurveyCubit extends Cubit<SurveyState> {
       return res['data'];
     } on ApiFailure catch (e) {
       debugPrint("getGeoLayersData error ${e.message.toString()}");
-      if (e.code == 403) {
+      if (e.code == 401) {
         await getCtx()!.read<AuthCubit>().refreshToken();
         await getAllLayers();
         getCtx();
@@ -352,31 +343,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     return null;
   }
 
-  getCurrentStatus(cadName)async{
-    try{
-       var res=await ApiHelper().getCadastralStatus(cadName);
-      return res;
-    }on ApiFailure catch(e){
-      // emit(state.copyWith(cadState: ProcessState.error));
-      debugPrint("cadastralParcel error ${e.message.toString()}");
-      if (e.code == 403) {
-        // await isTokenValid();
-        // if(state.isTokenValid==false && e.message.contains("PermissionError")) {
-          await getCtx()!.read<AuthCubit>().refreshToken();
-          getCtx();
-        // }
-        // else{
-        //   debugPrint("User do not have permission to access this api");
-        // }
 
-      } else {
-        getCtx();
-      }
-    }
-    catch(e){
-      debugPrint("cadastralParcel ${e.toString()}");
-    }
-  }
 
   Future<CadestralSurveyData?> getCadastralSurveyData({ List? filter,String? limitStart,String? sort,String? pageLimit}) async {
     try {
@@ -405,8 +372,6 @@ class SurveyCubit extends Cubit<SurveyState> {
       } else {
         (limitStart==null)?emit(state.copyWith(cadState: ProcessState.loading)):emit(state.copyWith(cadState: ProcessState.none));
         Map<String, String>? queryParameters;
-
-
 
 
         queryParameters = {
@@ -448,17 +413,17 @@ class SurveyCubit extends Cubit<SurveyState> {
     } on ApiFailure catch (e) {
       emit(state.copyWith(cadState: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
-      if (e.code == 403) {
-        // await isTokenValid();
-        // if(state.isTokenValid==false && e.message.contains("PermissionError")) {
+      if (e.code == 401) {
+
           await getCtx()!.read<AuthCubit>().refreshToken();
           getCtx();
-        // }
-        // else{
-        //   debugPrint("User do not have permission to access this api");
-        // }
 
-      } else {
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
         getCtx();
       }
     } catch (error) {
@@ -514,17 +479,17 @@ class SurveyCubit extends Cubit<SurveyState> {
     } on ApiFailure catch (e) {
       emit(state.copyWith(enterPriseLoadingState: ProcessState.error));
       debugPrint("Enterprise error ${e.message.toString()}");
-      if (e.code == 403) {
-        // await isTokenValid();
-        // if(state.isTokenValid==false && e.message.contains("PermissionError")){
+      if (e.code == 401) {
+
           await getCtx()!.read<AuthCubit>().refreshToken();
           await getEnterPriseData(filter: filter, isAddSurvey: isAddSurvey);
-        // }
-        // else{
-        //   debugPrint("User do not have permission to access this api");
-        // }
 
-      } else {
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
         getCtx();
       }
     } catch (error) {
@@ -672,13 +637,18 @@ class SurveyCubit extends Cubit<SurveyState> {
     } on ApiFailure catch (e) {
       debugPrint("getTemplateData error: ${e.message.toString()}");
 
-      if (e.code == 403) {
-        // Handle 403 (Unauthorized) error and refresh the token
+      if (e.code == 401) {
+        // Handle 401 (Unauthorized) error and refresh the token
         await getCtx()!.read<AuthCubit>().refreshToken();
 
         // Retry the data fetching once the token is refreshed
         return await getTemplateData(getCtx()!);
-      } else {
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
         emit(state.copyWith(getTemplateProcessState: ProcessState.error));
         // Show an error toast for other API failures
 
@@ -1135,10 +1105,15 @@ class SurveyCubit extends Cubit<SurveyState> {
       }
     } on ApiFailure catch (e) {
       debugPrint("save error ${e.message.toString()}");
-      if (e.code == 403) {
+      if (e.code == 401) {
         await getCtx()!.read<AuthCubit>().refreshToken();
         saveEnterpriseToServer(key, index, data);
-      } else {
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
         toast(getCtx()!, e.message, isError: true);
       }
     } catch (e) {
@@ -1314,10 +1289,15 @@ class SurveyCubit extends Cubit<SurveyState> {
       }
     } on ApiFailure catch (e) {
       debugPrint("uploadFile error ${e.message.toString()}");
-      if (e.code == 403) {
+      if (e.code == 401) {
         await getCtx()!.read<AuthCubit>().refreshToken();
         uploadSurveyDataToServer(localData, cadName, status);
-      } else {
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
         const errorIndicator = "InvalidPhoneNumberError:";
 
         // Check if the error contains the indicator phrase
@@ -1484,14 +1464,19 @@ class SurveyCubit extends Cubit<SurveyState> {
     } on ApiFailure catch (e) {
       debugPrint("createSurvey error: ${e.message}");
 
-      if (e.code == 403) {
+      if (e.code == 401) {
         // Token refresh logic
         await ctx?.read<AuthCubit>().refreshToken();
         await createCadPlot(
             cadName: cadName,
             status: status); // Reattempt after refreshing token
         return; // Avoid proceeding further after retry
-      } else {
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
         toast(getCtx()!, e.message.toString(), isError: true);
         return; // Exit on error
       }
@@ -1534,18 +1519,15 @@ class SurveyCubit extends Cubit<SurveyState> {
     } on ApiFailure catch (e) {
       debugPrint("createSurvey error: ${e.message}");
 
-      if (e.code == 403) {
-        // Token refresh logic
-        // await isTokenValid();
-        // if(state.isTokenValid==false && e.message.contains("PermissionError")) {
+      if (e.code == 401) {
           await ctx?.read<AuthCubit>().refreshToken();
           await createGeoCadPlot(data: data);
-          // return;
-        // }
-        // else{
-        // debugPrint("User do not have permission to access this api");
-        // }// Reattempt after refreshing token
-      } else {
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
         toast(getCtx()!, e.message, isError: true);
       }
     } catch (e) {

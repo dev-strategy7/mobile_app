@@ -161,7 +161,10 @@
   "captureMedia": "Capturez votre photo ou vidéo",
   "unsaved": "Fichiers non enregistrés",
   "search": "Rechercher",
-  "cadastralProperties": "Propriétés de la Parcelle Cadastrale"
+  "cadastralProperties": "Propriétés de la Parcelle Cadastrale",
+  "unauthorized": "Cet utilisateur n'a pas les autorisations requises pour accéder à cette ressource",
+  "somethingWrong": "Quelque chose s'est mal passé"
+
 
 
 

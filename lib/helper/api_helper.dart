@@ -98,7 +98,6 @@ class ApiHelper {
 
 
 
-
   createSurvey(Map body) async {
     // Encode the body manual
     try {
@@ -108,17 +107,17 @@ class ApiHelper {
       return res['message'];
     }
     on ApiFailure catch (e) {
-      if (e.code == 403) {
-        // getCtx()!.read<SurveyCubit>().isTokenValid();
-        // if(getCtx()!.read<SurveyCubit>().state.isTokenValid==false && e.message.contains("PermissionError")) {
+      if (e.code == 401) {
+
           await getCtx()!.read<AuthCubit>().refreshToken();
           await createSurvey(body);
-        // }
-        // else{
-        //   debugPrint("User do not have permission to access this api");
-        // }
 
-      } else {
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
         var cleanMsg = cleanErrorMessage(e.message.toString());
         toast(getCtx()!, cleanMsg, isError: true);
       }
@@ -137,17 +136,15 @@ class ApiHelper {
       return res['message'];
       // return LoginResponse.fromJson(res);
     } on ApiFailure catch (e) {
-      if (e.code == 403) {
-        // getCtx()!.read<SurveyCubit>().isTokenValid();
-        // if(getCtx()!.read<SurveyCubit>().state.isTokenValid==false && e.message.contains("PermissionError")) {
+      if (e.code == 401) {
           await getCtx()!.read<AuthCubit>().refreshToken();
           updateSurvey(body);
-        // }
-        // else{
-        //   debugPrint("User do not have permission to access this api");
-        // }
-
-      } else {
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
         const errorIndicator = "InvalidPhoneNumberError:";
         // Check if the error contains the indicator phrase
         if (e.message.contains(errorIndicator)) {
@@ -546,7 +543,7 @@ class ApiHelper {
         }
 
         else {
-          throw ApiFailure(statusCode, "Something went wrong");
+          throw ApiFailure(statusCode, tr("somethingWrong"));
         }
       }
     } on SocketException catch (_) {

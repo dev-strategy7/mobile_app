@@ -161,7 +161,9 @@
   "captureMedia": "Capture your photo or video",
   "unsaved": "Unsaved Files",
   "search": "Search",
-  "cadastralProperties": "Cadastral Parcel Properties"
+  "cadastralProperties": "Cadastral Parcel Properties",
+  "unauthorized": "This user does not have the required permissions to access this resource",
+  "somethingWrong": "Something Went Wrong"
 
 
 }
