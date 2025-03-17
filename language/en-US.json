@@ -163,7 +163,18 @@
   "search": "Search",
   "cadastralProperties": "Cadastral Parcel Properties",
   "unauthorized": "This user does not have the required permissions to access this resource",
-  "somethingWrong": "Something Went Wrong"
+  "somethingWrong": "Something Went Wrong",
+  "parcelNumber": "Select Parcel Number",
+  "cp_assigned": "Total cadastral parcel assigned",
+  "cp_visited": "Total cadastral parcel visited",
+  "enterprise_carried_out": "Total of investigations carried out",
+  "enterprise_validated_by_saidchiefs": "Total of investigations validated by SAID Chiefs",
+  "reports": "Reporting",
+  "idForm1": "General information",
+  "idForm2": "Activity identification",
+  "idForm3": "Schedule an appointment",
+  "identityForm": "Identify and geolocate the company",
+  "enterpriseForm": "Monitor the company's activity"
 
 
 }

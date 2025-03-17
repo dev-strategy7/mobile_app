@@ -3,6 +3,7 @@ import 'package:REPAE/helper/color_helper.dart';
 
 // Light Theme
 final ThemeData lightTheme = ThemeData(
+  useMaterial3: true,
   brightness: Brightness.light,
   primaryColorDark: Colors.white,
   primaryColorLight: ColorHelper.paleOrange,

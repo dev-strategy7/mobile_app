@@ -45,7 +45,7 @@ FieldType getFieldType(String type) {
     return FieldType.phone;
   } else if (type == "select" || type == "autocomplete") {
     return FieldType.dropdown;
-  } else if (type == "check") {
+  } else if (type == "check" || type=="Select") {
     return FieldType.check;
   } else if (type == "date") {
     return FieldType.date;
@@ -64,6 +64,7 @@ FieldType getFieldType(String type) {
   else if(type=="table"){
     return FieldType.table;
   }
+
   return FieldType.textField;
 }
 

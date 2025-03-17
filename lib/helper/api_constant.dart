@@ -27,5 +27,7 @@ class ApiConstant {
   static const singleCreateAndUpload='/api/method/strategy_custom_app.strategy_custom_app.api.custom.doctype';
   static const geoServerLayers='/api/resource/Municipality';
   static const regions='/api/resource/Region';
+  static const parcelNumbersList='/api/resource/Cadastral Parcel';
+  static const reportMenuData='/api/method/strategy_custom_app.strategy_custom_app.api.dashboard.mobile_dashboard';
 
 }

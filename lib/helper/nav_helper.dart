@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:REPAE/view/identification_dataFormScreen.dart';
 import 'package:REPAE/widgets/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/view/add_survey_screen.dart';
@@ -9,7 +10,6 @@ import 'package:REPAE/view/data_form_screen.dart';
 import 'package:REPAE/view/enterprise_detail_screen.dart';
 import 'package:REPAE/view/landing_screem.dart';
 import 'package:REPAE/view/login_screen.dart';
-import 'package:REPAE/view/new_screen.dart';
 import 'package:REPAE/view/sign_up_screen.dart';
 import 'package:REPAE/view/survey_detail_screen.dart';
 import 'package:REPAE/view/web_view.dart';
@@ -27,6 +27,7 @@ const String addSurvey = "/addSurvey";
 const String enterpriseDetails = "/enterpriseDetailScreen";
 const String webView = "/webViewScreen";
 const String dataFormScreen = "/dataFormScreen";
+const String identificationDataFormScreen = "/identificationDataFormScreen";
 const String surveyDetailScreen = "/surveyDetailScreen";
 const String cadastralPage= "/cadastralPage";
 const String camera='/camera';
@@ -69,8 +70,8 @@ Route<Object?>? getRoute(String? name,
       return _customPageRoute(SignUpScreen(), name: name!);
     case homeScreen:
       return _customPageRoute(DashboardScreen(), name: name!);
-    case newScreen:
-      return _customPageRoute(NewScreen(), name: name!);
+    // case newScreen:
+    //   return _customPageRoute(NewScreen(), name: name!);
     case cadastralPage:
       return _customPageRoute( CadastralPage(args), name: name!);
     case addSurvey:
@@ -87,6 +88,8 @@ Route<Object?>? getRoute(String? name,
       return _customPageRoute(CameraScreen(), name: name!);
     case properties:
       return _customPageRoute(CadastralProperties(args), name: name!);
+      case identificationDataFormScreen:
+      return _customPageRoute(IdentificationDataformscreen(args), name: name!);
     // case roomScreen:
     //   return _customPageRoute(
     //     ChangeNotifierProvider(

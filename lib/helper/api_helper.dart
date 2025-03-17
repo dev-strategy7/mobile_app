@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/service/connectivity_service.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -20,6 +21,7 @@ import 'package:REPAE/model/template_model.dart';
 import 'package:REPAE/model/user_model.dart';
 
 import 'api_constant.dart';
+import 'db_helper.dart';
 import 'dependency.dart';
 import 'dev_env.dart';
 import 'dialog_helper.dart';
@@ -28,7 +30,7 @@ import 'shared_preference_helper.dart';
 
 enum Method { post, get, put, patch, delete }
 
-Env environment = DevEnv();
+Env environment = ProdEnv();
 
 final baseUrl = environment.hostUrl;
 
@@ -85,6 +87,26 @@ class ApiHelper {
       rethrow;
     }
   }
+  parcelNumbersList(section)async{
+    try{
+     var  queryParameters = {
+        'fields': jsonEncode(['cadastral_parcel_number']),
+        'filters': jsonEncode([["section", "=", "$section"]]),
+        'limit_start': '0',
+        'limit_page_length':'*',
+        'order_by': 'cadastral_parcel_number asc',
+        // Add the filters to query parameters
+      };
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.parcelNumbersList}",
+           queryParameters,
+          method: Method.get);
+      return res['data'];
+    }catch(e){
+      rethrow;
+    }
+  }
+
   regionsList()async{
     try{
       var res = await ApiHelper.makeReq(
@@ -99,18 +121,26 @@ class ApiHelper {
 
 
   createSurvey(Map body) async {
+
+    print("calling api helper wth body $body ");
+
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.singleCreateAndUpload}", body,
           method: Method.post);
-      return res['message'];
+      print("printing response api helper wth body $body ${res['message']}");
+
+      return res?['message']??[];
+
     }
     on ApiFailure catch (e) {
       if (e.code == 401) {
 
           await getCtx()!.read<AuthCubit>().refreshToken();
-          await createSurvey(body);
+          var res= await createSurvey(body);
+          return res?['message']??[];
+
 
       }
       else if(e.code == 403){
@@ -126,6 +156,18 @@ class ApiHelper {
     }
   }
 
+  getReportMenuData(Map body)async{
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.reportMenuData}",
+          body,
+          method: Method.get);
+      return res['message'];
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   updateSurvey(Map body) async {
     var modifiedBody = removeSpecificKeys(body, ["creation", "modified"]);
     // Encode the body manual
@@ -133,12 +175,13 @@ class ApiHelper {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.singleCreateAndUpload}", modifiedBody,
           method: Method.put);
-      return res['message'];
+      return res?['message']??[];
       // return LoginResponse.fromJson(res);
     } on ApiFailure catch (e) {
       if (e.code == 401) {
           await getCtx()!.read<AuthCubit>().refreshToken();
-          updateSurvey(body);
+          var res=await updateSurvey(body);
+          return res?['message']??[];
       }
       else if(e.code == 403){
         toast(getCtx()!,tr("unauthorized"),isError: false);

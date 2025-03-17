@@ -1,288 +1,287 @@
-import 'dart:collection';
-import 'dart:math';
+  import 'dart:collection';
+  import 'package:connectivity_plus/connectivity_plus.dart';
+  import 'package:easy_localization/easy_localization.dart';
+  import 'package:flutter/material.dart';
+  import 'package:flutter_bloc/flutter_bloc.dart';
+  import 'package:REPAE/bloc/survey_cubit.dart';
+  import 'package:REPAE/helper/color_helper.dart';
+  import 'package:REPAE/helper/dependency.dart';
+  import 'package:REPAE/helper/responsive_helper.dart';
+  import 'package:REPAE/model/cadestral_survey_model.dart';
+  import 'package:REPAE/widgets/custom_container_widget.dart';
+  import 'package:REPAE/widgets/shimmer.dart';
 
-import 'package:REPAE/widgets/common_sortFilter_widget.dart';
-import 'package:REPAE/widgets/filter_widget.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:REPAE/bloc/survey_cubit.dart';
-import 'package:REPAE/helper/color_helper.dart';
-import 'package:REPAE/helper/dependency.dart';
-import 'package:REPAE/helper/nav_helper.dart';
-import 'package:REPAE/helper/responsive_helper.dart';
-import 'package:REPAE/model/cadestral_survey_model.dart';
-import 'package:REPAE/widgets/custom_container_widget.dart';
-import 'package:REPAE/widgets/shimmer.dart';
+  import '../bloc/auth_cubit.dart';
+  import '../helper/nav_helper.dart';
+  import '../service/connectivity_service.dart';
 
-import '../bloc/auth_cubit.dart';
-import '../service/connectivity_service.dart';
+  class NewScreen extends StatefulWidget {
+    final ScrollController scrollController;
 
-class NewScreen extends StatefulWidget {
-  @override
-  State<NewScreen> createState() => _NewScreenState();
-}
+    const NewScreen({Key? key,  required this.scrollController}) : super(key: key);
 
-class _NewScreenState extends State<NewScreen> {
-  List<CadastralData> notCompletedData = [];
-  final ScrollController _scrollController = ScrollController();
-  bool _isLoading = false;
-  int fetchedCount = 0;
-  bool hasInternet=false;
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_onScroll);
-
-  }
-  checkInternet() async {
-
-    List<ConnectivityResult> connectivityStatus=  await ConnectivityService().getConnectivityStatus();
-
-    if(connectivityStatus.contains(ConnectivityResult.none)){
-      hasInternet=false;
-    }
-    else{
-      hasInternet=true;
-    }
+    @override
+    State<NewScreen> createState() => _NewScreenState();
   }
 
-  void _onScroll() {
-    if (_scrollController.position.pixels >=
-            _scrollController.position.maxScrollExtent &&
-        !_isLoading) {
-        _fetchMoreData();
+  class _NewScreenState extends State<NewScreen> {
+    List<CadastralData> cadastralData = [];
+
+    bool _isLoading = false;
+    int fetchedCount = 0;
+
+    @override
+    void initState() {
+      super.initState();
+      widget.scrollController.addListener(_onScroll);
 
     }
-  }
 
-  Future<void> _fetchMoreData() async {
-    setState(() {
-      _isLoading = true;
-    });
-    double currentScrollOffset = _scrollController.offset;
 
-    // Simulate a delay for fetching data
-    await Future.delayed(const Duration(seconds: 2));
-    fetchedCount += 50;
-    await getCtx()!
-        .read<SurveyCubit>()
-        .getCadastralSurveyData(limitStart: fetchedCount.toString());
-    setState(() {
-      _isLoading = false;
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.jumpTo(currentScrollOffset);
-      }
-    });
-
-    // Restore scroll position
-
-    debugPrint("scrolled data fetched!");
-  }
-  checkRole(){
-    if(getCtx()!.read<AuthCubit>().state.userData?.data?.name=="Administrator")return true;
-    var roles= getCtx()!.read<AuthCubit>().state.userData?.data?.roles??[];
-    for(var role in roles){
-      var userRole=role.role;
-      if(userRole=="Investigator" || userRole=="Investigator Assessment Agent" ){
-        return true;
+    void _onScroll() {
+      if (getCtx()!.read<SurveyCubit>().state.connectionStatus == ConnectivityStatus.online) {
+        if (widget.scrollController.position.pixels >=
+            widget.scrollController.position.maxScrollExtent &&
+            !_isLoading) {
+          _fetchMoreData();
+        }
       }
     }
-    return false;
-  }
+    Future<void> _fetchMoreData() async {
+      if (getCtx()!.read<SurveyCubit>().state.connectionStatus == ConnectivityStatus.offline) {
+        return; // Do nothing if offline
+      }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: ColorHelper.limeGreen,
-      body: BlocBuilder<SurveyCubit, SurveyState>(
+      setState(() {
+        _isLoading = true;
+      });
+
+      double currentScrollOffset = widget.scrollController.offset;
+
+      await Future.delayed(const Duration(seconds: 2));
+      fetchedCount += 50;
+      await getCtx()!
+          .read<SurveyCubit>()
+          .getCadastralSurveyData(limitStart: fetchedCount.toString());
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (widget.scrollController.hasClients) {
+          widget.scrollController.jumpTo(currentScrollOffset);
+        }
+      });
+    }
+    bool checkRole() {
+      var authCubit = getCtx()!.read<AuthCubit>();
+      if (authCubit.state.userData?.data?.name == "Administrator") return true;
+      var roles = authCubit.state.userData?.data?.roles ?? [];
+      return roles.any((role) =>
+      role.role == "Investigator" ||
+          role.role == "Investigator Assessment Agent");
+    }
+
+    @override
+    Widget build(BuildContext context) {
+      return BlocBuilder<SurveyCubit, SurveyState>(
         builder: (context, data) {
-          checkInternet();
           if ((data.cadastralParcel?.data ?? []).isNotEmpty) {
-            notCompletedData.clear();
-
-            // Iterate through the list of cadastral parcels
-            for (var parcel in data.cadastralParcel!.data!) {
-              var status = getSurveyStatus(parcel.status ?? "");
-
-              // Check if the status is not completed
-              if (status == SurveyStatus.todo && checkRole() ) {
-                notCompletedData.add(
-                    parcel); // No need to use null check as we're in a non-null context
+            cadastralData.clear();
+            for (var parcel in data.cadastralParcel?.data??[]) {
+              if (checkRole()) {
+                cadastralData.add(parcel);
               }
             }
+          } else {
+            cadastralData.clear();
           }
-          if ((data.cadastralParcel?.data ?? []).isEmpty) {
-            notCompletedData.clear();
-          }
+
           if (data.cadState == ProcessState.loading) {
             fetchedCount = 0;
           }
 
+          return Container(
+            // height: 40,
+            // padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: ColorHelper.limeGreen,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+            ),
+            child: Column(
+              children: [
 
-          return Column(
-            children: [
-          sortFilter(filter: [["status", "in", ["À faire"]]],connectivityStatus:hasInternet),
-          Expanded(
-                child: data.cadState == ProcessState.loading
-                    ? ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: 10,
-                        itemBuilder: (context, index) {
-                          return Padding(
-                            padding: EdgeInsets.only(
-                                top: Responsive.padding(context, 4),
-                                left: Responsive.padding(context, 5),
-                                right: Responsive.padding(context, 5)),
-                            child: CustomShimmerWidget(
-                                width: Responsive.boxW(context, 95),
-                                height: Responsive.boxW(context, 10)),
-                          );
-                        })
-                    : Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Column(
-                            children: [
-                        (notCompletedData).isNotEmpty
-                                  ? Flexible(
-                                      child: Scrollbar(
-                                        child: ListView.builder(
-                                          controller: ( (getCtx()!.read<SurveyCubit>().state.cadCount??0)>(data.cadastralParcel?.data?.length??0) && hasInternet)?_scrollController:ScrollController(),
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal:
-                                                  Responsive.padding(context, 5)),
-                                          itemCount: notCompletedData.length,
-                                          shrinkWrap: true,
-                                          itemBuilder:
-                                              (BuildContext context, int index) {
-                                            var status = getSurveyStatus(
-                                                ((notCompletedData[index].status ??
-                                                        "")
-                                                    .toLowerCase()));
-                                            return Padding(
-                                              padding: EdgeInsets.only(
-                                                  top:
-                                                      Responsive.padding(context, 4)),
-                                              child: InkWell(
-                                                onTap: () async {
-                                                  try {
-                                                    await getCtx()
-                                                        ?.read<SurveyCubit>()
-                                                        .emptyData();
-                                                    var res = await getCtx(context)
-                                                        ?.read<SurveyCubit>()
-                                                        .getTemplateData(
-                                                            getCtx(context)!,
-                                                            notCompletedData[index]
-                                                                .name);
-                                                    if (res) {
-                                                      openScreen(addSurvey,
-                                                          args: LinkedHashMap.from({
-                                                            "data": notCompletedData[
-                                                                index]
-                                                          }));
-                                                      await getCtx(context)
-                                                          ?.read<SurveyCubit>().getCurrentLocation();
-
-                                                    }
-                                                  } catch (e) {
-                                                    debugPrint(
-                                                        "new screen error:${e.toString()}");
-                                                  }
-                                                },
-                                                child: CustomContainerWidget(
-                                                  text:
-                                                      '${notCompletedData[index].name ?? notCompletedData[index].cadastralParcel ?? ""} ${notCompletedData[index].region != null ? '\n' : ''}${notCompletedData[index].region ?? ""} ${(notCompletedData[index].municipality != null && notCompletedData[index].region != null) ? '-' : ''} ${notCompletedData[index].municipality ?? ""} ',
-                                                  section:
-                                                      'Section : ${notCompletedData[index].section ?? ' -'}',
-                                                  lots:
-                                                      'LOTS : ${notCompletedData[index].lots ?? ' -'}',
-                                                  ilots:
-                                                      '${tr('Ilots')} : ${(notCompletedData[index].ilots != null && notCompletedData[index].ilots!.isNotEmpty) ? notCompletedData[index].ilots : ' -'}',
-                                                  cadastral:
-                                                      '${tr('cadastral')} : ${notCompletedData[index].cadastralParcel ?? ' -'}',
-                                                  createDate:
-                                                      '${tr('creation')} : ${formatDate((notCompletedData[index].creation != null) ? DateTime.parse(notCompletedData[index].creation ?? "") : DateTime.now())}',
-                                                  isCadastral: true,
-                                                  child: Container(
-                                                    margin: const EdgeInsets.only(
-                                                        right: 8),
-                                                    decoration: BoxDecoration(
-                                                        color: getSurveyStatusColor(
-                                                            status),
-                                                        borderRadius:
-                                                            BorderRadius.circular(5)),
-                                                    height: 10,
-                                                    width: 10,
-                                                  ),
-                                                ),
-                                              ),
-                                            );
-                                          },
+                Container(
+                  height: 5,
+                  width: 50,
+                  margin: const EdgeInsets.only(top:10, bottom: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[400],
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                Expanded(
+                  child: data.cadState == ProcessState.loading
+                      ? ListView.builder(
+                    controller: widget.scrollController,
+                    shrinkWrap: true,
+                    itemCount: 10,
+                    itemBuilder: (_, index) => Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: Responsive.padding(context, 4),
+                        horizontal: Responsive.padding(context, 5),
+                      ),
+                      child: CustomShimmerWidget(
+                        width: Responsive.boxW(context, 95),
+                        height: Responsive.boxW(context, 10),
+                      ),
                                         ),
-                                      ),
-                                    )
-                                  : Expanded(
-                                      child: SizedBox(
-                                        height: MediaQuery.of(context)
-                                            .size
-                                            .height, // Take full available height
-                                        child: Center(
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            // Center vertically
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            // Center horizontally
-                                            children: [
-                                              Text(
-                                                tr('noCadastralParcelFound'),
-                                                textAlign: TextAlign
-                                                    .center, // Align text in the center
-                                                style: getTextTheme(context)
-                                                    .bodyMedium
-                                                    ?.copyWith(
-                                                        fontSize: Responsive.fontSize(
-                                                            context,
-                                                            3)), // Customize font size if needed
-                                              ),
-                                            ],
+                                      )
+                      : Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: Responsive.padding(context, 6)),
+                                child: Text(
+                                  "${getCtx()!.read<SurveyCubit>().state.connectionStatus==ConnectivityStatus.online?( getCtx()!.read<SurveyCubit>().state.cadCount??0): getCtx()!.read<SurveyCubit>().state.cadastralParcel?.data?.length} ${tr('cadastralParcel')} ",
+                                  style: getTextTheme(context).bodySmall?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: Responsive.fontSize(context, 3),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          cadastralData.isNotEmpty
+                              ? Expanded(
+                            child: Scrollbar(
+                              child: ListView.builder(
+                                controller: widget.scrollController,
+                                padding: EdgeInsets.symmetric(
+                                  vertical:   Responsive.padding(context, 10),
+                                  horizontal:
+                                  Responsive.padding(context, 5),
+                                ),
+                                itemCount: cadastralData.length,
+                                itemBuilder: (_, index) {
+                                  var parcel = cadastralData[index];
+                                  var status =
+                                  getSurveyStatus(parcel.status ?? "");
+
+                                  return Padding(
+                                    padding: EdgeInsets.only(
+                                        top: Responsive.padding(context, 4)),
+                                    child: InkWell(
+                                      onTap: () async {
+                                        try {
+                                          if(status==SurveyStatus.todo){
+                                            await getCtx()
+                                                ?.read<SurveyCubit>()
+                                                .emptyData();
+                                            var res = await getCtx()
+                                                ?.read<SurveyCubit>()
+                                                .getTemplateData(
+                                                getCtx()!, parcel.name);
+                                            print(data.list);
+                                            var identityRes = await getCtx()
+                                                ?.read<SurveyCubit>()
+                                                .getIdentificationTemplateData(
+                                                getCtx()!, parcel.name);
+                                            if (res!=null && identityRes !=null) {
+                                              openScreen(addSurvey,
+                                                  args: LinkedHashMap.from({
+                                                    "data": parcel
+                                                  }));
+                                              await getCtx()
+                                                  ?.read<SurveyCubit>()
+                                                  .getCurrentLocation();
+                                            }
+                                          }
+                                          else{
+                                            getCtx()!
+                                                .read<SurveyCubit>()
+                                                .getEnterPriseData(
+                                                filter: parcel.name);
+                                            openScreen(cadastralPage,
+                                                args: LinkedHashMap.from({
+                                                  "data": parcel
+                                                }));
+                                          }
+
+                                        } catch (e) {
+                                          debugPrint(
+                                              "NewScreen error: ${e.toString()}");
+                                        }
+                                      },
+                                      child: CustomContainerWidget(
+                                        text:
+                                        '${parcel.name ?? parcel.cadastralParcel ?? ""} ${parcel.region != null ? '\n' : ''}${parcel.region ?? ""} ${(parcel.municipality != null && parcel.region != null) ? '-' : ''} ${parcel.municipality ?? ""} ',
+                                        section: 'Section : ${parcel.section ?? ' -'}',
+                                        lots: 'LOTS : ${parcel.lots ?? ' -'}',
+                                        ilots: '${tr('Ilots')} : ${(parcel.ilots?.isNotEmpty ?? false) ? parcel.ilots : ' -'}',
+                                        cadastral: '${tr('cadastral')} : ${parcel.cadastralParcel ?? ' -'}',
+                                        createDate: '${tr('creation')} : ${formatDate((parcel.creation != null) ? DateTime.parse(parcel.creation ?? "") : DateTime.now())}',
+                                        isCadastral: true,
+                                        child: Container(
+                                          margin: const EdgeInsets.only(right: 8),
+                                          decoration: BoxDecoration(
+                                            color: getSurveyStatusColor(status),
+                                            borderRadius: BorderRadius.circular(5),
                                           ),
+                                          height: 10,
+                                          width: 10,
                                         ),
                                       ),
                                     ),
-                              Visibility(
-                                  visible: _isLoading,
-                                  child: const Center(
-                                      child: CircularProgressIndicator())),
-                            ],
+                                  );
+                                },
+                              ),
+                            ),
+                          )
+                              : Expanded(
+                            child: Center(
+                              child: Text(
+                                tr('noCadastralParcelFound'),
+                                textAlign: TextAlign.center,
+                                style: getTextTheme(context)
+                                    .bodyMedium
+                                    ?.copyWith(
+                                    fontSize: Responsive.fontSize(
+                                        context, 3)),
+                              ),
+                            ),
                           ),
-                          Visibility(
-                              visible: data.getTemplateProcessState ==
-                                  ProcessState.loading,
-                              child: Container(
-                                  height: MediaQuery.sizeOf(context).height,
-                                  width: MediaQuery.sizeOf(context).width,
-                                  color: Colors.transparent,
-                                  child: const Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      CircularProgressIndicator(),
-                                    ],
-                                  ))),
+                            Visibility(
+                              visible: _isLoading ,
+                                child: const Center(child: CircularProgressIndicator())),
                         ],
                       ),
-              ),
-            ],
+                        Visibility(
+                          visible: data.getTemplateProcessState ==
+                              ProcessState.loading,
+                          child: Container(
+                            height: MediaQuery.sizeOf(context).height,
+                            width: MediaQuery.sizeOf(context).width,
+                            color: Colors.transparent,
+                            child: const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           );
         },
-      ),
-    );
+      );
+    }
   }
-}

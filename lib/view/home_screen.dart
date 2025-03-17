@@ -13,6 +13,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
@@ -32,7 +33,9 @@ import 'package:REPAE/service/connectivity_service.dart';
 import 'package:r_tree/r_tree.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../widgets/common_sortFilter_widget.dart';
 import '../widgets/marker_widget.dart';
+import 'new_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -138,6 +141,8 @@ class MyMapState extends State<MyMap> {
 
   RTree<Marker> spatialTree = RTree(); // R-tree for fast lookup
 
+  bool hasInternet = false;
+  DraggableScrollableController _controller = DraggableScrollableController();
 
 
   @override
@@ -149,6 +154,12 @@ class MyMapState extends State<MyMap> {
     fetchGeoJsonSample();
     fetchGeoJson();
     _listenToMapEvents();
+    _controller = DraggableScrollableController();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_controller.isAttached) {
+        _controller.animateTo(0.0, duration: Duration(milliseconds: 300), curve: Curves.easeOut);
+      }
+    });
 
   }
 
@@ -163,11 +174,11 @@ class MyMapState extends State<MyMap> {
         .debounceTime(const Duration(milliseconds: 500)) // ✅ Debounce rapid updates
         .distinct((prev, next) => prev.camera.zoom == next.camera.zoom) // ✅ Avoid redundant updates
         .listen((event) {
-      _handleMapUpdate(event);
+      _handleMapUpdate(event: event);
     });
   }
 
-  void _handleMapUpdate(MapEvent event) async{
+  void _handleMapUpdate( { MapEvent? event}) async{
     double zoom = _mapController.camera.zoom;
     LatLngBounds bounds = _mapController.camera.visibleBounds;
 
@@ -179,6 +190,8 @@ class MyMapState extends State<MyMap> {
       bounds.northEast.longitude - bounds.southWest.longitude,
       bounds.northEast.latitude - bounds.southWest.latitude,
     );
+    // Search the entire RTree space to count all markers
+
 
       List<RTreeDatum<Marker>> searchResults = spatialTree.search(searchBounds).toList();
     List<Marker> allMarkers = searchResults.map((datum) => datum.value).toList();
@@ -338,207 +351,285 @@ class MyMapState extends State<MyMap> {
     return false;
   }
 
+  void _swipeHideBottomSheet() {
+    if (_controller.isAttached) {
+      _controller.animateTo(
+        0.1, // Collapse to initial position
+        duration: Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
+
+  void _showBottomSheet() {
+    if (_controller.isAttached) {
+      _controller.animateTo(
+        0.8, // Expand to max height
+        duration: Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    }
+  }
 
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        alignment: Alignment.center,
-        children: [
-          Stack(
-            alignment: Alignment.bottomRight,
+    return BlocListener<SurveyCubit, SurveyState>(
+        listenWhen: (previous, current) => previous.mapCadastralParcel != current.mapCadastralParcel,
+
+        listener: (BuildContext context, state) {
+          markers=[];
+          spatialTree=RTree();
+          mapMarkersData(context);
+          _handleMapUpdate();
+        },
+        child:  Scaffold(
+          body: Stack(
+            alignment: Alignment.center,
             children: [
-              StreamBuilder<Position>(
-                  stream: positionStream,
-                  builder: (context, snapshot) {
-                    final Position? position =
-                        snapshot.hasData ? snapshot.data : null;
-
-                    if (!snapshot.hasData) {
-                    } else {}
-
-                    return FlutterMap(
-                      mapController: _mapController,
-
-                      options: MapOptions(
-                          onMapEvent: (MapEvent event) {
-
-                            event.camera.center;
-                            zoom = _mapController.camera.zoom;
-                            if (event is MapEventMove || event is MapEventDoubleTapZoom) {
-                             updateZoomLevel(zoom);
-                             // var bounds = _mapController.camera.visibleBounds; // Get visible area
-                             // loadMarkersInBounds(bounds, zoom);  // Update markers based on zoom and bounds
-                            }
-                            _mapEvents.add(event);
-                          },
-
-                          onMapReady: () {
-
-                            setState(() {
-                              isMapLoaded = true;
-                            });
-                          },
-
-                          interactionOptions:
-                              const InteractionOptions(rotationThreshold: 100),
-
-                          initialCenter: LatLng(
-                              position?.latitude ?? currentLocation!.latitude,
-                              position?.longitude ?? currentLocation!.longitude),
-                          //    initialCenter:   LatLng(5.27024, -4.00193),
-
-                          // Set fallback if initialPosition is null
-                          initialZoom: 150,
-                          keepAlive: true,
-                          minZoom: 2,
-
-                          onLongPress: getCtx()!.read<AuthCubit>().state.userData?.data?.name=='Administrator'? (position, latLong) async {
-                            if (_isLongPressInProgress) return;
-                              setState(() {
-                                _isLongPressInProgress = true; // Mark the long press action as in progress
-
-                              });
-
-                            var body = {
-                              "long": latLong.longitude.toString(),
-                              "lat": latLong.latitude.toString()
-                            };
-                            var geoRes = await context
-                                .read<SurveyCubit>()
-                                .getGeoSpatialData(body);
-
-                            if (geoRes?.message?.cadastralParcel == null) {
-                              toast(getCtx()!, tr("cadastralDataNotFound"),
-                                  isError: true);
-
-                            } else {
-                              // showLoader(getCtx()!);
-                              var cadData = getCtx(getCtx())
-                                  ?.read<SurveyCubit>()
-                                  .state
-                                  .cadastralData;
-                              if(cadData==null){
-                                setState(() {
-                                  _isLongPressInProgress = false; // Mark the long press action as in progress
-                                });
-                                return;
-                              }
-                              await getCtx()!.read<SurveyCubit>().emptyData();
-                              await getCtx()!.read<SurveyCubit>().getCurrentLocation();
-                              await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
-                              // await hideLoading(getCtx()!);
-                              await openScreen(addSurvey,
-                                  args: LinkedHashMap.from({"data": cadData??[]}));
-
-                            }
-
-                            Future.delayed(const Duration(seconds: 0), () {
-                              setState(() {
-                                _isLongPressInProgress = false; // Mark the long press action as in progress
-                              });
-                            });
-
-                          }:null,
-
-                          ),
-
-                      children: [
-
-                        TileLayer(
-
-                          urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                          subdomains: ['a', 'b', 'c'],
-                          userAgentPackageName: 'com.example.app',
-
-                          tileProvider: CachedTileProvider(
-                            store: HiveCacheStore(
-                              cacheDirectory,
-                            ), // Cache duration (optional)
-                          ),
-
-                        ),
-                          PolygonLayer(polygons: geoJsonPolygons),
-
-                        MarkerLayer(markers: [
-                           Marker(
-                            point:
-                            LatLng(
-                                position?.latitude ?? currentLocation!.latitude,
-                                position?.longitude ?? currentLocation!.longitude),
-                            // LatLng(5.295562, -3.976833),
-                            width: 80,
-                            height: 80,
-                            child:
-                                const Icon(Icons.location_pin, color: Colors.red),
-                          ),
-
-
-                        ]),
-                        // PolygonLayer with data-driven colored polygons
-                        MarkerClusterLayerWidget(
-                          options: MarkerClusterLayerOptions(
-                            disableClusteringAtZoom: 18, // Show individual markers after zoom level 17
-                            markers: markers, // Directly use markers without unnecessary copying
-
-                          builder: (context, clusterMarkers) {
-                              return clusterMarkers.first.child;
-                            },
-                          ),
-                        ),
-
-                        Visibility(
-                            visible: !isMapLoaded,
-                            child:
-                                const Center(child: CircularProgressIndicator())),
-
-                      ],
-                    );
-
-                  }
-                  ),
-              Column(
-                mainAxisAlignment: MainAxisAlignment.end,
+              Stack(
+                alignment: Alignment.bottomRight,
                 children: [
-                  IconButton(
+                  StreamBuilder<Position>(
+                      stream: positionStream,
+                      builder: (context, snapshot) {
+                        final Position? position =
+                            snapshot.hasData ? snapshot.data : null;
+
+                        if (!snapshot.hasData) {
+                        } else {}
+
+                        return FlutterMap(
+                          mapController: _mapController,
+
+                          options: MapOptions(
+                              onMapEvent: (MapEvent event) {
+
+                                event.camera.center;
+                                zoom = _mapController.camera.zoom;
+                                if (event is MapEventMove || event is MapEventDoubleTapZoom) {
+                                 updateZoomLevel(zoom);
+                                 // var bounds = _mapController.camera.visibleBounds; // Get visible area
+                                 // loadMarkersInBounds(bounds, zoom);  // Update markers based on zoom and bounds
+                                }
+                                _mapEvents.add(event);
+                              },
+
+                              onMapReady: () {
+
+                                setState(() {
+                                  isMapLoaded = true;
+                                });
+                              },
+
+                              interactionOptions:
+                                  const InteractionOptions(rotationThreshold: 100),
+
+                              initialCenter: LatLng(
+                                  position?.latitude ?? currentLocation!.latitude,
+                                  position?.longitude ?? currentLocation!.longitude),
+                              //    initialCenter:   LatLng(5.27024, -4.00193),
+
+                              // Set fallback if initialPosition is null
+                              initialZoom: 150,
+                              keepAlive: true,
+                              minZoom: 2,
+
+                              onLongPress: getCtx()!.read<AuthCubit>().state.userData?.data?.name=='Administrator'? (position, latLong) async {
+                                if (_isLongPressInProgress) return;
+                                  setState(() {
+                                    _isLongPressInProgress = true; // Mark the long press action as in progress
+
+                                  });
+
+                                var body = {
+                                  "long": latLong.longitude.toString(),
+                                  "lat": latLong.latitude.toString()
+                                };
+                                var geoRes = await context
+                                    .read<SurveyCubit>()
+                                    .getGeoSpatialData(body);
+
+                                if (geoRes?.message?.cadastralParcel == null) {
+                                  toast(getCtx()!, tr("cadastralDataNotFound"),
+                                      isError: true);
+
+                                } else {
+                                  // showLoader(getCtx()!);
+                                  var cadData = getCtx(getCtx())
+                                      ?.read<SurveyCubit>()
+                                      .state
+                                      .cadastralData;
+                                  if(cadData==null){
+                                    setState(() {
+                                      _isLongPressInProgress = false; // Mark the long press action as in progress
+                                    });
+                                    return;
+                                  }
+                                  await getCtx()!.read<SurveyCubit>().emptyData();
+                                  await getCtx()!.read<SurveyCubit>().getCurrentLocation();
+                                  await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
+                                  // await hideLoading(getCtx()!);
+                                  await openScreen(addSurvey,
+                                      args: LinkedHashMap.from({"data": cadData??[]}));
+
+                                }
+
+                                Future.delayed(const Duration(seconds: 0), () {
+                                  setState(() {
+                                    _isLongPressInProgress = false; // Mark the long press action as in progress
+                                  });
+                                });
+
+                              }:null,
+
+                              ),
+
+                          children: [
+
+                            TileLayer(
+
+                              urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                              subdomains: ['a', 'b', 'c'],
+                              userAgentPackageName: 'com.example.app',
+
+                              tileProvider: CachedTileProvider(
+                                store: HiveCacheStore(
+                                  cacheDirectory,
+                                ), // Cache duration (optional)
+                              ),
+
+                            ),
+                              PolygonLayer(polygons: geoJsonPolygons),
+
+                            MarkerLayer(markers: [
+                               Marker(
+                                point:
+                                LatLng(
+                                    position?.latitude ?? currentLocation!.latitude,
+                                    position?.longitude ?? currentLocation!.longitude),
+                                // LatLng(5.295562, -3.976833),
+                                width: 80,
+                                height: 80,
+                                child:
+                                    const Icon(Icons.location_pin, color: Colors.red),
+                              ),
+
+
+                            ]),
+                            // PolygonLayer with data-driven colored polygons
+                            MarkerClusterLayerWidget(
+                              options: MarkerClusterLayerOptions(
+                                disableClusteringAtZoom: 18, // Show individual markers after zoom level 17
+                                markers: markers, // Directly use markers without unnecessary copying
+
+                              builder: (context, clusterMarkers) {
+                                  return clusterMarkers.first.child;
+                                },
+                              ),
+                            ),
+
+                            Visibility(
+                                visible: !isMapLoaded,
+                                child:
+                                    const Center(child: CircularProgressIndicator())),
+
+                          ],
+                        );
+
+                      }
+                      ),
+                  Column(
+                    children: [
+                           BlocBuilder<SurveyCubit, SurveyState>(
+
+                           builder: (context, state)  {
+
+                             return sortFilter(  filter: [],);
+                        }
+                      ),
+                    ],
+                  ),
+                  Positioned(
+                    bottom: Responsive.boxH(context, 10), // Adjust to place it above the draggable sheet
+                    right:  Responsive.boxW(context, 3),   // Adjust for right-side placement
+                    child: IconButton(
                       onPressed: () {
                         if (currentLocation != null) {
                           initMapLoad();
                           _mapController.move(currentLocation!, 18);
                           _mapController.rotate(0);
                         } else {
-                          // Handle case where initial position is still being determined
                           debugPrint('Map is still loading initial location');
                         }
                       },
                       icon: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(Responsive.padding(context, 8)),
+                        ),
+                        padding: EdgeInsets.all(Responsive.padding(context, 4)),
+                        child: const Icon(Icons.location_searching, color: Colors.blue),
+                      ),
+                    ),
+                  ),
+
+                  GestureDetector(
+                    onVerticalDragUpdate: (details) {
+                      if (details.primaryDelta! < -5) {
+                        _showBottomSheet(); // Detect swipe up
+                      } else if (details.primaryDelta! > 5) {
+                        _swipeHideBottomSheet(); // Detect swipe down
+                      }
+                    },
+                    child: DraggableScrollableSheet(
+                      controller: _controller, // Attach the controller here
+                      snapAnimationDuration: Duration(milliseconds: 500),
+                      snap: true,
+                      initialChildSize: 0.1, // Start at 20% height
+                      minChildSize: 0.1, // Minimum collapsed size
+                      maxChildSize: 0.8, // Maximum expanded size
+                      builder: (context, scrollController) {
+                        return Container(
                           decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(
-                                  Responsive.padding(context, 8))),
-                          padding: EdgeInsets.all(Responsive.padding(context, 4)),
-                          child: const Icon(Icons.location_searching,
-                              color: Colors.blue))),
+                            color: Colors.white,
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+                            boxShadow: [BoxShadow(blurRadius: 5, color: Colors.black26)],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+
+                              /// Content that scrolls inside the bottom sheet
+                              Expanded(
+                                child: NewScreen(scrollController: scrollController),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  /// Floating button positioned at the bottom right
+
                 ],
               ),
-
+              Visibility(
+                  visible: _isLongPressInProgress,
+                  child: Container(
+                      height: MediaQuery.sizeOf(context).height,
+                      width: MediaQuery.sizeOf(context).width,
+                      color: Colors.transparent,
+                      child: const Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CircularProgressIndicator(color: Colors.red),
+                        ],
+                      ))),
             ],
           ),
-          Visibility(
-              visible: _isLongPressInProgress,
-              child: Container(
-                  height: MediaQuery.sizeOf(context).height,
-                  width: MediaQuery.sizeOf(context).width,
-                  color: Colors.transparent,
-                  child: const Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      CircularProgressIndicator(color: Colors.red),
-                    ],
-                  ))),        ],
-      ),
-    );
+    ));
+
   }
 
 
@@ -583,61 +674,123 @@ class MyMapState extends State<MyMap> {
   Future<void> getDataFromServer() async {
     var vm = getCtx()!.read<SurveyCubit>();
     vm.state.currentFilter = [];
-    await vm.getCadastralSurveyData(pageLimit: '*', sort: 'creation desc');
+    await vm.getCadastralSurveyData(isMap:true,pageLimit: '*', sort: 'creation desc');
+    getCtx()!.read<SurveyCubit>().getCadastralSurveyData( );
     if (!mounted) return;
 
     setState(() {
       // Clear markers before adding new ones
       // markers.clear();
-
-      vm.state.cadastralParcel?.data?.forEach((element) {
-        var status = getSurveyStatus((element.status ?? "").toLowerCase());
-        if (status == SurveyStatus.todo || status == SurveyStatus.completed) {
-          LatLng markerPosition = LatLng(
-            double.parse(element.latitude ?? "0.0"),
-            double.parse(element.longitude ?? "0.0"),
-          );
-
-          // Create a bounding box for the marker (we're assuming a small area around each marker)
-          final bounds = Rectangle<num>(
-              markerPosition.longitude - 0.0001,  // Slightly adjust bounds for better indexing
-              markerPosition.latitude - 0.0001,   // Slightly adjust bounds for better indexing
-              0.0002, // Width of the bounding box
-              0.0002  // Height of the bounding box
-          );
-
-          Marker marker = Marker(
-            point: markerPosition,
-            child: InkWell(
-              onTap: () async {
-                showLoader(getCtx()!);
-
-                if (status == SurveyStatus.todo) {
-                  var cadastralName=element.name;
-                  await context.read<SurveyCubit>().getCurrentLocation();
-                  await getCtx()!.read<SurveyCubit>().emptyData();
-                  await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!,cadastralName);
-                  await Future.delayed(const Duration(seconds: 2));
-                  hideLoading(getCtx()!);
-
-                  openScreen(addSurvey, args: LinkedHashMap.from({"data": element}));
-                } else if (status == SurveyStatus.completed) {
-                  await getCtx()!.read<SurveyCubit>().getEnterPriseData(
-                      filter: element.name);
-                  hideLoading(getCtx()!);
-                  openScreen(cadastralPage);
-                }
-              },
-              child: CustomMarker(color: getSurveyStatusColor(status)),
-            ),
-          );
-
-          // Add the marker to the spatial tree with the bounds and marker
-          spatialTree.add([RTreeDatum<Marker>(bounds, marker)]);
-          // Store marker for display on the map
-          // markers.add(marker);
-        }
-      });
+      // vm.state.mapCadastralParcel?.data?.forEach((element) {
+      //
+      //   var status = getSurveyStatus((element.status ?? "").toLowerCase());
+      //   if (status == SurveyStatus.todo || status == SurveyStatus.completed) {
+      //
+      //     LatLng markerPosition = LatLng(
+      //       double.parse(element.latitude ?? "0.0"),
+      //       double.parse(element.longitude ?? "0.0"),
+      //     );
+      //
+      //     // Create a bounding box for the marker (we're assuming a small area around each marker)
+      //     final bounds = Rectangle<num>(
+      //         markerPosition.longitude - 0.0001,  // Slightly adjust bounds for better indexing
+      //         markerPosition.latitude - 0.0001,   // Slightly adjust bounds for better indexing
+      //         0.0002, // Width of the bounding box
+      //         0.0002  // Height of the bounding box
+      //     );
+      //
+      //     Marker marker = Marker(
+      //       point: markerPosition,
+      //       child: InkWell(
+      //         onTap: () async {
+      //           showLoader(getCtx()!);
+      //
+      //           if (status == SurveyStatus.todo) {
+      //             var cadastralName=element.name;
+      //             await context.read<SurveyCubit>().getCurrentLocation();
+      //             await getCtx()!.read<SurveyCubit>().emptyData();
+      //             await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!,cadastralName);
+      //             await Future.delayed(const Duration(seconds: 2));
+      //             hideLoading(getCtx()!);
+      //
+      //             openScreen(addSurvey, args: LinkedHashMap.from({"data": element}));
+      //           } else if (status == SurveyStatus.completed) {
+      //             await getCtx()!.read<SurveyCubit>().getEnterPriseData(
+      //                 filter: element.name);
+      //             hideLoading(getCtx()!);
+      //             openScreen(cadastralPage);
+      //           }
+      //         },
+      //         child: CustomMarker(color: getSurveyStatusColor(status)),
+      //       ),
+      //     );
+      //
+      //     // Add the marker to the spatial tree with the bounds and marker
+      //     spatialTree.add([RTreeDatum<Marker>(bounds, marker)]);
+      //
+      //     // Store marker for display on the map
+      //     // markers.add(marker);
+      //   }
+      // });
+      mapMarkersData(context);
     });
   }
+  mapMarkersData(context){
+    var vm = getCtx()!.read<SurveyCubit>();
+
+    vm.state.mapCadastralParcel?.data?.forEach((element) {
+
+      var status = getSurveyStatus((element.status ?? "").toLowerCase());
+      if (status == SurveyStatus.todo || status == SurveyStatus.completed) {
+
+        LatLng markerPosition = LatLng(
+          double.parse(element.latitude ?? "0.0"),
+          double.parse(element.longitude ?? "0.0"),
+        );
+
+        // Create a bounding box for the marker (we're assuming a small area around each marker)
+        final bounds = Rectangle<num>(
+            markerPosition.longitude - 0.0001,  // Slightly adjust bounds for better indexing
+            markerPosition.latitude - 0.0001,   // Slightly adjust bounds for better indexing
+            0.0002, // Width of the bounding box
+            0.0002  // Height of the bounding box
+        );
+
+        Marker marker = Marker(
+          point: markerPosition,
+          child: InkWell(
+            onTap: () async {
+              showLoader(getCtx()!);
+
+              if (status == SurveyStatus.todo) {
+                var cadastralName=element.name;
+                await getCtx()!.read<SurveyCubit>().getCurrentLocation();
+                await getCtx()!.read<SurveyCubit>().emptyData();
+                await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!,cadastralName);
+                await Future.delayed(const Duration(seconds: 2));
+                hideLoading(getCtx()!);
+
+                openScreen(addSurvey, args: LinkedHashMap.from({"data": element}));
+              } else if (status == SurveyStatus.completed) {
+                await getCtx()!.read<SurveyCubit>().getEnterPriseData(
+                    filter: element.name);
+                hideLoading(getCtx()!);
+                openScreen(cadastralPage);
+              }
+            },
+            child: CustomMarker(color: getSurveyStatusColor(status)),
+          ),
+        );
+
+        // Add the marker to the spatial tree with the bounds and marker
+        spatialTree.add([RTreeDatum<Marker>(bounds, marker)]);
+
+        // Store marker for display on the map
+        // markers.add(marker);
+      }
+    });
+
+  }
 }
+
+

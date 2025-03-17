@@ -14,11 +14,13 @@ import 'filter_widget.dart';
 
 class sortFilter extends StatefulWidget {
   List filter;
-  bool connectivityStatus;
+
+  bool showCount;
   sortFilter(
       {super.key,
+        this.showCount=false,
       required this.filter,
-      required this.connectivityStatus});
+     });
   @override
   State<sortFilter> createState() => _sortFilterState();
 }
@@ -192,7 +194,8 @@ class _sortFilterState extends State<sortFilter> {
                   ),
                 ),
               ),
-              widget.connectivityStatus
+              getCtx()!
+                  .read<SurveyCubit>().state.connectionStatus==ConnectivityStatus.online
                   ? Expanded(
                       child: Padding(
                         padding: EdgeInsets.symmetric(
@@ -221,7 +224,7 @@ class _sortFilterState extends State<sortFilter> {
                                       maxHeight: MediaQuery.of(context)
                                               .size
                                               .height *
-                                          0.6, // Limit height to 60% of screen
+                                          0.7, // Limit height to 60% of screen
                                     ),
                                     child: SizedBox(
                                       width: double.maxFinite,
@@ -290,9 +293,9 @@ class _sortFilterState extends State<sortFilter> {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6)),
                           ),
-                          onPressed: () {
-                            getCtx()!.read<SurveyCubit>().state.currentFilter =
-                                widget.filter;
+                          onPressed: () async{
+                            getCtx()!.read<SurveyCubit>().state.currentFilter = [];
+                            await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(isMap:true,pageLimit: '*', sort: 'creation desc');
                             getCtx()!
                                 .read<SurveyCubit>()
                                 .getCadastralSurveyData();
@@ -350,25 +353,33 @@ class _sortFilterState extends State<sortFilter> {
                         getCtx()!
                             .read<SurveyCubit>()
                             .showSelectedSectionFilter()),
+                    _buildFilterRow(
+                        context,
+                        getCtx()!
+                            .read<SurveyCubit>()
+                            .showSelectedParcelNumberFilter()),
                   ].where((row) => row != null).cast<Widget>().toList(),
                 ),
               )
             : Container(),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(
-                  horizontal: Responsive.padding(context, 6)),
-              child: Text(
-                "${widget.connectivityStatus ? getCtx()!.read<SurveyCubit>().state.cadCount: getCtx()!.read<SurveyCubit>().state.cadastralParcel?.data?.length} ${tr('cadastralParcel')} ",
-                style: getTextTheme(context).bodySmall?.copyWith(
-                      fontSize: Responsive.fontSize(context, 3),
-                    ),
-              ),
-            ),
-          ],
-        ),
+          // Visibility(
+          //   visible: widget.showCount,
+          //   child: Row(
+          //   mainAxisAlignment: MainAxisAlignment.start,
+          //   children: [
+          //     Padding(
+          //       padding: EdgeInsets.symmetric(
+          //           horizontal: Responsive.padding(context, 6)),
+          //       child: Text(
+          //         "${widget.connectivityStatus ? getCtx()!.read<SurveyCubit>().state.cadCount: getCtx()!.read<SurveyCubit>().state.cadastralParcel?.data?.length} ${tr('cadastralParcel')} ",
+          //         style: getTextTheme(context).bodySmall?.copyWith(
+          //               fontSize: Responsive.fontSize(context, 3),
+          //             ),
+          //       ),
+          //     ),
+          //   ],
+          //           ),
+          // ),
       ],
     );
   }

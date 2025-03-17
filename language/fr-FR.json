@@ -163,7 +163,19 @@
   "search": "Rechercher",
   "cadastralProperties": "Propriétés de la Parcelle Cadastrale",
   "unauthorized": "Cet utilisateur n'a pas les autorisations requises pour accéder à cette ressource",
-  "somethingWrong": "Quelque chose s'est mal passé"
+  "somethingWrong": "Quelque chose s'est mal passé",
+  "parcelNumber": "Sélectionner le numéro de parcelle",
+  "cp_assigned": "Total des parcelles cadastrales assignées",
+  "cp_visited": "Total des parcelles cadastrales visitées",
+  "enterprise_carried_out": "Total d’enquêtes réalisées",
+  "enterprise_validated_by_saidchiefs": "Total des enquêtes validées par les Chefs SAID",
+  "reports": "Rapportage",
+  "idForm1": "Informations générales",
+  "idForm2": "Identification de l'activité",
+  "idForm3": "Fixer un rendez-vous",
+  "identityForm": "Identifier et géolocaliser l'entreprise",
+  "enterpriseForm": "Suivre l'activité de l'entreprise"
+
 
 
 

@@ -14,12 +14,13 @@ import 'package:REPAE/model/template_model.dart';
 import 'package:REPAE/widgets/bottom_sheet_action_widget.dart';
 import 'package:REPAE/widgets/custom_container_widget.dart';
 
-class EnterpriseDetailScreen extends StatelessWidget {
+class EnterpriseDetailScreen extends StatefulWidget {
   EnterPriseData enterPriseData = EnterPriseData();
   int index = 0;
   CadastralData parcelCadastral = CadastralData();
 
   EnterpriseDetailScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
+
     if (args != null) {
       if (args.containsKey("index")) {
         index = args["index"];
@@ -30,15 +31,22 @@ class EnterpriseDetailScreen extends StatelessWidget {
       if (args.containsKey("data")) {
         parcelCadastral = args["data"];
       }
+
     }
   }
+
+  @override
+  State<EnterpriseDetailScreen> createState() => _EnterpriseDetailScreenState();
+}
+
+class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          enterPriseData.companyName ?? "",
+          widget.enterPriseData.companyName ?? "",
           style: getTextTheme(context).bodyLarge?.copyWith(
                 fontSize: Responsive.fontSize(getCtx()!, 4),
             color: ColorHelper.textTitle
@@ -49,7 +57,72 @@ class EnterpriseDetailScreen extends StatelessWidget {
       backgroundColor: ColorHelper.limeGreen,
       body: Column(
         children: [
+          // Radio buttons to switch between forms
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Row(
+                children: [
+                  Radio<int>(
+                    value: 1,
+                    groupValue: context.read<SurveyCubit>().state.selectedForm,
+                    onChanged: (value) {
+                      setState(() {
+                        context.read<SurveyCubit>().state.selectedForm = value!;
+                      });
+                    },
+                  ),
+                  Text(tr("identityForm")),
+                ],
+              ),
+              Row(
+                children: [
+                  Radio<int>(
+                    value: 2,
+                    groupValue: context.read<SurveyCubit>().state.selectedForm,
+                    onChanged: (value) {
+                      setState(() {
+                        context.read<SurveyCubit>().state.selectedForm = value!;
+                      });
+                    },
+                  ),
+                  Text(tr("enterpriseForm")),
+                ],
+              ),
+            ],
+          ),
+
+
+          context.read<SurveyCubit>().state.selectedForm==1?
           Expanded(
+            child: Padding(
+              padding: EdgeInsets.all(Responsive.padding(context, 6)),
+              child: Column(
+                children: List.generate(3, (indexData) {
+                  return Column(
+                    children: [
+                      InkWell(
+                          onTap: () {
+                            context.read<SurveyCubit>().initFields(widget.index);
+                            openScreen(identificationDataFormScreen,
+                                args: LinkedHashMap.from({
+                                  "index": indexData,
+                                  "enterPriseIndex": widget.index,
+                                  "parcelCadastral": widget.parcelCadastral,
+                                }));
+                          },
+                          child: CustomContainerWidget(
+                              text: tr("idForm${indexData + 1}"))),
+                      if (indexData < 3)
+                        SizedBox(height: Responsive.boxH(context, 2)),
+                      // Avoid extra SizedBox after the last item
+                    ],
+                  );
+                }),
+              ),
+            ),
+          ):Container(),
+          context.read<SurveyCubit>().state.selectedForm==2?Expanded(
             child: Padding(
               padding: EdgeInsets.all(Responsive.padding(context, 6)),
               child: Column(
@@ -58,12 +131,12 @@ class EnterpriseDetailScreen extends StatelessWidget {
                     children: [
                       InkWell(
                           onTap: () {
-                            context.read<SurveyCubit>().initFields(index);
+                            context.read<SurveyCubit>().initFields(widget.index);
                             openScreen(dataFormScreen,
                                 args: LinkedHashMap.from({
                                   "index": indexData,
-                                  "enterPriseIndex": index,
-                                  "parcelCadastral": parcelCadastral,
+                                  "enterPriseIndex": widget.index,
+                                  "parcelCadastral": widget.parcelCadastral,
                                 }));
                           },
                           child: CustomContainerWidget(
@@ -76,50 +149,56 @@ class EnterpriseDetailScreen extends StatelessWidget {
                 }),
               ),
             ),
-          ),
-          BottomSheetActionWidget(onCancel: () {
-            // context.read<SurveyCubit>().emptySurveyData(index);
+          ):Expanded(child: Container()),
+          BottomSheetActionWidget(
+              onCancel: () {
+
             back();
           }, onSave: () {
             var provider = context.read<SurveyCubit>().state;
             bool isValid = true;
             String errorMessage = "";
-
-              // Iterate over all custom template data
-            for (CustomTemplateData formData
-                in provider.templateData?.customTemplateData ?? []) {
-              for (Fields field in formData.fields ?? []) {
-                if (field.required == 1 &&
-                    (provider.list![index]
-                                .formPostData?['detail'][field.fieldName ?? ""] ==
-                            null ||
-                        provider
-                            .list![index].formPostData?['detail'][field.fieldName ?? ""]
-                            .toString()
-                            .isEmpty==true)) {
-                  isValid = false;
-                  errorMessage =
-                      "${tr("someFieldsMissing")} ${formData.fieldName!.contains("tax") ? tr('form1') : formData.fieldName!.contains("head") ? tr('form2') : formData.fieldName!.contains("activity") ? tr('form3'): tr('form4')} Tab";
-                  break;
-                }
-              }
-              if (!isValid) {
-                break; // Exit the outer loop if any validation fails
-              }
-            }
-
-            if (!isValid) {
-              // Show error message using a SnackBar or any other way
-              toast(context, errorMessage, isError: true);
-            } else {
-              if (provider.list![index].formPostData?['detail']["name"] != null) {
-                context.read<SurveyCubit>().addInEnterpriseName(index, true);
-              } else {
-                context.read<SurveyCubit>().addInEnterpriseName(index, false);
-              }
-              // If form is valid, proceed with saving
+            if(context.read<SurveyCubit>().state.selectedForm==1){
               back();
             }
+            else{
+              // Iterate over all custom template data
+              for (CustomTemplateData formData
+              in provider.templateData?.customTemplateData ?? []) {
+                for (Fields field in formData.fields ?? []) {
+                  if (field.required == 1 &&
+                      (provider.list![widget.index]
+                          .formPostData?['detail'][field.fieldName ?? ""] ==
+                          null ||
+                          provider
+                              .list![widget.index].formPostData?['detail'][field.fieldName ?? ""]
+                              .toString()
+                              .isEmpty==true)) {
+                    isValid = false;
+                    errorMessage =
+                    "${tr("someFieldsMissing")} ${formData.fieldName!.contains("tax") ? tr('form1') : formData.fieldName!.contains("head") ? tr('form2') : formData.fieldName!.contains("activity") ? tr('form3'): tr('form4')} Tab";
+                    break;
+                  }
+                }
+                if (!isValid) {
+                  break; // Exit the outer loop if any validation fails
+                }
+              }
+
+              if (!isValid) {
+                // Show error message using a SnackBar or any other way
+                toast(context, errorMessage, isError: true);
+              } else {
+                if (provider.list![widget.index].formPostData?['detail']["name"] != null) {
+                  context.read<SurveyCubit>().addInEnterpriseName(widget.index, true);
+                } else {
+                  context.read<SurveyCubit>().addInEnterpriseName(widget.index, false);
+                }
+                // If form is valid, proceed with saving
+                back();
+              }
+            }
+
           })
         ],
       ),

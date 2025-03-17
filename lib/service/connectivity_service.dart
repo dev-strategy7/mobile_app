@@ -28,6 +28,8 @@ class ConnectivityService {
     // Listen for connectivity changes and trigger sync only when internet is restored
     _connectivity.onConnectivityChanged
         .listen((List<ConnectivityResult> result) async {
+      _updateConnectivity(result);
+
       if (!result.contains(ConnectivityResult.none) && !isSyncInProgress) {
         // When internet is back, sync offline data if no sync is in progress
         await _syncOfflineData(); // Trigger the sync
@@ -37,12 +39,21 @@ class ConnectivityService {
           .add(result); // Emit the current connectivity result
     });
   }
-
+  void _updateConnectivity(List<ConnectivityResult> result)async {
+    if (result.contains(ConnectivityResult.none)) {
+      await getCtx()!.read<SurveyCubit>().connectionChanged(ConnectivityStatus.offline);
+    } else {
+      await getCtx()!.read<SurveyCubit>().connectionChanged(ConnectivityStatus.online);
+    }
+  }
   // Get the initial connectivity status
   Future<void> _initConnectivity() async {
+
     List<ConnectivityResult> result;
     try {
       result = await _connectivity.checkConnectivity();
+      _updateConnectivity(result);
+
     } catch (e) {
       result = [ConnectivityResult.none]; // Default to no connectivity
     }

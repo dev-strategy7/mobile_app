@@ -91,10 +91,12 @@ class _MyAppState extends State<MyApp> {
         BlocProvider(create: (context) => AuthCubit())
       ],
       child: MaterialApp(
+
         navigatorObservers: [NavObserver.instance],
         initialRoute: landingScreen,
         onGenerateRoute: generateRoute,
         theme: lightTheme,
+
         // theme: ColorHelper.paleOrange,
         // Light theme
         // darkTheme: darkTheme,

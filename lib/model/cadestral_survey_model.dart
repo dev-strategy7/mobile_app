@@ -114,6 +114,9 @@ class CadastralData {
   @HiveField(19)
   String? municipality;
 
+  String? cadastralParcelNumber;
+
+
   CadastralData({
     this.name,
     this.owner,
@@ -135,6 +138,7 @@ class CadastralData {
     this.survey,
     this.region,
     this.municipality,
+    this.cadastralParcelNumber,
   });
 
   CadastralData.fromJson(Map<String, dynamic> json) {
@@ -158,6 +162,7 @@ class CadastralData {
     survey = json['survey'];
     region = json['region'];
     municipality = json['municipality'];
+    cadastralParcelNumber = json['cadastral_parcel_number'];
   }
 
   Map<String, dynamic> toJson() {
@@ -182,6 +187,7 @@ class CadastralData {
     data['survey'] = survey;
     data['region'] = region;
     data['municipality'] = municipality;
+    data['cadastral_parcel_number']=cadastralParcelNumber;
     return data;
   }
 }

@@ -7,12 +7,15 @@ part 'template_model.g.dart';
 class EnterPriseData {
   @HiveField(0)
   String? companyName;
-
   @HiveField(1)
   Map<dynamic, dynamic>? formPostData;
+  // @HiveField(2)
+  Map<dynamic, dynamic>? identifyFormPostData;
+
 
   EnterPriseData({
     this.formPostData = const {},
+    this.identifyFormPostData = const {},
     this.companyName,
   });
 
@@ -21,6 +24,7 @@ class EnterPriseData {
     return EnterPriseData(
       companyName: json['companyName'], // Map from JSON to class fields
       formPostData: json['formPostData'] ?? {}, // If formPostData is null, use an empty map
+      identifyFormPostData: json['identifyFormPostData'] ?? {}, // If formPostData is null, use an empty map
     );
   }
 
@@ -29,9 +33,11 @@ class EnterPriseData {
     return {
       'companyName': companyName,
       'formPostData': formPostData,
+      'identifyFormPostData': identifyFormPostData,
     };
   }
 }
+
 @HiveType(typeId: 1) // Unique typeId for Template
 class Template {
   @HiveField(0)

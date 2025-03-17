@@ -302,60 +302,74 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                         BottomSheetActionWidget(onCancel: () {
                           back();
                         }, onSave: () async {
-                          if ((data.list ?? []).isNotEmpty) {
-                            if ((data.list?.firstOrNull?.formPostData?['detail'] ?? {})
-                                .isNotEmpty) {
-                              // var status= await context.read<SurveyCubit>().getCurrentStatus(widget.cadastralData.name);
+                          if(context.read<SurveyCubit>().state.selectedForm==1){
+                            if((data.list??[]).isNotEmpty){
+                             if ((data.list?.firstOrNull?.identifyFormPostData?['detail'] ?? {})
+                              .isNotEmpty) {
+                               var saveRes=await context.read<SurveyCubit>().saveIdentitySurvey(widget.cadastralData);
+                              if(saveRes!=null){
+                                back();
+                              }
+                             }
+                            }
+                          }
+                          else{
+                            if ((data.list ?? []).isNotEmpty) {
+                              if ((data.list?.firstOrNull?.formPostData?['detail'] ?? {})
+                                  .isNotEmpty) {
+                                // var status= await context.read<SurveyCubit>().getCurrentStatus(widget.cadastralData.name);
 
-                              if (surveyStatus.value.isNotEmpty) {
-                                try {
-                                  // var createRes;
-                                  // if(status=="À faire"){
+                                if (surveyStatus.value.isNotEmpty) {
+                                  try {
+                                    // var createRes;
+                                    // if(status=="À faire"){
                                     var createRes = await context
                                         .read<SurveyCubit>()
                                         .createSurvey(
                                         widget.cadastralData, surveyStatus.value);
-                                  // }
-                                  // else{
-                                  //   back();
-                                  //   await getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-                                  // }
+                                    // }
+                                    // else{
+                                    //   back();
+                                    //   await getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+                                    // }
 
 
-                                  if (createRes) {
-                                    back();
+                                    if (createRes) {
+                                      back();
+                                    }
+                                  } catch (e) {
+                                    debugPrint(e.toString());
                                   }
-                                } catch (e) {
-                                  debugPrint(e.toString());
+                                } else {
+                                  try{
+                                    // var saveRes;
+                                    // if(status=="À faire"){
+                                    var saveRes=await context.read<SurveyCubit>().saveSurvey(widget.cadastralData, surveyStatus.value);
+                                    // }
+                                    // else{
+                                    //   back();
+                                    //   await getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+                                    // }
+
+                                    if(saveRes!=null){
+                                      back();
+                                      toast(getCtx()!,tr("surveySavedSuccessfully"),isError: false);
+                                    }
+                                  }
+                                  catch(e){
+                                    debugPrint(e.toString());
+                                  }
                                 }
                               } else {
-                                try{
-                                  // var saveRes;
-                                  // if(status=="À faire"){
-                                    var saveRes=await context.read<SurveyCubit>().saveSurvey(widget.cadastralData, surveyStatus.value);
-                                  // }
-                                  // else{
-                                  //   back();
-                                  //   await getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-                                  // }
-
-                                  if(saveRes!=null){
-                                    back();
-                                    toast(getCtx()!,tr("surveySavedSuccessfully"),isError: false);
-                                  }
-                                }
-                                catch(e){
-                                  debugPrint(e.toString());
-                                }
+                                toast(context, tr("pleaseAddAllRequiredField"),
+                                    isError: true);
                               }
                             } else {
-                              toast(context, tr("pleaseAddAllRequiredField"),
+                              toast(context, tr("pleaseAddAtleastOneEnterprise"),
                                   isError: true);
                             }
-                          } else {
-                            toast(context, tr("pleaseAddAtleastOneEnterprise"),
-                                isError: true);
                           }
+
                         }):Text(tr("dataSync"))
                       ],
                     ),

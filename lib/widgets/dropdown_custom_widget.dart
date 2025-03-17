@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:REPAE/model/identification_template_model.dart';
 import 'package:REPAE/widgets/searchable_dropdown.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

@@ -110,7 +110,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
 
           return Column(
             children: [
-              sortFilter(filter: [["status", "in", ["complété"]]],connectivityStatus:hasInternet),
+              sortFilter(filter: [["status", "in", ["complété"]]]),
 
               Expanded(
                 child: data.cadState == ProcessState.loading

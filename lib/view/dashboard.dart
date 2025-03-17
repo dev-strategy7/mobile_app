@@ -1,3 +1,6 @@
+import 'package:REPAE/model/user_model.dart';
+import 'package:REPAE/view/home_cadastral.dart';
+import 'package:REPAE/view/reporting_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,33 +28,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-
   }
 
   // List of widgets for each screen/tab
    final List<Widget> _screens = [
-    const HomeScreen(),
-          NewScreen(),
-          SurveyScreen(),
-    const ProfileScreen(),
+     const HomeScreen(),
+     const ReportingScreen(),
+     const ProfileScreen(),
   ];
 
 
   // Update the current index when tapping on a BottomNavigationBarItem
-  void _onTabTapped(int index) {
+  void _onTabTapped(int index)async {
     setState(() {
       _currentIndex = index;
     });
 
       if(index==1){
-        getCtx()!.read<SurveyCubit>().state.currentFilter=[["status", "in", ["À faire"]]];
-        getCtx()!.read<SurveyCubit>().getCadastralSurveyData( );
-      }
-      else if(index==2){
-        getCtx()!.read<SurveyCubit>().state.currentFilter=[["status", "in", ["complété"]]];
-        getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-      }
 
+        String formattedStartDate = DateFormat('yyyy-MM-dd').format(DateTime(2000, 1, 1));
+        String formattedEndDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+
+        await getCtx()!.read<SurveyCubit>().showReportMenu(
+            getCtx()?.read<AuthCubit>().state.userData?.data?.email,
+            formattedStartDate,
+            formattedEndDate
+
+
+    );
+      }
 
   }
 
@@ -110,30 +115,38 @@ class _DashboardScreenState extends State<DashboardScreen> {
       body:_screens[_currentIndex],
 
           bottomNavigationBar: SizedBox(
-          height: MediaQuery.of(context).size.shortestSide > 600 ? 80 : 70, // Custom height for tablets
+          height: MediaQuery.of(context).size.shortestSide > 600 ? 130 : 70,
         child: BottomNavigationBar(
         backgroundColor: ColorHelper.white,
         type: BottomNavigationBarType.fixed,
         selectedItemColor: Theme.of(context).primaryColor,
+          selectedLabelStyle: TextStyle(
+            fontSize: Responsive.fontSize(context, 2.5), // Increase selected label size
+            fontWeight: FontWeight.bold, // Optional: Make it bold
+          ),
+          unselectedLabelStyle: TextStyle(
+            fontSize: Responsive.fontSize(context, 2.5), // Increase unselected label size
+          ),
         currentIndex: _currentIndex,
         onTap: _onTabTapped,
         items:  [
           BottomNavigationBarItem(
-            icon: const Icon(Icons.home),
-            label: tr("home"),
+            icon:  Icon(Icons.add_chart_sharp,size: Responsive.boxH(context, 3.5),),
+            label: tr("surveys"),
+
           ),
 
           // if(checkRole())
           BottomNavigationBarItem(
-              icon: const Icon(Icons.edit),
-              label: tr("followUps"),
+              icon:  Icon(Icons.bar_chart,size: Responsive.boxH(context, 3.5),),
+              label: tr("reports"),
             ),
+          // BottomNavigationBarItem(
+          //   icon: const Icon(Icons.add_chart_sharp),
+          //   label: tr("surveys"),
+          // ),
           BottomNavigationBarItem(
-            icon: const Icon(Icons.add_chart_sharp),
-            label: tr("surveys"),
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.person),
+            icon:  Icon(Icons.person,size: Responsive.boxH(context, 3.5),),
             label: tr("profile"),
           ),
         ],
