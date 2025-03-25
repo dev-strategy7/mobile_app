@@ -190,11 +190,11 @@
                                                 .getTemplateData(
                                                 getCtx()!, parcel.name);
                                             print(data.list);
-                                            var identityRes = await getCtx()
+                                            await getCtx()
                                                 ?.read<SurveyCubit>()
                                                 .getIdentificationTemplateData(
                                                 getCtx()!, parcel.name);
-                                            if (res!=null && identityRes !=null) {
+                                            if (res!=null ) {
                                               openScreen(addSurvey,
                                                   args: LinkedHashMap.from({
                                                     "data": parcel

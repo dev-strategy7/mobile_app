@@ -124,7 +124,7 @@ class MyMapState extends State<MyMap> {
   final List<String> geoJsonUrl=[
     "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20LOTS&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675544%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
     "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMobile%20lot_Dabou&bbox=-4.391468731177871%2C5.3080548569289245%2C-4.347291358814732%2C5.3430173190905546&width=768&height=607&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Lot_Aboisso&bbox=-3.234421304344891%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson"
+    "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20LOTS_ABOISSO_5&bbox=-3.234421304344891%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson"
   ];
 
   final List<String> sampleGeoJsonUrl=[
@@ -262,7 +262,6 @@ class MyMapState extends State<MyMap> {
       await ConnectivityService().getConnectivityStatus();
       bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
           connectivityStatus.contains(ConnectivityResult.mobile);
-      // ( "https://geoserver.groupstrategy7.com/geoserver/${item['geoserver_layer_name'].split(':').first.trim()}/wms?service=WMS&version=1.1.0&request=GetMap&layers=${item['geoserver_layer_name'].split(':').first.trim()}%3A${item['geoserver_layer_name'].split(':').last.trim()}&bbox=-4.391468731177871%2C5.3080548569289245%2C-4.347291358814732%2C5.3430173190905546&width=768&height=607&srs=EPSG%3A4326&styles=&format=geojson",)
       if(hasInternet){
         if(!mounted)return;
         toast(context, tr("waitUntilMapsLoaded"));
@@ -311,7 +310,6 @@ class MyMapState extends State<MyMap> {
       await ConnectivityService().getConnectivityStatus();
      bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
           connectivityStatus.contains(ConnectivityResult.mobile);
-      // "https://geoserver.groupstrategy7.com/geoserver/${item['initial_geoserver_layer_name'].split(':').first.trim()}/wms?service=WMS&version=1.1.0&request=GetMap&layers=${item['initial_geoserver_layer_name'].split(":").first.trim()}%3A${item['initial_geoserver_layer_name'].split(':').last.trim()}&bbox=-4.404918829933076%2C5.307492822223735%2C-4.34685235236303%2C5.343196803390676&width=768&height=472&srs=EPSG%3A4326&styles=&format=geojson",)
       if(hasInternet){
         for(var i=0;i<sampleGeoJsonUrl.length ;i++){
           final sampleRes=await http.get(Uri.parse(sampleGeoJsonUrl[i]));
@@ -679,59 +677,6 @@ class MyMapState extends State<MyMap> {
     if (!mounted) return;
 
     setState(() {
-      // Clear markers before adding new ones
-      // markers.clear();
-      // vm.state.mapCadastralParcel?.data?.forEach((element) {
-      //
-      //   var status = getSurveyStatus((element.status ?? "").toLowerCase());
-      //   if (status == SurveyStatus.todo || status == SurveyStatus.completed) {
-      //
-      //     LatLng markerPosition = LatLng(
-      //       double.parse(element.latitude ?? "0.0"),
-      //       double.parse(element.longitude ?? "0.0"),
-      //     );
-      //
-      //     // Create a bounding box for the marker (we're assuming a small area around each marker)
-      //     final bounds = Rectangle<num>(
-      //         markerPosition.longitude - 0.0001,  // Slightly adjust bounds for better indexing
-      //         markerPosition.latitude - 0.0001,   // Slightly adjust bounds for better indexing
-      //         0.0002, // Width of the bounding box
-      //         0.0002  // Height of the bounding box
-      //     );
-      //
-      //     Marker marker = Marker(
-      //       point: markerPosition,
-      //       child: InkWell(
-      //         onTap: () async {
-      //           showLoader(getCtx()!);
-      //
-      //           if (status == SurveyStatus.todo) {
-      //             var cadastralName=element.name;
-      //             await context.read<SurveyCubit>().getCurrentLocation();
-      //             await getCtx()!.read<SurveyCubit>().emptyData();
-      //             await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!,cadastralName);
-      //             await Future.delayed(const Duration(seconds: 2));
-      //             hideLoading(getCtx()!);
-      //
-      //             openScreen(addSurvey, args: LinkedHashMap.from({"data": element}));
-      //           } else if (status == SurveyStatus.completed) {
-      //             await getCtx()!.read<SurveyCubit>().getEnterPriseData(
-      //                 filter: element.name);
-      //             hideLoading(getCtx()!);
-      //             openScreen(cadastralPage);
-      //           }
-      //         },
-      //         child: CustomMarker(color: getSurveyStatusColor(status)),
-      //       ),
-      //     );
-      //
-      //     // Add the marker to the spatial tree with the bounds and marker
-      //     spatialTree.add([RTreeDatum<Marker>(bounds, marker)]);
-      //
-      //     // Store marker for display on the map
-      //     // markers.add(marker);
-      //   }
-      // });
       mapMarkersData(context);
     });
   }

@@ -2,57 +2,57 @@
   "data": [
     {
       "name": "1",
-      "libelle_regime": "Régime du réel normal",
+      "libelle_regime": "RÉGIME DU RÉEL NORMAL",
       "code_regime": "1"
     },
     {
       "name": "10",
-      "libelle_regime": "Régime de l'entrepreneuriat",
+      "libelle_regime": "RÉGIME DE L'ENTREPRENANT",
       "code_regime": "10"
     },
     {
       "name": "11",
-      "libelle_regime": "Régime de la microentreprise",
+      "libelle_regime": "RÉGIME DES MICROENTREPRISES",
       "code_regime": "11"
     },
     {
       "name": "2",
-      "libelle_regime": "Régime réel simplifié",
+      "libelle_regime": "RÉGIME DU RÉEL SIMPLIFIÉ",
       "code_regime": "2"
     },
     {
       "name": "3",
-      "libelle_regime": "Régime de l'imposition forfaitaire",
+      "libelle_regime": "RÉGIME DE L'IMPÔT SYNTHÉTIQUE",
       "code_regime": "3"
     },
     {
       "name": "4",
-      "libelle_regime": "Régime des bénéfices non commerciaux",
+      "libelle_regime": "REGIME DES BÉNÉFICES NON COMMERCIAUX",
       "code_regime": "4"
     },
     {
       "name": "5",
-      "libelle_regime": "Plan des employeurs",
+      "libelle_regime": "RÉGIME DES EMPLOYEURS",
       "code_regime": "5"
     },
     {
       "name": "6",
-      "libelle_regime": "Régime des transporteurs",
+      "libelle_regime": "RÉGIME DES TRANSPORTEURS",
       "code_regime": "6"
     },
     {
       "name": "7",
-      "libelle_regime": "Impôt forfaitaire pour petits commerçants et artisans",
+      "libelle_regime": "TAXE FORFAITAIRE DES PETITS COMMERCANTS ET ARTISANS",
       "code_regime": "7"
     },
     {
       "name": "8",
-      "libelle_regime": "Succursales",
+        "libelle_regime": "SUCCURSALES",
       "code_regime": "8"
     },
     {
       "name": "99",
-      "libelle_regime": "Sans plan",
+      "libelle_regime": "SANS PLAN",
       "code_regime": "99"
     }
   ]

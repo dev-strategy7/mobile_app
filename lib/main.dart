@@ -42,6 +42,7 @@ void main() async {
   Hive.registerAdapter(EnterPriseAdapter());
   Hive.registerAdapter(RoleAdapter());
 
+
   await Future.wait([
     Hive.openBox("surveyAppData"),
     Hive.openBox("surveyList"),
@@ -50,7 +51,8 @@ void main() async {
     Hive.openBox('hiveCacheStore'),
     Hive.openBox("saveSurvey"),
     Hive.openBox("mapCadastral"),
-    Hive.openBox("unsavedSurvey")
+    Hive.openBox("unsavedSurvey"),
+    Hive.openBox("saveIdentitySurveyData")
 
   ]);
 

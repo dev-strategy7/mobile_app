@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/nav_helper.dart';
+import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:REPAE/service/connectivity_service.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -30,7 +31,7 @@ import 'shared_preference_helper.dart';
 
 enum Method { post, get, put, patch, delete }
 
-Env environment = ProdEnv();
+Env environment = DevEnv();
 
 final baseUrl = environment.hostUrl;
 
@@ -122,14 +123,12 @@ class ApiHelper {
 
   createSurvey(Map body) async {
 
-    print("calling api helper wth body $body ");
 
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.singleCreateAndUpload}", body,
           method: Method.post);
-      print("printing response api helper wth body $body ${res['message']}");
 
       return res?['message']??[];
 
@@ -355,6 +354,21 @@ class ApiHelper {
         return EnterPriseDetailData.fromJson(res);
       } else {
         return EnterPriseDetailData();
+      }
+    } catch (e) {
+      rethrow;
+    }
+  }
+  getIdentificationEnterPrise(queryString) async {
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.enterPrise}",
+          queryString,
+          method: Method.get);
+      if(res!=null) {
+        return EnterPriseIdentificationDetailData.fromJson(res);
+      } else {
+        return EnterPriseIdentificationDetailData();
       }
     } catch (e) {
       rethrow;

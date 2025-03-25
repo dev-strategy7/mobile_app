@@ -174,7 +174,8 @@
   "idForm2": "Activity identification",
   "idForm3": "Schedule an appointment",
   "identityForm": "Identify and geolocate the company",
-  "enterpriseForm": "Monitor the company's activity"
-
+  "enterpriseForm": "Monitor the company's activity",
+  "surveyIdentificationSavedSuccessfully": "Survey Identification Saved Successfully",
+   "pickFutureTime": "Please pick a time from now onwards"
 
 }

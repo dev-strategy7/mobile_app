@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,6 +17,14 @@ import '../bloc/survey_cubit.dart';
 import '../helper/dependency.dart';
 
 class CameraScreen extends StatefulWidget {
+  CameraScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
+    if (args != null) {
+      if (args.containsKey("appointmentForm")) {
+        isIdentity = args["appointmentForm"];
+      }
+    }
+  }
+  bool isIdentity=false;
   @override
   _CameraScreenState createState() => _CameraScreenState();
 }
@@ -68,10 +77,14 @@ class _CameraScreenState extends State<CameraScreen> {
       );
 
       // Add to platformFiles list
-      getCtx()!.read<SurveyCubit>().state.userCameraData = [platformFile];
-
+      if (widget.isIdentity) {
+        getCtx()!.read<SurveyCubit>().state.identityUserCameraData = [platformFile];
+      } else {
+        getCtx()!.read<SurveyCubit>().state.userCameraData = [platformFile];
+      }
       // Close camera
       Navigator.pop(context);
+
     } catch (e) {
       print("Error capturing photo: $e");
     }
@@ -98,10 +111,11 @@ class _CameraScreenState extends State<CameraScreen> {
         size: await File(finalPath).length(),
       );
 
-      // Add to platformFiles list
-      getCtx()!.read<SurveyCubit>().state.userCameraData = [platformFile];
-
-
+      if (widget.isIdentity) {
+        getCtx()!.read<SurveyCubit>().state.identityUserCameraData = [platformFile];
+      } else {
+        getCtx()!.read<SurveyCubit>().state.userCameraData = [platformFile];
+      }
       // Close camera
       Navigator.pop(context);
     } else {
@@ -138,7 +152,7 @@ class _CameraScreenState extends State<CameraScreen> {
         children: [
           Expanded(
             child: RotatedBox( // Fix preview orientation
-              quarterTurns: _controller!.description.sensorOrientation == 180 ? 3 : 1,
+              quarterTurns: _controller!.description.sensorOrientation == 180 ? 3 : 4,
               child: CameraPreview(_controller!),
             ),
           ),

@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:io';
 
+import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -62,7 +63,6 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
     return cacheDir.path;
   }
 
-
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -78,19 +78,19 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                 title: Text(
                   tr("addSurvey"),
                   style: getTextTheme(context).bodyLarge?.copyWith(
-                        fontSize: Responsive.fontSize(getCtx()!, 4),
-                    color: ColorHelper.textTitle
-                      ),
+                      fontSize: Responsive.fontSize(getCtx()!, 4),
+                      color: ColorHelper.textTitle),
                 ),
                 centerTitle: true,
               ),
               body: BlocBuilder<SurveyCubit, SurveyState>(
+                  builder: (context, data) {
+                List<Polygon> geoPolygons = data.geoPolygons;
+                LatLng userLocation =
+                    (data.currentLocation) ?? const LatLng(0, 0);
 
-                builder: (context, data) {
-                  List<Polygon> geoPolygons=data.geoPolygons;
-                  LatLng userLocation = (data.currentLocation) ??  const LatLng(0, 0);
-
-                return Stack(alignment: Alignment.center,
+                return Stack(
+                  alignment: Alignment.center,
                   children: [
                     Column(
                       children: [
@@ -103,19 +103,23 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                     stream: data.currentPosition,
                                     builder: (context, snapshot) {
                                       final Position? position =
-                                          snapshot.hasData ? snapshot.data : null;
+                                          snapshot.hasData
+                                              ? snapshot.data
+                                              : null;
                                       if (!snapshot.hasData) {
                                         // toast(context, 'Location not available');
                                       } else {}
                                       return FlutterMap(
                                         options: MapOptions(
                                           initialCenter: LatLng(
-                                            double.parse(
-                                                (widget.cadastralData.latitude??'0')
-                                                    .toString()),
-                                            double.parse(
-                                                (widget.cadastralData.longitude??'0')
-                                                    .toString()),
+                                            double.parse((widget.cadastralData
+                                                        .latitude ??
+                                                    '0')
+                                                .toString()),
+                                            double.parse((widget.cadastralData
+                                                        .longitude ??
+                                                    '0')
+                                                .toString()),
                                           ),
                                           // initialCenter:LatLng(position?.latitude??userLocation.latitude, position?.longitude??userLocation.longitude),
                                           interactionOptions:
@@ -130,23 +134,30 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                           TileLayer(
                                             urlTemplate:
                                                 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                            userAgentPackageName: 'com.example.app',
+                                            userAgentPackageName:
+                                                'com.example.app',
                                             tileProvider: CachedTileProvider(
                                               store: HiveCacheStore(
                                                 cacheDirectory,
                                               ), // Cache duration (optional)
                                             ),
                                           ),
-                                          PolygonLayer(polygons:geoPolygons ), // Add parsed polygons layer
+                                          PolygonLayer(
+                                              polygons:
+                                                  geoPolygons), // Add parsed polygons layer
 
                                           MarkerLayer(markers: [
                                             Marker(
                                                 point: LatLng(
                                                   double.parse((widget
-                                                          .cadastralData.latitude??'0')
+                                                              .cadastralData
+                                                              .latitude ??
+                                                          '0')
                                                       .toString()),
                                                   double.parse((widget
-                                                          .cadastralData.longitude??'0')
+                                                              .cadastralData
+                                                              .longitude ??
+                                                          '0')
                                                       .toString()),
                                                 ),
                                                 // point:LatLng(position?.latitude??userLocation.latitude, position?.longitude??userLocation.longitude),
@@ -154,25 +165,29 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                                 child: CircleAvatar(
                                                   child: Container(
                                                     decoration: BoxDecoration(
-                                                        color: getSurveyStatusColor(
-                                                            status),
+                                                        color:
+                                                            getSurveyStatusColor(
+                                                                status),
                                                         borderRadius:
-                                                            BorderRadius.circular(
-                                                                10)),
+                                                            BorderRadius
+                                                                .circular(10)),
                                                     height: 20,
                                                     width: 20,
                                                   ),
                                                 )),
                                             Marker(
                                               point: LatLng(
-                                                double.parse((position?.latitude ??
+                                                double.parse((position
+                                                            ?.latitude ??
                                                         userLocation.latitude)
                                                     .toString()),
-                                                double.parse((position?.longitude ??
+                                                double.parse((position
+                                                            ?.longitude ??
                                                         userLocation.longitude)
                                                     .toString()),
                                               ),
-                                              child: const Icon(Icons.location_pin,
+                                              child: const Icon(
+                                                  Icons.location_pin,
                                                   color: Colors.red),
                                             ),
                                           ])
@@ -201,14 +216,15 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                               children: [
                                                 Container(
                                                   decoration: BoxDecoration(
-                                                      color: surveyStatus.value.isNotEmpty
-                                                          ? getSurveyStatusColor(
-                                                              surveyStatus.value ==
-                                                                      "Complété"
-                                                                  ? SurveyStatus
-                                                                      .completed
-                                                                  : SurveyStatus
-                                                                      .inProgress)
+                                                      color: surveyStatus
+                                                              .value.isNotEmpty
+                                                          ? getSurveyStatusColor(surveyStatus
+                                                                      .value ==
+                                                                  "Complété"
+                                                              ? SurveyStatus
+                                                                  .completed
+                                                              : SurveyStatus
+                                                                  .inProgress)
                                                           : getSurveyStatusColor(
                                                               status),
                                                       borderRadius:
@@ -218,8 +234,8 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                                   width: 20,
                                                 ),
                                                 SizedBox(
-                                                  width:
-                                                      Responsive.boxW(context, 2),
+                                                  width: Responsive.boxW(
+                                                      context, 2),
                                                 ),
                                                 Text(
                                                   widget.cadastralData
@@ -228,8 +244,8 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                                   style: getTextTheme(context)
                                                       .bodyMedium
                                                       ?.copyWith(
-                                                          fontSize:
-                                                              Responsive.fontSize(
+                                                          fontSize: Responsive
+                                                              .fontSize(
                                                                   context, 3)),
                                                 ),
                                               ],
@@ -237,29 +253,30 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                           ),
                                           Padding(
                                             padding: EdgeInsets.only(
-                                              right: Responsive.boxW(getCtx()!, 2),
+                                              right:
+                                                  Responsive.boxW(getCtx()!, 2),
                                             ),
                                             child: PopupMenuButton<String>(
                                               style: const ButtonStyle(),
                                               onSelected: (String value) {
                                                 surveyStatus.value = value;
                                               },
-                                              itemBuilder: (BuildContext context) =>
-                                                  <PopupMenuEntry<String>>[
+                                              itemBuilder:
+                                                  (BuildContext context) =>
+                                                      <PopupMenuEntry<String>>[
                                                 PopupMenuItem<String>(
                                                   value: 'Complété',
                                                   child: Row(
                                                     children: [
                                                       Container(
                                                         decoration: BoxDecoration(
-                                                            color:
-                                                                getSurveyStatusColor(
-                                                                    SurveyStatus
-                                                                        .completed),
+                                                            color: getSurveyStatusColor(
+                                                                SurveyStatus
+                                                                    .completed),
                                                             borderRadius:
-
                                                                 BorderRadius
-                                                                    .circular(10)),
+                                                                    .circular(
+                                                                        10)),
                                                         height: 20,
                                                         width: 20,
                                                       ),
@@ -268,7 +285,8 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                                       ),
                                                       Text(
                                                         tr('completed'),
-                                                        style: getTextTheme(context)
+                                                        style: getTextTheme(
+                                                                context)
                                                             .bodyMedium
                                                             ?.copyWith(
                                                                 fontSize: Responsive
@@ -279,7 +297,6 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                                     ],
                                                   ),
                                                 ),
-
                                               ],
                                               child: const Icon(
                                                   Icons.more_vert_rounded),
@@ -297,84 +314,95 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             ],
                           ),
                         ),
-
-                       (data.getTemplateProcessState!=ProcessState.loading)?
-                        BottomSheetActionWidget(onCancel: () {
-                          back();
-                        }, onSave: () async {
-                          if(context.read<SurveyCubit>().state.selectedForm==1){
-                            if((data.list??[]).isNotEmpty){
-                             if ((data.list?.firstOrNull?.identifyFormPostData?['detail'] ?? {})
-                              .isNotEmpty) {
-                               var saveRes=await context.read<SurveyCubit>().saveIdentitySurvey(widget.cadastralData);
-                              if(saveRes!=null){
+                        (data.getTemplateProcessState != ProcessState.loading)
+                            ? BottomSheetActionWidget(onCancel: () {
                                 back();
-                              }
-                             }
-                            }
-                          }
-                          else{
-                            if ((data.list ?? []).isNotEmpty) {
-                              if ((data.list?.firstOrNull?.formPostData?['detail'] ?? {})
-                                  .isNotEmpty) {
-                                // var status= await context.read<SurveyCubit>().getCurrentStatus(widget.cadastralData.name);
+                              }, onSave: () async {
+                                if ((data.list ?? []).isNotEmpty) {
 
-                                if (surveyStatus.value.isNotEmpty) {
-                                  try {
-                                    // var createRes;
-                                    // if(status=="À faire"){
-                                    var createRes = await context
-                                        .read<SurveyCubit>()
-                                        .createSurvey(
-                                        widget.cadastralData, surveyStatus.value);
-                                    // }
-                                    // else{
-                                    //   back();
-                                    //   await getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-                                    // }
+                                    if (surveyStatus.value.isNotEmpty) {
+                                      try {
+                                        var createRes = await context
+                                            .read<SurveyCubit>()
+                                            .createSurvey(widget.cadastralData,
+                                                surveyStatus.value);
 
+                                        if (createRes) {
+                                          back();
+                                        }
+                                      } catch (e) {
+                                        debugPrint(e.toString());
+                                      }
+                                    } else {
+                                      try {
+                                        if (context
+                                                .read<SurveyCubit>()
+                                                .state
+                                                .selectedForm ==
+                                            1 ) {
+                                          if ((data.list ?? []).isNotEmpty) {
+                                            if ((data.list?.firstOrNull
+                                                ?.identifyFormPostData?[
+                                            'detail'] ??
+                                                {})
+                                                .isNotEmpty) {
+                                              var saveRes = await context
+                                                  .read<SurveyCubit>()
+                                                  .saveIdentitySurvey(
+                                                  widget.cadastralData);
+                                              if (saveRes != null) {
+                                                back();
+                                                toast(getCtx()!,
+                                                    tr("surveyIdentificationSavedSuccessfully"),
+                                                    isError: false);
+                                              }
+                                            }else {
+                                              toast(context, tr("pleaseAddAllRequiredField"),
+                                                  isError: true);
+                                            }
+                                          }
+                                        } else {
+                                          if ( (context
+                                              .read<SurveyCubit>()
+                                              .state
+                                              .selectedForm !=null)  && (data.list?.firstOrNull
+                                              ?.formPostData?[
+                                          'detail'] ??
+                                              {}).isNotEmpty) {
+                                          var saveRes = await context
+                                              .read<SurveyCubit>()
+                                              .saveSurvey(widget.cadastralData,
+                                                  surveyStatus.value);
 
-                                    if (createRes) {
-                                      back();
+                                          if (saveRes != null) {
+                                            back();
+                                            toast(getCtx()!,
+                                                tr("surveySavedSuccessfully"),
+                                                isError: false);
+                                          }
+                                          }else {
+                                            toast(context, tr("pleaseAddAllRequiredField"),
+                                                isError: true);
+                                          }
+                                        }
+
+                                      } catch (e) {
+                                        debugPrint(e.toString());
+                                      }
                                     }
-                                  } catch (e) {
-                                    debugPrint(e.toString());
-                                  }
+
                                 } else {
-                                  try{
-                                    // var saveRes;
-                                    // if(status=="À faire"){
-                                    var saveRes=await context.read<SurveyCubit>().saveSurvey(widget.cadastralData, surveyStatus.value);
-                                    // }
-                                    // else{
-                                    //   back();
-                                    //   await getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-                                    // }
-
-                                    if(saveRes!=null){
-                                      back();
-                                      toast(getCtx()!,tr("surveySavedSuccessfully"),isError: false);
-                                    }
-                                  }
-                                  catch(e){
-                                    debugPrint(e.toString());
-                                  }
+                                  toast(context,
+                                      tr("pleaseAddAtleastOneEnterprise"),
+                                      isError: true);
                                 }
-                              } else {
-                                toast(context, tr("pleaseAddAllRequiredField"),
-                                    isError: true);
-                              }
-                            } else {
-                              toast(context, tr("pleaseAddAtleastOneEnterprise"),
-                                  isError: true);
-                            }
-                          }
-
-                        }):Text(tr("dataSync"))
+                              })
+                            : Text(tr("dataSync"))
                       ],
                     ),
                     Visibility(
-                        visible: data.createSurveyProcessState==ProcessState.loading,
+                        visible: data.createSurveyProcessState ==
+                            ProcessState.loading,
                         child: buildLoader(context))
                   ],
                 );
@@ -400,16 +428,16 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
               children: [
                 /// Building Name
                 InkWell(
-                  onTap: () {
-                    openScreen(properties,args:LinkedHashMap.from({
-                     "data":widget.cadastralData ,
-                      "location":locationParts
-                    }
-                    ) );
-                  },
-                  child: CustomContainerWidget(color: ColorHelper.white,
-                      text:   tr("cadastralProperties"))
-                ),
+                    onTap: () {
+                      openScreen(properties,
+                          args: LinkedHashMap.from({
+                            "data": widget.cadastralData,
+                            "location": locationParts
+                          }));
+                    },
+                    child: CustomContainerWidget(
+                        color: ColorHelper.white,
+                        text: tr("cadastralProperties"))),
                 SizedBox(
                   height: Responsive.boxH(context, 3),
                 ),
@@ -419,10 +447,14 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                     context.read<SurveyCubit>().addEnterPrise();
                   },
                   child: Container(
-                    padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context,10), vertical: Responsive.padding(context, 4)), // Adjust padding as needed
+                    padding: EdgeInsets.symmetric(
+                        horizontal: Responsive.padding(context, 10),
+                        vertical: Responsive.padding(
+                            context, 4)), // Adjust padding as needed
                     decoration: BoxDecoration(
                       color: ColorHelper.white,
-                      border: Border.all(color: ColorHelper.cyan), // Optional border color
+                      border: Border.all(
+                          color: ColorHelper.cyan), // Optional border color
                       borderRadius: BorderRadius.circular(8), // Rounded corners
                     ),
                     child: Center(
@@ -433,18 +465,18 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                           Row(
                             // mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.add, color: ColorHelper.orangeButton),
+                              const Icon(Icons.add,
+                                  color: ColorHelper.orangeButton),
                               SizedBox(width: Responsive.boxW(context, 2)),
                             ],
                           ),
                           Text(
                             tr("addCompany"),
                             style: getTextTheme(context).bodyLarge?.copyWith(
-                              fontSize: Responsive.fontSize(context, 3),
-                              color: ColorHelper.text,
-                            ),
+                                  fontSize: Responsive.fontSize(context, 3),
+                                  color: ColorHelper.text,
+                                ),
                           ),
-
                         ],
                       ),
                     ),
@@ -456,27 +488,51 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                   shrinkWrap: true,
                   // Ensure ListView adapts to its content size
                   itemBuilder: (context, index) {
-                    if ((data.list??[]).isNotEmpty) {
+                    if ((data.list ?? []).isNotEmpty) {
                       return Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: Responsive.padding(context, 2),
-                      ),
-                      child: InkWell(
-                          onTap: () {
-                            openScreen(enterpriseDetails,
-                                args: LinkedHashMap.from({
-                                  "enterPriseData": data.list![index],
-                                  "data": widget.cadastralData,
-                                  "index": index
-                                }));
-                          },
-                          child: CustomContainerWidget(color: ColorHelper.cyan,
+                        padding: EdgeInsets.symmetric(
+                          vertical: Responsive.padding(context, 2),
+                        ),
+                        child:( data.list?[index]?.identifyFormPostData?['detail']!=null) && (data.list?[index]?.identifyFormPostData?['detail']?['name']!=null) ?
+                        InkWell(
+                            onTap: () {
+                              openScreen(verifiedEnterprise,
+                                  args: LinkedHashMap.from({
+                                    "data": data.identificationEnterPriseData?.data?.firstWhere(
+                                  (item) => item.nameOrTradeName == data.list?[index].companyName,
+                                  orElse: () => IdentificationEnterPrise() )
+                                  }));
+                            },
+                            child: CustomContainerWidget(
+                              color: ColorHelper.white,
                               text: data.list![index].companyName ?? "",
-                            unSaved: data.list![index].formPostData?['detail']?['unsaved'],
-                          )
 
-                      ),
-                    );
+                              validated: (data.list![index]
+                                          .identifyFormPostData?['detail']
+                                      ?['name'] !=
+                                  null),
+                            )):
+                        InkWell(
+                            onTap: () {
+                              openScreen(enterpriseDetails,
+                                  args: LinkedHashMap.from({
+                                    "enterPriseData": data.list![index],
+                                    "data": widget.cadastralData,
+                                    "index": index
+                                  }));
+                            },
+                            child: CustomContainerWidget(
+                              color: ColorHelper.cyan,
+                              text: data.list![index].companyName ?? "",
+                              unSaved:     data.list?[index]?.identifyFormPostData?['detail']?['unsaved']  ??   data.list?[index]?.formPostData?['detail']?['unsaved'],
+
+
+                              validated: (data.list![index]
+                                  .identifyFormPostData?['detail']
+                              ?['name'] !=
+                                  null),
+                            )),
+                      );
                     } else {
                       return const SizedBox.shrink();
                     }

@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:REPAE/model/identification_template_model.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -96,7 +97,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
           context.read<SurveyCubit>().state.selectedForm==1?
           Expanded(
             child: Padding(
-              padding: EdgeInsets.all(Responsive.padding(context, 6)),
+              padding: EdgeInsets.all(Responsive.padding(context, 4)),
               child: Column(
                 children: List.generate(3, (indexData) {
                   return Column(
@@ -149,7 +150,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                 }),
               ),
             ),
-          ):Expanded(child: Container()),
+          ):Container(),
           BottomSheetActionWidget(
               onCancel: () {
 
@@ -159,7 +160,40 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
             bool isValid = true;
             String errorMessage = "";
             if(context.read<SurveyCubit>().state.selectedForm==1){
-              back();
+              // Iterate over all custom template data
+              for (CustomIdentityTemplateData formData
+              in provider.identificationTemplateData?.customIdentityTemplateData ?? []) {
+                for (IdentityFields field in formData.fields ?? []) {
+                  if (field.required == 1 &&
+                      (provider.list![widget.index]
+                          .identifyFormPostData?['detail'][field.fieldName ?? ""] ==
+                          null ||
+                          provider
+                              .list![widget.index].identifyFormPostData?['detail'][field.fieldName ?? ""]
+                              .toString()
+                              .isEmpty==true)) {
+                    isValid = false;
+                    errorMessage =
+                    "${tr("someFieldsMissing")} ${formData.fieldName!.contains("general_information") ? tr('idForm1') : formData.fieldName!.contains("activity_identification") ? tr('idForm2') : formData.fieldName!.contains("schedule_an_appointment") ? tr('idForm3'): ""} Tab";
+                    break;
+                  }
+                }
+                if (!isValid) {
+                  break; // Exit the outer loop if any validation fails
+                }
+              }
+
+              if (!isValid) {
+                // Show error message using a SnackBar or any other way
+                toast(context, errorMessage, isError: true);
+              } else {
+                if (provider.list![widget.index].identifyFormPostData?['detail']["name"] != null) {
+                  context.read<SurveyCubit>().addInIdentityEnterpriseName(
+                      widget.index);
+                }
+                // If form is valid, proceed with saving
+                back();
+              }
             }
             else{
               // Iterate over all custom template data

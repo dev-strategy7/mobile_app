@@ -169,12 +169,20 @@
   "cp_visited": "Total des parcelles cadastrales visitées",
   "enterprise_carried_out": "Total d’enquêtes réalisées",
   "enterprise_validated_by_saidchiefs": "Total des enquêtes validées par les Chefs SAID",
-  "reports": "Rapportage",
+  "reports": "Reporting",
   "idForm1": "Informations générales",
   "idForm2": "Identification de l'activité",
   "idForm3": "Fixer un rendez-vous",
   "identityForm": "Identifier et géolocaliser l'entreprise",
-  "enterpriseForm": "Suivre l'activité de l'entreprise"
+  "enterpriseForm": "Contrôler l'activité de l'entreprise",
+  "surveyIdentificationSavedSuccessfully": "Identification de l'enquête enregistrée avec succès",
+  "pickFutureTime": "Veuillez choisir une heure à partir de maintenant"
+
+
+
+
+
+
 
 
 

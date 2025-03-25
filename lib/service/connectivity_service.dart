@@ -76,6 +76,25 @@ class ConnectivityService {
     try {
       Map<dynamic,dynamic> enterpriseData =
           await DbHelper().getEnterpriseList();
+
+      Map<dynamic,dynamic> identityEnterpriseData=await DbHelper().getIdentityEnterprise();
+      if (identityEnterpriseData.isNotEmpty) {
+        for (var key in identityEnterpriseData.keys) {
+          var enterprises = identityEnterpriseData[key];
+          for (var index = 0; index < enterprises.length; index++) {
+            var enterprise = enterprises[index];
+            print("Key: $key, Index: $index, EnterPrise: $enterprise, cadname: ${enterprise['cadastral_parent']}");
+
+            if (enterprise['detail']['name'] == null) {
+              await getCtx()
+                  ?.read<SurveyCubit>()
+                  .saveIdentityEnterpriseToServer(key,index,enterprise);
+
+            }
+          }
+        }
+
+      }
       if (enterpriseData.isNotEmpty) {
         for (var key in enterpriseData.keys) {
           var enterprises = enterpriseData[key];

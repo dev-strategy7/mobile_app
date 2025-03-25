@@ -242,11 +242,7 @@ class IdentityFields {
       var optionData = splitStringByNewline(json['options'], data);
       options = optionData;
     }
-    // if (json["data"] != null) {
-    //   enterPriseLegalForm = EnterPriseLegalForm.fromJson(json["data"]);
-    // }  if (json["docs"] != null) {
-    //   templateTableData = TemplateDocs.fromJson(json["docs"]);
-    // }
+
   }
 
   Map<String, dynamic> toJson() {
@@ -258,9 +254,7 @@ class IdentityFields {
       'read_only': readOnly,
       'doctype': docType,
       'options': options,
-      // 'description': description,
-      // "data": enterPriseLegalForm,
-      // "docs":templateTableData
+
     };
   }
 }

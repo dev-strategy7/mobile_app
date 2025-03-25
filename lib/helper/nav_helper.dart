@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'package:REPAE/view/identification_dataFormScreen.dart';
+import 'package:REPAE/view/verified_enterprise.dart';
 import 'package:REPAE/widgets/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/view/add_survey_screen.dart';
@@ -32,6 +33,7 @@ const String surveyDetailScreen = "/surveyDetailScreen";
 const String cadastralPage= "/cadastralPage";
 const String camera='/camera';
 const String properties='/propertiesPage';
+const String verifiedEnterprise='/verifiedEnterprise';
 
 // Custom transition builder function
 Route<Object?> _customPageRoute(Widget page, {required String name}) {
@@ -74,6 +76,8 @@ Route<Object?>? getRoute(String? name,
     //   return _customPageRoute(NewScreen(), name: name!);
     case cadastralPage:
       return _customPageRoute( CadastralPage(args), name: name!);
+      case verifiedEnterprise:
+      return _customPageRoute( VerifiedEnterprise(args), name: name!);
     case addSurvey:
       return _customPageRoute(AddSurveyScreen(args), name: name!);
     case enterpriseDetails:
@@ -85,7 +89,7 @@ Route<Object?>? getRoute(String? name,
     case surveyDetailScreen:
       return _customPageRoute(SurveyDetailScreen(args), name: name!);
     case camera:
-      return _customPageRoute(CameraScreen(), name: name!);
+      return _customPageRoute(CameraScreen(args), name: name!);
     case properties:
       return _customPageRoute(CadastralProperties(args), name: name!);
       case identificationDataFormScreen:

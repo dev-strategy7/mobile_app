@@ -61,7 +61,8 @@ class IdentificationDataformscreen extends StatelessWidget {
 
       var filteredFields = (formData?.fields ?? []).where((data) {
         return !((data.fieldType ?? "").toLowerCase().contains("break"))&&
-            !((data.fieldName ?? "").toLowerCase().contains("status"));
+            !((data.fieldName ?? "").toLowerCase().contains("status"))&&
+            !((data.fieldName ?? "").toLowerCase().contains("cadastral_parent"));
       }).toList();
       return Scaffold(
         appBar: AppBar(
@@ -90,8 +91,11 @@ class IdentificationDataformscreen extends StatelessWidget {
                 }
 
                 return Padding(
-                  padding: EdgeInsets.symmetric(
-                      vertical: Responsive.padding(context, 2)),
+                  padding: EdgeInsets.only(
+                      top: Responsive.padding(context, 3),
+                      bottom: Responsive.padding(context, 0)
+                  ),
+
                   child: Column(
                     children: [
                       Visibility(
@@ -157,39 +161,6 @@ class IdentificationDataformscreen extends StatelessWidget {
                 errorMessage = "${field.label ?? ""} ${tr("isRequired")}!";
                 break;
               }
-              // if (field.required == 1 &&
-              //     (field.fieldName == "enterprise_secondary_activities" ||
-              //         field.fieldName == "establishments")) {
-              //   var tableData = provider.list![enterPriseIndex]
-              //       .identifyFormPostData?['detail'][field.fieldName];
-              //   var tableLen = tableData.length;
-              //   var rowCount = int.parse(
-              //       provider.list![enterPriseIndex].identifyFormPostData?['detail'][
-              //       field.fieldName == "enterprise_secondary_activities"
-              //           ? "number_of_secondary_activities"
-              //           : "number_of_establishments"]);
-              //
-              //   if (tableLen != rowCount) {
-              //     isValid = false;
-              //     errorMessage =
-              //     "${tr("pleaseAdd")} ${rowCount - tableLen} ${tr("moreRows")} ${field.label}.";
-              //     break;
-              //   } else {
-              //     // Iterate over each row in the table data
-              //     for (var row in tableData) {
-              //       for (var entry in row.entries) {
-              //         if (entry.value == null ||
-              //             entry.value.toString().isEmpty) {
-              //           isValid = false;
-              //           errorMessage = "${tr("pleaseFillAll")} ${field.label}.";
-              //           break;
-              //         }
-              //       }
-              //       if (!isValid)
-              //         break; // Break out of the outer loop if invalid
-              //     }
-              //   }
-              // }
 
               if (provider.list![enterPriseIndex].identifyFormPostData?['detail']
                   .containsKey(field.fieldName)) {
@@ -208,26 +179,7 @@ class IdentificationDataformscreen extends StatelessWidget {
                   }
 
                 }
-                if (field.fieldName == "rccm_trade_and_personal_property_credit_register") {
-                  var value = provider.list![enterPriseIndex]
-                      .identifyFormPostData?['detail'][field.fieldName ?? ""];
 
-                  if (value!="" && value!=null) {
-                    value = value.trim();
-                    _controllers[field.fieldName]?.text = value.toString();
-                    // Check if the value only contains alphanumeric characters and hyphens
-                    bool isValidFormat = RegExp(r'^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$').hasMatch(value);
-
-                    // Check if the value has trailing hyphens, underscores, or spaces
-                    bool valid = RegExp(r'^[a-zA-Z0-9].*[a-zA-Z0-9]$').hasMatch(value);
-
-                    if (!isValidFormat || !valid) {
-                      isValid = false;
-                      errorMessage="${tr("pleaseEnterValid")} ${field.label}";
-                      break;
-                    }
-                  }
-                }
 
                 var fieldValue = provider.list![enterPriseIndex]
                     .identifyFormPostData?['detail'][field.fieldName ?? ""]
@@ -235,32 +187,14 @@ class IdentificationDataformscreen extends StatelessWidget {
                     .toLowerCase();
 
                 if ((field.fieldName ?? "").toLowerCase().contains("email") &&
-                    (fieldValue != "0" && fieldValue != "null")) {
+                    (fieldValue != "0" && fieldValue != "null" && fieldValue!="")) {
                   if (!isEmailValid(fieldValue ?? "")) {
                     isValid = false;
                     errorMessage = tr("validMail");
                     break;
                   }
                 }
-                var nccTaxpayerAccountNumber = provider.list![enterPriseIndex]
-                    .identifyFormPostData?['detail']["ncc_taxpayer_account_number"];
-                if (field.fieldName == "ncc_tan" &&
-                    (nccTaxpayerAccountNumber == "Existing NCC" ||
-                        nccTaxpayerAccountNumber == "NCC existant")) {
-                  if (!(fieldValue?.length == 8 &&
-                      (RegExp(r'^(?=(.*\d){7})(?=(.*[A-Z]))[A-Za-z0-9]+$')
-                          .hasMatch((fieldValue?.toUpperCase() ?? "")) &&
-                          fieldValue?.toUpperCase() ==
-                              provider
-                                  .list![enterPriseIndex]
-                                  .identifyFormPostData?['detail']
-                              [field.fieldName ?? ""]
-                                  .toString()))) {
-                    isValid = false;
-                    errorMessage = tr("nccValidate");
-                    break;
-                  }
-                }
+
                 if ((field.fieldType ?? "").toLowerCase().contains("phone")) {
                   if (fieldValue != null &&
                       fieldValue.isNotEmpty &&
@@ -305,12 +239,7 @@ class IdentificationDataformscreen extends StatelessWidget {
         } else {
           return buildTextField(field, isNumber: true, provider);
         }
-      // case FieldType.table:
-      //   if (field.hidden == 1) {
-      //     return const SizedBox.shrink();
-      //   } else {
-      //     return buildTableField(field, provider);
-      //   }
+
       case FieldType.phone:
         if (field.hidden == 1) {
           return const SizedBox.shrink();
@@ -326,7 +255,7 @@ class IdentificationDataformscreen extends StatelessWidget {
         }
 
       case FieldType.dropdown:
-        if (field.fieldName == "occupation_type" && field.hidden == 1) {
+        if ( field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
           if(field.disable==1 && field.disable !=null){
@@ -337,16 +266,6 @@ class IdentificationDataformscreen extends StatelessWidget {
           }
 
         }
-      // case FieldType.link:
-      //   if (field.hidden == 1) {
-      //     return const SizedBox.shrink();
-      //   } else {
-      //     // return LinkDropdown(
-      //     //   field: field,
-      //     //   provider: provider,
-      //     //   enterPriseIndex: enterPriseIndex,
-      //     // );
-      //   }
 
       case FieldType.check:
         if (field.hidden == 1) {
@@ -366,25 +285,12 @@ class IdentificationDataformscreen extends StatelessWidget {
         } else {
           return buildAttachField(field, provider);
         }
-    //   case FieldType.location:
-    //     if (field.hidden == 1) {
-    //       return const SizedBox.shrink();
-    //     } else {
-    //       return buildLocationField(field); // Placeholder for location logic
-    //     }
+
       default:
         return const SizedBox.shrink();
     }
   }
 
-  // Widget buildTableField(Fields field, SurveyState provider) {
-  //   // Here, you can now build your DataTable or other UI elements
-  //   return TableFieldWidget(
-  //     field: field,
-  //     provider: provider,
-  //     enterPriseIndex: enterPriseIndex,
-  //   );
-  // }
 
   Widget buildTextField(IdentityFields field, SurveyState provider,
       {bool isNumber = false, bool isPhone = false, bool isCurrency = false}) {
@@ -418,29 +324,45 @@ class IdentificationDataformscreen extends StatelessWidget {
     if (field.fieldName == "cadastral_parcel") {
       _controllers[field.fieldName]?.text =
           (parcelCadastral?.cadastralParcel ?? "").toString();
+      getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,field.fieldName??"" ,_controllers[field.fieldName]?.text);
+
     }
     if (field.fieldName == "cadastral_parent") {
       _controllers[field.fieldName]?.text =
           (parcelCadastral?.name ?? "").toString();
+      getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,field.fieldName??"" ,_controllers[field.fieldName]?.text);
+
     }
 
     if(field.fieldName=="region"){
       _controllers[field.fieldName]?.text=(parcelCadastral?.region??"").toString();
+      getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,field.fieldName??"" ,_controllers[field.fieldName]?.text);
+
 
     } if(field.fieldName=="municipality"){
       _controllers[field.fieldName]?.text=(parcelCadastral?.municipality??"").toString();
+      getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,field.fieldName??"" ,_controllers[field.fieldName]?.text);
+
 
     } if(field.fieldName=="section"){
       _controllers[field.fieldName]?.text=(parcelCadastral?.section??"").toString();
+      getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,field.fieldName??"" ,_controllers[field.fieldName]?.text);
+
 
     } if(field.fieldName=="ilot"){
       _controllers[field.fieldName]?.text=(parcelCadastral?.ilots??"").toString();
+      getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,field.fieldName??"" ,_controllers[field.fieldName]?.text);
+
 
     } if(field.fieldName=="lot"){
       _controllers[field.fieldName]?.text=(parcelCadastral?.lots??"").toString();
+      getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,field.fieldName??"" ,_controllers[field.fieldName]?.text);
+
 
     }if(field.fieldName=="cadastral_parcel_number"){
       _controllers[field.fieldName]?.text=(parcelCadastral?.cadastralParcelNumber??"");
+      getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,field.fieldName??"" ,_controllers[field.fieldName]?.text);
+
 
     }
 
@@ -453,9 +375,6 @@ class IdentificationDataformscreen extends StatelessWidget {
               r'^[a-zA-Z0-9 _-]*')), // Allow alphanumeric, space, dash, and underscore
         );
       }
-    }
-    if (field.fieldName == "unique_land_identifier_of_ivory_coast") {
-      inputFormatters.add(LengthLimitingTextInputFormatter(20));
     }
 
     // Define input formatters based on the field type or other conditions
@@ -559,6 +478,12 @@ class IdentificationDataformscreen extends StatelessWidget {
                       isError: true);
                 }
               } else {
+                if (field.fieldName=='name_or_trade_name'){
+                  getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,'name_or_trade_name_1' , value.trim());
+                }
+                if(field.fieldName =='name_or_trade_name_1'){
+                  getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,'name_or_trade_name' , value.trim());
+                }
                 getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(
                   enterPriseIndex,
                   field.fieldName ?? "",
@@ -612,11 +537,13 @@ class IdentificationDataformscreen extends StatelessWidget {
   }
 
   Widget buildDropdown(IdentityFields field, SurveyState provider) {
+    String?selectedItem=provider.list![enterPriseIndex].identifyFormPostData?['detail']
+    [field.fieldName ?? ""];
+    var dropdownItems = getItems(field.options ?? []);
 
     return MyDropdown(
 
-        selectedItem: provider.list![enterPriseIndex].identifyFormPostData?['detail']
-        [field.fieldName ?? ""],
+        selectedItem: (dropdownItems.contains(selectedItem)?selectedItem:null),
         hint: field.label,
         items: getItems(field.options ?? []),
         onChanged: (value) async {
@@ -650,36 +577,7 @@ class IdentificationDataformscreen extends StatelessWidget {
             }
           }
 
-          // if (field.fieldName == "taxpayer_type") {
-          //   var taxValue = value == "Personne physique" ? "10" : null;
-          //   getCtx()?.read<SurveyCubit>().updateFields(value!);
-          //
-          //   await getCtx()?.read<SurveyCubit>().updateSurveyData(
-          //       enterPriseIndex, "legal_form", taxValue,
-          //       isUpdateUI: true);
-          // }
 
-          // Check if the field name is "legalperson" and the value is "Yes"
-          // if (field.fieldName == "legal_person") {
-          //   if (value == "Yes" || value == "Oui") {
-          //     await getCtx()?.read<SurveyCubit>().setMandatoryField(
-          //         "rccm_trade_and_personal_property_credit_register", true);
-          //   } else {
-          //     await getCtx()?.read<SurveyCubit>().setMandatoryField(
-          //         "rccm_trade_and_personal_property_credit_register", false);
-          //   }
-          // }
-          // if (field.fieldName == "are_you_the_owner") {
-          //   if (value == 'Yes' || value == 'Oui') {
-          //     await getCtx()
-          //         ?.read<SurveyCubit>()
-          //         .setMandatoryField("annual_rental_value", false);
-          //   } else {
-          //     await getCtx()
-          //         ?.read<SurveyCubit>()
-          //         .setMandatoryField("annual_rental_value", true);
-          //   }
-          // }
         });
   }
 
@@ -715,14 +613,6 @@ class IdentificationDataformscreen extends StatelessWidget {
     String? dateString = provider.list![enterPriseIndex].identifyFormPostData?['detail']
     [field.fieldName ?? ""];
     // Initialize the date to the current date and time if it's not set
-    if (field.fieldName == "date_and_time_of_the_inspection") {
-      if (dateString == null || dateString.isEmpty) {
-        dateString = DateTime.now().toString();
-        getCtx()?.read<SurveyCubit>().updateSurveyData(
-            enterPriseIndex, field.fieldName ?? "", dateString,
-            isUpdateUI: true);
-      }
-    }
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -741,11 +631,8 @@ class IdentificationDataformscreen extends StatelessWidget {
         ),
         subtitle: Text(
           dateString != null && dateString.isNotEmpty
-              ? (field.fieldName == "start_of_activity"
-              ? formatDate(
-              DateTime.parse(dateString)) // Format full date-time
-              : formatDateTime(DateTime.parse(
-              dateString))) // Use DateFormat to parse the date string
+              ? formatDateTime(DateTime.parse(
+              dateString)) // Use DateFormat to parse the date string
               : tr("selectDate"),
           style: getTextTheme(getCtx()!)
               .bodyLarge
@@ -757,31 +644,42 @@ class IdentificationDataformscreen extends StatelessWidget {
             context: getCtx()!,
             locale: Locale(getCtx()!.locale.languageCode),
             initialDate: DateTime.now(),
-            firstDate: DateTime(1900),
+            firstDate: DateTime.now(),
             lastDate: DateTime(2100),
           );
           if (pickedDate != null) {
-            if (field.fieldName != "start_of_activity") {
+            if (field.fieldName == "date_and_time_of_the_appointment") {
               TimeOfDay? pickedTime = await showTimePicker(
                 context: getCtx()!,
                 initialTime: TimeOfDay.now(),
               );
 
               if (pickedTime != null) {
-                // Combine date and time
-                DateTime finalDateTime = DateTime(
+                DateTime now = DateTime.now();
+                DateTime selectedDateTime = DateTime(
                   pickedDate.year,
                   pickedDate.month,
                   pickedDate.day,
                   pickedTime.hour,
                   pickedTime.minute,
                 );
-                // Format the combined date and time as needed
-                // String formattedDateTime
 
-                getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,
-                    field.fieldName ?? "", finalDateTime.toString(),
-                    isUpdateUI: true);
+                if (selectedDateTime.isAfter(now)) {
+                  DateTime finalDateTime = selectedDateTime;
+
+                  print("Selected DateTime: $finalDateTime");
+
+                  getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,
+                      field.fieldName ?? "", finalDateTime.toString(),
+                      isUpdateUI: true);
+
+                } else {
+                  toast(getCtx()!,tr("pickFutureTime"),isError: false);
+                  getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,
+                      field.fieldName ?? "", '',
+                      isUpdateUI: true);
+                }
+
               }
             } else {
               getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(
@@ -871,16 +769,18 @@ class IdentificationDataformscreen extends StatelessWidget {
 
         return Wrap(
           children: [
-            // ListTile(
-            //   leading: Icon(Icons.camera),
-            //   title: Text(tr("captureMedia")),
-            //   onTap: () async {
-            //     Navigator.pop(context);
-            //     await openScreen(camera);
-            //     await processFiles([...?getCtx()!.read<SurveyCubit>().state.userCameraData], true,provider);
-            //   },
-            //
-            // ),
+            ListTile(
+              leading: Icon(Icons.camera),
+              title: Text(tr("captureMedia")),
+              onTap: () async {
+                Navigator.pop(context);
+                await openScreen(camera,args:LinkedHashMap.from({
+                  "appointmentForm":true
+                }));
+                await processFiles([...?getCtx()!.read<SurveyCubit>().state.identityUserCameraData], true,provider);
+              },
+
+            ),
             ListTile(
               leading: Icon(Icons.attach_file),
 
