@@ -217,17 +217,22 @@ DbHelper {
    var box = Hive.box("saveIdentitySurveyData");
     var data =
     await box.get(_listOfIdCad, defaultValue: <dynamic,dynamic>{});
-    return cadName!=null?data[cadName]:data;
+    return (cadName!=null?data[cadName]:data )??[];
   }
-  deleteIdentityEnterprise(String cadName, int index) async {
+  deleteIdentityEnterprise(String cadName, String? name) async {
     var box = Hive.box("saveIdentitySurveyData");
     Map<dynamic, dynamic> data = await box.get(_listOfIdCad, defaultValue: <dynamic, dynamic>{});
 
     if (data.containsKey(cadName)) {
       var cadList = data[cadName];
 
-      if (cadList is List && index >= 0 && index < cadList.length) {
-        cadList.removeAt(index);
+      if (cadList is List && cadList.isNotEmpty) {
+        cadList.removeWhere((e) => e is Map && e['detail']['name_or_trade_name'] == name);
+
+        // If cadList is empty, remove the cadName key from data
+        if (cadList.isEmpty) {
+          data.remove(cadName);
+        }
         await box.put(_listOfIdCad, data); // Save the updated data back to Hive
       }
     }

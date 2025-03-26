@@ -86,7 +86,7 @@ class ConnectivityService {
             print("Key: $key, Index: $index, EnterPrise: $enterprise, cadname: ${enterprise['cadastral_parent']}");
 
             if (enterprise['detail']['name'] == null) {
-              await getCtx()
+               await getCtx()
                   ?.read<SurveyCubit>()
                   .saveIdentityEnterpriseToServer(key,index,enterprise);
 

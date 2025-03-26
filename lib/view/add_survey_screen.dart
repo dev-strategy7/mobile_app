@@ -346,11 +346,14 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                             'detail'] ??
                                                 {})
                                                 .isNotEmpty) {
+                                              debugPrint("calling saveIdentitySurvey");
                                               var saveRes = await context
                                                   .read<SurveyCubit>()
                                                   .saveIdentitySurvey(
                                                   widget.cadastralData);
-                                              if (saveRes != null) {
+
+                                              if (saveRes != null && saveRes!=false) {
+
                                                 back();
                                                 toast(getCtx()!,
                                                     tr("surveyIdentificationSavedSuccessfully"),

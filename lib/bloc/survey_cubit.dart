@@ -755,7 +755,7 @@ showReportMenu(user,startDate,endDate)async{
             ));
           }
         }
-        if (prevIdData?.isNotEmpty) {
+        if (prevIdData?.isNotEmpty ) {
 
           for (var el in prevIdData) {
             state.list?.add(EnterPriseData(
@@ -1380,7 +1380,7 @@ showReportMenu(user,startDate,endDate)async{
     CadastralData cadastral,
     // String? status,
   ) async {
-    final ctx = getCtx(); // Store the context once
+    final ctx = getCtx();
     if (ctx == null) return;
     List<ConnectivityResult> connectivityStatus =
         await ConnectivityService().getConnectivityStatus();
@@ -1394,12 +1394,10 @@ showReportMenu(user,startDate,endDate)async{
 
         for (var e in state.list ?? []) {
           if ((e.identifyFormPostData ?? {}).isNotEmpty && e.identifyFormPostData?['detail']["name_or_trade_name"]!=null) {
-            print(e.identifyFormPostData?['detail']["name_or_trade_name"]);
 
             e.identifyFormPostData?['detail']["cadastral_parent"] = cadastral.name;
 
 
-            // var data = EnterPrise.fromJson(e.formPostData ?? {});
             localData.add(e.identifyFormPostData ?? {});
           }
         }
@@ -1432,36 +1430,37 @@ showReportMenu(user,startDate,endDate)async{
         List<Map<dynamic, dynamic>> localData = [];
         var response;
         var allRes=[];
-        for (var e in state.list ?? []) {
+        for (EnterPriseData e in state.list?.whereType<EnterPriseData>()  ?? []) {
+
+
+
           if ((e.identifyFormPostData?['detail'] ?? {}).isNotEmpty && e.identifyFormPostData?['detail']["name_or_trade_name"]!=null && e.identifyFormPostData?['detail']['name']==null) {
 
             e.identifyFormPostData?['detail']["cadastral_parent"] = cadastral.name;
 
             localData.add(e.identifyFormPostData ?? {});
+
+
           }
         }
         // Upload the data to the API
         if (localData.isNotEmpty) {
 
+
+
           for (int i = 0; i < localData.length; i++) {
+
             var data = localData[i];
 
-            // if (data['detail']['name'] != null &&
-            //     data['detail']['isModified'] == true) {
-            //     response = await updateIdentityEnterprise(data, data['detail']['name'],
-            //         cadName: cadastral.name, index: i);
-            //
-            //     allRes.add(response);
-            //
-            // }  else {
+
+
               if(data['detail']['name']==null){
 
 
-                  print("calling create survey  == ${data['detail']}");
+
 
                   response = await ApiHelper().createSurvey(data);
                   if (response == null) {
-                    print("response wtih null saving in unsaved == $response");
                     data['detail']['unsaved']=true;
                     await DbHelper().storeUnsavedEnterprises("unsavedIdentity",data['detail']['cadastral_parent'],data);
                     toast(getCtx()!,
@@ -1548,7 +1547,7 @@ showReportMenu(user,startDate,endDate)async{
     }
   }
 
-  saveIdentityEnterpriseToServer(cadName,index,data)async{
+   saveIdentityEnterpriseToServer(cadName,index,data)async{
     try {
       var response = await ApiHelper().createSurvey(data);
       if (response == null) {
@@ -1561,22 +1560,11 @@ showReportMenu(user,startDate,endDate)async{
       }else{
         data['detail'].remove('unsaved');
         await DbHelper().deleteUnsavedEnterprise("unsavedIdentity",data['detail']['cadastral_parent'],data['detail']['name_or_trade_name']);
-        DbHelper().deleteIdentityEnterprise(cadName,index);
+         DbHelper().deleteIdentityEnterprise(cadName,data['detail']['name_or_trade_name']);
       }
-    }on ApiFailure catch (e) {
-      debugPrint("save error ${e.message.toString()}");
-      if (e.code == 401) {
-        await getCtx()!.read<AuthCubit>().refreshToken();
-        saveIdentityEnterpriseToServer(cadName,index, data);
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
-        debugPrint("User do not have permission to access this api");
-      }
-      else {
-        toast(getCtx()!, e.message, isError: true);
-      }
-    } catch (e) {
+
+    }
+    catch (e) {
       toast(getCtx()!, e.toString(), isError: false);
     }
   }
