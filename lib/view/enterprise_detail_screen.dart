@@ -95,62 +95,59 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
 
 
           context.read<SurveyCubit>().state.selectedForm==1?
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.all(Responsive.padding(context, 4)),
-              child: Column(
-                children: List.generate(3, (indexData) {
-                  return Column(
-                    children: [
-                      InkWell(
-                          onTap: () {
-                            context.read<SurveyCubit>().initFields(widget.index);
-                            openScreen(identificationDataFormScreen,
-                                args: LinkedHashMap.from({
-                                  "index": indexData,
-                                  "enterPriseIndex": widget.index,
-                                  "parcelCadastral": widget.parcelCadastral,
-                                }));
-                          },
-                          child: CustomContainerWidget(
-                              text: tr("idForm${indexData + 1}"))),
-                      if (indexData < 3)
-                        SizedBox(height: Responsive.boxH(context, 2)),
-                      // Avoid extra SizedBox after the last item
-                    ],
-                  );
-                }),
-              ),
+          Padding(
+            padding: EdgeInsets.all(Responsive.padding(context, 4)),
+            child: Column(
+              children: List.generate(3, (indexData) {
+                return Column(
+                  children: [
+                    InkWell(
+                        onTap: () {
+                          context.read<SurveyCubit>().initFields(widget.index);
+                          openScreen(identificationDataFormScreen,
+                              args: LinkedHashMap.from({
+                                "index": indexData,
+                                "enterPriseIndex": widget.index,
+                                "parcelCadastral": widget.parcelCadastral,
+                              }));
+                        },
+                        child: CustomContainerWidget(
+                            text: tr("idForm${indexData + 1}"))),
+                    if (indexData < 3)
+                      SizedBox(height: Responsive.boxH(context, 2)),
+                    // Avoid extra SizedBox after the last item
+                  ],
+                );
+              }),
             ),
           ):Container(),
-          context.read<SurveyCubit>().state.selectedForm==2?Expanded(
-            child: Padding(
-              padding: EdgeInsets.all(Responsive.padding(context, 6)),
-              child: Column(
-                children: List.generate(4, (indexData) {
-                  return Column(
-                    children: [
-                      InkWell(
-                          onTap: () {
-                            context.read<SurveyCubit>().initFields(widget.index);
-                            openScreen(dataFormScreen,
-                                args: LinkedHashMap.from({
-                                  "index": indexData,
-                                  "enterPriseIndex": widget.index,
-                                  "parcelCadastral": widget.parcelCadastral,
-                                }));
-                          },
-                          child: CustomContainerWidget(
-                              text: tr("form${indexData + 1}"))),
-                      if (indexData < 3)
-                        SizedBox(height: Responsive.boxH(context, 2)),
-                      // Avoid extra SizedBox after the last item
-                    ],
-                  );
-                }),
-              ),
+          context.read<SurveyCubit>().state.selectedForm==2?Padding(
+            padding: EdgeInsets.all(Responsive.padding(context, 6)),
+            child: Column(
+              children: List.generate(4, (indexData) {
+                return Column(
+                  children: [
+                    InkWell(
+                        onTap: () {
+                          context.read<SurveyCubit>().initFields(widget.index);
+                          openScreen(dataFormScreen,
+                              args: LinkedHashMap.from({
+                                "index": indexData,
+                                "enterPriseIndex": widget.index,
+                                "parcelCadastral": widget.parcelCadastral,
+                              }));
+                        },
+                        child: CustomContainerWidget(
+                            text: tr("form${indexData + 1}"))),
+                    if (indexData < 3)
+                      SizedBox(height: Responsive.boxH(context, 2)),
+                    // Avoid extra SizedBox after the last item
+                  ],
+                );
+              }),
             ),
           ):Container(),
+          Spacer(),
           BottomSheetActionWidget(
               onCancel: () {
 
