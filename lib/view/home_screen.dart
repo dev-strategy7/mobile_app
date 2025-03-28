@@ -467,10 +467,13 @@ class MyMapState extends State<MyMap> {
                                   await getCtx()!.read<SurveyCubit>().emptyData();
                                   await getCtx()!.read<SurveyCubit>().getCurrentLocation();
                                   await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
+                                  await getCtx()
+                                      ?.read<SurveyCubit>()
+                                      .getIdentificationTemplateData(
+                                      getCtx()!);
                                   // await hideLoading(getCtx()!);
                                   await openScreen(addSurvey,
-                                      args: LinkedHashMap.from({"data": cadData??[]}));
-
+                                      args: LinkedHashMap.from({"data": cadData}));
                                 }
 
                                 Future.delayed(const Duration(seconds: 0), () {
@@ -712,6 +715,10 @@ class MyMapState extends State<MyMap> {
                 await getCtx()!.read<SurveyCubit>().getCurrentLocation();
                 await getCtx()!.read<SurveyCubit>().emptyData();
                 await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!,cadastralName);
+                await getCtx()
+                    ?.read<SurveyCubit>()
+                    .getIdentificationTemplateData(
+                    getCtx()!,cadastralName);
                 await Future.delayed(const Duration(seconds: 2));
                 hideLoading(getCtx()!);
 

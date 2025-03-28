@@ -1456,9 +1456,6 @@ showReportMenu(user,startDate,endDate)async{
 
               if(data['detail']['name']==null){
 
-
-
-
                   response = await ApiHelper().createSurvey(data);
                   if (response == null) {
                     data['detail']['unsaved']=true;
