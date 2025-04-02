@@ -66,7 +66,7 @@ class ProfileScreen extends StatelessWidget {
                     //   height: Responsive.boxH(context, 35),
                     // ),
                     Expanded(child: Container()),
-                    Text(tr("Version 7.7"))
+                    Text(tr("Version 7.9"))
                   ],
                 ),
               );
