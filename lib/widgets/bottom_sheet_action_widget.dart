@@ -7,10 +7,11 @@ import 'package:REPAE/widgets/elevated_button.dart';
 
 class BottomSheetActionWidget extends StatelessWidget {
   const BottomSheetActionWidget(
-      {super.key, required this.onCancel, required this.onSave});
+      {super.key, required this.onCancel, required this.onSave, required this.areAllFieldsFilled});
 
   final Function() onCancel;
   final Function() onSave;
+  final bool areAllFieldsFilled;
 
   @override
   Widget build(BuildContext context) {
@@ -46,21 +47,23 @@ class BottomSheetActionWidget extends StatelessWidget {
               SizedBox(width: Responsive.boxW(context, 4)),
               Expanded(
                 child: MyButton(
-                    borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
-                    gradient: const LinearGradient(colors: [ColorHelper.orangeButton,ColorHelper.orangeButton]),
-                    borderColor: ColorHelper.orangeButton,
-                    onPressed: onSave,
-                    child: Padding(
-                      padding:  EdgeInsets.all(Responsive.fontSize(context, 2)),
-                      child: Text(
-                        tr("save"),
-                        style: getTextTheme(context).bodyLarge?.copyWith(
-                              color: Colors.white,
-                              fontSize: Responsive.fontSize(context, 3),
-                            ),
+                  borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
+                  gradient: const LinearGradient(colors: [ColorHelper.orangeButton, ColorHelper.orangeButton]),
+                  borderColor: ColorHelper.orangeButton,
+                  onPressed:  onSave, // Disable button when fields are not filled
+                  child: Padding(
+                    padding: EdgeInsets.all(Responsive.fontSize(context, 2)),
+                    child: Text(
+                      tr("validate"),
+                      style: getTextTheme(context).bodyLarge?.copyWith(
+                        color: Colors.white.withValues(alpha:areAllFieldsFilled ? 1 : 0.5), // Reduce opacity when disabled
+                        fontSize: Responsive.fontSize(context, 3),
                       ),
-                    )),
+                    ),
+                  ),
+                ),
               ),
+
             ],
           ),
         ),

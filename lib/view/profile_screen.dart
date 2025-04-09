@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:provider/provider.dart';
 import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
@@ -66,7 +65,7 @@ class ProfileScreen extends StatelessWidget {
                     //   height: Responsive.boxH(context, 35),
                     // ),
                     Expanded(child: Container()),
-                    Text(tr("Version 7.7"))
+                    Text(tr("Version 8.1"))
                   ],
                 ),
               );

@@ -1,4 +1,3 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/dependency.dart';

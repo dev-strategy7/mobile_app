@@ -190,6 +190,8 @@ class EnterPrise  {
   @HiveField(51)
   List<dynamic>? files;
 
+  String? status;
+
 
 
   EnterPrise(
@@ -242,11 +244,13 @@ class EnterPrise  {
         this.noOfSecondaryActivities,
         this.isModified,
         this.taxpayerType,
-        this.files
+        this.files,
+        this.status
       });
 
   EnterPrise.fromJson(Map<String, dynamic> json) {
     name = json['name'];
+    status=json['status'];
     owner = json['owner'];
     creation = json['creation'];
     modified = json['modified'];
@@ -318,6 +322,7 @@ class EnterPrise  {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['name'] = name;
     data['owner'] = owner;
+    data['status']=status;
     data['creation'] = creation;
     data['modified'] = modified;
     data['modified_by'] = modifiedBy;

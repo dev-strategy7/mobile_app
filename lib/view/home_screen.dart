@@ -6,13 +6,12 @@ import 'dart:isolate';
 import 'dart:math';
 
 import 'package:REPAE/bloc/auth_cubit.dart';
-import 'package:REPAE/helper/color_helper.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
+// import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
@@ -20,7 +19,7 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:provider/provider.dart';
+// import 'package:provider/provider.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/db_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
@@ -398,9 +397,53 @@ class MyMapState extends State<MyMap> {
                         } else {}
 
                         return FlutterMap(
+
                           mapController: _mapController,
 
                           options: MapOptions(
+                            onTap: (tapPosition, latlng) async{
+                              if (_isLongPressInProgress) return;
+                              setState(() {
+                                _isLongPressInProgress = true; // Mark the long press action as in progress
+
+                              });
+                              var body = {
+                                "long": latlng.longitude.toString(),
+                                "lat": latlng.latitude.toString()
+                              };
+                           var res=await context
+                                  .read<SurveyCubit>()
+                                  .getTouchCadastralData(body);
+                               if(res?.message?.cadastralParcel==null){
+                                 setState(() {
+                                   _isLongPressInProgress = false; // Mark the long press action as in progress
+                                 });
+                                 return;
+                               }
+                              var cadData = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull;
+                              if(cadData==null){
+                                setState(() {
+                                  _isLongPressInProgress = false; // Mark the long press action as in progress
+                                });
+                                return;
+                              }
+                              await getCtx()!.read<SurveyCubit>().emptyData();
+                                    await getCtx()!.read<SurveyCubit>().getCurrentLocation();
+                                    await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!,cadData.name);
+                                    await getCtx()
+                                        ?.read<SurveyCubit>()
+                                        .getIdentificationTemplateData(
+                                    getCtx()!);
+                              await getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name:cadData.name);
+
+                              await openScreen(addSurvey,
+                                    args: LinkedHashMap.from({"data": cadData}));
+                              Future.delayed(const Duration(seconds: 0), () {
+                                setState(() {
+                                  _isLongPressInProgress = false; // Mark the long press action as in progress
+                                });
+                              });
+                            },
                               onMapEvent: (MapEvent event) {
 
                                 event.camera.center;
@@ -467,9 +510,20 @@ class MyMapState extends State<MyMap> {
                                   await getCtx()!.read<SurveyCubit>().emptyData();
                                   await getCtx()!.read<SurveyCubit>().getCurrentLocation();
                                   await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
-                                  // await hideLoading(getCtx()!);
+                                  await getCtx()
+                                      ?.read<SurveyCubit>()
+                                      .getIdentificationTemplateData(
+                                      getCtx()!);
+                                  var queryParameters = {
+                                    'fields': jsonEncode(['*']),
+                                    'filters': jsonEncode([['name','=',cadData.name]]),
+                                    // Add the filters to query parameters
+                                  };
+                                  await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(
+                                      params: queryParameters,isMap: true);
+
                                   await openScreen(addSurvey,
-                                      args: LinkedHashMap.from({"data": cadData??[]}));
+                                      args: LinkedHashMap.from({"data": cadData}));
 
                                 }
 
@@ -513,13 +567,12 @@ class MyMapState extends State<MyMap> {
                                     const Icon(Icons.location_pin, color: Colors.red),
                               ),
 
-
                             ]),
                             // PolygonLayer with data-driven colored polygons
                             MarkerClusterLayerWidget(
                               options: MarkerClusterLayerOptions(
                                 disableClusteringAtZoom: 18, // Show individual markers after zoom level 17
-                                markers: markers, // Directly use markers without unnecessary copying
+                                markers: markers, // Directly use markers without unnecessary copying.
 
                               builder: (context, clusterMarkers) {
                                   return clusterMarkers.first.child;
@@ -672,28 +725,52 @@ class MyMapState extends State<MyMap> {
   Future<void> getDataFromServer() async {
     var vm = getCtx()!.read<SurveyCubit>();
     vm.state.currentFilter = [];
-    await vm.getCadastralSurveyData(isMap:true,pageLimit: '*', sort: 'creation desc');
-    getCtx()!.read<SurveyCubit>().getCadastralSurveyData( );
+    // await vm.getCadastralSurveyData(isMap:true,pageLimit: '*', sort: 'creation desc');
+    getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+    await vm.getEnterpriseMapData();
     if (!mounted) return;
 
     setState(() {
       mapMarkersData(context);
     });
   }
-  mapMarkersData(context){
+
+
+
+  void mapMarkersData(BuildContext context) {
     var vm = getCtx()!.read<SurveyCubit>();
 
-    vm.state.mapCadastralParcel?.data?.forEach((element) {
+    Random random = Random();
+    Map<String, int> cadastralParentCount = {}; // Tracks occurrences of each cadastralParent
 
-      var status = getSurveyStatus((element.status ?? "").toLowerCase());
-      if (status == SurveyStatus.todo || status == SurveyStatus.completed) {
+    vm.state.mapEnterpriseData?.message?.forEach((element) async {
+      var status = getSurveyStatus((element.status ?? ""));
 
-        LatLng markerPosition = LatLng(
-          double.parse(element.latitude ?? "0.0"),
-          double.parse(element.longitude ?? "0.0"),
-        );
+      if (element.cadastralParentDetails != null &&
+          element.cadastralParentDetails!.isNotEmpty) {
 
-        // Create a bounding box for the marker (we're assuming a small area around each marker)
+        // Get base latitude & longitude from cadastralParentDetails
+        double baseLat = double.tryParse(element.cadastralParentDetails![0].latitude ?? "0.0") ?? 0.0;
+        double baseLon = double.tryParse(element.cadastralParentDetails![0].longitude ?? "0.0") ?? 0.0;
+
+
+        String parentKey = element.cadastralParent ?? '';
+
+        // Track how many times this cadastralParent appears
+        cadastralParentCount[parentKey] = (cadastralParentCount[parentKey] ?? 0) + 1;
+
+        // Apply offset only if there are duplicates
+        double latOffset = 0.0;
+        double lonOffset = 0.0;
+
+        if (cadastralParentCount[parentKey]! > 1) {
+          latOffset = (random.nextDouble() - 1) * 0.000090; // ±5 meters in latitude
+          lonOffset = (random.nextDouble() - 1) * 0.000090; // ±5 meters in longitude
+        }
+
+        LatLng markerPosition = LatLng(baseLat + latOffset, baseLon + lonOffset);
+
+        // Create a bounding box for the marker
         final bounds = Rectangle<num>(
             markerPosition.longitude - 0.0001,  // Slightly adjust bounds for better indexing
             markerPosition.latitude - 0.0001,   // Slightly adjust bounds for better indexing
@@ -707,35 +784,48 @@ class MyMapState extends State<MyMap> {
             onTap: () async {
               showLoader(getCtx()!);
 
-              if (status == SurveyStatus.todo) {
-                var cadastralName=element.name;
-                await getCtx()!.read<SurveyCubit>().getCurrentLocation();
-                await getCtx()!.read<SurveyCubit>().emptyData();
-                await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!,cadastralName);
-                await Future.delayed(const Duration(seconds: 2));
-                hideLoading(getCtx()!);
+              var cadastralName = element.cadastralParent;
+              await getCtx()!.read<SurveyCubit>().getCurrentLocation();
+              await getCtx()!.read<SurveyCubit>().emptyData();
+              await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!, cadastralName);
+              await getCtx()
+                  ?.read<SurveyCubit>()
+                  .getIdentificationTemplateData(
+                  getCtx()!);
+              var queryParameters = {
+                'fields': jsonEncode(['*']),
+                'filters': jsonEncode([['name','=',element.cadastralParent]]),
+                // Add the filters to query parameters
+              };
+              await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(
+                  params: queryParameters,isMap: true);
+              await getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name:element.cadastralParent);
+              await Future.delayed(const Duration(seconds: 2));
+              hideLoading(getCtx()!);
+              int index = vm.state.enterPriseData?.data?.indexWhere(
+                    (item) => item.name == element.name,
+              )??-1;
 
-                openScreen(addSurvey, args: LinkedHashMap.from({"data": element}));
-              } else if (status == SurveyStatus.completed) {
-                await getCtx()!.read<SurveyCubit>().getEnterPriseData(
-                    filter: element.name);
-                hideLoading(getCtx()!);
-                openScreen(cadastralPage);
-              }
+              openScreen(enterpriseDetails,
+                  args: LinkedHashMap.from({
+                    "enterPriseData": vm.state.list![index],
+                    "data": vm.state.mapCadastralParcel?.data?[0],
+                    "index": index,
+                    "status": status
+                  }));
+              // openScreen(addSurvey, args: LinkedHashMap.from({"data": vm.state.mapCadastralParcel?.data?[0]}));
+
             },
-            child: CustomMarker(color: getSurveyStatusColor(status)),
+            child: CustomMarker(color: getSurveyStatusColor(status),isRejected: status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected),
           ),
         );
 
         // Add the marker to the spatial tree with the bounds and marker
         spatialTree.add([RTreeDatum<Marker>(bounds, marker)]);
-
-        // Store marker for display on the map
-        // markers.add(marker);
       }
     });
-
   }
+
 }
 
 

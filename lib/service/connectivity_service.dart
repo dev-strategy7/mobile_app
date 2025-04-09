@@ -83,7 +83,6 @@ class ConnectivityService {
           var enterprises = identityEnterpriseData[key];
           for (var index = 0; index < enterprises.length; index++) {
             var enterprise = enterprises[index];
-            print("Key: $key, Index: $index, EnterPrise: $enterprise, cadname: ${enterprise['cadastral_parent']}");
 
             if (enterprise['detail']['name'] == null) {
                await getCtx()
@@ -114,7 +113,7 @@ class ConnectivityService {
                   enterprise,
                   enterprise['detail']['name'],
                   cadName: enterprise['detail']['cadastral_parent'],
-                  index: index,
+
                 );
                 if(res==null){
                   toast(getCtx()!, "${enterprise['detail']['name_or_business_name']} ${tr("failedToUpdate")}");
@@ -125,20 +124,20 @@ class ConnectivityService {
         }
 
       }
-      var data = await DbHelper().getSurveyData();
+      // var data = await DbHelper().getSurveyData();
 
-      if (data.isNotEmpty) {
-        toast(getCtx()!, tr("dataSync"), isError: false);
-
-        for (var entry in data) {
-          var index = data.indexOf(entry);
-          await getCtx()!.read<SurveyCubit>().uploadSurveyDataToServer(
-              entry.data, entry.cadName, entry.status,
-              isToastNeed: false, removeIndex: index);
-        }
-
-        toast(getCtx()!, tr("syncCompleted"), isError: false);
-      }
+      // if (data.isNotEmpty) {
+      //   toast(getCtx()!, tr("dataSync"), isError: false);
+      //
+      //   for (var entry in data) {
+      //     var index = data.indexOf(entry);
+      //     await getCtx()!.read<SurveyCubit>().uploadSurveyDataToServer(
+      //         entry.data, entry.cadName, entry.status,
+      //         isToastNeed: false, removeIndex: index);
+      //   }
+      //
+      //   toast(getCtx()!, tr("syncCompleted"), isError: false);
+      // }
     } catch (e) {
       debugPrint("Error syncing $e");
       // toast(getCtx()!, "Error syncing data", isError: true);

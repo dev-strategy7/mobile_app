@@ -1,6 +1,9 @@
 import 'dart:collection';
 import 'dart:io';
+import 'dart:math';
 
+import 'package:REPAE/bloc/auth_cubit.dart';
+import 'package:REPAE/model/enterprise_data_model.dart';
 import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -14,14 +17,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
-import 'package:REPAE/helper/dialog_helper.dart';
 import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/model/cadestral_survey_model.dart';
-import 'package:REPAE/service/connectivity_service.dart';
-import 'package:REPAE/widgets/bottom_sheet_action_widget.dart';
 import 'package:REPAE/widgets/custom_container_widget.dart';
-import 'package:REPAE/widgets/textfield_widget.dart';
+
 
 class AddSurveyScreen extends StatefulWidget {
   AddSurveyScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
@@ -63,6 +63,9 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
     return cacheDir.path;
   }
 
+
+
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -70,8 +73,6 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
       child: ValueListenableBuilder(
           valueListenable: _currentScreenNotifier,
           builder: (context, int value, _) {
-            var status = getSurveyStatus(
-                (widget.cadastralData.status ?? "").toLowerCase());
             return Scaffold(
               backgroundColor: ColorHelper.limeGreen,
               appBar: AppBar(
@@ -85,6 +86,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
               ),
               body: BlocBuilder<SurveyCubit, SurveyState>(
                   builder: (context, data) {
+
                 List<Polygon> geoPolygons = data.geoPolygons;
                 LatLng userLocation =
                     (data.currentLocation) ?? const LatLng(0, 0);
@@ -126,7 +128,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                               const InteractionOptions(
                                                   flags: InteractiveFlag.none),
                                           // Set fallback if initialPosition is null
-                                          initialZoom: 19,
+                                          initialZoom: 20,
                                           keepAlive: true,
                                           minZoom: 2,
                                         ),
@@ -146,267 +148,205 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                               polygons:
                                                   geoPolygons), // Add parsed polygons layer
 
-                                          MarkerLayer(markers: [
-                                            Marker(
-                                                point: LatLng(
-                                                  double.parse((widget
-                                                              .cadastralData
-                                                              .latitude ??
-                                                          '0')
-                                                      .toString()),
-                                                  double.parse((widget
-                                                              .cadastralData
-                                                              .longitude ??
-                                                          '0')
-                                                      .toString()),
-                                                ),
-                                                // point:LatLng(position?.latitude??userLocation.latitude, position?.longitude??userLocation.longitude),
+                                          MarkerLayer(
+                                            markers: [
+                                              ...(data.cadastralMapEnterpriseData?.message ?? []).map((element) {
+                                                var status = getSurveyStatus(
+                                                    element.status ?? "");
+                                                Random random = Random();
 
-                                                child: CircleAvatar(
-                                                  child: Container(
-                                                    decoration: BoxDecoration(
+                                                // Convert latitude & longitude to double
+                                                double baseLat =
+                                                    double.tryParse(element
+                                                                .cadastralParentDetails?[0]
+                                                                .latitude ??
+                                                            '0') ??
+                                                        0.0;
+                                                double baseLon =
+                                                    double.tryParse(element
+                                                                .cadastralParentDetails?[0]
+                                                                .longitude ??
+                                                            '0') ??
+                                                        0.0;
+
+                                                // Generate small random offset (~5 meters, converted to lat/lon degrees)
+                                                double latOffset =
+                                                    (random.nextDouble() -
+                                                            0.5) *
+                                                        0.000180; // ±5 meters
+                                                double lonOffset =
+                                                    (random.nextDouble() -
+                                                            0.5) *
+                                                        0.000180; // ±5 meters
+
+                                                return Marker(
+                                                  point: LatLng(
+                                                      baseLat + latOffset,
+                                                      baseLon + lonOffset),
+                                                  child: CircleAvatar(
+                                                    backgroundColor: Colors.transparent,
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
                                                         color:
                                                             getSurveyStatusColor(
                                                                 status),
                                                         borderRadius:
                                                             BorderRadius
-                                                                .circular(10)),
-                                                    height: 20,
-                                                    width: 20,
+                                                                .circular(10),
+                                                        border: Border.all(color: (status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected)?Colors.red:Colors.white, width: 3), // Thin white border
+
+                                                      ),
+                                                      height: Responsive.padding(context, 4),
+                                                      width: Responsive.padding(context, 4),
+                                                    ),
                                                   ),
-                                                )),
-                                            Marker(
-                                              point: LatLng(
-                                                double.parse((position
-                                                            ?.latitude ??
-                                                        userLocation.latitude)
-                                                    .toString()),
-                                                double.parse((position
-                                                            ?.longitude ??
-                                                        userLocation.longitude)
-                                                    .toString()),
+                                                );
+                                              }),
+                                              Marker(
+                                                point: LatLng(
+                                                  double.parse((position
+                                                              ?.latitude ??
+                                                          userLocation.latitude)
+                                                      .toString()),
+                                                  double.parse(
+                                                      (position?.longitude ??
+                                                              userLocation
+                                                                  .longitude)
+                                                          .toString()),
+                                                ),
+                                                child: const Icon(
+                                                    Icons.location_pin,
+                                                    color: Colors.red),
                                               ),
-                                              child: const Icon(
-                                                  Icons.location_pin,
-                                                  color: Colors.red),
-                                            ),
-                                          ])
+                                            ],
+                                          )
                                         ],
                                       );
                                     }),
                               ),
-                              // Expanded(
-                              //   flex: 1,
-                              //   child: CustomTabWidget(
-                              //     onChange: (value) {
-                              //       _currentScreenNotifier.value = value;
-                              //     },
-                              //   ),
-                              // ),
-                              ValueListenableBuilder(
-                                  valueListenable: surveyStatus,
-                                  builder: (context, value, _) {
-                                    return Padding(
-                                      padding: EdgeInsets.all(
-                                          Responsive.padding(context, 2)),
+                              Padding(
+                                padding: EdgeInsets.all(
+                                    Responsive.padding(context, 2)),
+                                child: Row(
+                                  children: [
+                                    Expanded(
                                       child: Row(
                                         children: [
-                                          Expanded(
-                                            child: Row(
-                                              children: [
-                                                Container(
-                                                  decoration: BoxDecoration(
-                                                      color: surveyStatus
-                                                              .value.isNotEmpty
-                                                          ? getSurveyStatusColor(surveyStatus
-                                                                      .value ==
-                                                                  "Complété"
-                                                              ? SurveyStatus
-                                                                  .completed
-                                                              : SurveyStatus
-                                                                  .inProgress)
-                                                          : getSurveyStatusColor(
-                                                              status),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              10)),
-                                                  height: 20,
-                                                  width: 20,
-                                                ),
-                                                SizedBox(
-                                                  width: Responsive.boxW(
-                                                      context, 2),
-                                                ),
-                                                Text(
-                                                  widget.cadastralData
-                                                          .cadastralParcel ??
-                                                      "",
-                                                  style: getTextTheme(context)
-                                                      .bodyMedium
-                                                      ?.copyWith(
-                                                          fontSize: Responsive
-                                                              .fontSize(
-                                                                  context, 3)),
-                                                ),
-                                              ],
-                                            ),
+                                          SizedBox(
+                                            width: Responsive.boxW(context, 2),
                                           ),
-                                          Padding(
-                                            padding: EdgeInsets.only(
-                                              right:
-                                                  Responsive.boxW(getCtx()!, 2),
-                                            ),
-                                            child: PopupMenuButton<String>(
-                                              style: const ButtonStyle(),
-                                              onSelected: (String value) {
-                                                surveyStatus.value = value;
-                                              },
-                                              itemBuilder:
-                                                  (BuildContext context) =>
-                                                      <PopupMenuEntry<String>>[
-                                                PopupMenuItem<String>(
-                                                  value: 'Complété',
-                                                  child: Row(
-                                                    children: [
-                                                      Container(
-                                                        decoration: BoxDecoration(
-                                                            color: getSurveyStatusColor(
-                                                                SurveyStatus
-                                                                    .completed),
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                                        10)),
-                                                        height: 20,
-                                                        width: 20,
-                                                      ),
-                                                      const SizedBox(
-                                                        width: 8,
-                                                      ),
-                                                      Text(
-                                                        tr('completed'),
-                                                        style: getTextTheme(
-                                                                context)
-                                                            .bodyMedium
-                                                            ?.copyWith(
-                                                                fontSize: Responsive
-                                                                    .fontSize(
-                                                                        context,
-                                                                        2)),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                              child: const Icon(
-                                                  Icons.more_vert_rounded),
-                                            ),
+                                          Text(
+                                            widget.cadastralData
+                                                    .cadastralParcel ??
+                                                "",
+                                            style: getTextTheme(context)
+                                                .bodyMedium
+                                                ?.copyWith(
+                                                    fontSize:
+                                                        Responsive.fontSize(
+                                                            context, 3)),
                                           ),
                                         ],
                                       ),
-                                    );
-                                  }),
+                                    ),
+                                  ],
+                                ),
+                              ),
                               SizedBox(
                                 height: Responsive.boxW(context, 2),
                               ),
-
                               Flexible(flex: 3, child: detailsWidget(context))
                             ],
                           ),
                         ),
-                        (data.getTemplateProcessState != ProcessState.loading)
-                            ? BottomSheetActionWidget(onCancel: () {
-                                back();
-                              }, onSave: () async {
-                                if ((data.list ?? []).isNotEmpty) {
-
-                                    if (surveyStatus.value.isNotEmpty) {
-                                      try {
-                                        var createRes = await context
-                                            .read<SurveyCubit>()
-                                            .createSurvey(widget.cadastralData,
-                                                surveyStatus.value);
-
-                                        if (createRes) {
-                                          back();
-                                        }
-                                      } catch (e) {
-                                        debugPrint(e.toString());
-                                      }
-                                    } else {
-                                      try {
-                                        if (context
-                                                .read<SurveyCubit>()
-                                                .state
-                                                .selectedForm ==
-                                            1 ) {
-                                          if ((data.list ?? []).isNotEmpty) {
-                                            if ((data.list?.firstOrNull
-                                                ?.identifyFormPostData?[
-                                            'detail'] ??
-                                                {})
-                                                .isNotEmpty) {
-                                              debugPrint("calling saveIdentitySurvey");
-                                              var saveRes = await context
-                                                  .read<SurveyCubit>()
-                                                  .saveIdentitySurvey(
-                                                  widget.cadastralData);
-
-                                              if (saveRes != null && saveRes!=false) {
-
-                                                back();
-                                                toast(getCtx()!,
-                                                    tr("surveyIdentificationSavedSuccessfully"),
-                                                    isError: false);
-                                              }
-                                            }else {
-                                              toast(context, tr("pleaseAddAllRequiredField"),
-                                                  isError: true);
-                                            }
-                                          }
-                                        } else {
-                                          if ( (context
-                                              .read<SurveyCubit>()
-                                              .state
-                                              .selectedForm !=null)  && (data.list?.firstOrNull
-                                              ?.formPostData?[
-                                          'detail'] ??
-                                              {}).isNotEmpty) {
-                                          var saveRes = await context
-                                              .read<SurveyCubit>()
-                                              .saveSurvey(widget.cadastralData,
-                                                  surveyStatus.value);
-
-                                          if (saveRes != null) {
-                                            back();
-                                            toast(getCtx()!,
-                                                tr("surveySavedSuccessfully"),
-                                                isError: false);
-                                          }
-                                          }else {
-                                            toast(context, tr("pleaseAddAllRequiredField"),
-                                                isError: true);
-                                          }
-                                        }
-
-                                      } catch (e) {
-                                        debugPrint(e.toString());
-                                      }
-                                    }
-
-                                } else {
-                                  toast(context,
-                                      tr("pleaseAddAtleastOneEnterprise"),
-                                      isError: true);
-                                }
-                              })
-                            : Text(tr("dataSync"))
+                        // (data.getTemplateProcessState != ProcessState.loading)
+                        //     ? BottomSheetActionWidget(onCancel: () {
+                        //         back();
+                        //       }, onSave: () async {
+                        //         if ((data.list ?? []).isNotEmpty) {
+                        //
+                        //               // try {
+                        //               //   var createRes = await context
+                        //               //       .read<SurveyCubit>()
+                        //               //       .createSurvey(widget.cadastralData,
+                        //               //           surveyStatus.value);
+                        //               //
+                        //               //   if (createRes) {
+                        //               //     back();
+                        //               //   }
+                        //               // } catch (e) {
+                        //               //   debugPrint(e.toString());
+                        //               // }
+                        //
+                        //               try {
+                        //                 if (context
+                        //                         .read<SurveyCubit>()
+                        //                         .state
+                        //                         .selectedForm ==
+                        //                     1 ) {
+                        //                   if ((data.list ?? []).isNotEmpty) {
+                        //                     if ((data.list?.firstOrNull
+                        //                         ?.identifyFormPostData?[
+                        //                     'detail'] ??
+                        //                         {})
+                        //                         .isNotEmpty) {
+                        //
+                        //                       var saveRes = await context
+                        //                           .read<SurveyCubit>()
+                        //                           .saveIdentitySurvey(
+                        //                           widget.cadastralData);
+                        //
+                        //                       if (saveRes != null && saveRes!=false) {
+                        //
+                        //                         back();
+                        //                         toast(getCtx()!,
+                        //                             tr("surveyIdentificationSavedSuccessfully"),
+                        //                             isError: false);
+                        //                       }
+                        //                     }else {
+                        //                       toast(context, tr("pleaseAddAllRequiredField"),
+                        //                           isError: true);
+                        //                     }
+                        //                   }
+                        //                 } else {
+                        //                   if ( (context
+                        //                       .read<SurveyCubit>()
+                        //                       .state
+                        //                       .selectedForm !=null)  && (data.list?.firstOrNull
+                        //                       ?.formPostData?[
+                        //                   'detail'] ??
+                        //                       {}).isNotEmpty) {
+                        //                   var saveRes = await context
+                        //                       .read<SurveyCubit>()
+                        //                       .saveSurvey(widget.cadastralData,
+                        //                           surveyStatus.value);
+                        //
+                        //                   if (saveRes != null) {
+                        //                     back();
+                        //                     toast(getCtx()!,
+                        //                         tr("surveySavedSuccessfully"),
+                        //                         isError: false);
+                        //                   }
+                        //                   }else {
+                        //                     toast(context, tr("pleaseAddAllRequiredField"),
+                        //                         isError: true);
+                        //                   }
+                        //                 }
+                        //
+                        //               } catch (e) {
+                        //                 debugPrint(e.toString());
+                        //               }
+                        //
+                        //
+                        //         } else {
+                        //           toast(context,
+                        //               tr("pleaseAddAtleastOneEnterprise"),
+                        //               isError: true);
+                        //         }
+                        //       })
+                        //     : Text(tr("dataSync"))
                       ],
                     ),
-                    Visibility(
-                        visible: data.createSurveyProcessState ==
-                            ProcessState.loading,
-                        child: buildLoader(context))
                   ],
                 );
               }),
@@ -491,50 +431,118 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                   shrinkWrap: true,
                   // Ensure ListView adapts to its content size
                   itemBuilder: (context, index) {
+                    var status;
+                    if (data.list?[index]?.formPostData?['detail'] != null) {
+                      status = getSurveyStatus(data.list?[index]
+                              ?.formPostData?['detail']?['status'] ??
+                          "");
+                    }
+
                     if ((data.list ?? []).isNotEmpty) {
                       return Padding(
                         padding: EdgeInsets.symmetric(
                           vertical: Responsive.padding(context, 2),
                         ),
-                        child:( data.list?[index]?.identifyFormPostData?['detail']!=null) && (data.list?[index]?.identifyFormPostData?['detail']?['name']!=null) ?
-                        InkWell(
-                            onTap: () {
-                              openScreen(verifiedEnterprise,
-                                  args: LinkedHashMap.from({
-                                    "data": data.identificationEnterPriseData?.data?.firstWhere(
-                                  (item) => item.nameOrTradeName == data.list?[index].companyName,
-                                  orElse: () => IdentificationEnterPrise() )
-                                  }));
-                            },
-                            child: CustomContainerWidget(
-                              color: ColorHelper.white,
-                              text: data.list![index].companyName ?? "",
+                        child: (data.list?[index]
+                                        ?.identifyFormPostData?['detail'] !=
+                                    null) &&
+                                (data.list?[index]
+                                            ?.identifyFormPostData?['detail']
+                                        ?['name'] !=
+                                    null)
+                            ? InkWell(
+                                onTap: () {
+                                  openScreen(verifiedEnterprise,
+                                      args: LinkedHashMap.from({
+                                        "data": data
+                                            .identificationEnterPriseData?.data
+                                            ?.firstWhere(
+                                                (item) =>
+                                                    item.nameOrTradeName ==
+                                                    data.list?[index]
+                                                        .companyName,
+                                                orElse: () =>
+                                                    IdentificationEnterPrise())
+                                      }));
+                                },
+                                child: CustomContainerWidget(
+                                  color: ColorHelper.white,
+                                  text: data.list![index].companyName ?? "",
+                                  validated: (data.list![index]
+                                              .identifyFormPostData?['detail']
+                                          ?['name'] !=
+                                      null),
+                                ))
+                            : InkWell(
+                                onTap: () {
+                                  String? access = getPermission(
+                                      (context
+                                              .read<AuthCubit>()
+                                              .state
+                                              .userData
+                                              ?.data
+                                              ?.name) ??
+                                          "",
+                                      context
+                                              .read<AuthCubit>()
+                                              .state
+                                              .userData
+                                              ?.data
+                                              ?.roles ??
+                                          [],
+                                      status);
 
-                              validated: (data.list![index]
-                                          .identifyFormPostData?['detail']
-                                      ?['name'] !=
-                                  null),
-                            )):
-                        InkWell(
-                            onTap: () {
-                              openScreen(enterpriseDetails,
-                                  args: LinkedHashMap.from({
-                                    "enterPriseData": data.list![index],
-                                    "data": widget.cadastralData,
-                                    "index": index
-                                  }));
-                            },
-                            child: CustomContainerWidget(
-                              color: ColorHelper.cyan,
-                              text: data.list![index].companyName ?? "",
-                              unSaved:     data.list?[index]?.identifyFormPostData?['detail']?['unsaved']  ??   data.list?[index]?.formPostData?['detail']?['unsaved'],
-
-
-                              validated: (data.list![index]
-                                  .identifyFormPostData?['detail']
-                              ?['name'] !=
-                                  null),
-                            )),
+                                  if (access == 'write') {
+                                    openScreen(enterpriseDetails,
+                                        args: LinkedHashMap.from({
+                                          "enterPriseData": data.list![index],
+                                          "data": widget.cadastralData,
+                                          "index": index,
+                                          "status": status
+                                        }));
+                                  } else if (access == 'read') {
+                                    openScreen(cadastralPage,
+                                        args: LinkedHashMap.from({
+                                          "data": data.enterPriseData?.data
+                                              ?.firstWhere(
+                                                  (item) =>
+                                                      item.nameOrBusinessName ==
+                                                      data.list?[index]
+                                                          .companyName,
+                                                  orElse: () => EnterPrise())
+                                        }));
+                                  } else {
+                                    debugPrint("NO ENTERPRISE DATA FOUND");
+                                  }
+                                },
+                                child: CustomContainerWidget(
+                                  isEnterprise: true,
+                                  color: ColorHelper.cyan,
+                                  enterpriseName:  data.list?[index]?.formPostData?['detail']['name'],
+                                  status: data.list?[index]?.formPostData?['detail']['status']??'Pending Verification',
+                                  enterpriseCreateDate: formatDate((data.list?[index]?.formPostData?['detail']['creation'] != null) ? DateTime.parse(data.list?[index]?.formPostData?['detail']['creation'] ?? "") : DateTime.now()),
+                                  enterpriseModifyDate:  formatDate((data.list?[index]?.formPostData?['detail']['modified'] != null) ? DateTime.parse(data.list?[index]?.formPostData?['detail']['modified'] ?? "") : DateTime.now()),
+                                  text: data.list![index].companyName ?? "",
+                                  unSaved: data.list?[index]
+                                              ?.identifyFormPostData?['detail']
+                                          ?['unsaved'] ??
+                                      data.list?[index]?.formPostData?['detail']
+                                          ?['unsaved'],
+                                  validated: (data.list![index]
+                                              .identifyFormPostData?['detail']
+                                          ?['name'] !=
+                                      null),
+                                  child: Container(
+                                    margin: const EdgeInsets.only(right: 8),
+                                    decoration: BoxDecoration(
+                                      color: getSurveyStatusColor(status??SurveyStatus.issue),
+                                      borderRadius: BorderRadius.circular(Responsive.boxW(context, 5)),
+                                      border: Border.all(color: (status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected)?Colors.red:Colors.transparent, width: 2), // Thin white border
+                                    ),
+                                    height: 12,
+                                    width: 12,
+                                  ),
+                                )),
                       );
                     } else {
                       return const SizedBox.shrink();

@@ -1,25 +1,21 @@
 import 'dart:collection';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
-import 'package:REPAE/helper/db_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/model/enterprise_data_model.dart';
-import 'package:REPAE/model/template_model.dart';
-import 'package:REPAE/widgets/shimmer.dart';
 
-import '../model/cadestral_survey_model.dart';
 
 class CadastralPage extends StatelessWidget {
-  // CadastralData data = CadastralData();
+  EnterPrise enterPrise = EnterPrise();
 
   CadastralPage(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
+      if(args.containsKey('data')){
+        enterPrise=args['data'];
 
+      }
     }
   }
 
@@ -30,144 +26,111 @@ class CadastralPage extends StatelessWidget {
       backgroundColor: ColorHelper.limeGreen,
       body: Padding(
         padding: EdgeInsets.all(Responsive.padding(context, 7)),
-        child: BlocBuilder<SurveyCubit, SurveyState>(
+        child: (enterPrise.toJson().isNotEmpty)?
+                  SingleChildScrollView(
+                   child:  Column(
+                        children: [
 
-          builder: (context, data) {
-            return data.enterPriseLoadingState == ProcessState.loading
-                ? ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: 10,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: EdgeInsets.only(
-                            top: Responsive.padding(context, 4),
-                            left: Responsive.padding(context, 5),
-                            right: Responsive.padding(context, 5)),
-                        child: CustomShimmerWidget(
-                            width: Responsive.boxW(context, 95),
-                            height: Responsive.boxW(context, 10)),
-                      );
-                    })
-                : (data.enterPriseData?.data??[]).isNotEmpty
-                    ? ListView.builder(
-                        itemCount: data.enterPriseData!.data?.length,
-                        shrinkWrap: true,
-                        itemBuilder: (BuildContext context, int index) {
-                          EnterPrise enterPrise =
-                              data.enterPriseData?.data?[index] ?? EnterPrise();
-                          return Padding(
-                            padding: EdgeInsets.symmetric(
-                                vertical: Responsive.padding(context, 2)),
-                            child: ExpansionTile(
-                                collapsedShape: RoundedRectangleBorder(
-                                    side: const BorderSide(color: Colors.black),
-                                    borderRadius: BorderRadius.circular(
-                                      Responsive.boxH(context, 2),
-                                    )),
-                                shape: const RoundedRectangleBorder(
-                                  side: BorderSide(color: Colors.transparent),
-                                ),
-                                title: Text(enterPrise.name ?? ""),
-                                children: [
-                                  // _buildKeyValueRow("Numéro de l'enquête associée", enterPrise.name),
-                                  _buildKeyValueRow("owner", enterPrise.owner),
-                                  _buildKeyValueRow(
-                                      'modifiedBy', enterPrise.modifiedBy),
-                                  _buildKeyValueRow("Nom ou raison sociale",
-                                      enterPrise.nameOrBusinessName),
-                                  //
-                                  _buildKeyValueRow(
-                                      "Acronyme", enterPrise.acronym),
-                                  //
-                                  _buildKeyValueRow('enterprise_creation_time',
-                                      enterPrise.enterpriseCreationTime ?? ""),
-                                  //
-                                  _buildKeyValueRow(
-                                      'legalPerson', enterPrise.legalPerson),
-                                  //
-                                  _buildKeyValueRow(
-                                      'legalEntity', enterPrise.legalEntity),
-                                  _buildKeyValueRow(
-                                      'Forme juridique', enterPrise.legalForm),
+                          _buildKeyValueRow("owner", enterPrise.owner),
+                          _buildKeyValueRow(
+                              'modifiedBy', enterPrise.modifiedBy),
+                          _buildKeyValueRow("Nom ou raison sociale",
+                              enterPrise.nameOrBusinessName),
 
-                                  _buildKeyValueRow(
-                                      'RCCM (Registre du Commerce et du Crédit Mobilier)',
-                                      enterPrise
-                                          .rccmTradeAndPersonalPropertyCreditRegister),
-                                  _buildKeyValueRow(
-                                      'Téléphone', enterPrise.telephone),
+                          _buildKeyValueRow(
+                              "Acronyme", enterPrise.acronym),
 
-                                  _buildKeyValueRow('E-mail', enterPrise.email),
+                          _buildKeyValueRow('enterprise_creation_time',
+                              enterPrise.enterpriseCreationTime ?? ""),
 
-                                  _buildKeyValueRow('Adresse postale',
-                                      enterPrise.postalAddress),
-                                  _buildKeyValueRow('NCC (numéro de compte du contribuable)',
-                                      enterPrise.nccTaxpayerAccountNumber),
-                                  _buildKeyValueRow("Téléphone du dirigeant",
-                                      enterPrise.managerTelephone),
-                                  _buildKeyValueRow(
-                                      'NCC', enterPrise.nccTan),
-                                  _buildKeyValueRow(
-                                      "Identification Unique du Foncier de Côte d'Ivoire (IDUFCI)",
-                                      enterPrise
-                                          .uniqueLandIdentifierOfIvoryCoast),
-                                  _buildKeyValueRow("PADA (Projet d'Adressage des Voiries et des Espaces Publics du District d'Abidjan)", enterPrise.pada),
-                                  _buildKeyValueRow('Nature du local',
-                                      enterPrise.natureOfPremises),
-                                  _buildKeyValueRow("Valeur locative annuelle",
-                                      enterPrise.annualRentalValue),
-                                  _buildKeyValueRow('Type occupation',
-                                      enterPrise.occupationType),
-                                  _buildKeyValueRow('Actionnaire ou associé',
-                                      enterPrise.shareholderOrPartner),
-                                  _buildKeyValueRow('ownerNameAndSurname',
-                                      enterPrise.ownerNameAndSurname),
-                                  _buildKeyValueRow('ncc', enterPrise.ncc),
-                                  _buildKeyValueRow('shareholderOwner',
-                                      enterPrise.shareholderOwner),
-                                  _buildKeyValueRow("Téléphone",
-                                      enterPrise.telephoneOfTheOwner),
-                                  _buildKeyValueRow(
-                                      'E-mail du propriétaire', enterPrise.ownerEmail),
-                                  _buildKeyValueRow(
-                                      'Capital social', enterPrise.shareCapital),
-                                  _buildKeyValueRow("Début de l'activité",
-                                      enterPrise.startOfActivity),
-                                  _buildKeyValueRow(
-                                      "Secteur d'activité", enterPrise.activityType),
-                                  _buildKeyValueRow(
-                                      'Activité principale', enterPrise.mainActivity),
-                                  _buildKeyValueRow("Détails de l'activité principale",
-                                      enterPrise.detailsOfTheMainActivity),
-                                  _buildKeyValueRow('Activités secondaires',
-                                      enterPrise.secondaryActivities),
-                                  _buildKeyValueRow(
-                                      'detailsOfSecondaryActivities',
-                                      enterPrise.detailsOfSecondaryActivities),
-                                  _buildKeyValueRow(
-                                      "Nombre d'activités secondaires",
-                                      enterPrise.noOfSecondaryActivities),
-                                  // _buildTable("secondaryActivities", enterPrise.secondaryActivities,enterPrise.detailsOfSecondaryActivities),
-                                  _buildKeyValueRow("Nombre d'établissements",
-                                      enterPrise.numberOfEstablishments),
-                                  _buildKeyValueRow("Nombre d'employés",
-                                      enterPrise.numberOfEmployees),
-                                  _buildKeyValueRow(
-                                      "Chiffre d'affaires", enterPrise.turnover),
-                                  _buildKeyValueRow(
-                                      "Régime d'imposition", enterPrise.taxRegime),
-                                  _buildKeyValueRow(
-                                      'Informations complémentaires', enterPrise.observations),
-                                  _buildKeyValueRow('Photos et documents',
-                                      enterPrise.photosAndDocuments),
-                                  _buildKeyValueRow('secondaryEstablishments',
-                                      enterPrise.secondaryEstablishments),
-                                  _buildKeyValueRow("Numéro de l'enquête associée",
-                                      enterPrise.cadastralParent),
-                                ]),
-                          );
-                        })
-                    : SizedBox(
+                          _buildKeyValueRow(
+                              'legalPerson', enterPrise.legalPerson),
+
+                          _buildKeyValueRow(
+                              'legalEntity', enterPrise.legalEntity),
+                          _buildKeyValueRow(
+                              'Forme juridique', enterPrise.legalForm),
+
+                          _buildKeyValueRow(
+                              'RCCM (Registre du Commerce et du Crédit Mobilier)',
+                              enterPrise
+                                  .rccmTradeAndPersonalPropertyCreditRegister),
+                          _buildKeyValueRow(
+                              'Téléphone', enterPrise.telephone),
+
+                          _buildKeyValueRow('E-mail', enterPrise.email),
+
+                          _buildKeyValueRow('Adresse postale',
+                              enterPrise.postalAddress),
+                          _buildKeyValueRow('NCC (numéro de compte du contribuable)',
+                              enterPrise.nccTaxpayerAccountNumber),
+                          _buildKeyValueRow("Téléphone du dirigeant",
+                              enterPrise.managerTelephone),
+                          _buildKeyValueRow(
+                              'NCC', enterPrise.nccTan),
+                          _buildKeyValueRow(
+                              "Identification Unique du Foncier de Côte d'Ivoire (IDUFCI)",
+                              enterPrise
+                                  .uniqueLandIdentifierOfIvoryCoast),
+                          _buildKeyValueRow("PADA (Projet d'Adressage des Voiries et des Espaces Publics du District d'Abidjan)", enterPrise.pada),
+                          _buildKeyValueRow('Nature du local',
+                              enterPrise.natureOfPremises),
+                          _buildKeyValueRow("Valeur locative annuelle",
+                              enterPrise.annualRentalValue),
+                          _buildKeyValueRow('Type occupation',
+                              enterPrise.occupationType),
+                          _buildKeyValueRow('Actionnaire ou associé',
+                              enterPrise.shareholderOrPartner),
+                          _buildKeyValueRow('ownerNameAndSurname',
+                              enterPrise.ownerNameAndSurname),
+                          _buildKeyValueRow('ncc', enterPrise.ncc),
+                          _buildKeyValueRow('shareholderOwner',
+                              enterPrise.shareholderOwner),
+                          _buildKeyValueRow("Téléphone",
+                              enterPrise.telephoneOfTheOwner),
+                          _buildKeyValueRow(
+                              'E-mail du propriétaire', enterPrise.ownerEmail),
+                          _buildKeyValueRow(
+                              'Capital social', enterPrise.shareCapital),
+                          _buildKeyValueRow("Début de l'activité",
+                              enterPrise.startOfActivity),
+                          _buildKeyValueRow(
+                              "Secteur d'activité", enterPrise.activityType),
+                          _buildKeyValueRow(
+                              'Activité principale', enterPrise.mainActivity),
+                          _buildKeyValueRow("Détails de l'activité principale",
+                              enterPrise.detailsOfTheMainActivity),
+                          _buildKeyValueRow('Activités secondaires',
+                              enterPrise.secondaryActivities),
+                          _buildKeyValueRow(
+                              'detailsOfSecondaryActivities',
+                              enterPrise.detailsOfSecondaryActivities),
+                          _buildKeyValueRow(
+                              "Nombre d'activités secondaires",
+                              enterPrise.noOfSecondaryActivities),
+                          // _buildTable("secondaryActivities", enterPrise.secondaryActivities,enterPrise.detailsOfSecondaryActivities),
+                          _buildKeyValueRow("Nombre d'établissements",
+                              enterPrise.numberOfEstablishments),
+                          _buildKeyValueRow("Nombre d'employés",
+                              enterPrise.numberOfEmployees),
+                          _buildKeyValueRow(
+                              "Chiffre d'affaires", enterPrise.turnover),
+                          _buildKeyValueRow(
+                              "Régime d'imposition", enterPrise.taxRegime),
+                          _buildKeyValueRow(
+                              'Informations complémentaires', enterPrise.observations),
+                          _buildKeyValueRow('Photos et documents',
+                              enterPrise.photosAndDocuments),
+                          _buildKeyValueRow('secondaryEstablishments',
+                              enterPrise.secondaryEstablishments),
+                          _buildKeyValueRow("Numéro de l'enquête associée",
+                              enterPrise.cadastralParent),
+                        ]
+                    )
+
+
+                  ):
+                     SizedBox(
                         height: MediaQuery.of(context)
                             .size
                             .height, // Take full available height
@@ -191,9 +154,7 @@ class CadastralPage extends StatelessWidget {
                             ],
                           ),
                         ),
-                      );
-          },
-        ),
+                      )
       ),
     );
   }
@@ -245,9 +206,10 @@ Widget _buildKeyValueRow(String title, String? value) {
   return SizedBox(
     width: double.infinity,
     child: Card(
-      elevation: 2,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10)),side: BorderSide(color: ColorHelper.cyan, )),
       // color:  Theme.of(getCtx()!).cardTheme.color,
-      color: Colors.white70,
+      color: Colors.white,
       margin: EdgeInsets.symmetric(vertical: Responsive.boxH(getCtx()!, 1)),
       child: Padding(
         padding: EdgeInsets.symmetric(

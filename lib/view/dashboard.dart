@@ -1,5 +1,3 @@
-import 'package:REPAE/model/user_model.dart';
-import 'package:REPAE/view/home_cadastral.dart';
 import 'package:REPAE/view/reporting_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -10,10 +8,9 @@ import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
-import 'package:REPAE/view/new_screen.dart';
 import 'package:REPAE/view/profile_screen.dart';
 import 'home_screen.dart';
-import 'survey_screen.dart';
+
 
 class DashboardScreen extends StatefulWidget {
   DashboardScreen({super.key});

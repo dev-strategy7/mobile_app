@@ -153,8 +153,6 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
                           ),
                         );
                       }),
-
-
                     ],
 
                     rows: List.generate(rowCount, (index) {
@@ -212,8 +210,6 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
                         ],
                       );
                     }
-
-
                     ),
 
 

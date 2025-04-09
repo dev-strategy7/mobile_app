@@ -2,16 +2,12 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'package:REPAE/model/identification_template_model.dart';
-import 'package:REPAE/widgets/camera.dart';
-import 'package:camera/camera.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
@@ -19,14 +15,9 @@ import 'package:REPAE/helper/dialog_helper.dart';
 import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/model/cadestral_survey_model.dart';
-import 'package:REPAE/model/enterprise_legal_form_model.dart';
 import 'package:REPAE/model/template_model.dart';
-import 'package:REPAE/service/connectivity_service.dart';
 import 'package:REPAE/widgets/dropdown_custom.dart';
-import 'package:REPAE/widgets/dropdown_custom_widget.dart';
-import 'package:REPAE/widgets/table_widget.dart';
 import 'package:REPAE/widgets/textfield_widget.dart';
-import 'package:geocoding/geocoding.dart';
 
 class IdentificationDataformscreen extends StatelessWidget {
   int index = 0;

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -89,6 +87,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
       }
       getCtx()!.read<SurveyCubit>().state.currentFilter = filter;
       getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+      getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
       Navigator.of(context).pop();
     });
   }

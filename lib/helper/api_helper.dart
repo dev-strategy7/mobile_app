@@ -1,9 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-
-import 'package:REPAE/bloc/survey_cubit.dart';
-import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/model/enterprise_identification_data_model.dart';
+import 'package:REPAE/model/enterprise_map_model.dart';
 import 'package:REPAE/service/connectivity_service.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -17,12 +15,8 @@ import 'package:REPAE/model/cadestral_survey_model.dart';
 import 'package:REPAE/model/enterprise_data_model.dart';
 import 'package:REPAE/model/enterprise_legal_form_model.dart';
 import 'package:REPAE/model/geo_spatial_data.dart';
-import 'package:REPAE/model/get_all_form_data.dart';
-import 'package:REPAE/model/template_model.dart';
 import 'package:REPAE/model/user_model.dart';
-
 import 'api_constant.dart';
-import 'db_helper.dart';
 import 'dependency.dart';
 import 'dev_env.dart';
 import 'dialog_helper.dart';
@@ -56,7 +50,7 @@ class ApiHelper {
   getCadastralStatus(name)async{
     try{
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.createCadastral}/$name",{},
+          "$baseUrl${ApiConstant.cadastralParcel}/$name",{},
           method: Method.get);
       return res['data']['status'];
     }catch(e){
@@ -120,10 +114,7 @@ class ApiHelper {
   }
 
 
-
   createSurvey(Map body) async {
-
-
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
@@ -135,11 +126,9 @@ class ApiHelper {
     }
     on ApiFailure catch (e) {
       if (e.code == 401) {
-
           await getCtx()!.read<AuthCubit>().refreshToken();
           var res= await createSurvey(body);
           return res?['message']??[];
-
 
       }
       else if(e.code == 403){
@@ -261,7 +250,7 @@ class ApiHelper {
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.createCadastral}/$name", body,
+          "$baseUrl${ApiConstant.cadastralParcel}/$name", body,
           method: Method.put);
       return res;
       // return LoginResponse.fromJson(res);
@@ -274,7 +263,7 @@ class ApiHelper {
     // Encode the body manual
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.createCadastral}", body,
+          "$baseUrl${ApiConstant.cadastralParcel}", body,
           method: Method.post);
       return CadastralData.fromJson(res['data']);
     } catch (e) {
@@ -327,6 +316,18 @@ class ApiHelper {
           method: Method.get);
       return CadestralSurveyData.fromJson(res);
       
+    } catch (e) {
+      rethrow;
+    }
+  }
+  Future<EnterpriseMapData>  getEnterpriseMapData(queryData) async {
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.mapEnterpriseStatus}",
+          queryData,
+          method: Method.get);
+      return EnterpriseMapData.fromJson(res);
+
     } catch (e) {
       rethrow;
     }
@@ -385,31 +386,6 @@ class ApiHelper {
       rethrow;
     }
   }
-
-  // Future<Template> getTemplates(queryParameters) async {
-  //   // Encode the body manually
-  //
-  //   try {
-  //     // var res = await ApiHelper.makeReq(
-  //     //     "$baseUrl${ApiConstant.getTemplateConstant}", queryParameters,
-  //     //     method: Method.get);
-  //     var res;
-  //     if(queryParameters['doctype']=="Enterprise"){
-  //       // res=
-  //     }
-  //     if(res!=null){
-  //       return Template.fromJson(res);
-  //     }
-  //     else{
-  //       return Template();
-  //     }
-  //     // return LoginResponse.fromJson(res);
-  //   } catch (e) {
-  //     rethrow;
-  //   }
-  // }
-
-
 
   Future<UserData> getUserDetail() async {
     // Encode the body manually

@@ -1,11 +1,9 @@
 import 'dart:collection';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:REPAE/helper/dialog_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:camera/camera.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

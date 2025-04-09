@@ -3,12 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/dependency.dart';
-import 'package:REPAE/helper/dialog_helper.dart';
 import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/helper/shared_preference_helper.dart';
 import 'package:REPAE/service/connectivity_service.dart';
-
-import '../helper/db_helper.dart';
 
 class LandingScreen extends StatefulWidget {
   const LandingScreen({super.key});

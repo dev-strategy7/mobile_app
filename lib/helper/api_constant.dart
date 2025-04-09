@@ -10,7 +10,6 @@ class ApiConstant {
   static const getUserDetail = '/api/method/frappe.auth.get_logged_user?fields="*"';
   static const getUserDetailData = '/api/resource/User/';
   static const createSurvey = '/api/resource/Enterprise';
-  static const createCadastral = '/api/resource/Cadastral Parcel';
   static const getAllSurvey = '/api/resource/Survey%20Form?fields="*"';
   static const uploadFile = '/api/method/upload_file';
   static const geoSpatialData='/api/method/strategy_custom_app.strategy_custom_app.api.geoserver_layers.geospatial_data';
@@ -29,5 +28,6 @@ class ApiConstant {
   static const regions='/api/resource/Region';
   static const parcelNumbersList='/api/resource/Cadastral Parcel';
   static const reportMenuData='/api/method/strategy_custom_app.strategy_custom_app.api.dashboard.mobile_dashboard';
+  static const mapEnterpriseStatus='/api/method/strategy_custom_app.strategy_custom_app.api.custom.enterprise_with_cadastrals';
 
 }

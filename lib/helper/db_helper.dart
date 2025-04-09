@@ -5,7 +5,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:REPAE/model/cadestral_survey_model.dart';
-import 'package:REPAE/model/survey_entry_model.dart';
 import 'package:REPAE/model/user_model.dart';
 
 import '../model/template_model.dart';
@@ -33,7 +32,7 @@ DbHelper {
     var box = Hive.box("surveyAppData");
     final templates = box.get(_template );
 
-    print("Total templates in the box: $templates");
+
 
     return templates ?? Template();
   }
@@ -60,24 +59,24 @@ DbHelper {
     return userData ?? UserData();
   }
 
-  Future<void> saveSurveyData(
-      List<Map<dynamic, dynamic>> data, String? status, String cadName) async {
-    var box = await Hive.box("saveSurveyData");
-
-    // Check if the box already contains saved survey data
-    List<SurveyEntryModel> existingData =
-        await box.get(_saveSurveyData, defaultValue: <SurveyEntryModel>[]);
-
-    // Convert the incoming data and status to SurveyEntry objects
-    // Create a SurveyEntry object with the data and status
-    var surveyEntry =
-        SurveyEntryModel(data: data, status: status, cadName: cadName);
-    // Add the new SurveyEntry to the existing data list
-    existingData.add(surveyEntry);
-
-    // Save the updated list of SurveyEntry objects
-    await box.put(_saveSurveyData, existingData);
-  }
+  // Future<void> saveSurveyData(
+  //     List<Map<dynamic, dynamic>> data, String? status, String cadName) async {
+  //   var box = await Hive.box("saveSurveyData");
+  //
+  //   // Check if the box already contains saved survey data
+  //   List<SurveyEntryModel> existingData =
+  //       await box.get(_saveSurveyData, defaultValue: <SurveyEntryModel>[]);
+  //
+  //   // Convert the incoming data and status to SurveyEntry objects
+  //   // Create a SurveyEntry object with the data and status
+  //   var surveyEntry =
+  //       SurveyEntryModel(data: data, status: status, cadName: cadName);
+  //   // Add the new SurveyEntry to the existing data list
+  //   existingData.add(surveyEntry);
+  //
+  //   // Save the updated list of SurveyEntry objects
+  //   await box.put(_saveSurveyData, existingData);
+  // }
 
 
   Future<void> saveEnterprise(String cadName, Map<dynamic, dynamic> data) async {
@@ -143,34 +142,39 @@ DbHelper {
   }
 
 
-  updateEnterprise(String key, int index, Map<dynamic, dynamic> data) async {
+  Future<void> updateEnterprise(String key, Map<dynamic, dynamic> data) async {
     var box = Hive.box("saveSurveyData");
 
-    // Retrieve the existing data or initialize an empty map if not present
-    Map<dynamic,dynamic> existingData =
-    await box.get(_listOfCad, defaultValue: <dynamic,dynamic>{});
+    // Retrieve the existing data or initialize an empty map
+    Map<dynamic, dynamic> existingData =
+    await box.get(_listOfCad, defaultValue: <dynamic, dynamic>{});
 
-    // Access or initialize the list for the provided key
+    // Access or initialize the list
     List<dynamic> enterprises = existingData.putIfAbsent(key, () => []);
 
-    // Check if the index is within range
-    if (index >= 0 && index < enterprises.length) {
-      // Update the enterprise data at the specified index
-      enterprises[index] = data;
-    } else if (index == enterprises.length) {
-      // Add new data if the index is exactly at the end of the list
-      enterprises.add(data);
+    // Extract name to search
+    var targetName = data['detail']?['name_or_business_name']?.toString().toLowerCase();
+
+    // Find index if exists
+    int existingIndex = enterprises.indexWhere((e) =>
+    e['detail']?['name_or_business_name']?.toString().toLowerCase() == targetName);
+
+    if (existingIndex != -1) {
+      // Update existing
+      enterprises[existingIndex] = data;
+      print("${data['detail']['email']} updated at index $existingIndex");
     } else {
-      // Handle cases where index is out of range
-      print("Index out of range");
+      // Add new
+      enterprises.add(data);
+      print("${data['detail']['email']} added to db");
     }
 
-    // Save the updated data back to Hive
+    // Save back
     await box.put(_listOfCad, existingData);
-    print("${data['detail']['email']} is updated in db");
   }
 
-  updateIdentityEnterprise(String key, int index, Map<dynamic, dynamic> data) async {
+
+  updateIdentityEnterprise(String key, Map<dynamic, dynamic> data) async {
     var box = Hive.box("saveIdentitySurveyData");
 
     // Retrieve the existing data or initialize an empty map if not present
@@ -179,19 +183,20 @@ DbHelper {
 
     // Access or initialize the list for the provided key
     List<dynamic> enterprises = existingData.putIfAbsent(key, () => []);
+    // Extract name to search
+    var targetName = data['detail']?['name_or_trade_name']?.toString().toLowerCase();
 
-    // Check if the index is within range
-    if (index >= 0 && index < enterprises.length) {
+    // Find index if exists
+    int existingIndex = enterprises.indexWhere((e) =>
+    e['detail']?['name_or_trade_name']?.toString().toLowerCase() == targetName);
+
+    if (existingIndex != -1) {
       // Update the enterprise data at the specified index
-      enterprises[index] = data;
-    } else if (index == enterprises.length) {
+      enterprises[existingIndex] = data;
+    } else {
       // Add new data if the index is exactly at the end of the list
       enterprises.add(data);
-    } else {
-      // Handle cases where index is out of range
-      print("Index out of range");
     }
-
     // Save the updated data back to Hive
     await box.put(_listOfIdCad, existingData);
   }
@@ -245,17 +250,17 @@ DbHelper {
     return data;
   }
 
-  getSurveyData() async {
-    var box = Hive.box("saveSurveyData");
-    final surveyData = await box.get(_saveSurveyData);
-    return surveyData ?? <SurveyEntryModel>[];
-  }
+  // getSurveyData() async {
+  //   var box = Hive.box("saveSurveyData");
+  //   final surveyData = await box.get(_saveSurveyData);
+  //   return surveyData ?? <SurveyEntryModel>[];
+  // }
 
 
-  deleteSurveyData(index) async {
-    var box = Hive.box("saveSurveyData");
-    await box.deleteAt(index);
-  }
+  // deleteSurveyData(index) async {
+  //   var box = Hive.box("saveSurveyData");
+  //   await box.deleteAt(index);
+  // }
  deleteEnterprise(String cadName) async {
    var box = Hive.box("saveSurveyData");
    Map<dynamic,dynamic> data = await box.get(_listOfCad, defaultValue: <dynamic,dynamic>{});

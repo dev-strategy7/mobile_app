@@ -1,5 +1,4 @@
   import 'dart:collection';
-  import 'package:connectivity_plus/connectivity_plus.dart';
   import 'package:easy_localization/easy_localization.dart';
   import 'package:flutter/material.dart';
   import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,12 +12,11 @@
 
   import '../bloc/auth_cubit.dart';
   import '../helper/nav_helper.dart';
-  import '../service/connectivity_service.dart';
 
   class NewScreen extends StatefulWidget {
     final ScrollController scrollController;
 
-    const NewScreen({Key? key,  required this.scrollController}) : super(key: key);
+    const NewScreen({super.key,  required this.scrollController});
 
     @override
     State<NewScreen> createState() => _NewScreenState();
@@ -172,8 +170,8 @@
                                 itemCount: cadastralData.length,
                                 itemBuilder: (_, index) {
                                   var parcel = cadastralData[index];
-                                  var status =
-                                  getSurveyStatus(parcel.status ?? "");
+                                  // var status =
+                                  // getSurveyStatus(parcel.status ?? "");
 
                                   return Padding(
                                     padding: EdgeInsets.only(
@@ -181,7 +179,7 @@
                                     child: InkWell(
                                       onTap: () async {
                                         try {
-                                          if(status==SurveyStatus.todo){
+                                          // if(status==SurveyStatus.todo){
                                             await getCtx()
                                                 ?.read<SurveyCubit>()
                                                 .emptyData();
@@ -189,11 +187,13 @@
                                                 ?.read<SurveyCubit>()
                                                 .getTemplateData(
                                                 getCtx()!, parcel.name);
-                                            print(data.list);
+
                                             await getCtx()
                                                 ?.read<SurveyCubit>()
                                                 .getIdentificationTemplateData(
                                                 getCtx()!, parcel.name);
+                                            await getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name:parcel.name);
+
                                             if (res!=null ) {
                                               openScreen(addSurvey,
                                                   args: LinkedHashMap.from({
@@ -203,17 +203,7 @@
                                                   ?.read<SurveyCubit>()
                                                   .getCurrentLocation();
                                             }
-                                          }
-                                          else{
-                                            getCtx()!
-                                                .read<SurveyCubit>()
-                                                .getEnterPriseData(
-                                                filter: parcel.name);
-                                            openScreen(cadastralPage,
-                                                args: LinkedHashMap.from({
-                                                  "data": parcel
-                                                }));
-                                          }
+
 
                                         } catch (e) {
                                           debugPrint(
@@ -229,15 +219,7 @@
                                         cadastral: '${tr('cadastral')} : ${parcel.cadastralParcel ?? ' -'}',
                                         createDate: '${tr('creation')} : ${formatDate((parcel.creation != null) ? DateTime.parse(parcel.creation ?? "") : DateTime.now())}',
                                         isCadastral: true,
-                                        child: Container(
-                                          margin: const EdgeInsets.only(right: 8),
-                                          decoration: BoxDecoration(
-                                            color: getSurveyStatusColor(status),
-                                            borderRadius: BorderRadius.circular(5),
-                                          ),
-                                          height: 10,
-                                          width: 10,
-                                        ),
+
                                       ),
                                     ),
                                   );

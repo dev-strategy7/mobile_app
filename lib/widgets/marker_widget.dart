@@ -2,26 +2,27 @@ import 'package:flutter/material.dart';
 
 class CustomMarker extends StatelessWidget {
   final Color color;
-
-  const CustomMarker({Key? key, required this.color}) : super(key: key);
+  final bool? isRejected;
+  const CustomMarker({Key? key, required this.color,  this.isRejected=false}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
       size: const Size(30, 30), // Optimized size
-      painter: MarkerPainter(color),
+      painter: MarkerPainter(color,isRejected),
     );
   }
 }
 
 class MarkerPainter extends CustomPainter {
   final Color color;
-  MarkerPainter(this.color);
+  final bool? isRejected;
+  MarkerPainter(this.color, this.isRejected);
 
   @override
   void paint(Canvas canvas, Size size) {
     final Paint paint = Paint()
-      ..color = Colors.white
+      ..color = isRejected==true?Colors.red:Colors.white
       ..style = PaintingStyle.fill;
 
     final Paint innerPaint = Paint()

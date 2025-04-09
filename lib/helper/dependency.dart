@@ -109,40 +109,87 @@ class CurrencyInputFormatter extends TextInputFormatter {
 
 
 
-enum SurveyStatus { todo, inProgress, completed, issue }
+enum SurveyStatus { pendingVerification, pendingSupervisorValidation, supervisorRejected, saidCheifRejected ,pendingSaidChiefApproval, submitted,issue}
 
 SurveyStatus getSurveyStatus(String status) {
-  switch (status.toLowerCase()) {
-    case "todo":
-    case "à faire":
-      return SurveyStatus.todo;
-    case "in progress":
-    case "en cours":
-      return SurveyStatus.inProgress;
-    case "completed":
-    case "complété":
-      return SurveyStatus.completed;
-    case "issue":
-    case "problème":
-      return SurveyStatus.issue;
+  switch (status) {
+    case "Pending Verification":
+      return SurveyStatus.pendingVerification;
+
+    case "Pending Supervisor Validation":
+      return SurveyStatus.pendingSupervisorValidation;
+
+    case "Supervisor Rejected":
+      return SurveyStatus.supervisorRejected;
+
+    case "SAID Cheif Rejected":
+      return SurveyStatus.saidCheifRejected;
+
+    case "Pending SAID Chief Approval":
+      return SurveyStatus.pendingSaidChiefApproval;
+
+    case "Submitted":
+      return SurveyStatus.submitted;
+
     default:
-   return SurveyStatus.issue;// Optional: handle unknown statuses
+      return SurveyStatus.pendingVerification;// Optional: handle unknown statuses
   }
 }
 
 
 getSurveyStatusColor(SurveyStatus status) {
   switch (status) {
-    case SurveyStatus.todo:
-      return Colors.grey;
-    case SurveyStatus.inProgress:
+    case SurveyStatus.pendingSaidChiefApproval:
+      return Colors.blue;
+    case SurveyStatus.saidCheifRejected:
+      return Colors.yellow;
+    case SurveyStatus.supervisorRejected:
+      return Colors.yellow;
+      case SurveyStatus.pendingSupervisorValidation:
       return Colors.orange;
-    case SurveyStatus.completed:
+      case SurveyStatus.pendingVerification:
+      return Colors.grey;
+      case SurveyStatus.submitted:
       return Colors.green;
+
     case SurveyStatus.issue:
-      return Colors.red;
+      return Colors.white;
   }
 
+}
+String? getPermission(String name,List role, SurveyStatus status) {
+  if (name == "Administrator") {
+    return "write"; // Admin has full write access
+  }
+
+  if(status!=SurveyStatus.pendingVerification && role.any((r)=>r.role=="Investigator"|| r.role=="Investigator Assessment Agent")){
+    return null;
+  }
+  switch (status) {
+    case SurveyStatus.pendingSaidChiefApproval:
+      return role.any((r) => r.role == "Saidchief" || r.role ==  "SurveyAdmin") ? "write" : "read";
+
+    case SurveyStatus.saidCheifRejected:
+      return role.any((r) => r.role == "Supervisor") ? "write" : "read";
+
+    case SurveyStatus.supervisorRejected:
+      return role.any((r) => r.role == "Investigator Assessment Agent") ? "write" : "read";
+
+    case SurveyStatus.pendingSupervisorValidation:
+      return role.any((r) => r.role == "Supervisor" ) ? "write" : "read";
+
+    case SurveyStatus.pendingVerification:
+      return role.any((r) => r.role == "Investigator" || r.role == "Investigator Assessment Agent") ? "write" : "read";
+
+    case SurveyStatus.submitted:
+      return role.any((r) => r.role == "SurveyAdmin" ) ? "write" : "read";
+
+    case SurveyStatus.issue:
+      return null;
+
+    default:
+      return "read"; // Default to read if no condition matches
+  }
 }
 
 

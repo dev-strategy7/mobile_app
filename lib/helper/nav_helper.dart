@@ -11,7 +11,6 @@ import 'package:REPAE/view/data_form_screen.dart';
 import 'package:REPAE/view/enterprise_detail_screen.dart';
 import 'package:REPAE/view/landing_screem.dart';
 import 'package:REPAE/view/login_screen.dart';
-import 'package:REPAE/view/sign_up_screen.dart';
 import 'package:REPAE/view/survey_detail_screen.dart';
 import 'package:REPAE/view/web_view.dart';
 
@@ -21,7 +20,6 @@ import 'nav_observer.dart';
 
 const String landingScreen = "/landingScreen";
 const String loginScreen = "/loginScreen";
-const String signupScreen = "/SignupScreen";
 const String homeScreen = "/homeScreen";
 const String newScreen = "/newScreen";
 const String addSurvey = "/addSurvey";
@@ -68,8 +66,8 @@ Route<Object?>? getRoute(String? name,
       return _customPageRoute(const LandingScreen(), name: name!);
     case loginScreen:
       return _customPageRoute(LoginScreen(), name: name!);
-    case signupScreen:
-      return _customPageRoute(SignUpScreen(), name: name!);
+    // case signupScreen:
+    //   return _customPageRoute(SignUpScreen(), name: name!);
     case homeScreen:
       return _customPageRoute(DashboardScreen(), name: name!);
     // case newScreen:
