@@ -44,6 +44,14 @@ class AuthCubit extends Cubit<AuthState>{
       var res= await ApiHelper().updateUser(data);
       return res;
     } on ApiFailure catch (e) {
+      if(e.code==401){
+        await refreshToken();
+        changeLanguage(body);
+      }
+      else if (e.code==403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
       debugPrint("Language Api error ${e.message.toString()}");
       return false;
     } catch (e) {

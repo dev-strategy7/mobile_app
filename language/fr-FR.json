@@ -180,7 +180,14 @@
   "cancelWarningMessage": "Êtes-vous sûr de vouloir annuler ? ",
   "stayOnPage": "Non",
   "discardChanges": "Oui",
-  "validate": "Valider"
+  "validate": "Valider",
+  "Pending Verification": "En attente de vérification",
+  "Pending Supervisor Validation": "En attente de validation du superviseur",
+  "Supervisor Rejected": "Rejeté par le superviseur",
+  "SAID Cheif Rejected": "Rejeté par le chef SAID",
+  "Pending SAID Chief Approval": "En attente de l'approbation du chef SAID",
+  "Submitted": "Soumis"
+
 
 
 

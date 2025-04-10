@@ -32,6 +32,7 @@ import 'package:REPAE/service/connectivity_service.dart';
 import 'package:r_tree/r_tree.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../model/enterprise_data_model.dart';
 import '../widgets/common_sortFilter_widget.dart';
 import '../widgets/marker_widget.dart';
 import 'new_screen.dart';
@@ -287,7 +288,6 @@ class MyMapState extends State<MyMap> {
 
       }
       else{
-        // geoJsonPolygonsTotal=await DbHelper().getMapPolygons("_totalPolygons");
         getCtx()!.read<SurveyCubit>().getGeoPolygons();
         geoJsonPolygonsTotal=getCtx()!.read<SurveyCubit>().state.geoPolygons;
         print("Total polygons fetched successfully from db");
@@ -806,15 +806,44 @@ class MyMapState extends State<MyMap> {
                     (item) => item.name == element.name,
               )??-1;
 
+              String? access = getPermission(
+                  (getCtx()!
+                      .read<AuthCubit>()
+                      .state
+                      .userData
+                      ?.data
+                      ?.name) ??
+                      "",
+                  getCtx()!
+                      .read<AuthCubit>()
+                      .state
+                      .userData
+                      ?.data
+                      ?.roles ??
+                      [],
+                  status,vm.state.list?[index]?.formPostData?['detail']['name']);
+            if (access == 'write') {
               openScreen(enterpriseDetails,
                   args: LinkedHashMap.from({
                     "enterPriseData": vm.state.list![index],
-                    "data": vm.state.mapCadastralParcel?.data?[0],
+                    "data": vm.state.mapCadastralParcel?.data?.firstOrNull,
                     "index": index,
                     "status": status
                   }));
-              // openScreen(addSurvey, args: LinkedHashMap.from({"data": vm.state.mapCadastralParcel?.data?[0]}));
-
+            } else if (access == 'read') {
+              openScreen(cadastralPage,
+              args: LinkedHashMap.from({
+              "data": vm.state.enterPriseData?.data
+                  ?.firstWhere(
+              (item) =>
+              item.nameOrBusinessName ==
+              vm.state.list?[index]
+                  .companyName,
+              orElse: () => EnterPrise())
+              }));
+              } else {
+              debugPrint("NO ENTERPRISE DATA FOUND");
+              }
             },
             child: CustomMarker(color: getSurveyStatusColor(status),isRejected: status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected),
           ),

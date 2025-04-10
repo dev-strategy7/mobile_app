@@ -41,7 +41,7 @@ class CustomContainerWidget extends StatelessWidget {
             child??const SizedBox(),
             Expanded(
               child: Text(
-                '$text ${isCadastral?'\n${section??""}  ${lots??""}  ${ilots??""}\n${cadastral??""}\n${createDate??""}': isEnterprise?'\n${enterpriseName??""}  \n${tr('status')}:${status??""} \n${tr('creation')}:${enterpriseCreateDate??""}\n${tr('modified')}:${enterpriseModifyDate??""}':''}',
+                '$text ${isCadastral?'\n${section??""}  ${lots??""}  ${ilots??""}\n${cadastral??""}\n${createDate??""}': isEnterprise?'\n${enterpriseName??""}  \n${tr('status')}:${tr(status??"")} \n${tr('creation')}:${enterpriseCreateDate??""}\n${tr('modified')}:${enterpriseModifyDate??""}':''}',
                 style: isEnterprise?TextStyle(fontSize: Responsive.fontSize(context, 3)):TextStyle(fontSize: Responsive.fontSize(context, 2.7)),
               ),
             ),

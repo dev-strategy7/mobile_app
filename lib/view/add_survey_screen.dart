@@ -490,7 +490,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                               ?.data
                                               ?.roles ??
                                           [],
-                                      status);
+                                      status, data.list?[index]?.formPostData?['detail']['name']);
 
                                   if (access == 'write') {
                                     openScreen(enterpriseDetails,
@@ -519,7 +519,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                   isEnterprise: true,
                                   color: ColorHelper.cyan,
                                   enterpriseName:  data.list?[index]?.formPostData?['detail']['name'],
-                                  status: data.list?[index]?.formPostData?['detail']['status']??'Pending Verification',
+                                  status: data.list?[index]?.formPostData?['detail']['status']??tr('Pending Verification'),
                                   enterpriseCreateDate: formatDate((data.list?[index]?.formPostData?['detail']['creation'] != null) ? DateTime.parse(data.list?[index]?.formPostData?['detail']['creation'] ?? "") : DateTime.now()),
                                   enterpriseModifyDate:  formatDate((data.list?[index]?.formPostData?['detail']['modified'] != null) ? DateTime.parse(data.list?[index]?.formPostData?['detail']['modified'] ?? "") : DateTime.now()),
                                   text: data.list![index].companyName ?? "",

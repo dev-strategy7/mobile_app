@@ -180,6 +180,12 @@
   "cancelWarningMessage": "Are you sure you want to cancel?",
   "stayOnPage": "No",
   "discardChanges": "Yes",
-  "validate": "Validate"
+  "validate": "Validate",
+  "Pending Verification": "Pending Verification",
+  "Pending Supervisor Validation": "Pending Supervisor Validation",
+  "Supervisor Rejected": "Supervisor Rejected",
+  "SAID Cheif Rejected": "SAID Cheif Rejected",
+  "Pending SAID Chief Approval": "Pending SAID Chief Approval",
+  "Submitted": "Submitted"
 
 }

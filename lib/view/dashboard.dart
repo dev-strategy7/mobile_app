@@ -90,9 +90,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: PopupMenuButton<Map<String, String>>(
               onSelected: (Map<String, String> locale) {
                 context.setLocale(Locale(locale['languageCode']!, locale['countryCode']!));
-                context
-                    .read<AuthCubit>()
-                    .changeLanguage(locale['languageCode']);
+                // context
+                //     .read<AuthCubit>()
+                //     .changeLanguage(locale['languageCode']);
               },
               itemBuilder: (BuildContext context) => const <PopupMenuEntry<Map<String, String>>>[
                  PopupMenuItem<Map<String, String>>(

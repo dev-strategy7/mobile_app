@@ -157,12 +157,12 @@ getSurveyStatusColor(SurveyStatus status) {
   }
 
 }
-String? getPermission(String name,List role, SurveyStatus status) {
+String? getPermission(String name,List role, SurveyStatus status, String? enterpriseName) {
   if (name == "Administrator") {
     return "write"; // Admin has full write access
   }
 
-  if(status!=SurveyStatus.pendingVerification && role.any((r)=>r.role=="Investigator"|| r.role=="Investigator Assessment Agent")){
+  if(status!=SurveyStatus.pendingVerification && status!=SurveyStatus.submitted && role.any((r)=>r.role=="Investigator"|| r.role=="Investigator Assessment Agent")){
     return null;
   }
   switch (status) {
@@ -179,7 +179,7 @@ String? getPermission(String name,List role, SurveyStatus status) {
       return role.any((r) => r.role == "Supervisor" ) ? "write" : "read";
 
     case SurveyStatus.pendingVerification:
-      return role.any((r) => r.role == "Investigator" || r.role == "Investigator Assessment Agent") ? "write" : "read";
+      return( role.any((r) => r.role == "Investigator" || r.role == "Investigator Assessment Agent") && enterpriseName==null )? "write" : "read";
 
     case SurveyStatus.submitted:
       return role.any((r) => r.role == "SurveyAdmin" ) ? "write" : "read";

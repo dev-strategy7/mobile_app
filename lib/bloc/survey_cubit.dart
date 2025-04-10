@@ -501,7 +501,7 @@ showReportMenu(user,startDate,endDate)async{
       debugPrint("getGeoSpatialData error ${e.message.toString()}");
       if (e.code == 401) {
           await getCtx()!.read<AuthCubit>().refreshToken();
-          await getGeoSpatialData(body);
+          await getTouchCadastralData(body);
           getCtx();
       }
       else if(e.code == 403){
@@ -592,9 +592,7 @@ showReportMenu(user,startDate,endDate)async{
 
         }
 
-
  }
-
 
   Future<CadestralSurveyData?> getCadastralSurveyData({ bool? isMap,List? filter,String? limitStart,String? sort,String? pageLimit,params}) async {
     try {
@@ -1210,11 +1208,8 @@ showReportMenu(user,startDate,endDate)async{
         ));
       }
     }
-
     // Emit the updated state with the new EnterPriseLegalForm objects
   }
-
-
 
   void deleteSelectedRows(
       List<int> selectedIndices, int enterPriseIndex, String? fieldName) {
@@ -1333,6 +1328,7 @@ showReportMenu(user,startDate,endDate)async{
       } else {
         // List<Map<dynamic, dynamic>> localData = [];
         var response;
+        var toEnterprise;
 
         // for (EnterPriseData e in state.list?.whereType<EnterPriseData>() ?? []) {
           if ((enterprise?.formPostData?['detail'] ?? {}).isNotEmpty && enterprise?.formPostData?['detail']["name_or_business_name"]!=null) {
@@ -1417,7 +1413,6 @@ showReportMenu(user,startDate,endDate)async{
                 // Extract name to search
                 var targetName = enterprise?.formPostData?['detail']?['name_or_business_name']?.toString().toLowerCase();
 
-                // Find index if existstargetName
                 int existingIndex = state.list!.indexWhere((e) =>
                 e.formPostData?['detail']['name_or_business_name']?.toString().toLowerCase() == targetName);
                   print(existingIndex);
@@ -1428,12 +1423,15 @@ showReportMenu(user,startDate,endDate)async{
                   response['cadastral_parent'] ?? "",
                   {"doctype": "Enterprise", "detail": responseWithImg},
                 );
+
+                state.enterPriseData?.data?.add(EnterPrise.fromJson(response));
+              print(state.enterPriseData);
               }
             }
 
 
         emit( state.copyWith(
-            createSurveyProcessState: ProcessState.done, list: state.list));
+            createSurveyProcessState: ProcessState.done, list: state.list, enterPriseData: state.enterPriseData));
 
           return response;
 
