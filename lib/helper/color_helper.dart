@@ -15,5 +15,6 @@ class ColorHelper{
   static const latBg=Color(0xffFF3C00);
   static const longBg=Color(0xff009E60);
   static const long=Color(0xffF2F7F4);
+  static const polygonBorder=Color(0xff0a35d6);
 
 }

@@ -1326,9 +1326,9 @@ showReportMenu(user,startDate,endDate)async{
 
 
       } else {
-        // List<Map<dynamic, dynamic>> localData = [];
+
         var response;
-        var toEnterprise;
+
 
         // for (EnterPriseData e in state.list?.whereType<EnterPriseData>() ?? []) {
           if ((enterprise?.formPostData?['detail'] ?? {}).isNotEmpty && enterprise?.formPostData?['detail']["name_or_business_name"]!=null) {
@@ -1425,7 +1425,7 @@ showReportMenu(user,startDate,endDate)async{
                 );
 
                 state.enterPriseData?.data?.add(EnterPrise.fromJson(response));
-              print(state.enterPriseData);
+
               }
             }
 
@@ -2047,6 +2047,7 @@ enum ConnectivityStatus { online, offline }
 
 
 class SurveyState {
+  List<LatLng>? enterprisePoints;
   int? selectedForm;
   bool isTokenValid=false;
   bool? filterOn;
@@ -2085,6 +2086,7 @@ class SurveyState {
 
   SurveyState(
       {this.list,
+        this.enterprisePoints,
         this.selectedForm,
         this.reportData,
         this.mapEnterpriseData,
@@ -2123,6 +2125,7 @@ class SurveyState {
   SurveyState copyWith(
           {List<dynamic>? list,
             bool? filterOn,
+            List<LatLng>? enterprisePoints,
             Map? reportData,
             List<PlatformFile>? userCameraData,
             bool isTokenValid=false,
@@ -2159,6 +2162,7 @@ class SurveyState {
       SurveyState(
         list: list ?? this.list,
         mapEnterpriseData: mapEnterpriseData?? this.mapEnterpriseData,
+        enterprisePoints: enterprisePoints?? this.enterprisePoints,
         cadastralMapEnterpriseData: cadastralMapEnterpriseData?? this.cadastralMapEnterpriseData,
         selectedForm:  selectedForm ?? this.selectedForm,
         reportData: reportData ?? this.reportData,

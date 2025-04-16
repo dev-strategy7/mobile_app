@@ -11,7 +11,6 @@ import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_stor
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-// import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
@@ -19,7 +18,6 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
-// import 'package:provider/provider.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/db_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
@@ -45,9 +43,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-
-
-
   @override
   Widget build(BuildContext context) {
 
@@ -64,6 +59,24 @@ class MyMap extends StatefulWidget {
   MyMapState createState() => MyMapState();
 }
 class GeoJsonParser {
+  bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
+    int intersectCount = 0;
+    for (int j = 0; j < polygon.length - 1; j++) {
+      LatLng a = polygon[j];
+      LatLng b = polygon[j + 1];
+
+      if ((a.latitude > point.latitude) != (b.latitude > point.latitude)) {
+        double atLng = (b.longitude - a.longitude) *
+            (point.latitude - a.latitude) /
+            (b.latitude - a.latitude) + a.longitude;
+        if (point.longitude < atLng) {
+          intersectCount++;
+        }
+      }
+    }
+    return (intersectCount % 2) == 1;
+  }
+
 
   List<Polygon> parsePolygons(Map<String, dynamic> geoJsonData) {
     final features = geoJsonData['features'] as List;
@@ -71,11 +84,11 @@ class GeoJsonParser {
     // Use `where` to filter for Polygon types and then map the results directly.
     return features
         .where((feature) => feature['geometry']['type'] == 'Polygon')
-        .map((feature) {
-      final geometry = feature['geometry'];
-      final coordinates = geometry['coordinates'];
-      var numParcel = feature['properties']['NUM_PARCEL'] ?? feature['properties']['NUM_PARC'];
-      var section = feature['properties']['NOM_SECTIO'] ?? feature['properties']['NUMERO_SEC'] ?? feature['properties']['SECTIONS'] ;
+          .map((feature) {
+        final geometry = feature['geometry'];
+        final coordinates = geometry['coordinates'];
+        var numParcel = feature['properties']['NUM_PARCEL'] ?? feature['properties']['NUM_PARC'];
+      var section = feature['properties']['NOM_SECTIO'] ?? feature['properties']['NUMERO_SEC'] ?? feature['properties']['SECTIONS'] ?? feature['properties']['NUM_SECT'];
       var label='';
 
        label='${section??""} ${numParcel!=null?'-':''} ${numParcel??""}';
@@ -91,8 +104,8 @@ class GeoJsonParser {
       return Polygon(
         points: polygonPoints,
         label: label,
-        color: Colors.purpleAccent.withOpacity(0.6),
-        borderColor: Colors.black,
+        color: Colors.purpleAccent.withValues(alpha: 0.6),
+        borderColor: Colors.black ,
         borderStrokeWidth: 2,
       );
     })
@@ -111,6 +124,7 @@ class MyMapState extends State<MyMap> {
   int selectedIndex = 5;
   var layerData=[];
 
+
   // late StreamSubscription<Position> positionStream;
   List<Marker> markers = [];
   Stream<Position>? positionStream;
@@ -123,20 +137,23 @@ class MyMapState extends State<MyMap> {
 
   final List<String> geoJsonUrl=[
     "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20LOTS&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675544%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMobile%20lot_Dabou&bbox=-4.391468731177871%2C5.3080548569289245%2C-4.347291358814732%2C5.3430173190905546&width=768&height=607&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Lot_Aboisso&bbox=-3.234421304344891%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson"
+    "https://geoserver.groupstrategy7.com/geoserver/dabou_10_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou_10_04_25%3AMOBILE_LOTS_DABOU&bbox=-4.391495321575626%2C5.308011601517835%2C-4.347255453871916%2C5.343094881232202&width=768&height=609&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Lot_Aboisso&bbox=-3.234421304344891%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.groupstrategy7.com/geoserver/korhogo_11_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo_11_04_25%3AMOBILE_LOTS_KORHOGO&bbox=-5.724672890710018%2C9.379845964981914%2C-5.541241619118506%2C9.543650566373758&width=768&height=685&srs=EPSG%3A4326&styles=&format=geojson"
   ];
 
   final List<String> sampleGeoJsonUrl=[
     "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20SECTION&bbox=-3.998893050288066%2C5.269779511350837%2C-3.952643378102213%2C5.319460655688514&width=714&height=768&srs=EPSG%3A4326&styles=&format=geojson",
     "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMobile%20Section_Dabou&bbox=-4.404918829933076%2C5.307492822223735%2C-4.34685235236303%2C5.343196803390676&width=768&height=472&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Section_Aboisso&bbox=-3.234541758932181%2C5.440428854646875%2C-3.1763260936140765%2C5.492220636324138&width=768&height=683&srs=EPSG%3A4326&styles=&format=geojson"
+    "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Section_Aboisso&bbox=-3.234541758932181%2C5.440428854646875%2C-3.1763260936140765%2C5.492220636324138&width=768&height=683&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.groupstrategy7.com/geoserver/korhogo_11_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo_11_04_25%3ASECTIONS_KORHOGO&bbox=-5.726025922469238%2C9.378387323120359%2C-5.537406305129311%2C9.545130216643564&width=768&height=678&srs=EPSG%3A4326&styles=&format=geojson"
   ];
 
   List<Polygon> geoJsonPolygonsTotal = [];
   List<Polygon> geoJsonPolygons= [];
   List<Polygon> geoJsonPolygonsSample = [];
   GeoJsonParser myGeoJson = GeoJsonParser();
+
   // Parse GeoJSON data and extract polygons
 
   RTree<Marker> spatialTree = RTree(); // R-tree for fast lookup
@@ -853,6 +870,7 @@ class MyMapState extends State<MyMap> {
         spatialTree.add([RTreeDatum<Marker>(bounds, marker)]);
       }
     });
+
   }
 
 }
