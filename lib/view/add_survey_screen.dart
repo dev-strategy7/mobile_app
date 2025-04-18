@@ -29,8 +29,14 @@ class AddSurveyScreen extends StatefulWidget {
       if (args.containsKey("data")) {
         cadastralData = args["data"];
       }
+      if (args.containsKey("selectedPolygon")) {
+        selectedPolygon = args["selectedPolygon"];
+      }
+
     }
   }
+
+  Polygon? selectedPolygon;
 
   CadastralData cadastralData = CadastralData();
 
@@ -145,8 +151,20 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                             ),
                                           ),
                                           PolygonLayer(
-                                              polygons:
-                                                  geoPolygons), // Add parsed polygons layer
+                                            polygons: geoPolygons.map((polygon) {
+                                              // Highlight the selected polygon
+                                              if (polygon == widget.selectedPolygon) {
+                                                return Polygon(
+                                                  points: polygon.points,
+                                                  label: polygon.label,
+                                                  color: Colors.blue.withValues(alpha: 0.7),
+                                                  borderColor: Colors.black,
+                                                  borderStrokeWidth: 2,
+                                                );
+                                              }
+                                              return polygon;
+                                            }).toList(),
+                                          ),// Add parsed polygons layer
 
                                           MarkerLayer(
                                             markers: [

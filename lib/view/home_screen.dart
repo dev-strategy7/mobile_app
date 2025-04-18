@@ -6,6 +6,7 @@ import 'dart:isolate';
 import 'dart:math';
 
 import 'package:REPAE/bloc/auth_cubit.dart';
+import 'package:REPAE/helper/color_helper.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -59,23 +60,7 @@ class MyMap extends StatefulWidget {
   MyMapState createState() => MyMapState();
 }
 class GeoJsonParser {
-  bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
-    int intersectCount = 0;
-    for (int j = 0; j < polygon.length - 1; j++) {
-      LatLng a = polygon[j];
-      LatLng b = polygon[j + 1];
-
-      if ((a.latitude > point.latitude) != (b.latitude > point.latitude)) {
-        double atLng = (b.longitude - a.longitude) *
-            (point.latitude - a.latitude) /
-            (b.latitude - a.latitude) + a.longitude;
-        if (point.longitude < atLng) {
-          intersectCount++;
-        }
-      }
-    }
-    return (intersectCount % 2) == 1;
-  }
+  
 
 
   List<Polygon> parsePolygons(Map<String, dynamic> geoJsonData) {
@@ -123,6 +108,7 @@ class MyMapState extends State<MyMap> {
   late LatLngBounds updatedPosition;
   int selectedIndex = 5;
   var layerData=[];
+  Polygon? selectedPolygon; // Track the currently selected polygon
 
 
   // late StreamSubscription<Position> positionStream;
@@ -135,18 +121,30 @@ class MyMapState extends State<MyMap> {
   final _mapEvents = BehaviorSubject<MapEvent>();
 
 
+  // final List<String> geoJsonUrl=[
+  //   "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20LOTS&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675544%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
+  //   "https://geoserver.groupstrategy7.com/geoserver/dabou_10_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou_10_04_25%3AMOBILE_LOTS_DABOU&bbox=-4.391495321575626%2C5.308011601517835%2C-4.347255453871916%2C5.343094881232202&width=768&height=609&srs=EPSG%3A4326&styles=&format=geojson",
+  //   "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Lot_Aboisso&bbox=-3.234421304344891%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson",
+  //   "https://geoserver.groupstrategy7.com/geoserver/korhogo_11_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo_11_04_25%3AMOBILE_LOTS_KORHOGO&bbox=-5.724672890710018%2C9.379845964981914%2C-5.541241619118506%2C9.543650566373758&width=768&height=685&srs=EPSG%3A4326&styles=&format=geojson"
+  // ];
   final List<String> geoJsonUrl=[
     "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20LOTS&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675544%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.groupstrategy7.com/geoserver/dabou_10_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou_10_04_25%3AMOBILE_LOTS_DABOU&bbox=-4.391495321575626%2C5.308011601517835%2C-4.347255453871916%2C5.343094881232202&width=768&height=609&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMOBILE_LOTS_DABOU_APR&bbox=-4.391495321575626%2C5.308011601517835%2C-4.347255453871916%2C5.343094881232202&width=768&height=609&srs=EPSG%3A4326&styles=&format=geojson",
     "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Lot_Aboisso&bbox=-3.234421304344891%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.groupstrategy7.com/geoserver/korhogo_11_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo_11_04_25%3AMOBILE_LOTS_KORHOGO&bbox=-5.724672890710018%2C9.379845964981914%2C-5.541241619118506%2C9.543650566373758&width=768&height=685&srs=EPSG%3A4326&styles=&format=geojson"
+    "https://geoserver.portail-repae.com/geoserver/korhogo/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo%3AMOBILE_LOTS_KORHOGO_APR&bbox=200872.3756999998%2C1038006.6119999996%2C220893.3146000001%2C1055984.7885999996&width=768&height=689&srs=EPSG%3A4326&styles=&format=geojson"
   ];
 
+  // final List<String> sampleGeoJsonUrl=[
+  //   "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20SECTION&bbox=-3.998893050288066%2C5.269779511350837%2C-3.952643378102213%2C5.319460655688514&width=714&height=768&srs=EPSG%3A4326&styles=&format=geojson",
+  //   "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMobile%20Section_Dabou&bbox=-4.404918829933076%2C5.307492822223735%2C-4.34685235236303%2C5.343196803390676&width=768&height=472&srs=EPSG%3A4326&styles=&format=geojson",
+  //   "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Section_Aboisso&bbox=-3.234541758932181%2C5.440428854646875%2C-3.1763260936140765%2C5.492220636324138&width=768&height=683&srs=EPSG%3A4326&styles=&format=geojson",
+  //   "https://geoserver.groupstrategy7.com/geoserver/korhogo_11_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo_11_04_25%3ASECTIONS_KORHOGO&bbox=-5.726025922469238%2C9.378387323120359%2C-5.537406305129311%2C9.545130216643564&width=768&height=678&srs=EPSG%3A4326&styles=&format=geojson"
+  // ];
   final List<String> sampleGeoJsonUrl=[
     "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20SECTION&bbox=-3.998893050288066%2C5.269779511350837%2C-3.952643378102213%2C5.319460655688514&width=714&height=768&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMobile%20Section_Dabou&bbox=-4.404918829933076%2C5.307492822223735%2C-4.34685235236303%2C5.343196803390676&width=768&height=472&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMOBILE_DABOU_SECTION_APR&bbox=-4.404918829933076%2C5.307492822223735%2C-4.34685235236303%2C5.343196803390676&width=768&height=472&srs=EPSG%3A4326&styles=&format=geojson",
     "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Section_Aboisso&bbox=-3.234541758932181%2C5.440428854646875%2C-3.1763260936140765%2C5.492220636324138&width=768&height=683&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.groupstrategy7.com/geoserver/korhogo_11_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo_11_04_25%3ASECTIONS_KORHOGO&bbox=-5.726025922469238%2C9.378387323120359%2C-5.537406305129311%2C9.545130216643564&width=768&height=678&srs=EPSG%3A4326&styles=&format=geojson"
+    "https://geoserver.portail-repae.com/geoserver/korhogo/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo%3AMOBILE_KORHOGO_SECTION_APR&bbox=-5.726025922469238%2C9.378387323120359%2C-5.537406305129311%2C9.545130216643564&width=768&height=678&srs=EPSG%3A4326&styles=&format=geojson"
   ];
 
   List<Polygon> geoJsonPolygonsTotal = [];
@@ -161,6 +159,11 @@ class MyMapState extends State<MyMap> {
   bool hasInternet = false;
   DraggableScrollableController _controller = DraggableScrollableController();
 
+
+  Set<Polygon> polygonsWithAssignedParcels = {}; // Track polygons that contain assigned parcels
+  Map<String, List<Polygon>> polygonGrid = {}; // Spatial grid for polygons
+  bool isProcessingPolygons = false;
+  bool isGridBuilt = false; // Track if grid has been built
 
   @override
   void initState() {
@@ -266,7 +269,23 @@ class MyMapState extends State<MyMap> {
     return cacheDir.path;
   }
 
+bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
+    int intersectCount = 0;
+    for (int j = 0; j < polygon.length - 1; j++) {
+      LatLng a = polygon[j];
+      LatLng b = polygon[j + 1];
 
+      if ((a.latitude > point.latitude) != (b.latitude > point.latitude)) {
+        double atLng = (b.longitude - a.longitude) *
+            (point.latitude - a.latitude) /
+            (b.latitude - a.latitude) + a.longitude;
+        if (point.longitude < atLng) {
+          intersectCount++;
+        }
+      }
+    }
+    return (intersectCount % 2) == 1;
+  }
    fetchGeoJson() async {
     try {
       var data=getCtx()!.read<SurveyCubit>().state.geoPolygons;
@@ -420,9 +439,22 @@ class MyMapState extends State<MyMap> {
                           options: MapOptions(
                             onTap: (tapPosition, latlng) async{
                               if (_isLongPressInProgress) return;
-                              setState(() {
-                                _isLongPressInProgress = true; // Mark the long press action as in progress
 
+                              // Check if a polygon was tapped
+                              Polygon? tappedPolygon = findTappedPolygon(latlng);
+                              bool isNotSection = tappedPolygon?.label?.contains('-') ?? false;
+                              if (tappedPolygon != null && isNotSection) {
+                                setState(() {
+                                  selectedPolygon = tappedPolygon;
+                                });
+                                // Show a toast with the polygon label
+                                toast(context, "${tr("cadastral")} : ${tappedPolygon.label}");
+                                // You can add additional handling here
+
+                              }
+
+                              setState(() {
+                                _isLongPressInProgress = true;
                               });
                               var body = {
                                 "long": latlng.longitude.toString(),
@@ -454,7 +486,7 @@ class MyMapState extends State<MyMap> {
                               await getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name:cadData.name);
 
                               await openScreen(addSurvey,
-                                    args: LinkedHashMap.from({"data": cadData}));
+                                    args: LinkedHashMap.from({"data": cadData,"selectedPolygon":selectedPolygon}));
                               Future.delayed(const Duration(seconds: 0), () {
                                 setState(() {
                                   _isLongPressInProgress = false; // Mark the long press action as in progress
@@ -555,53 +587,70 @@ class MyMapState extends State<MyMap> {
                               ),
 
                           children: [
-
+                            // Base tile layer
                             TileLayer(
-
                               urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                               subdomains: ['a', 'b', 'c'],
                               userAgentPackageName: 'com.example.app',
-
                               tileProvider: CachedTileProvider(
                                 store: HiveCacheStore(
                                   cacheDirectory,
-                                ), // Cache duration (optional)
+                                ),
                               ),
-
                             ),
-                              PolygonLayer(polygons: geoJsonPolygons),
+                            // Main polygons layer
 
+                            PolygonLayer(
+                              polygons: geoJsonPolygons.map((polygon) {
+                                if (polygon == selectedPolygon) {
+                                  return Polygon(
+                                    points: polygon.points,
+                                    label: polygon.label,
+                                    color: Colors.blue.withValues(alpha: 0.7),
+                                    borderColor: Colors.black,
+                                    borderStrokeWidth: 2,
+                                  );
+                                } else if (polygonsWithAssignedParcels.contains(polygon)) {
+                                  return Polygon(
+                                    points: polygon.points,
+                                    label: polygon.label,
+                                    color: (polygon.label??"").contains('-')?Colors.green.withValues(alpha: 0.5):Colors.purpleAccent.withValues(alpha: 0.6),
+                                    borderColor: Colors.black,
+                                    borderStrokeWidth: 2,
+                                  );
+                                }
+                                return polygon;
+                              }).toList(),
+                            ),
+                            // Circle layer for assigned parcels
+
+                            // Current location marker
                             MarkerLayer(markers: [
-                               Marker(
-                                point:
-                                LatLng(
+                              Marker(
+                                point: LatLng(
                                     position?.latitude ?? currentLocation!.latitude,
                                     position?.longitude ?? currentLocation!.longitude),
-                                // LatLng(5.295562, -3.976833),
                                 width: 80,
                                 height: 80,
-                                child:
-                                    const Icon(Icons.location_pin, color: Colors.red),
+                                child: const Icon(Icons.location_pin, color: Colors.red),
                               ),
-
                             ]),
-                            // PolygonLayer with data-driven colored polygons
+                            // Enterprise markers with clustering
+
                             MarkerClusterLayerWidget(
                               options: MarkerClusterLayerOptions(
-                                disableClusteringAtZoom: 18, // Show individual markers after zoom level 17
-                                markers: markers, // Directly use markers without unnecessary copying.
-
-                              builder: (context, clusterMarkers) {
+                                disableClusteringAtZoom: 18,
+                                markers: markers,
+                                builder: (context, clusterMarkers) {
                                   return clusterMarkers.first.child;
                                 },
                               ),
                             ),
 
                             Visibility(
-                                visible: !isMapLoaded,
-                                child:
-                                    const Center(child: CircularProgressIndicator())),
-
+                              visible: !isMapLoaded,
+                              child: const Center(child: CircularProgressIndicator()),
+                            ),
                           ],
                         );
 
@@ -742,17 +791,72 @@ class MyMapState extends State<MyMap> {
   Future<void> getDataFromServer() async {
     var vm = getCtx()!.read<SurveyCubit>();
     vm.state.currentFilter = [];
-    // await vm.getCadastralSurveyData(isMap:true,pageLimit: '*', sort: 'creation desc');
+    var queryParameters = {
+      'fields': jsonEncode(['*']),
+      'filters': jsonEncode(vm.state.currentFilter),
+      'limit_start': '0',
+      'limit_page_length':'*',
+      // Add the filters to query parameters
+    };
+    await vm.getCadastralSurveyData(isMap:true,params: queryParameters);
     getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
     await vm.getEnterpriseMapData();
     if (!mounted) return;
 
     setState(() {
       mapMarkersData(context);
+      showAssignedParcels();
     });
   }
 
+  Future<void> showAssignedParcels() async {
+    var vm = getCtx()!.read<SurveyCubit>();
+    polygonsWithAssignedParcels.clear();
 
+    // Ensure grid is built
+    if (polygonGrid.isEmpty) {
+      await buildPolygonGrid();
+    }
+
+    // Get assigned parcel coordinates
+    final assignedPoints = <LatLng>[];
+    vm.state.mapCadastralParcel?.data?.forEach((element) {
+      if (element.latitude != null && element.longitude != null) {
+        double lat = double.tryParse(element.latitude ?? "") ?? 0.0;
+        double lon = double.tryParse(element.longitude ?? "") ?? 0.0;
+        if (lat != 0.0 && lon != 0.0) {
+          assignedPoints.add(LatLng(lat, lon));
+        }
+      }
+    });
+
+    // Process points in batches
+    const batchSize = 100;
+    for (var i = 0; i < assignedPoints.length; i += batchSize) {
+      final end = min(i + batchSize, assignedPoints.length);
+      for (var j = i; j < end; j++) {
+        var point = assignedPoints[j];
+        
+        // Get grid cell for the point
+        int gridX = (point.longitude / 0.1).floor();
+        int gridY = (point.latitude / 0.1).floor();
+        String gridKey = '$gridX,$gridY';
+        print(polygonGrid.length);
+        // Check only polygons in the same grid cell
+        if (polygonGrid.containsKey(gridKey)) {
+          for (var polygon in polygonGrid[gridKey] ?? []) {
+            if (isPointInPolygon(point, polygon.points)) {
+              polygonsWithAssignedParcels.add(polygon);
+              break;
+            }
+          }
+        }
+      }
+      
+      setState(() {});
+      await Future.delayed(Duration(milliseconds: 1));
+    }
+  }
 
   void mapMarkersData(BuildContext context) {
     var vm = getCtx()!.read<SurveyCubit>();
@@ -871,6 +975,57 @@ class MyMapState extends State<MyMap> {
       }
     });
 
+  }
+
+  // Add this method to find the tapped polygon
+  Polygon? findTappedPolygon(LatLng tapPoint) {
+    for (var polygon in geoJsonPolygons) {
+      if (isPointInPolygon(tapPoint, polygon.points)) {
+        return polygon;
+      }
+    }
+    return null;
+  }
+
+  // Create a spatial grid for polygons
+  Future<void> buildPolygonGrid() async {
+    if (isProcessingPolygons) return;
+    isProcessingPolygons = true;
+
+    try {
+      // Only clear and rebuild if grid is empty
+      if (polygonGrid.isEmpty) {
+        const gridSize = 0.1; // Adjust this value based on your data density
+
+        // Process polygons in batches
+        final batchSize = 1000;
+        for (var i = 0; i < geoJsonPolygons.length; i += batchSize) {
+          final end = min(i + batchSize, geoJsonPolygons.length);
+          for (var j = i; j < end; j++) {
+            var polygon = geoJsonPolygons[j];
+            if ((polygon.label ?? "").contains('-')) {
+              // Calculate grid cell for each polygon
+              for (var point in polygon.points) {
+                int gridX = (point.longitude / gridSize).floor();
+                int gridY = (point.latitude / gridSize).floor();
+                String gridKey = '$gridX,$gridY';
+                
+                if (!polygonGrid.containsKey(gridKey)) {
+                  polygonGrid[gridKey] = [];
+                }
+                polygonGrid[gridKey]?.add(polygon);
+              }
+            }
+          }
+          
+          // Allow UI to update between batches
+          await Future.delayed(Duration(milliseconds: 1));
+        }
+        isGridBuilt = true;
+      }
+    } finally {
+      isProcessingPolygons = false;
+    }
   }
 
 }
