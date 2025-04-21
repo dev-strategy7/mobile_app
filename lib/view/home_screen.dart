@@ -60,7 +60,7 @@ class MyMap extends StatefulWidget {
   MyMapState createState() => MyMapState();
 }
 class GeoJsonParser {
-  
+
 
 
   List<Polygon> parsePolygons(Map<String, dynamic> geoJsonData) {
@@ -121,18 +121,18 @@ class MyMapState extends State<MyMap> {
   final _mapEvents = BehaviorSubject<MapEvent>();
 
 
-  // final List<String> geoJsonUrl=[
-  //   "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20LOTS&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675544%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
-  //   "https://geoserver.groupstrategy7.com/geoserver/dabou_10_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou_10_04_25%3AMOBILE_LOTS_DABOU&bbox=-4.391495321575626%2C5.308011601517835%2C-4.347255453871916%2C5.343094881232202&width=768&height=609&srs=EPSG%3A4326&styles=&format=geojson",
-  //   "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Lot_Aboisso&bbox=-3.234421304344891%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson",
-  //   "https://geoserver.groupstrategy7.com/geoserver/korhogo_11_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo_11_04_25%3AMOBILE_LOTS_KORHOGO&bbox=-5.724672890710018%2C9.379845964981914%2C-5.541241619118506%2C9.543650566373758&width=768&height=685&srs=EPSG%3A4326&styles=&format=geojson"
-  // ];
   final List<String> geoJsonUrl=[
     "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20LOTS&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675544%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMOBILE_LOTS_DABOU_APR&bbox=-4.391495321575626%2C5.308011601517835%2C-4.347255453871916%2C5.343094881232202&width=768&height=609&srs=EPSG%3A4326&styles=&format=geojson",
+    "https://geoserver.groupstrategy7.com/geoserver/dabou_10_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou_10_04_25%3AMOBILE_LOTS_DABOU&bbox=-4.391495321575626%2C5.308011601517835%2C-4.347255453871916%2C5.343094881232202&width=768&height=609&srs=EPSG%3A4326&styles=&format=geojson",
     "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Lot_Aboisso&bbox=-3.234421304344891%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.portail-repae.com/geoserver/korhogo/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo%3AMOBILE_LOTS_KORHOGO_APR&bbox=200872.3756999998%2C1038006.6119999996%2C220893.3146000001%2C1055984.7885999996&width=768&height=689&srs=EPSG%3A4326&styles=&format=geojson"
+    "https://geoserver.groupstrategy7.com/geoserver/korhogo_11_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo_11_04_25%3AMOBILE_LOTS_KORHOGO&bbox=-5.724672890710018%2C9.379845964981914%2C-5.541241619118506%2C9.543650566373758&width=768&height=685&srs=EPSG%3A4326&styles=&format=geojson"
   ];
+  // final List<String> geoJsonUrl=[
+  //   "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20LOTS&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675544%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
+  //   "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMOBILE_LOTS_DABOU_APR&bbox=-4.391495321575626%2C5.308011601517835%2C-4.347255453871916%2C5.343094881232202&width=768&height=609&srs=EPSG%3A4326&styles=&format=geojson",
+  //   "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Lot_Aboisso&bbox=-3.234421304344891%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson",
+  //   "https://geoserver.portail-repae.com/geoserver/korhogo/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo%3AMOBILE_LOTS_KORHOGO_APR&bbox=200872.3756999998%2C1038006.6119999996%2C220893.3146000001%2C1055984.7885999996&width=768&height=689&srs=EPSG%3A4326&styles=&format=geojson"
+  // ];
 
   // final List<String> sampleGeoJsonUrl=[
   //   "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20SECTION&bbox=-3.998893050288066%2C5.269779511350837%2C-3.952643378102213%2C5.319460655688514&width=714&height=768&srs=EPSG%3A4326&styles=&format=geojson",
@@ -160,10 +160,9 @@ class MyMapState extends State<MyMap> {
   DraggableScrollableController _controller = DraggableScrollableController();
 
 
-  Set<Polygon> polygonsWithAssignedParcels = {}; // Track polygons that contain assigned parcels
   Map<String, List<Polygon>> polygonGrid = {}; // Spatial grid for polygons
   bool isProcessingPolygons = false;
-  bool isGridBuilt = false; // Track if grid has been built
+  bool isAssignedParcelsLoaded = false; // Track if assigned parcels are loaded
 
   @override
   void initState() {
@@ -211,7 +210,6 @@ class MyMapState extends State<MyMap> {
       bounds.northEast.latitude - bounds.southWest.latitude,
     );
     // Search the entire RTree space to count all markers
-
 
       List<RTreeDatum<Marker>> searchResults = spatialTree.search(searchBounds).toList();
     List<Marker> allMarkers = searchResults.map((datum) => datum.value).toList();
@@ -288,9 +286,18 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
   }
    fetchGeoJson() async {
     try {
-      var data=getCtx()!.read<SurveyCubit>().state.geoPolygons;
+      print("fetchGeoJson is in progress 1...................");
+      var queryParameters = {
+        'fields': jsonEncode(['*']),
+        'filters': jsonEncode(getCtx()!.read<SurveyCubit>().state.currentFilter),
+        'limit_start': '0',
+        'limit_page_length':'*',
+        // Add the filters to query parameters
+      };
+      await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(isMap:true,params: queryParameters);
+      var data=getCtx()!.read<SurveyCubit>();
 
-      if(data.isNotEmpty && data.length>55000){
+      if(data.state.geoPolygons.isNotEmpty && data.state.geoPolygons.length>55000 && (data.state.polygonsWithAssignedParcels??{}).isNotEmpty){
          geoJsonPolygonsTotal=getCtx()!.read<SurveyCubit>().state.geoPolygons;
         return;
       }
@@ -301,12 +308,18 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
       if(hasInternet){
         if(!mounted)return;
         toast(context, tr("waitUntilMapsLoaded"));
+        print("${DateTime.now()} ££££££££££££££££££££ ");
+
         for(var i=0;i<geoJsonUrl.length ;i++){
           final wholeRes=await http.get(Uri.parse(geoJsonUrl[i]));
           if(wholeRes.statusCode==200 ){
             final totalGeoData=jsonDecode(wholeRes.body);
             final totalPolygons=await Isolate.run(()=>GeoJsonParser().parsePolygons(totalGeoData));
+            await loadAssignedParcels(totalPolygons);
+
             geoJsonPolygonsTotal.addAll(totalPolygons);
+            await Future.delayed(Duration(milliseconds: 5));
+
             print(geoJsonPolygonsTotal.length);
 
           }
@@ -314,6 +327,8 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
             print("Failed to fetch GeoJSON: ${wholeRes.statusCode}");
           }
         }
+        print("${DateTime.now()} ££££££££££££££££££££ ");
+
 
         await DbHelper().setMapPolygons("_totalPolygons", geoJsonPolygonsTotal);
         await getCtx()!.read<SurveyCubit>().getGeoPolygons();
@@ -329,6 +344,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
         print("Total polygons fetched successfully from db");
 
       }
+      print("fetchGeoJson is in completed-------------------");
 
 
     } catch (e) {
@@ -341,6 +357,8 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
      // layerData= await getCtx()!.read<SurveyCubit>().getAllLayers();
 
     try {
+      print("fetchGeoJsonSample is in progress 1...................");
+
       List<ConnectivityResult> connectivityStatus =
       await ConnectivityService().getConnectivityStatus();
      bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
@@ -366,6 +384,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
       }
 
       // getCtx()!.read<SurveyCubit>().getGeoPolygons(geoJsonPolygonsSample);
+      print("fetchGeoJsonSample is completed------------------");
 
     } catch (e) {
       print("Error fetching GeoJSON: $e");
@@ -408,7 +427,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
   @override
   Widget build(BuildContext context) {
     return BlocListener<SurveyCubit, SurveyState>(
-        listenWhen: (previous, current) => previous.mapCadastralParcel != current.mapCadastralParcel,
+        listenWhen: (previous, current) => previous.mapEnterpriseData != current.mapEnterpriseData,
 
         listener: (BuildContext context, state) {
           markers=[];
@@ -439,7 +458,6 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                           options: MapOptions(
                             onTap: (tapPosition, latlng) async{
                               if (_isLongPressInProgress) return;
-
                               // Check if a polygon was tapped
                               Polygon? tappedPolygon = findTappedPolygon(latlng);
                               bool isNotSection = tappedPolygon?.label?.contains('-') ?? false;
@@ -610,11 +628,11 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                     borderColor: Colors.black,
                                     borderStrokeWidth: 2,
                                   );
-                                } else if (polygonsWithAssignedParcels.contains(polygon)) {
+                                } else if ((getCtx()!.read<SurveyCubit>().state.polygonsWithAssignedParcels??{}).contains(polygon)) {
                                   return Polygon(
                                     points: polygon.points,
                                     label: polygon.label,
-                                    color: (polygon.label??"").contains('-')?Colors.green.withValues(alpha: 0.5):Colors.purpleAccent.withValues(alpha: 0.6),
+                                    color: Colors.green.withValues(alpha: 0.5),
                                     borderColor: Colors.black,
                                     borderStrokeWidth: 2,
                                   );
@@ -791,74 +809,79 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
   Future<void> getDataFromServer() async {
     var vm = getCtx()!.read<SurveyCubit>();
     vm.state.currentFilter = [];
-    var queryParameters = {
-      'fields': jsonEncode(['*']),
-      'filters': jsonEncode(vm.state.currentFilter),
-      'limit_start': '0',
-      'limit_page_length':'*',
-      // Add the filters to query parameters
-    };
-    await vm.getCadastralSurveyData(isMap:true,params: queryParameters);
     getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
     await vm.getEnterpriseMapData();
     if (!mounted) return;
 
     setState(() {
       mapMarkersData(context);
-      showAssignedParcels();
+      // showAssignedParcels();
     });
   }
 
-  Future<void> showAssignedParcels() async {
+  Future<void> loadAssignedParcels(List<Polygon> polygons) async {
     var vm = getCtx()!.read<SurveyCubit>();
-    polygonsWithAssignedParcels.clear();
+
+    print("🚀 loadAssignedParcels started...");
 
     // Ensure grid is built
-    if (polygonGrid.isEmpty) {
-      await buildPolygonGrid();
+
+      await buildPolygonGrid(polygons);
+
+
+    // Collect valid parcel points
+    final assignedPoints = <LatLng>[];
+    for (final element in vm.state.mapCadastralParcel?.data ?? []) {
+      final lat = double.tryParse(element.latitude ?? "") ?? 0.0;
+      final lon = double.tryParse(element.longitude ?? "") ?? 0.0;
+
+      if (lat != 0.0 && lon != 0.0) {
+        assignedPoints.add(LatLng(lat, lon));
+      }
     }
 
-    // Get assigned parcel coordinates
-    final assignedPoints = <LatLng>[];
-    vm.state.mapCadastralParcel?.data?.forEach((element) {
-      if (element.latitude != null && element.longitude != null) {
-        double lat = double.tryParse(element.latitude ?? "") ?? 0.0;
-        double lon = double.tryParse(element.longitude ?? "") ?? 0.0;
-        if (lat != 0.0 && lon != 0.0) {
-          assignedPoints.add(LatLng(lat, lon));
-        }
-      }
-    });
+    if (assignedPoints.isEmpty) {
+      print("⚠️ No valid assigned parcel coordinates found.");
+      return;
+    }
 
-    // Process points in batches
-    const batchSize = 100;
+    const batchSize = 1000;
+    final assignedPolygons = <Polygon>{}; // Use a set for fast de-dupe
+
     for (var i = 0; i < assignedPoints.length; i += batchSize) {
       final end = min(i + batchSize, assignedPoints.length);
+
       for (var j = i; j < end; j++) {
-        var point = assignedPoints[j];
-        
-        // Get grid cell for the point
-        int gridX = (point.longitude / 0.1).floor();
-        int gridY = (point.latitude / 0.1).floor();
-        String gridKey = '$gridX,$gridY';
-        print(polygonGrid.length);
-        // Check only polygons in the same grid cell
+        final point = assignedPoints[j];
+        final gridX = (point.longitude / 0.1).floor();
+        final gridY = (point.latitude / 0.1).floor();
+        final gridKey = '$gridX,$gridY';
+
+        // Check grid cell
         if (polygonGrid.containsKey(gridKey)) {
-          for (var polygon in polygonGrid[gridKey] ?? []) {
+          for (final polygon in polygonGrid[gridKey]!) {
             if (isPointInPolygon(point, polygon.points)) {
-              polygonsWithAssignedParcels.add(polygon);
-              break;
+              assignedPolygons.add(polygon);
+              // break;
             }
           }
         }
+
       }
-      
-      setState(() {});
-      await Future.delayed(Duration(milliseconds: 1));
+
+      await Future.delayed(Duration(milliseconds: 5));
     }
+    print("✅ loadAssignedParcels completed. Total: ${assignedPolygons.length}");
+
+    vm.updateAssignedPolygons(assignedPolygons);
+    print("${vm.state.polygonsWithAssignedParcels?.length}=====vm.state.polygonsWithAssignedParcels");
+
+
   }
 
+
   void mapMarkersData(BuildContext context) {
+    print("mapMarkersData is in progress 1 ..................");
     var vm = getCtx()!.read<SurveyCubit>();
 
     Random random = Random();
@@ -972,8 +995,11 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
 
         // Add the marker to the spatial tree with the bounds and marker
         spatialTree.add([RTreeDatum<Marker>(bounds, marker)]);
+
       }
     });
+    print("mapMarkersData completed -----------");
+
 
   }
 
@@ -988,46 +1014,55 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
   }
 
   // Create a spatial grid for polygons
-  Future<void> buildPolygonGrid() async {
-    if (isProcessingPolygons) return;
-    isProcessingPolygons = true;
+  Future<void> buildPolygonGrid(polygons) async {
+    // if (isProcessingPolygons ) return;
+    // isProcessingPolygons = true;
+    print("🔄 buildPolygonGrid started...");
 
     try {
-      // Only clear and rebuild if grid is empty
-      if (polygonGrid.isEmpty) {
-        const gridSize = 0.1; // Adjust this value based on your data density
+      const double gridSize = 0.1;
+      const int batchSize = 1000;
 
-        // Process polygons in batches
-        final batchSize = 1000;
-        for (var i = 0; i < geoJsonPolygons.length; i += batchSize) {
-          final end = min(i + batchSize, geoJsonPolygons.length);
-          for (var j = i; j < end; j++) {
-            var polygon = geoJsonPolygons[j];
-            if ((polygon.label ?? "").contains('-')) {
-              // Calculate grid cell for each polygon
-              for (var point in polygon.points) {
-                int gridX = (point.longitude / gridSize).floor();
-                int gridY = (point.latitude / gridSize).floor();
-                String gridKey = '$gridX,$gridY';
-                
-                if (!polygonGrid.containsKey(gridKey)) {
-                  polygonGrid[gridKey] = [];
-                }
-                polygonGrid[gridKey]?.add(polygon);
+      for (int i = 0; i < polygons.length; i += batchSize) {
+        int end = min(i + batchSize, polygons.length);
+
+        for (int j = i; j < end; j++) {
+          final polygon = polygons[j];
+
+          // Only tag relevant polygons
+          if ((polygon.label ?? "").contains('-') && polygon.points.isNotEmpty) {
+            final addedGrids = <String>{};
+
+            for (final point in polygon.points) {
+              final gridKey = _getGridKey(point.latitude, point.longitude, gridSize);
+
+              // Prevent duplicate adds to the same grid
+              if (addedGrids.add(gridKey)) {
+                polygonGrid.putIfAbsent(gridKey, () => []).add(polygon);
               }
             }
           }
-          
-          // Allow UI to update between batches
-          await Future.delayed(Duration(milliseconds: 1));
         }
-        isGridBuilt = true;
+
+        // Allow UI & event loop to breathe
+        await Future.delayed(Duration(milliseconds: 5));
       }
-    } finally {
-      isProcessingPolygons = false;
+
+      print("✅ buildPolygonGrid completed. Total grid cells: ${polygonGrid.length}");
+    } catch (e, stack) {
+      print("❌ Error in buildPolygonGrid: $e");
+      print(stack);
     }
   }
 
+  String _getGridKey(double lat, double lon, double gridSize) {
+    final gridX = (lon / gridSize).floor();
+    final gridY = (lat / gridSize).floor();
+    return '$gridX,$gridY';
+  }
+
+
 }
+
 
 

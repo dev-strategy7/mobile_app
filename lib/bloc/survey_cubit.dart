@@ -546,13 +546,22 @@ showReportMenu(user,startDate,endDate)async{
      emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
      try {
        if (state.connectionStatus == ConnectivityStatus.online) {
+         List<List<dynamic>> filters = List.from(state.currentFilter ?? [])
+             .map((item) => List.from(item))
+             .toList();
+         for(var item in filters){
+           item.insert(0,"Cadastral Parcel");
+         }
+
+         print(state.currentFilter);
+         print(filters);
          var queryParameters = {
            'doctype': "Enterprise",
            'fields': jsonEncode(
-               ["status", "name", "section", "latitude", "longitude"]),
+               ["status", "name", "section", "latitude", "longitude","cadastral_parent"]),
            'filters': name != null ? jsonEncode(
-               [["cadastral_parent", '=', name]]) : jsonEncode(
-               state.currentFilter),
+               [["Cadastral Parcel","name", '=', name]]) : jsonEncode(
+               filters),
          };
          var res = await ApiHelper().getEnterpriseMapData(queryParameters);
          if (name == null) {
@@ -1586,6 +1595,11 @@ updateData(res){
     return response;
   }
 
+  void updateAssignedPolygons(Set<Polygon> polygons) {
+    final updatedSet = {...(state.polygonsWithAssignedParcels ?? {}), ...polygons};
+    emit(state.copyWith(polygonsWithAssignedParcels: updatedSet));
+  }
+
 
 
   Future downloadImageAsBytes(String imageUrl) async {
@@ -2048,6 +2062,7 @@ enum ConnectivityStatus { online, offline }
 
 class SurveyState {
   List<LatLng>? enterprisePoints;
+  Set<Polygon>? polygonsWithAssignedParcels;
   int? selectedForm;
   bool isTokenValid=false;
   bool? filterOn;
@@ -2086,6 +2101,7 @@ class SurveyState {
 
   SurveyState(
       {this.list,
+        this.polygonsWithAssignedParcels,
         this.enterprisePoints,
         this.selectedForm,
         this.reportData,
@@ -2125,6 +2141,7 @@ class SurveyState {
   SurveyState copyWith(
           {List<dynamic>? list,
             bool? filterOn,
+            Set<Polygon>? polygonsWithAssignedParcels,
             List<LatLng>? enterprisePoints,
             Map? reportData,
             List<PlatformFile>? userCameraData,
@@ -2161,6 +2178,7 @@ class SurveyState {
           ProcessState? createSurveyProcessState}) =>
       SurveyState(
         list: list ?? this.list,
+        polygonsWithAssignedParcels: polygonsWithAssignedParcels ?? this.polygonsWithAssignedParcels,
         mapEnterpriseData: mapEnterpriseData?? this.mapEnterpriseData,
         enterprisePoints: enterprisePoints?? this.enterprisePoints,
         cadastralMapEnterpriseData: cadastralMapEnterpriseData?? this.cadastralMapEnterpriseData,

@@ -293,10 +293,11 @@ class _sortFilterState extends State<sortFilter> {
                           ),
                           onPressed: () async{
                             getCtx()!.read<SurveyCubit>().state.currentFilter = [];
-                            await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(isMap:true,pageLimit: '*', sort: 'creation desc');
+                            // await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(isMap:true,pageLimit: '*', sort: 'creation desc');
                             getCtx()!
                                 .read<SurveyCubit>()
                                 .getCadastralSurveyData();
+                            getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
                           },
                           icon: Icon(
                             size: Responsive.fontSize(context, 4),
