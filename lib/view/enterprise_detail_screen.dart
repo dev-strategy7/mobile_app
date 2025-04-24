@@ -224,10 +224,16 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   SizedBox(width: Responsive.boxW(context, 2)),
-                                  Text(
-                                    widget.enterPriseData.companyName ?? "",// Null safety check added
-                                    style: getTextTheme(context).bodyMedium?.copyWith(
-                                      fontSize: Responsive.fontSize(context, 4),
+                                  Flexible(
+                                    child: Text(
+                                      widget.enterPriseData.companyName ?? "",// Null safety check added
+                                      style: getTextTheme(context).bodyMedium?.copyWith(
+                                        fontSize: Responsive.fontSize(context, 4),
+                                    
+                                      ), softWrap: true,
+                                      overflow: TextOverflow.visible,
+                                      maxLines: null,
+                                    
                                     ),
                                   ),
                                 ],

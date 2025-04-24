@@ -478,6 +478,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                 "long": latlng.longitude.toString(),
                                 "lat": latlng.latitude.toString()
                               };
+                              print(DateTime.now());
                            var res=await context
                                   .read<SurveyCubit>()
                                   .getTouchCadastralData(body);
@@ -487,6 +488,8 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                  });
                                  return;
                                }
+                              print(DateTime.now());
+
                               var cadData = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull;
                               if(cadData==null){
                                 setState(() {
@@ -495,13 +498,10 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                 return;
                               }
                               await getCtx()!.read<SurveyCubit>().emptyData();
-                                    await getCtx()!.read<SurveyCubit>().getCurrentLocation();
-                                    await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!,cadData.name);
-                                    await getCtx()
-                                        ?.read<SurveyCubit>()
-                                        .getIdentificationTemplateData(
-                                    getCtx()!);
-                              await getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name:cadData.name);
+                              getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!,cadData.name);
+
+                              getCtx()!.read<SurveyCubit>().getCurrentLocation();
+                                    getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(getCtx()!);
 
                               await openScreen(addSurvey,
                                     args: LinkedHashMap.from({"data": cadData,"selectedPolygon":selectedPolygon}));
@@ -575,7 +575,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                     return;
                                   }
                                   await getCtx()!.read<SurveyCubit>().emptyData();
-                                  await getCtx()!.read<SurveyCubit>().getCurrentLocation();
+                                   getCtx()!.read<SurveyCubit>().getCurrentLocation();
                                   await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
                                   await getCtx()
                                       ?.read<SurveyCubit>()
@@ -927,12 +927,12 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
           child: InkWell(
             onTap: () async {
               showLoader(getCtx()!);
-
+              print(DateTime.now());
               var cadastralName = element.cadastralParent;
-              await getCtx()!.read<SurveyCubit>().getCurrentLocation();
               await getCtx()!.read<SurveyCubit>().emptyData();
               await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!, cadastralName);
-              await getCtx()
+              getCtx()!.read<SurveyCubit>().getCurrentLocation();
+               getCtx()
                   ?.read<SurveyCubit>()
                   .getIdentificationTemplateData(
                   getCtx()!);
@@ -943,7 +943,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
               };
               await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(
                   params: queryParameters,isMap: true);
-              await getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name:element.cadastralParent);
+               getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name:element.cadastralParent);
               await Future.delayed(const Duration(seconds: 2));
               hideLoading(getCtx()!);
               int index = vm.state.enterPriseData?.data?.indexWhere(
@@ -988,6 +988,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
               } else {
               debugPrint("NO ENTERPRISE DATA FOUND");
               }
+              print(DateTime.now());
             },
             child: CustomMarker(color: getSurveyStatusColor(status),isRejected: status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected),
           ),

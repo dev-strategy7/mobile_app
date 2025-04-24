@@ -69,11 +69,24 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
     return cacheDir.path;
   }
 
+@override
+void initState() {
+    // TODO: implement initState
+    super.initState();
+    showEnterpriseMarkers();
 
+}
+
+showEnterpriseMarkers()async{
+
+  await getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name:widget.cadastralData.name);
+
+}
 
 
   @override
   Widget build(BuildContext context) {
+
     return DefaultTabController(
       length: 2, // Number of tabs
       child: ValueListenableBuilder(
