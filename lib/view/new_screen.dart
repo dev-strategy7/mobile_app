@@ -88,9 +88,9 @@
           if ((data.cadastralParcel?.data ?? []).isNotEmpty) {
             cadastralData.clear();
             for (var parcel in data.cadastralParcel?.data??[]) {
-              if (checkRole()) {
+
                 cadastralData.add(parcel);
-              }
+
             }
           } else {
             cadastralData.clear();

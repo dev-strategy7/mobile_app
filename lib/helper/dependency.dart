@@ -161,9 +161,9 @@ String? getPermission(String name,List role, SurveyStatus status, String? enterp
   if (name == "Administrator") {
     return "write"; // Admin has full write access
   }
-  // if(role.any((r)=>r.role=='Observer')){
-  //   return 'read';
-  // }
+  if(role.any((r)=>r.role=='Observer')){
+    return 'read';
+  }
 
 
 
