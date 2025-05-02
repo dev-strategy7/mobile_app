@@ -37,12 +37,12 @@ final ThemeData lightTheme = ThemeData(
 // Dark Theme
 final ThemeData darkTheme = ThemeData(
   brightness: Brightness.dark,
-  primaryColor: Colors.teal,
+  // primaryColor: Colors.teal,
   primaryColorDark: Colors.white,
   primaryColorLight: Colors.black,
   scaffoldBackgroundColor: Colors.black,
   appBarTheme: const AppBarTheme(
-    backgroundColor: Colors.teal,
+    // backgroundColor: Colors.teal,
     titleTextStyle: TextStyle(
       fontFamily:"Poppins",
       color: Colors.white,

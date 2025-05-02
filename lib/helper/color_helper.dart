@@ -4,10 +4,14 @@ import 'package:flutter/material.dart';
 
 class ColorHelper{
   static const cyan=Color(0xffadd5c5);
+  static const biege=Color(0xffFCEBE2);
+  static const biege2=Color(0xFFFFF8F5);
+  static const borderButton=Color(0xff84746A);
   static const limeGreen=Color(0xffF2F7F4);
   static const paleOrange=Color.fromRGBO(251, 195, 130, 1);
   static const orange=Color.fromRGBO(247, 147, 0, 1);
   static const orangeButton=Color.fromRGBO(255, 60, 0,0.9);
+  static const editIcon=Color(0xff52443B);
   static const white=Colors.white;
   static const textTitle=Color(0xff242424);
   static const text=Color(0xff919191);
@@ -16,5 +20,7 @@ class ColorHelper{
   static const longBg=Color(0xff009E60);
   static const long=Color(0xffF2F7F4);
   static const polygonBorder=Color(0xff0a35d6);
+  static const buttonBrown=Color(0xff8A5022);
+  static const containerBorder=Color(0xffD7C3B7);
 
 }

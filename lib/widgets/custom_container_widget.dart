@@ -1,10 +1,15 @@
+import 'package:REPAE/helper/dependency.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../helper/font_helper.dart';
 
 class CustomContainerWidget extends StatelessWidget {
-  final String text;
+  final String? enterpriseID;
   final Widget?child;
   final Color? color;
   final String? section;
@@ -13,58 +18,97 @@ class CustomContainerWidget extends StatelessWidget {
   final String? cadastral;
   final String? enterpriseName;
   final bool isEnterprise;
-  final String? createDate;
+
   final String? enterpriseCreateDate;
   final String? enterpriseModifyDate;
   final String? status;
   final bool isCadastral;
   final bool? unSaved;
   final bool? validated;
-  const CustomContainerWidget({super.key, required this.text, this.child,this.color, this.lots,this.ilots, this.cadastral, this.createDate, this.section,this.isEnterprise=false,this.isCadastral=false,this.unSaved=false, this.validated=false, this.enterpriseName, this.status, this.enterpriseCreateDate, this.enterpriseModifyDate });
+  final bool? isMap;
+  final lat;
+  final lon;
+  final geoPolygons;
+   CustomContainerWidget({super.key,  this.enterpriseID, this.child,this.color, this.lots,this.ilots, this.cadastral, this.section,this.isEnterprise=false,this.isCadastral=false,this.unSaved=false, this.validated=false, this.enterpriseName, this.status, this.enterpriseCreateDate, this.enterpriseModifyDate,  this.isMap, this.geoPolygons, this.lat, this.lon });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      child: Container(
-        padding: EdgeInsets.all(Responsive.padding(context, 3)),
-        decoration: BoxDecoration(
-          // border: Border.all(color: Colors.grey,),
-          borderRadius: BorderRadius.circular(Responsive.padding(context, 2)),
-          border:  Border.all(color:  ColorHelper.cyan),
-          color: color??ColorHelper.white
+    return Column(
+      children: [
+
+        Container(
+          padding: EdgeInsets.all(Responsive.padding(context, 3)),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Responsive.padding(context, 3)),
+            border: Border.all(color: ColorHelper.containerBorder),
+            color: color ?? ColorHelper.white,
+          ),
+
+              child:  Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      height: Responsive.boxH(context, 4),
+                      width: Responsive.boxW(context, 35),
+                      decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(Responsive.padding(context, 1.5)),
+                        color: getSurveyStatusColor(getSurveyStatus(status??"")),
+                      ),
+                        child: Center(child: Text(status??"",style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold),textAlign: TextAlign.center)),
+                    ),
+                    Text(
+                      enterpriseName ?? "[Nom de l'entreprise]",
+                      style: FontHelper.subtitleStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      enterpriseID??"",
+                      style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.w500)
+                    ),
+                    SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Date de création :",
+                                style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.w500),
+                              ),
+                              Text(
+                              enterpriseCreateDate ?? "",
+                                style: TextStyle(
+                                  color: Color(0xFF4A3C32),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Date de modification :",
+                              style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.w500),
+                              ),
+                              Text(
+                                enterpriseModifyDate ?? "",
+                                style: TextStyle(
+                                  color: Color(0xFF4A3C32),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                )
 
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            child??const SizedBox(),
-            Expanded(
-              child: Text(
-                '$text ${isCadastral?'\n${section??""}  ${lots??""}  ${ilots??""}\n${cadastral??""}\n${createDate??""}': isEnterprise?'\n${enterpriseName??""}  \n${tr('status')}:${tr(status??"")} \n${tr('creation')}:${enterpriseCreateDate??""}\n${tr('modified')}:${enterpriseModifyDate??""}':''}',
-                style: isEnterprise?TextStyle(fontSize: Responsive.fontSize(context, 3)):TextStyle(fontSize: Responsive.fontSize(context, 2.7)),
-              ),
-            ),
-
-            (unSaved==true)?Icon(
-              Icons.dangerous,
-              size: Responsive.padding(context, 5),
-              color: Colors.red,
-            ):Container(),
-            (validated==true)?Icon(
-              Icons.remove_red_eye_sharp,
-              size: Responsive.boxH(context, 3),
-              color: Colors.blue,
-            ):Container(),
-            Icon(
-              Icons.arrow_forward_ios,
-              size: Responsive.padding(context, 5),
-              color: Colors.blueGrey,
-
-            ),
-          ],
-        ),
-      ),
+      ],
     );
   }
 }

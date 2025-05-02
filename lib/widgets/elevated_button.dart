@@ -7,7 +7,7 @@ class MyButton extends StatelessWidget {
   final BorderRadiusGeometry? borderRadius;
   final double? width;
   final double? height;
-  final Gradient gradient;
+  final Gradient? gradient;
   final Function()? onPressed;
   final Widget child;
   final Color? borderColor;
@@ -19,12 +19,12 @@ class MyButton extends StatelessWidget {
     this.borderRadius,
     this.width,
     this.height,
-    this.gradient = const LinearGradient(colors: [ColorHelper.orangeButton,ColorHelper.orangeButton]),  this.borderColor,
+     this.gradient , this.borderColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final borderRadius = this.borderRadius ?? BorderRadius.circular(Responsive.boxH(context, 1));
+    final borderRadius = BorderRadius.circular(Responsive.boxH(context, 3));
     return Container(
       width: width,
       height: height,

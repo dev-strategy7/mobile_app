@@ -108,6 +108,7 @@ flutter:
     - language/
     - assets/
     - assets/images/
+    - assets/icon/
     - assets/fonts/
     - assets/template_json/
     - assets/sections/

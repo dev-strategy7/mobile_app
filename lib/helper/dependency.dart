@@ -148,7 +148,7 @@ getSurveyStatusColor(SurveyStatus status) {
       case SurveyStatus.pendingSupervisorValidation:
       return Colors.orange;
       case SurveyStatus.pendingVerification:
-      return Colors.grey;
+      return Colors.grey[400];
       case SurveyStatus.submitted:
       return Colors.green;
 

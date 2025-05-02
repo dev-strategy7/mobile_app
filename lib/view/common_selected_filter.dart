@@ -1,0 +1,612 @@
+import 'dart:collection';
+
+import 'package:REPAE/widgets/elevated_button.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'dart:convert';
+import '../bloc/survey_cubit.dart';
+import '../helper/color_helper.dart';
+import '../helper/dependency.dart';
+import '../helper/font_helper.dart';
+import '../helper/responsive_helper.dart';
+
+enum FilterType {
+  sort,
+  regions,
+  municipalities,
+  sections,
+  dateRange,
+  parcelNumbers
+}
+
+class CommonSelectedFilter extends StatefulWidget {
+
+   FilterType? filterType;
+  // final Function(dynamic)? onApply;
+  // final Function()? onCancel;
+
+  final List<String>? initialSelections;
+
+
+   CommonSelectedFilter(LinkedHashMap<dynamic, dynamic>? args,{
+    super.key,
+    this.filterType,
+    // this.onApply,
+    // this.onCancel,
+    this.initialSelections,
+  }){
+    if(args!=null){
+      if(args.containsKey('data')){
+        filterType=args['data'];
+
+      }
+    }
+   }
+
+  @override
+  State<CommonSelectedFilter> createState() => _CommonSelectedFilterState();
+}
+
+class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
+  String? _selectedSortOption;
+  String? _selectedRegion;
+  List<String> _selectedMunicipalities = [];
+  List<String> _selectedSections = [];
+  DateTime? _fromDate;
+  DateTime? _toDate;
+  final TextEditingController _searchController = TextEditingController();
+  List<String> _filteredSections = [];
+  var sectionsData;
+  //
+  @override
+  void initState() {
+    super.initState();
+    _loadSectionsData();
+    // var sectionJson = await rootBundle.loadString('assets/sections/section.json');
+    //
+    // var sectionsData =json.decode(sectionJson);
+    if (widget.initialSelections != null) {
+      switch (widget.filterType) {
+        case FilterType.municipalities:
+          _selectedMunicipalities = List.from(widget.initialSelections!);
+          break;
+        case FilterType.sections:
+          _selectedSections = List.from(widget.initialSelections!);
+          _filteredSections = List.from(widget.initialSelections!);
+          break;
+        default:
+          break;
+      }
+    }
+  }
+  //
+  Future<void> _loadSectionsData() async {
+    try {
+      var sectionJson = await rootBundle.loadString('assets/sections/section.json');
+      setState(() {
+        sectionsData =json.decode(sectionJson);
+      });
+    } catch (e) {
+      debugPrint('Error loading sections data: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Widget _buildSortFilter() {
+    return Column(
+      children: [
+        _buildSortOption('Tri par ordre croissant', 'ascending'),
+        Divider(height: 1, thickness: 1),
+        _buildSortOption('Tri par ordre décroissant', 'descending'),
+        Divider(height: 1, thickness: 1),
+      ],
+    );
+  }
+
+  Widget _buildSortOption(String label, String value) {
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _selectedSortOption = value;
+        });
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
+            Radio<String>(
+              activeColor: ColorHelper.buttonBrown,
+              value: value,
+              groupValue: _selectedSortOption,
+              onChanged: (val) {
+                setState(() {
+                  _selectedSortOption = val!;
+                });
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRegionsFilter() {
+    final municipalitiesRegions = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
+    final regions = municipalitiesRegions.map((e) => e['region'] as String).toSet().toList();
+
+    return Column(
+      children: [
+        Text("Sélectionnez la région à afficher",style:  FontHelper.bodyStyle(color: ColorHelper.textTitle),),
+        Column(
+          children: regions.map((region) {
+
+            return Column(
+              children: [
+
+                InkWell(
+                  onTap: () {
+                    setState(() {
+                      _selectedRegion = region;
+                    });
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          region,
+                        style:FontHelper.bodyStyle(color: ColorHelper.textTitle)
+                        ),
+                        Radio<String>(
+                          value: region,
+                          groupValue: _selectedRegion,
+                          activeColor: ColorHelper.buttonBrown,
+                          onChanged: (val) {
+                            setState(() {
+                              _selectedRegion = val!;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const Divider(height: 1, thickness: 1),
+              ],
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+  Widget _buildMunicipalitiesFilter() {
+    final municipalitiesRegions = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
+    final municipalities = municipalitiesRegions.map((e) => e['municipality']).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
+          child: Text(
+            "Sélectionnez la commune à afficher",
+            style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+          ),
+        ),
+        ...municipalities.map((municipality) {
+          return Column(
+            children: [
+              CheckboxListTile(
+                activeColor: ColorHelper.buttonBrown,
+                title: Text(municipality),
+                value: _selectedMunicipalities.contains(municipality),
+                onChanged: (bool? value) {
+                  setState(() {
+                    if (value == true) {
+                      _selectedMunicipalities.add(municipality);
+                    } else {
+                      _selectedMunicipalities.remove(municipality);
+                    }
+                  });
+                },
+              ),
+              const Divider(height: 1, thickness: 1),
+            ],
+          );
+        }).toList(),
+      ],
+    );
+  }
+
+
+   _buildSectionsFilter() {
+    if (sectionsData == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final municipalities = sectionsData?.keys.toList();
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child:Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              "Liste des sections",
+              style: FontHelper.bodyStyle(
+                color: ColorHelper.textTitle,
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.left,
+            ),
+          ),
+
+        ),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Align(alignment:Alignment.centerLeft,
+              child: Text("Sélectionnez toutes les sections à afficher",
+                style: FontHelper.bodyStyle(color: ColorHelper.textTitle),textAlign: TextAlign.left)),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: TextField(
+            controller: _searchController,
+            decoration: InputDecoration(
+              hintText: 'Search sections',
+              prefixIcon: Icon(Icons.search),
+              suffixIcon: _searchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: Icon(Icons.clear),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                      },
+                    )
+                  : null,
+              
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: ColorHelper.borderButton),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: ColorHelper.borderButton),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: BorderSide(color: ColorHelper.buttonBrown),
+              ),
+            ),
+            onChanged: (_) {
+              setState(() {}); // Refresh UI on search
+            },
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            itemCount: municipalities?.length,
+            itemBuilder: (context, index) {
+              final municipality = municipalities?[index];
+              final allSections = List<String>.from(sectionsData?[municipality] ?? []);
+
+              final filteredSections = _searchController.text.isEmpty
+                  ? allSections
+                  : allSections
+                  .where((section) => section
+                  .toLowerCase()
+                  .contains(_searchController.text.toLowerCase()))
+                  .toList();
+
+              return ExpansionTile(
+                title: Text(municipality, style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
+                children: filteredSections.map((section) {
+                  return Column(
+                    children: [
+                      CheckboxListTile(
+                        title: Text(section),
+                        value: _selectedSections.contains(section),
+                        activeColor: ColorHelper.buttonBrown,
+                        onChanged: (bool? value) {
+                          setState(() {
+                            if (value == true) {
+                              _selectedSections.add(section);
+                            } else {
+                              _selectedSections.remove(section);
+                            }
+                          });
+                        },
+                      ),
+                      const Divider(height: 1, thickness: 1),
+                    ],
+                  );
+                }).toList(),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+
+  Widget _buildDateRangeFilter() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+
+
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Date de début",
+                style: FontHelper.bodyStyle(
+                  color: ColorHelper.textTitle,
+                ),
+              ),
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: () async {
+                  final date = await showDatePicker(
+                    context: context,
+                    initialDate: _fromDate ?? DateTime.now(),
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2100),
+                    builder: (context, child) {
+                      return Theme(
+                        data: Theme.of(context).copyWith(
+                          colorScheme: ColorScheme.light(
+                            primary: ColorHelper.buttonBrown,
+                            onPrimary: Colors.white,
+                            surface: Colors.white,
+                            onSurface: Colors.black,
+                          ),
+                          textButtonTheme: TextButtonThemeData(
+                            style: TextButton.styleFrom(
+                              foregroundColor: ColorHelper.buttonBrown,
+                            ),
+                          ),
+                        ),
+                        child: child!,
+                      );
+                    },
+                  );
+                  if (date != null) {
+                    setState(() {
+                      _fromDate = date;
+                    });
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: ColorHelper.borderButton),
+                    // borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _fromDate != null
+                            ? '${_fromDate!.month.toString().padLeft(2, '0')}/${_fromDate!.day.toString().padLeft(2, '0')}/${_fromDate!.year}'
+                            : 'Sélectionner une date',
+                        style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+                      ),
+                      Icon(Icons.calendar_today, color: ColorHelper.buttonBrown),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                "Date de fin",
+                style: FontHelper.bodyStyle(
+                  color: ColorHelper.textTitle,
+                ),
+              ),
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: () async {
+                  final date = await showDatePicker(
+                    context: context,
+                    initialDate: _toDate ?? (_fromDate ?? DateTime.now()),
+                    firstDate: _fromDate ?? DateTime(2000),
+                    lastDate: DateTime(2100),
+                    builder: (context, child) {
+                      return Theme(
+                        data: Theme.of(context).copyWith(
+                          colorScheme: ColorScheme.light(
+                            primary: ColorHelper.buttonBrown,
+                            onPrimary: Colors.white,
+                            surface: Colors.white,
+                            onSurface: Colors.black,
+                          ),
+                          textButtonTheme: TextButtonThemeData(
+                            style: TextButton.styleFrom(
+                              foregroundColor: ColorHelper.buttonBrown,
+                            ),
+                          ),
+                        ),
+                        child: child!,
+                      );
+                    },
+                  );
+                  if (date != null) {
+                    setState(() {
+                      _toDate = date;
+                    });
+                  }
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: ColorHelper.borderButton),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        _toDate != null
+                            ? '${_toDate!.month.toString().padLeft(2, '0')}/${_toDate!.day.toString().padLeft(2, '0')}/${_toDate!.year}'
+                            : 'Sélectionner une date',
+                        style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+                      ),
+                      Icon(Icons.calendar_today, color: ColorHelper.buttonBrown),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilterContent() {
+    switch (widget.filterType) {
+      case FilterType.sort:
+        return _buildSortFilter();
+      case FilterType.regions:
+        return _buildRegionsFilter();
+      case FilterType.municipalities:
+        return _buildMunicipalitiesFilter();
+      case FilterType.sections:
+        return _buildSectionsFilter();
+      case FilterType.dateRange:
+        return _buildDateRangeFilter();
+      case null:
+        // TODO: Handle this case.
+        throw UnimplementedError();
+      case FilterType.parcelNumbers:
+        return _buildMunicipalitiesFilter();
+    }
+  }
+
+  dynamic _getSelectedValue() {
+    final currentFilters = getCtx()!.read<SurveyCubit>().state.currentFilter;
+    switch (widget.filterType) {
+      case FilterType.sort:
+        return _selectedSortOption;
+      case FilterType.regions:
+
+        if (currentFilters != null) {
+          currentFilters.removeWhere((filter) =>
+          filter is List &&
+              filter.length >= 3 &&
+              filter[0] == 'region'
+          );
+        }
+        getCtx()!.read<SurveyCubit>().state.currentFilter?.add(["region", "like", _selectedRegion]);
+
+      case FilterType.municipalities:
+
+
+        if (currentFilters != null) {
+          currentFilters.removeWhere((filter) =>
+          filter is List &&
+              filter.length >= 3 &&
+              filter[0] == 'municipality'
+          );
+        }
+
+        getCtx()!.read<SurveyCubit>().state.currentFilter?.add(["municipality", "in", _selectedMunicipalities]);
+      case FilterType.sections:
+
+        if (currentFilters != null) {
+          currentFilters.removeWhere((filter) =>
+          filter is List &&
+              filter.length >= 3 &&
+              filter[0] == 'section'
+          );
+        }
+        getCtx()!.read<SurveyCubit>().state.currentFilter?.add(["section", "in", _selectedSections]); ;
+      case FilterType.dateRange:
+        if (currentFilters != null) {
+          currentFilters.removeWhere((filter) =>
+          filter is List &&
+              filter.length >= 3 &&
+              filter[0] == 'created_datetime'
+          );
+        }
+        getCtx()!.read<SurveyCubit>().state.currentFilter?.add([
+          "created_datetime",
+          "Between",
+          [
+            formatDate(_fromDate??DateTime.now()).toString(),
+            formatDate(_toDate??DateTime.now()).toString()
+          ]
+        ]);
+        // return {'from': _fromDate, 'to': _toDate};
+      case null:
+        throw UnimplementedError();
+      case FilterType.parcelNumbers:
+        getCtx()!.read<SurveyCubit>().state.currentFilter?.add(["cadastral_parcel_number", "like"]); ;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Filter',style: FontHelper.titleStyle(color: Colors.black),textAlign: TextAlign.center,)
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: _buildFilterContent(),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                MyButton(
+                  width:Responsive.boxW(context,45),
+                  height: Responsive.boxH(context, 5),
+                  // style: ElevatedButton.styleFrom(
+                  //   backgroundColor: Colors.grey[300],
+                  // ),
+                  borderColor: ColorHelper.borderButton,
+                  onPressed: () {
+                    Navigator.pop(context); // Cancel
+                  },
+                  child:  Text(
+                    'Annuler',
+                      style: FontHelper.titleStyle(color: ColorHelper.buttonBrown),
+                  ),
+                ),
+                MyButton(
+                  gradient:  LinearGradient(colors: [ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
+                  width:Responsive.boxW(context,45),
+                  height: Responsive.boxH(context, 5),
+                  onPressed: () {
+                    _getSelectedValue();
+                    print(  getCtx()!.read<SurveyCubit>().state.currentFilter);
+
+                    Navigator.pop(context); // Apply
+                  },
+                  child:  Text('Appliquer',style:  FontHelper.titleStyle(color: ColorHelper.white)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+}

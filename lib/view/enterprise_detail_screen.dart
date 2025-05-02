@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:REPAE/helper/font_helper.dart';
 import 'package:REPAE/model/identification_template_model.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,8 @@ import 'package:REPAE/widgets/custom_container_widget.dart';
 
 import '../bloc/auth_cubit.dart';
 import '../widgets/elevated_button.dart';
+import '../widgets/textfield_widget.dart';
+import '../widgets/new_card_widget.dart';
 
 class EnterpriseDetailScreen extends StatefulWidget {
   EnterPriseData enterPriseData = EnterPriseData();
@@ -94,7 +97,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
         ),
         centerTitle: true,
       ),
-      backgroundColor: ColorHelper.limeGreen,
+      backgroundColor: ColorHelper.white,
       body: BlocBuilder<SurveyCubit, SurveyState>(
           builder: (context, data) {
             bool isDisabled =
@@ -110,163 +113,183 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                 children: [
                   Column(
                     children: [
-                      // Radio buttons to switch between forms
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Row(
+                      // Use DefaultTabController for tabs
+                      Expanded(
+                        child: DefaultTabController(
+                          length: 2,
+                          initialIndex: (data.selectedForm??0 - 1).clamp(0, 1),
+                          child: Column(
                             children: [
-                              Radio<int>(
-                                value: 1,
-                                groupValue:isDisabled?2: data.selectedForm,
-                                onChanged: isDisabled
-                                    ? null
-                                    : (value) {
-                                  setState(() {
-                                    data.selectedForm = value!;
-                                  });
-                                },
+                              Container(
+                                color: Colors.white,
+                                child: TabBar(
+                                  labelColor: ColorHelper.buttonBrown,
+                                  unselectedLabelColor: Colors.grey,
+                                  indicatorColor: ColorHelper.buttonBrown,
+                                  indicatorWeight: 3,
+                                  onTap: (index) {
+                                    setState(() {
+                                      data.selectedForm = index + 1;
+                                    });
+                                  },
+                                  tabs: [
+                                    Tab(text: tr("identityForm")),
+                                    Tab(text: tr("enterpriseForm")),
+                                  ],
+                                ),
                               ),
-                              Text(
-                                tr("identityForm"),
-                                style: TextStyle(
-                                  color: isDisabled ? Colors.grey : Colors.black,
+                              Flexible(
+                                child: TabBarView(
+
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  children: [
+                                    // Tab 1: Identifier et géolocaliser
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4), vertical: Responsive.padding(context, 4)),
+                                      child: !isDisabled?Column(
+                                        children: [
+                                          NewCardWidget(
+                                            title: "Informations générales",
+                                            onTap: () {
+                                              context.read<SurveyCubit>().initFields(widget.index);
+                                              openScreen(identificationDataFormScreen,
+                                                  args: LinkedHashMap.from({
+                                                    "index": 0,
+                                                    "enterPriseIndex": widget.index,
+                                                    "parcelCadastral": widget.parcelCadastral,
+                                                  }));
+                                            },
+                                          ),
+                                          NewCardWidget(
+                                            title: 'Identification de l’activité',
+                                            onTap: () {
+                                              context.read<SurveyCubit>().initFields(widget.index);
+                                              openScreen(identificationDataFormScreen,
+                                                  args: LinkedHashMap.from({
+                                                    "index": 1,
+                                                    "enterPriseIndex": widget.index,
+                                                    "parcelCadastral": widget.parcelCadastral,
+                                                  }));
+                                            },
+                                          ),
+                                          NewCardWidget(
+                                            title: 'Fixer un rendez-vous',
+                                            onTap: () {
+                                              context.read<SurveyCubit>().initFields(widget.index);
+                                              openScreen(identificationDataFormScreen,
+                                                  args: LinkedHashMap.from({
+                                                    "index": 2,
+                                                    "enterPriseIndex": widget.index,
+                                                    "parcelCadastral": widget.parcelCadastral,
+                                                  }));
+                                            },
+                                          ),
+                                        ],
+                                      ):Container(),
+                                    ),
+                                    // Tab 2: Contrôler l'activité
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: Responsive.padding(context, 4),
+                                        vertical: Responsive.padding(context, 4),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          TextField(
+                                            controller: TextEditingController(text: widget.enterPriseData.companyName ?? ""),
+                                            readOnly: true,
+                                            decoration: InputDecoration(
+                                              // labelText: labelText,
+                                              // hintText: hintText,
+                                              // labelStyle: TextStyle(color: color),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              enabledBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              border: OutlineInputBorder(
+                                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                            ),
+                                          ),
+
+                                          SizedBox(height: Responsive.boxH(context, 2)),
+                                          MyButton(onPressed: (){},
+                                            borderColor: ColorHelper. buttonBrown,
+                                            gradient:  LinearGradient(colors: [ColorHelper.white, ColorHelper.white]),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Icon(Icons.attach_file,color: ColorHelper.buttonBrown,size: Responsive.boxH(context, 3),),
+                                                Text('Ajouter des photos ou vidéos',style: FontHelper.titleStyle(color: ColorHelper.buttonBrown),),
+                                              ],
+                                            ),
+
+
+                                          ),
+                                          SizedBox(height: Responsive.boxH(context, 2)),
+                                          NewCardWidget(
+                                            title: 'Identification du contribuable',
+                                            onTap: () {
+                                              context.read<SurveyCubit>().initFields(widget.index);
+                                              openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                "index": 0,
+                                                "enterPriseIndex": widget.index,
+                                                "parcelCadastral": widget.parcelCadastral,
+                                              }));
+                                            },
+                                          ),
+                                          NewCardWidget(
+                                            title: 'Siège social et propriétaire des lieux',
+                                            onTap: () {
+                                              context.read<SurveyCubit>().initFields(widget.index);
+                                              openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                "index": 1,
+                                                "enterPriseIndex": widget.index,
+                                                "parcelCadastral": widget.parcelCadastral,
+                                              }));
+                                            },
+                                          ),
+                                          NewCardWidget(
+                                            title: 'Activités (Description et chiffre d’affaires)',
+                                            onTap: () {
+                                              context.read<SurveyCubit>().initFields(widget.index);
+                                              openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                "index": 2,
+                                                "enterPriseIndex": widget.index,
+                                                "parcelCadastral": widget.parcelCadastral,
+                                              }));
+                                            },
+                                          ),
+                                          NewCardWidget(
+                                            title: 'Activités (Description et chiffre d’affaires)',
+                                            onTap: () {
+                                              context.read<SurveyCubit>().initFields(widget.index);
+                                              openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                "index": 3,
+                                                "enterPriseIndex": widget.index,
+                                                "parcelCadastral": widget.parcelCadastral,
+                                              }));
+                                            },
+                                          ),
+                                          SizedBox(height: 80), // Add bottom space for padding above BottomSheetActionWidget
+                                        ],
+                                      ),
+                                    ),
+
+                                  ],
                                 ),
                               ),
                             ],
                           ),
-                          Row(
-                            children: [
-                              Radio<int>(
-                                value: 2,
-                                groupValue: data.selectedForm,
-                                onChanged: (value) {
-                                  setState(() {
-                                    data.selectedForm = value!;
-                                  });
-                                },
-                              ),
-                              Text(tr("enterpriseForm"),style: TextStyle(color: Colors.black),),
-                            ],
-                          ),
-                        ],
+                        ),
                       ),
 
-
-                      data.selectedForm==1 && !isDisabled?
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.all(Responsive.padding(context, 4)),
-                          child: Column(
-                            children: List.generate(3, (indexData) {
-                              return Column(
-                                children: [
-                                  InkWell(
-                                      onTap: () {
-                                        context.read<SurveyCubit>().initFields(widget.index);
-                                        openScreen(identificationDataFormScreen,
-                                            args: LinkedHashMap.from({
-                                              "index": indexData,
-                                              "enterPriseIndex": widget.index,
-                                              "parcelCadastral": widget.parcelCadastral,
-                                            }));
-                                      },
-                                      child: CustomContainerWidget(
-                                          text: tr("idForm${indexData + 1}"))),
-                                  if (indexData < 3)
-                                    SizedBox(height: Responsive.boxH(context, 2)),
-                                  // Avoid extra SizedBox after the last item
-                                ],
-                              );
-                            }),
-                          ),
-                        ),
-                      ):Container(),
-                      data.selectedForm==2?
-
-
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: EdgeInsets.all(Responsive.padding(context, 2)),
-                            child: Center( // Ensures the entire content is centered
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min, // Ensures the Row takes only necessary space
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    margin: const EdgeInsets.only(right: 8),
-                                    decoration: BoxDecoration(
-                                      color: getSurveyStatusColor(widget.status),
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    height: 10,
-                                    width: 10,
-                                  ),
-                                  SizedBox(width: Responsive.boxW(context, 2)),
-                                  Text(
-                                    widget.parcelCadastral.cadastralParcel ?? "", // Null safety check added
-                                    style: getTextTheme(context).bodyMedium?.copyWith(
-                                      fontSize: Responsive.fontSize(context, 3),
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                            ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.all(Responsive.padding(context, 1)),
-                            child: Center( // Ensures the entire content is centered
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min, // Ensures the Row takes only necessary space
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  SizedBox(width: Responsive.boxW(context, 2)),
-                                  Flexible(
-                                    child: Text(
-                                      widget.enterPriseData.companyName ?? "",// Null safety check added
-                                      style: getTextTheme(context).bodyMedium?.copyWith(
-                                        fontSize: Responsive.fontSize(context, 4),
-                                    
-                                      ), softWrap: true,
-                                      overflow: TextOverflow.visible,
-                                      maxLines: null,
-                                    
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                            ),
-                          ),
-                          // Remove Expanded here to prevent conflicts
-                          Padding(
-                            padding: EdgeInsets.all(Responsive.padding(context, 6)),
-                            child: Column(
-                              children: List.generate(4, (indexData) {
-                                return Padding(
-                                  padding: EdgeInsets.only(bottom: indexData < 3 ? Responsive.boxH(context, 2) : 0),
-                                  child: InkWell(
-                                    onTap: () {
-                                      context.read<SurveyCubit>().initFields(widget.index);
-                                      openScreen(dataFormScreen, args: LinkedHashMap.from({
-                                        "index": indexData,
-                                        "enterPriseIndex": widget.index,
-                                        "parcelCadastral": widget.parcelCadastral,
-                                      }));
-                                    },
-                                    child: CustomContainerWidget(text: tr("form${indexData + 1}")),
-                                  ),
-                                );
-                              }),
-                            ),
-                          ),
-                        ],
-                      )
-                          :Container(),
-                      const Spacer(),
                       (data.getTemplateProcessState != ProcessState.loading )
 
                       ?   (data.list?[widget.index]?.formPostData?['detail']['name']!=null &&
@@ -280,7 +303,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                               builder: (BuildContext dialogContext) {
                                 return  AlertDialog(
                                   contentPadding:EdgeInsets.all(Responsive.fontSize(context, 8)) ,
-                                  backgroundColor: ColorHelper.limeGreen,
+                                  backgroundColor: ColorHelper.white,
                                   content: Text(tr("cancelWarningMessage")),
                                   actions: [
                                     Row(
@@ -289,8 +312,8 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                                         Expanded(
                                           child: MyButton(
                                             borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
-                                            gradient: const LinearGradient(colors: [Colors.white, Colors.white]),
-                                            borderColor: Colors.grey[300],
+                                            gradient: const LinearGradient(colors: [ColorHelper.white, ColorHelper.white]),
+                                            borderColor: ColorHelper.borderButton,
                                             onPressed: () {
                                               Navigator.pop(dialogContext);
                                             },
@@ -309,8 +332,8 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                                         Expanded(
                                           child: MyButton(
                                             borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
-                                            gradient: const LinearGradient(colors: [ColorHelper.orangeButton, ColorHelper.orangeButton]),
-                                            borderColor: Colors.grey[300],
+                                            gradient: const LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
+                                            borderColor: ColorHelper.buttonBrown,
                                             onPressed: () {
                                               Navigator.pop(dialogContext); // Close the dialog
                                               back(); // Navigate back

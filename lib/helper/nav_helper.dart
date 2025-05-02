@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:REPAE/view/common_selected_filter.dart';
 import 'package:REPAE/view/identification_dataFormScreen.dart';
 import 'package:REPAE/view/verified_enterprise.dart';
 import 'package:REPAE/widgets/camera.dart';
@@ -32,6 +33,7 @@ const String cadastralPage= "/cadastralPage";
 const String camera='/camera';
 const String properties='/propertiesPage';
 const String verifiedEnterprise='/verifiedEnterprise';
+const String commonSelectedFilter='/commonSelectedFilter';
 
 // Custom transition builder function
 Route<Object?> _customPageRoute(Widget page, {required String name}) {
@@ -70,8 +72,8 @@ Route<Object?>? getRoute(String? name,
     //   return _customPageRoute(SignUpScreen(), name: name!);
     case homeScreen:
       return _customPageRoute(DashboardScreen(), name: name!);
-    // case newScreen:
-    //   return _customPageRoute(NewScreen(), name: name!);
+    case commonSelectedFilter:
+      return _customPageRoute(CommonSelectedFilter(args), name: name!);
     case cadastralPage:
       return _customPageRoute( CadastralPage(args), name: name!);
       case verifiedEnterprise:

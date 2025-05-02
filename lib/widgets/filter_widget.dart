@@ -1,3 +1,9 @@
+import 'dart:collection';
+
+import 'package:REPAE/helper/font_helper.dart';
+import 'package:REPAE/helper/nav_helper.dart';
+import 'package:REPAE/view/common_selected_filter.dart';
+import 'package:REPAE/widgets/elevated_button.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,111 +15,98 @@ import '../helper/dependency.dart';
 import '../helper/responsive_helper.dart';
 
 class MultiFilterWidget extends StatefulWidget {
-  List? data = [];
-  var sections;
-  MultiFilterWidget({super.key, required this.data, this.sections});
+  // List? data = [];
+  // var sections;
+  MultiFilterWidget({super.key});
 
   @override
   _MultiFilterWidgetState createState() => _MultiFilterWidgetState();
 }
 
 class _MultiFilterWidgetState extends State<MultiFilterWidget> {
-  String? regionFilter;
-  String? municipalityFilter;
-  String? sectionFilter;
-  String? parcelNumber;
-  DateTimeRange? creationDateFilter;
+  // String? regionFilter;
+  // String? municipalityFilter;
+  // String? sectionFilter;
+  // String? parcelNumber;
+  // DateTimeRange? creationDateFilter;
   bool isLoading = false;
   var municipalitiesRegions =
       getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
+
   @override
   void initState() {
-    print("initstate");
     super.initState();
-    // getCtx()!.read<SurveyCubit>().state.parcelNumbers=[];
-    // Load initial filters from the state
-    final filters = getCtx()!.read<SurveyCubit>().state.currentFilter;
-    for (var filter in filters ?? []) {
-      if (filter[0] == "region") {
-        regionFilter = filter[2];
-      } else if (filter[0] == "municipality") {
-        municipalityFilter = filter[2];
-      } else if (filter[0] == "section") {
-        sectionFilter = filter[2];
-      } else if (filter[0] == "cadastral_parcel_number") {
-        parcelNumber = filter[2];
-      }
-    }
-    if(sectionFilter==null){
-      getCtx()!.read<SurveyCubit>().state.parcelNumbers=[];
-
-    }
+    // final filters = getCtx()!.read<SurveyCubit>().state.currentFilter;
+    // for (var filter in filters ?? []) {
+    //   if (filter[0] == "region") {
+    //     regionFilter = filter[2];
+    //   } else if (filter[0] == "municipality") {
+    //     municipalityFilter = filter[2];
+    //   } else if (filter[0] == "section") {
+    //     sectionFilter = filter[2];
+    //   } else if (filter[0] == "cadastral_parcel_number") {
+    //     parcelNumber = filter[2];
+    //   }
+    // }
+    // if(sectionFilter==null){
+    //   getCtx()!.read<SurveyCubit>().state.parcelNumbers=[];
+    // }
   }
 
-  //filters based on user inputs
   Future<void> applyFilters() async {
-    // Simulate API call delay.
-
     setState(() {
-      List filter = widget.data ?? [];
 
-// Add the region filter if it's not empty
-      if (regionFilter != null) {
-        filter.add(["region", "like", regionFilter]);
-      }
-
-// Add the municipality filter if it's not null
-      if (municipalityFilter != null) {
-        filter.add(["municipality", "=", municipalityFilter]);
-      }
-
-      if (sectionFilter != null) {
-        filter.add(["section", "=", sectionFilter]);
-      }
-      if (parcelNumber != null) {
-        filter.add(["cadastral_parcel_number", "like", parcelNumber]);
-      }
-
-// Add the creation date filter if it's not null
-      if (creationDateFilter != null) {
-        filter.add([
-          "created_datetime",
-          "Between",
-          [
-            formatDate(creationDateFilter!.start).toString(),
-            formatDate(creationDateFilter!.end).toString()
-          ]
-        ]);
-      }
-      getCtx()!.read<SurveyCubit>().state.currentFilter = filter;
+      // if (regionFilter != null) {
+      //   filter.add(["region", "like", regionFilter]);
+      // }
+      //
+      // if (municipalityFilter != null) {
+      //   filter.add(["municipality", "=", municipalityFilter]);
+      // }
+      //
+      // if (sectionFilter != null) {
+      //   filter.add(["section", "=", sectionFilter]);
+      // }
+      // if (parcelNumber != null) {
+      //   filter.add(["cadastral_parcel_number", "like", parcelNumber]);
+      // }
+      //
+      // if (creationDateFilter != null) {
+      //   filter.add([
+      //     "created_datetime",
+      //     "Between",
+      //     [
+      //       formatDate(creationDateFilter!.start).toString(),
+      //       formatDate(creationDateFilter!.end).toString()
+      //     ]
+      //   ]);
+      // }
       getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
       getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
       Navigator.of(context).pop();
     });
   }
 
-  String? determineMunicipalityFilter() {
-    if (regionFilter != null && regionFilter!.isNotEmpty) {
-      // Check if municipalityFilter is valid for the selected region
-      final isValid = municipalitiesRegions.any(
-        (municipality) =>
-            municipality['region'] == regionFilter &&
-            municipality['municipality'] == municipalityFilter,
-      );
-
-      if (isValid) {
-        return municipalityFilter; // Keep current value if valid
-      }
-
-      // Automatically select the first municipality in the region
-      final firstValidMunicipality = municipalitiesRegions.firstWhere(
-        (municipality) => municipality['region'] == regionFilter,
-        orElse: () => null,
-      );
-      return firstValidMunicipality?['municipality'];
-    }
-    return null; // Reset if no valid region is selected
-  }
+  // String? determineMunicipalityFilter() {
+  //   if (regionFilter != null && regionFilter!.isNotEmpty) {
+  //     final isValid = municipalitiesRegions.any(
+  //       (municipality) =>
+  //           municipality['region'] == regionFilter &&
+  //           municipality['municipality'] == municipalityFilter,
+  //     );
+  //
+  //     if (isValid) {
+  //       return municipalityFilter;
+  //     }
+  //
+  //     final firstValidMunicipality = municipalitiesRegions.firstWhere(
+  //       (municipality) => municipality['region'] == regionFilter,
+  //       orElse: () => null,
+  //     );
+  //     return firstValidMunicipality?['municipality'];
+  //   }
+  //   return null;
+  // }
 
   showParcelNumbers(section) async {
     await getCtx()!.read<SurveyCubit>().getParcelNumbers(section);
@@ -121,362 +114,334 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: ColorHelper.limeGreen,
-      body: Column(
+    return Container(
+      padding: EdgeInsets.all(Responsive.padding(context, 2)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Region Filter
-          Padding(
-            padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DropdownButtonFormField<String>(
-                  dropdownColor: ColorHelper.limeGreen,
-                  value: regionFilter,
-                  decoration: InputDecoration(
-                    floatingLabelStyle: TextStyle(
-                        fontSize: MediaQuery.of(context).size.width * 0.03,
-                        fontWeight: FontWeight.normal,
-                        color: ColorHelper.text),
-                    focusColor: ColorHelper.white,
-                    filled: true,
-                    fillColor: ColorHelper.white,
-                    labelText: tr('filterByRegion'),
-                    labelStyle:TextStyle(
-                      fontSize: MediaQuery.of(context).size.width * 0.03,
-                      fontWeight: FontWeight.normal,
-                      color: ColorHelper.text,
-                    ) ,
-                    border: const OutlineInputBorder(),
-                    enabledBorder: const OutlineInputBorder(
-                      borderSide: BorderSide(
-                          color: ColorHelper.cyan,
-                          width: 1), // Border when not focused
-                    ),
-                    focusedBorder: const OutlineInputBorder(
-                      borderSide: BorderSide(
-                          color: ColorHelper.cyan,
-                          width: 1), // Border when focused
-                    ),
-                  ),
-                  items: municipalitiesRegions
-                      .map<DropdownMenuItem<String>>(
-                          (region) => DropdownMenuItem<String>(
-                                value: region['region'],
-                                child: Text(region['region'] ?? ""),
-                              ))
-                      .toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      regionFilter = value;
-                      municipalityFilter = determineMunicipalityFilter();
-                      sectionFilter = null;
-                      parcelNumber = null;
-                    });
-                  },
-                ),
-                Padding(
-                  padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
+          // Header
+          Stack(
+            children: [
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
                   child: Text(
-                    getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
-                    style: TextStyle(
-                      fontSize: MediaQuery.of(context).size.width * 0.03,
-                      color: ColorHelper.text,
-                    ),
+                    tr('Filtrer et trier'),
+                    style: FontHelper.titleStyle(color: Colors.black)
                   ),
                 ),
-              ],
-            ),
+              ),
+              Positioned(
+                right: 0,
+                bottom: 10,
+                top: 0,
+                child: IconButton(
+                  icon: Icon(Icons.close,size: 30,),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ],
           ),
+          Divider(),
+          SizedBox(height: Responsive.padding(context, 2)),
 
-          // Municipality Filter
-          Padding(
-            padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          // Filter Options
+          Expanded(
+            child: ListView(
               children: [
-                DropdownButtonFormField<String>(
-                  dropdownColor: ColorHelper.limeGreen,
-                  value: municipalityFilter,
-                  decoration: InputDecoration(
-                    floatingLabelStyle: TextStyle(
-                        fontSize: MediaQuery.of(context).size.width * 0.03,
-                        fontWeight: FontWeight.normal,
-                        color: ColorHelper.text),
-                    focusColor: ColorHelper.white,
-                    filled: true,
-                    fillColor: ColorHelper
-                        .white, // Ensures the background color is applied
-                    labelText: tr('selectMunicipality'),
-                    labelStyle:TextStyle(
-                      fontSize: MediaQuery.of(context).size.width * 0.03,
-                      fontWeight: FontWeight.normal,
-                      color: ColorHelper.text,
-                    ) ,
-                    border: const OutlineInputBorder(),
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                          color: ColorHelper.cyan,
-                          width: 1), // Border when not focused
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                          color: ColorHelper.cyan,
-                          width: 1), // Border when focused
-                    ),
-                  ),
-                  items: (regionFilter != null &&
-                          regionFilter.toString().isNotEmpty)
-                      ? municipalitiesRegions
-                          .where((municipality) =>
-                              regionFilter ==
-                              municipality[
-                                  'region']) // Filter when condition is met
-                          .map<DropdownMenuItem<String>>(
-                            (municipality) => DropdownMenuItem<String>(
-                              value: municipality['municipality'],
-                              child: Text(municipality['municipality'] ?? ""),
-                            ),
-                          )
-                          .toList()
-                      : municipalitiesRegions
-                          .map<DropdownMenuItem<String>>(
-                            (municipality) => DropdownMenuItem<String>(
-                              value: municipality['municipality'],
-                              child: Text(municipality['municipality'] ?? ""),
-                            ),
-                          )
-                          .toList(),
-                  onChanged: (value) {
-                    setState(() {
-                      municipalityFilter = value;
-                      sectionFilter = null;
-                      parcelNumber = null;
-                    });
-                  },
-                ),
+                // Sort Filter
                 Padding(
-                  padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
-                  child: Text(
-                    getCtx()!
-                        .read<SurveyCubit>()
-                        .showSelectedMunicipalityFilter(),
-                    style: TextStyle(
-                      fontSize: MediaQuery.of(context).size.width * 0.03,
-                      color: ColorHelper.text,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          Padding(
-            padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DropdownButtonFormField<String>(
-                  dropdownColor: ColorHelper.limeGreen,
-                  value: sectionFilter,
-                  decoration: InputDecoration(
-                    floatingLabelStyle: TextStyle(
-                        fontSize: MediaQuery.of(context).size.width * 0.03,
-                        fontWeight: FontWeight.normal,
-                        color: ColorHelper.text),
-                    focusColor: ColorHelper.white,
-                    filled: true,
-                    fillColor: ColorHelper
-                        .white, // Ensures the background color is applied
-                    labelText: tr('selectSection'),
-                    labelStyle:TextStyle(
-                      fontSize: MediaQuery.of(context).size.width * 0.03,
-                      fontWeight: FontWeight.normal,
-                      color: ColorHelper.text,
-                    ) ,
-                    border: const OutlineInputBorder(),
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                          color: ColorHelper.cyan,
-                          width: 1), // Border when not focused
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                          color: ColorHelper.cyan,
-                          width: 1), // Border when focused
-                    ),
-                  ),
-                  items: (widget.sections[municipalityFilter ?? ""])
-                          ?.map<DropdownMenuItem<String>>((item) {
-                        return DropdownMenuItem<String>(
-                          value: item ?? '',
-                          child: Text(item ?? ''),
-                        );
-                      }).toList() ??
-                      [],
-                  onChanged: (value) {
-                    setState(() {
-                      sectionFilter = value;
-                      parcelNumber = null;
-                    });
-                    showParcelNumbers(sectionFilter);
-                  },
-                ),
-              ],
-            ),
-          ),
-
-          SizedBox(height: Responsive.padding(context, 4),),
-          Padding(
-            padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
-            child: BlocBuilder<SurveyCubit, SurveyState>(
-              // buildWhen: (previous, current) =>
-              //     previous.parcelNumbers != current.parcelNumbers,
-              builder: (context, state) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    DropdownButtonFormField<String>(
-                      dropdownColor: ColorHelper.limeGreen,
-                      value: parcelNumber,
-                      decoration: InputDecoration(
-                        floatingLabelStyle: TextStyle(
-                          fontSize: MediaQuery.of(context).size.width * 0.03,
-                          fontWeight: FontWeight.normal,
-                          color: ColorHelper.text,
-                        ),
-                        focusColor: ColorHelper.white,
-                        filled: true,
-                        fillColor: ColorHelper.white, // Background color
-                        labelText: tr('parcelNumber'),
-                        labelStyle:TextStyle(
-                          fontSize: MediaQuery.of(context).size.width * 0.03,
-                          fontWeight: FontWeight.normal,
-                          color: ColorHelper.text,
-                        ) ,
-                        border: const OutlineInputBorder(),
-                        enabledBorder: OutlineInputBorder(
-                          borderSide:
-                              BorderSide(color: ColorHelper.cyan, width: 1),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderSide:
-                              BorderSide(color: ColorHelper.cyan, width: 1),
+                  padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Trier les résultats",
+                        style: FontHelper.titleStyle(color: Colors.black,fontWeight:FontWeight.bold)
+                      ),
+                      SizedBox(height: Responsive.padding(context, 1)),
+                      GestureDetector(
+                        onTap: (){
+                          openScreen(commonSelectedFilter,
+                          args: LinkedHashMap.from({
+                            "data": FilterType.sort,
+                          }),
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text("Sort By",style: FontHelper.titleStyle(color: ColorHelper.textTitle)),
+                            Icon(Icons.arrow_forward_ios_outlined)
+                          ],
                         ),
                       ),
-                      items:
-                      ( getCtx()!.read<SurveyCubit>().state.parcelNumbers)
-                          ?.map<DropdownMenuItem<String>>((item) {
-                        return DropdownMenuItem<String>(
-                          value: item??"",
-                          child: Text(item??""),
-                        );
-                      }).toList() ?? [],
-                      onChanged: (value) {
-                        setState(() {
-                          parcelNumber = value;
-                        });
-                      },
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-
-          // Creation Date Filter
-          Padding(
-            padding: EdgeInsets.all(Responsive.padding(getCtx()!, 2)),
-            child: Column(
-              children: [
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                      elevation: 6,
-                      backgroundColor: Colors.white,
-                      shadowColor: Colors.transparent,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6)),
-                      side: BorderSide(color: ColorHelper.cyan)),
-                  onPressed: () async {
-                    final DateTimeRange? pickedRange =
-                        await showDateRangePicker(
-                      context: context,
-                      initialDateRange: DateTimeRange(
-                        start: DateTime.now(),
-                        end: DateTime.now(),
+                      Padding(
+                        padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
+                        // child: Text(
+                        //   // getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
+                        //   style: TextStyle(
+                        //     fontSize: MediaQuery.of(context).size.width * 0.03,
+                        //     color: ColorHelper.text,
+                        //   ),
+                        // ),
                       ),
-                      firstDate: DateTime(DateTime.now().year - 5),
-                      lastDate: DateTime.now(),
-                    );
-
-                    if (pickedRange != null) {
-                      setState(() {
-                        creationDateFilter = pickedRange;
-                      });
-                    }
-                  },
-                  child: Text(tr('selectDateRange'),
-                      style: TextStyle(
-                          fontSize: MediaQuery.of(context).size.width * 0.03,
-                          fontWeight: FontWeight.normal,
-                          color: ColorHelper.text)),
+                      Divider(),
+                    ],
+                  ),
                 ),
-                if (creationDateFilter != null)
-                  Padding(
-                    padding: EdgeInsets.all(Responsive.padding(context, 3)),
-                    child: Text(
-                        ' ${formatDate(creationDateFilter!.start)} ${tr("to")} ${formatDate(creationDateFilter!.end)}',
-                        style: TextStyle(
+
+                // Region Filter
+                Padding(
+                  padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+
+                      Text(
+                        "Filtrer les résultats",
+                        style: FontHelper.titleStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                      ),
+                      SizedBox(height: Responsive.padding(context, 1)),
+                      GestureDetector(
+                        onTap:(){
+                          openScreen(commonSelectedFilter,
+                          args: LinkedHashMap.from({
+                          "data": FilterType.regions,
+                          }),
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text("Region",style: FontHelper.titleStyle(color: ColorHelper.textTitle)),
+                            Icon(Icons.arrow_forward_ios_outlined)
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
+                        child: Text(
+                          getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
+                          style: TextStyle(
                             fontSize: MediaQuery.of(context).size.width * 0.03,
-                            fontWeight: FontWeight.normal,
-                            color: ColorHelper.text)),
+                            color: ColorHelper.text,
+                          ),
+                        ),
+                      ),
+                      Divider(),
+                    ],
                   ),
-                // if (creationDateFilter != null)
-                Padding(
-                  padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
-                  child: Text(
-                    getCtx()!.read<SurveyCubit>().showSelectedDateFilter(),
-                    style: TextStyle(
-                      fontSize: MediaQuery.of(context).size.width * 0.03,
-                      color: ColorHelper.text,
+                ),
+
+                // Municipality Filter
+                GestureDetector(
+                  onTap: () {
+                    openScreen(
+                      commonSelectedFilter,
+                      args: LinkedHashMap.from({
+                        "data": FilterType.municipalities,
+                      }),
+                    );
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text("Municipality", style: FontHelper.titleStyle(color: ColorHelper.textTitle)),
+                            Icon(Icons.arrow_forward_ios_outlined),
+                          ],
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
+                          child: Text(
+                            // getCtx()!.read<SurveyCubit>().showSelectedMunicipalityFilter(),
+                            '',
+                            style: TextStyle(
+                              fontSize: MediaQuery.of(context).size.width * 0.03,
+                              color: ColorHelper.text,
+                            ),
+                          ),
+                        ),
+                        Divider(),
+                      ],
                     ),
+                  ),
+                ),
+                // Section Filter
+                Padding(
+                  padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GestureDetector(
+                        onTap:(){
+                          openScreen(commonSelectedFilter,
+                          args: LinkedHashMap.from({
+                          "data": FilterType.sections,
+                          }),
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text("Section",style: FontHelper.titleStyle(color: ColorHelper.textTitle)),
+                            Icon(Icons.arrow_forward_ios_outlined)
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
+                        child: Text(
+                           "",
+                          style: TextStyle(
+                            fontSize: MediaQuery.of(context).size.width * 0.03,
+                            color: ColorHelper.text,
+                          ),
+                        ),
+                      ),
+                      Divider(),
+                    ],
+                  ),
+                ),
+
+                // Parcel Number Filter
+                // Padding(
+                //   padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                //   child: BlocBuilder<SurveyCubit, SurveyState>(
+                //     builder: (context, state) {
+                //       return Column(
+                //         crossAxisAlignment: CrossAxisAlignment.start,
+                //         children: [
+                //           GestureDetector(
+                //             onTap:(){
+                //               openScreen(commonSelectedFilter,
+                //               args: LinkedHashMap.from({
+                //               "data": FilterType.parcelNumbers,
+                //               }),
+                //               );
+                //             },
+                //             child: Row(
+                //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //               children: [
+                //                 Text("Parcel Number",style: FontHelper.titleStyle(color: ColorHelper.textTitle)),
+                //                 Icon(Icons.arrow_forward_ios_outlined)
+                //               ],
+                //             ),
+                //           ),
+                //           Padding(
+                //             padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
+                //             child: Text(
+                //               parcelNumber ?? "",
+                //               style: TextStyle(
+                //                 fontSize: MediaQuery.of(context).size.width * 0.03,
+                //                 color: ColorHelper.text,
+                //               ),
+                //             ),
+                //           ),
+                //           Divider(),
+                //         ],
+                //       );
+                //     },
+                //   ),
+                // ),
+
+
+                // Date Range Filter
+                Padding(
+                  padding: EdgeInsets.all(Responsive.padding(getCtx()!, 2)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+
+                      SizedBox(height: Responsive.padding(context, 1)),
+                      GestureDetector(
+                        onTap:(){
+                          openScreen(commonSelectedFilter,
+                            args: LinkedHashMap.from({
+                              "data": FilterType.dateRange,
+                            }),
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text("Date Range",style: FontHelper.titleStyle(color: ColorHelper.textTitle)),
+                            Icon(Icons.arrow_forward_ios_outlined)
+                          ],
+                        ),
+                      ),
+                      // if (creationDateFilter != null)
+                      //   Padding(
+                      //     padding: EdgeInsets.all(Responsive.padding(context, 3)),
+                      //     child: Text(
+                      //         ' ${formatDate(creationDateFilter!.start)} ${tr("to")} ${formatDate(creationDateFilter!.end)}',
+                      //         style: TextStyle(
+                      //             fontSize: MediaQuery.of(context).size.width * 0.03,
+                      //             fontWeight: FontWeight.normal,
+                      //             color: ColorHelper.text)),
+                      //   ),
+                      Padding(
+                        padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
+                        child: Text(
+                          getCtx()!.read<SurveyCubit>().showSelectedDateFilter(),
+                          style: TextStyle(
+                            fontSize: MediaQuery.of(context).size.width * 0.03,
+                            color: ColorHelper.text,
+                          ),
+                        ),
+                      ),
+                      Divider(),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
 
-          // Apply Filters Button
+          // Apply Button
           Padding(
             padding: EdgeInsets.all(Responsive.padding(context, 2)),
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                elevation: 6,
-                backgroundColor: Theme.of(context).primaryColor,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-              ),
-              onPressed: regionFilter != null ||
-                      municipalityFilter != null ||
-                      creationDateFilter != null ||
-                      parcelNumber != null
-                  ? () {
-                      applyFilters();
-                    }
-                  : null,
-              child: isLoading
-                  ? const CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    )
-                  : Text(tr('applyFilters'),
-                      style: TextStyle(
-                          fontSize: MediaQuery.of(context).size.width * 0.03,
-                          fontWeight: FontWeight.normal,
-                          color: ColorHelper.white)),
+            child: MyButton(
+              width: Responsive.boxW(context, 90),
+              height: Responsive.boxH(context, 5),
+     gradient: LinearGradient(colors: [ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
+              onPressed:    applyFilters,
+              child:
+              // isLoading
+              //     ? const CircularProgressIndicator(
+              //         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              //       )
+              Text('Afficher +{xxx} résultats',
+                      style: FontHelper.titleStyle(color: ColorHelper.white)),
             ),
           ),
+
+          Padding(
+            padding: EdgeInsets.all(Responsive.padding(context, 2)),
+            child: MyButton(
+              width: Responsive.boxW(context, 90),
+              height: Responsive.boxH(context, 5),
+              gradient: LinearGradient(colors: [Colors.transparent,Colors.transparent]),
+              onPressed: (){
+                getCtx()!.read<SurveyCubit>().state.currentFilter=[];
+                getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+                Navigator.pop(context);
+              },
+              child:
+              // isLoading
+              //     ? const CircularProgressIndicator(
+              //         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              //       )
+              Text('Réinitialiser',
+                  style: FontHelper.titleStyle(color: ColorHelper.buttonBrown))
+            ),
+          ),
+
         ],
       ),
     );

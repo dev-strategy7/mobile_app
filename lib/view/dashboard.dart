@@ -114,7 +114,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           bottomNavigationBar: SizedBox(
           height: MediaQuery.of(context).size.shortestSide > 600 ? 130 : 70,
         child: BottomNavigationBar(
-        backgroundColor: ColorHelper.white,
+        backgroundColor: ColorHelper.biege,
         type: BottomNavigationBarType.fixed,
         selectedItemColor: Theme.of(context).primaryColor,
           selectedLabelStyle: TextStyle(

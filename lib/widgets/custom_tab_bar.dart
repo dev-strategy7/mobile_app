@@ -2,6 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 
+import '../helper/color_helper.dart';
+
 class CustomTabWidget extends StatefulWidget {
   const CustomTabWidget({
     super.key,
@@ -31,17 +33,17 @@ class _CustomTabWidgetState extends State<CustomTabWidget> {
                 backgroundColor: Colors.grey[200],
                 foregroundColor: Colors.black,
                 selectedForegroundColor: Colors.white,
-                selectedBackgroundColor: Colors.green,
+                selectedBackgroundColor: ColorHelper.buttonBrown,
               ),
               segments:  <ButtonSegment>[
                 ButtonSegment(
                     value: 0,
-                    label:    Text(tr("details"),
+                    label:    Text(tr("Identifier et géolocaliser"),
                         style: TextStyle(fontSize: Responsive.fontSize(context, 4))),
                    ),
                 ButtonSegment(
                     value: 1,
-                    label:    Text(tr("files"),
+                    label:    Text(tr("Contrôler l’activité"),
                         style: TextStyle(fontSize: Responsive.fontSize(context, 4))),
           ),
               ],

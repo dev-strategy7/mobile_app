@@ -674,17 +674,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
 
                       }
                       ),
-                  Column(
-                    children: [
-                           BlocBuilder<SurveyCubit, SurveyState>(
 
-                           builder: (context, state)  {
-
-                             return sortFilter(  filter: [],);
-                        }
-                      ),
-                    ],
-                  ),
                   Positioned(
                     bottom: Responsive.boxH(context, 10), // Adjust to place it above the draggable sheet
                     right:  Responsive.boxW(context, 3),   // Adjust for right-side placement
@@ -718,28 +708,67 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                       }
                     },
                     child: DraggableScrollableSheet(
-                      controller: _controller, // Attach the controller here
+                      controller: _controller,
                       snapAnimationDuration: Duration(milliseconds: 500),
                       snap: true,
-                      initialChildSize: 0.1, // Start at 20% height
-                      minChildSize: 0.1, // Minimum collapsed size
-                      maxChildSize: 0.8, // Maximum expanded size
+                      initialChildSize: 0.1,
+                      minChildSize: 0.1,
+                      maxChildSize: 0.8,
                       builder: (context, scrollController) {
                         return Container(
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-                            boxShadow: [BoxShadow(blurRadius: 5, color: Colors.black26)],
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
+                          child: DefaultTabController(
+                            length: 3,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.max,
+                              children: [
+                                // Drag handle
+                                Container(
+                                  height: 6,
+                                  width: 50,
+                                  margin:  EdgeInsets.only(top: 10, bottom: 0),
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey[400],
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                ),
 
-                              /// Content that scrolls inside the bottom sheet
-                              Expanded(
-                                child: NewScreen(scrollController: scrollController),
-                              ),
-                            ],
+                                // Tab bar with fixed height
+                                 TabBar(
+                                  labelColor: ColorHelper.buttonBrown,
+                                  indicatorColor: ColorHelper.buttonBrown,
+                                  unselectedLabelColor: Colors.grey,
+                                  tabs: [
+                                    Tab(text: 'Toutes'),
+                                    Tab(text: 'Visitées'),
+                                    Tab(text: 'À visiter'),
+                                  ],
+                                ),
+
+                                // Tab Views with Expanded
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: TabBarView(
+                                      children: [
+                                        NewScreen(
+                                          scrollController: scrollController,
+                                        ),
+                                        NewScreen(
+                                          scrollController: scrollController,
+                                        ),
+                                        NewScreen(
+                                          scrollController: scrollController,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         );
                       },

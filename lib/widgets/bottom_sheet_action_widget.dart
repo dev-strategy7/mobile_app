@@ -32,15 +32,15 @@ class BottomSheetActionWidget extends StatelessWidget {
 
                   borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
                   gradient: const LinearGradient(colors: [Colors.white,Colors.white]),
-                    borderColor: Colors.grey[300],
+                    borderColor: ColorHelper.borderButton,
                     onPressed: onCancel,
                     child: Padding(
                       padding:  EdgeInsets.all(Responsive.fontSize(context, 2)),
                       child: Text(
                         tr("cancel"),
                         style: getTextTheme(context).bodyLarge?.copyWith(
-                            color: ColorHelper.text,
-                            fontSize: Responsive.fontSize(context, 3)),
+                            color: ColorHelper.buttonBrown ,
+                            fontSize: Responsive.fontSize(context, 4)),
                       ),
                     )),
               ),
@@ -48,8 +48,8 @@ class BottomSheetActionWidget extends StatelessWidget {
               Expanded(
                 child: MyButton(
                   borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
-                  gradient: const LinearGradient(colors: [ColorHelper.orangeButton, ColorHelper.orangeButton]),
-                  borderColor: ColorHelper.orangeButton,
+                  gradient: const LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
+                  borderColor: ColorHelper.borderButton,
                   onPressed:  onSave, // Disable button when fields are not filled
                   child: Padding(
                     padding: EdgeInsets.all(Responsive.fontSize(context, 2)),
@@ -57,7 +57,7 @@ class BottomSheetActionWidget extends StatelessWidget {
                       tr("validate"),
                       style: getTextTheme(context).bodyLarge?.copyWith(
                         color: Colors.white.withValues(alpha:areAllFieldsFilled ? 1 : 0.5), // Reduce opacity when disabled
-                        fontSize: Responsive.fontSize(context, 3),
+                        fontSize: Responsive.fontSize(context, 4),
                       ),
                     ),
                   ),

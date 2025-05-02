@@ -636,7 +636,7 @@ showReportMenu(user,startDate,endDate)async{
           'fields': jsonEncode(['*']),
           'filters': jsonEncode(state.currentFilter),
           'limit_start': limitStart??'0',
-          'limit_page_length':pageLimit??'50',
+          'limit_page_length':pageLimit??'10',
           'order_by': sort??'creation desc',
           // Add the filters to query parameters
         };
@@ -713,6 +713,7 @@ showReportMenu(user,startDate,endDate)async{
    emit(state.copyWith(cadCount: state.cadCount));
 
   }
+
 
   Future<EnterPriseDetailData?> getEnterPriseData(
       {String? filter, bool isAddSurvey = false, String? docType}) async {
