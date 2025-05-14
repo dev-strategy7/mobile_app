@@ -50,8 +50,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             getCtx()?.read<AuthCubit>().state.userData?.data?.email,
             formattedStartDate,
             formattedEndDate
-
-
     );
       }
 
@@ -61,96 +59,104 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
 
-    return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        title: Wrap(
-          spacing: Responsive.padding(context, 5),
-          children: [
-            Image.asset(
-              'assets/images/logo2.png', // Path to your first image
-              fit: BoxFit.cover,
-              height: 40,
-            ),
-            Image.asset(
-              'assets/images/logo1.png', // Path to your second image
-              fit: BoxFit.cover,
-              height: 40,
-            ),
-            Image.asset(
-              'assets/images/logo.png', // Path to your third image
-              fit: BoxFit.cover,
-              height: 40,
+    return SafeArea(
+      bottom: true,
+      top:false,
+      minimum: EdgeInsets.only(bottom: Responsive.padding(context, 3)),
+      child: Scaffold(
+        appBar: AppBar(
+          // centerTitle: le,
+          title: Wrap(
+            spacing: Responsive.padding(context, 5),
+            children: [
+              Image.asset(
+                'assets/images/logo2.png', // Path to your first image
+                fit: BoxFit.cover,
+                height: Responsive.boxH(context, 4),
+              ),
+              Image.asset(
+                'assets/images/logo1.png', // Path to your second image
+                fit: BoxFit.cover,
+                height:  Responsive.boxH(context, 4),
+              ),
+              Image.asset(
+                'assets/images/logo.png', // Path to your third image
+                fit: BoxFit.cover,
+                height:  Responsive.boxH(context, 4),
+              ),
+            ],
+          ),
+          actions: [
+            Padding(
+              padding:  EdgeInsets.only(right:  Responsive.boxW(getCtx()!, 2),),
+              child: PopupMenuButton<Map<String, String>>(
+                onSelected: (Map<String, String> locale) {
+                  context.setLocale(Locale(locale['languageCode']!, locale['countryCode']!));
+                  // context
+                  //     .read<AuthCubit>()
+                  //     .changeLanguage(locale['languageCode']);
+                },
+                itemBuilder: (BuildContext context) => const <PopupMenuEntry<Map<String, String>>>[
+                   PopupMenuItem<Map<String, String>>(
+                    value:  {'languageCode': 'en', 'countryCode': 'US'},
+                    child: Text('English'),
+                  ),
+                   PopupMenuItem<Map<String, String>>(
+                    value:  {'languageCode': 'fr', 'countryCode': 'FR'},
+                    child: Text('Français'),
+                  ),
+                ],
+                child: const Icon(Icons.translate,color: Colors.black,),
+              ),
             ),
           ],
         ),
-        actions: [
-          Padding(
-            padding:  EdgeInsets.only(right:  Responsive.boxW(getCtx()!, 2),),
-            child: PopupMenuButton<Map<String, String>>(
-              onSelected: (Map<String, String> locale) {
-                context.setLocale(Locale(locale['languageCode']!, locale['countryCode']!));
-                // context
-                //     .read<AuthCubit>()
-                //     .changeLanguage(locale['languageCode']);
-              },
-              itemBuilder: (BuildContext context) => const <PopupMenuEntry<Map<String, String>>>[
-                 PopupMenuItem<Map<String, String>>(
-                  value:  {'languageCode': 'en', 'countryCode': 'US'},
-                  child: Text('English'),
-                ),
-                 PopupMenuItem<Map<String, String>>(
-                  value:  {'languageCode': 'fr', 'countryCode': 'FR'},
-                  child: Text('Français'),
-                ),
-              ],
-              child: const Icon(Icons.translate,color: Colors.black,),
+        body:_screens[_currentIndex],
+
+            bottomNavigationBar: SizedBox(
+            height: MediaQuery.of(context).size.shortestSide > 600 ? 130 : 70,
+          child: BottomNavigationBar(
+          backgroundColor: ColorHelper.biege,
+          type: BottomNavigationBarType.fixed,
+          selectedItemColor: ColorHelper.editIcon,
+            selectedLabelStyle: TextStyle(
+              fontSize: Responsive.fontSize(context, 3), // Increase selected label size
+              fontWeight: FontWeight.bold, // Optional: Make it bold
             ),
-          ),
-        ],
-      ),
-      body:_screens[_currentIndex],
-
-          bottomNavigationBar: SizedBox(
-          height: MediaQuery.of(context).size.shortestSide > 600 ? 130 : 70,
-        child: BottomNavigationBar(
-        backgroundColor: ColorHelper.biege,
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: Theme.of(context).primaryColor,
-          selectedLabelStyle: TextStyle(
-            fontSize: Responsive.fontSize(context, 2.5), // Increase selected label size
-            fontWeight: FontWeight.bold, // Optional: Make it bold
-          ),
-          unselectedLabelStyle: TextStyle(
-            fontSize: Responsive.fontSize(context, 2.5), // Increase unselected label size
-          ),
-        currentIndex: _currentIndex,
-        onTap: _onTabTapped,
-        items:  [
-          BottomNavigationBarItem(
-            icon:  Icon(Icons.add_chart_sharp,size: Responsive.boxH(context, 3.5),),
-            label: tr("surveys"),
-
-          ),
-
-          // if(checkRole())
-          BottomNavigationBarItem(
-              icon:  Icon(Icons.bar_chart,size: Responsive.boxH(context, 3.5),),
-              label: tr("reports"),
+            unselectedLabelStyle: TextStyle(
+              fontSize: Responsive.fontSize(context, 3),
+              fontWeight: FontWeight.bold, // Optional: Make it bold
+// Increase unselected label size
             ),
-          // BottomNavigationBarItem(
-          //   icon: const Icon(Icons.add_chart_sharp),
-          //   label: tr("surveys"),
-          // ),
-          BottomNavigationBarItem(
-            icon:  Icon(Icons.person,size: Responsive.boxH(context, 3.5),),
-            label: tr("profile"),
-          ),
-        ],
-      ),
-    ),
+          currentIndex: _currentIndex,
+          onTap: _onTabTapped,
+          items:  [
+            BottomNavigationBarItem(
 
-    // Display the current screen
+              icon:  Icon(Icons.location_pin,size: Responsive.boxH(context, 3.5),color: ColorHelper.editIcon,),
+              label: tr("surveys"),
+
+            ),
+
+            // if(checkRole())
+            BottomNavigationBarItem(
+                icon:  Icon(Icons.edit_outlined,size: Responsive.boxH(context, 3.5),color: ColorHelper.editIcon,),
+                label: tr("reports"),
+              ),
+            // BottomNavigationBarItem(
+            //   icon: const Icon(Icons.add_chart_sharp),
+            //   label: tr("surveys"),
+            // ),
+            BottomNavigationBarItem(
+              icon:  Icon(Icons.person_outline_rounded,size: Responsive.boxH(context, 3.5),color: ColorHelper.editIcon,),
+              label: tr("profile"),
+            ),
+          ],
+        ),
+      ),
+
+      // Display the current screen
+      ),
     );
   }
 }

@@ -1,11 +1,22 @@
 import 'dart:collection';
-
+import 'dart:math';
+import 'package:REPAE/helper/font_helper.dart';
+import 'package:REPAE/helper/nav_helper.dart';
+import 'package:REPAE/model/cadestral_survey_model.dart';
 import 'package:REPAE/model/enterprise_identification_data_model.dart';
+import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_cache/flutter_map_cache.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../bloc/survey_cubit.dart';
 
 
 class VerifiedEnterprise extends StatelessWidget {
@@ -15,24 +26,173 @@ class VerifiedEnterprise extends StatelessWidget {
       if(args.containsKey('data')){
         enterPrise=args['data'];
 
+      }if(args.containsKey('cadastralData')){
+        cadastralData=args['cadastralData'];
+
       }
     }
   }
+  CadastralData cadastralData=CadastralData();
   IdentificationEnterPrise enterPrise = IdentificationEnterPrise();
+  String? cacheDirectory;
+  Polygon? selectedPolygon;
   @override
   Widget build(BuildContext context) {
+    List<Polygon> geoPolygons = getCtx()!.read<SurveyCubit>().state.geoPolygons;
+    LatLng userLocation =
+        (getCtx()!.read<SurveyCubit>().state.currentLocation) ?? const LatLng(0, 0);
     return Scaffold(
-      appBar: AppBar(),
-      backgroundColor: ColorHelper.limeGreen,
+      appBar: AppBar(
+        title: Text(cadastralData.cadastralParcel??"",style:FontHelper.bodyStyle(color: Colors.black)),
+        centerTitle: true,
+      ),
       body:
          (enterPrise.toJson().isNotEmpty)? SingleChildScrollView(
            child: Column(
                     // IdentificationEnterPrise enterPrise =
                     //     data.identificationEnterPriseData?.data?[index] ?? IdentificationEnterPrise();
                    children:[
-                            _buildKeyValueRow("Adresse de l'entreprise", enterPrise.companyAddress),
-                            _buildKeyValueRow("Latitude", enterPrise.latitude),
-                            _buildKeyValueRow("Longitude", enterPrise.longitude),
+                     Padding(
+                       padding:  EdgeInsets.all(Responsive.padding(context, 2)),
+                       child: Text(
+                           enterPrise.nameOrTradeName??"",
+                           style: FontHelper.titleStyle(color: Colors.black)
+                       ),
+                     ),
+                     SizedBox(
+                       height: MediaQuery.of(context).size.height * 0.3,
+                       child: StreamBuilder<Position>(
+                           stream: getCtx()!.read<SurveyCubit>().state.currentPosition,
+                           builder: (context, snapshot) {
+                             final Position? position =
+                             snapshot.hasData
+                                 ? snapshot.data
+                                 : null;
+                             if (!snapshot.hasData) {
+                               // toast(context, 'Location not available');
+                             } else {}
+                             return FlutterMap(
+                               options: MapOptions(
+                                 initialCenter: LatLng(
+                                   double.parse((cadastralData
+                                       .latitude ??
+                                       '0')
+                                       .toString()),
+                                   double.parse((cadastralData
+                                       .longitude ??
+                                       '0')
+                                       .toString()),
+                                 ),
+                                 interactionOptions:
+                                 const InteractionOptions(
+                                     flags: InteractiveFlag.none),
+                                 initialZoom: 20,
+                                 keepAlive: true,
+                                 minZoom: 2,
+                               ),
+                               children: [
+                                 TileLayer(
+                                   urlTemplate:
+                                   'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                   userAgentPackageName:
+                                   'com.example.app',
+                                   tileProvider: CachedTileProvider(
+                                     store: HiveCacheStore(
+                                       cacheDirectory,
+                                     ), // Cache duration (optional)
+                                   ),
+                                 ),
+                                 PolygonLayer(
+                                   polygons: geoPolygons.map((polygon) {
+                                     if (polygon == selectedPolygon) {
+                                       return Polygon(
+                                         points: polygon.points,
+                                         label: polygon.label,
+                                         color: Colors.blue.withValues(alpha: 0.7),
+                                         borderColor: Colors.black,
+                                         borderStrokeWidth: 2,
+                                       );
+                                     }
+                                     return polygon;
+                                   }).toList(),
+                                 ),
+                                 MarkerLayer(
+                                   markers: [
+                                     ...(getCtx()!.read<SurveyCubit>().state.cadastralMapEnterpriseData?.message ?? []).map((element) {
+                                       var status = getSurveyStatus(
+                                           element.status ?? "");
+                                       Random random = Random();
+
+                                       double baseLat =
+                                           double.tryParse(element
+                                               .cadastralParentDetails?[0]
+                                               .latitude ??
+                                               '0') ??
+                                               0.0;
+                                       double baseLon =
+                                           double.tryParse(element
+                                               .cadastralParentDetails?[0]
+                                               .longitude ??
+                                               '0') ??
+                                               0.0;
+
+                                       double latOffset =
+                                           (random.nextDouble() -
+                                               0.5) *
+                                               0.000180; // ±5 meters
+                                       double lonOffset =
+                                           (random.nextDouble() -
+                                               0.5) *
+                                               0.000180; // ±5 meters
+
+                                       return Marker(
+                                         point: LatLng(
+                                             baseLat + latOffset,
+                                             baseLon + lonOffset),
+                                         child: CircleAvatar(
+                                           backgroundColor: Colors.transparent,
+                                           child: Container(
+                                             decoration: BoxDecoration(
+                                               color:
+                                               getSurveyStatusColor(
+                                                   status),
+                                               borderRadius:
+                                               BorderRadius
+                                                   .circular(10),
+                                               border: Border.all(color: (status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected)?Colors.red:Colors.white, width: 3), // Thin white border
+
+                                             ),
+                                             height: Responsive.padding(context, 4),
+                                             width: Responsive.padding(context, 4),
+                                           ),
+                                         ),
+                                       );
+                                     }),
+                                     Marker(
+                                       point: LatLng(
+                                         double.parse((position
+                                             ?.latitude ??
+                                             userLocation.latitude)
+                                             .toString()),
+                                         double.parse(
+                                             (position?.longitude ??
+                                                 userLocation
+                                                     .longitude)
+                                                 .toString()),
+                                       ),
+                                       child: const Icon(
+                                           Icons.location_pin,
+                                           color: Colors.red),
+                                     ),
+                                   ],
+                                 )
+                               ],
+                             );
+                           }),
+                     ),
+                            _buildKeyValueRow("Adresse de l'entreprise", cadastralData.cadastralParcelAddress),
+                            _buildKeyValueRow("Latitude", cadastralData.latitude),
+                            _buildKeyValueRow("Longitude", cadastralData.longitude),
                             _buildKeyValueRow("Région", enterPrise.region),
                             _buildKeyValueRow("Commune", enterPrise.municipality),
                             _buildKeyValueRow("Section", enterPrise.section),
@@ -40,7 +200,7 @@ class VerifiedEnterprise extends StatelessWidget {
                             _buildKeyValueRow("Lot", enterPrise.lot),
                             _buildKeyValueRow("Numéro de parcelle cadastrale", enterPrise.cadastralParcelNumber),
                             _buildKeyValueRow("Nom ou raison sociale", enterPrise.nameOrTradeName),
-                            _buildKeyValueRow("Photos et images", enterPrise.photosAndImages),
+
                             _buildKeyValueRow("Situation géographique", enterPrise.geographicalLocation),
                             _buildKeyValueRow("Autres information", enterPrise.otherInformation),
                             _buildKeyValueRow("Nature du terrain", enterPrise.typeOfLand),
@@ -54,6 +214,7 @@ class VerifiedEnterprise extends StatelessWidget {
                             _buildKeyValueRow("Date et heure du rendez-vous", enterPrise.dateAndTimeOfTheAppointment),
                             _buildKeyValueRow("Numéro de téléphone du répondant", enterPrise.respondentsPhoneNumber),
                             _buildKeyValueRow("Numéro de téléphone du dirigeant", enterPrise.managersPhoneNumber),
+                            _buildAttachField("Photos et images", enterPrise.files),
            
                           ]),
          )
@@ -93,39 +254,127 @@ Widget _buildKeyValueRow(String title, String? value) {
   if (value == null || value.isEmpty) return const SizedBox.shrink();
 
   return Container(
-    padding: EdgeInsets.symmetric(),
+    // padding: EdgeInsets.symmetric(),
     width: double.infinity,
-    child: Card(
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10)),side: BorderSide(color: ColorHelper.cyan, )),
-      color: Colors.white,
-      margin: EdgeInsets.symmetric(vertical: Responsive.boxH(getCtx()!, 1),horizontal: Responsive.boxW(getCtx()!, 3)),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-            horizontal: Responsive.padding(getCtx()!, 5),
-            vertical: Responsive.padding(getCtx()!, 2)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              tr(title),
-              style: getTextTheme(getCtx()!).bodyLarge?.copyWith(
-                fontSize: Responsive.fontSize(getCtx()!, 4),
-                fontWeight: FontWeight.bold,
-                color: Colors.blueGrey[600],
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: getTextTheme(getCtx()!).bodyLarge?.copyWith(
-                fontSize: Responsive.fontSize(getCtx()!, 4),
-                color: Colors.black87,
-              ),
-            ),
-          ],
-        ),
+    child: Padding(
+      padding: EdgeInsets.symmetric(
+          horizontal: Responsive.padding(getCtx()!, 5),
+          vertical: Responsive.padding(getCtx()!, 3.5)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr(title),
+            style: FontHelper.captionStyle(color: ColorHelper.editIcon,fontWeight: FontWeight.bold)
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: FontHelper.smallStyle(color: ColorHelper.editIcon,fontWeight: FontWeight.w400,letterSpacing: 0.4)
+          ),
+        ],
       ),
+    ),
+  );
+}
+Widget _buildAttachField(String title, List<dynamic>? files) {
+  // Return empty container if no files
+  if (files == null || files.isEmpty) {
+    return Container();
+  }
+
+  return Padding(
+    padding: EdgeInsets.symmetric(   horizontal: Responsive.padding(getCtx()!, 5),
+        vertical: Responsive.padding(getCtx()!, 3.5)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start, // Align everything to the left
+      children: [
+        Padding(
+          padding: EdgeInsets.only(
+            left: Responsive.padding(getCtx()!, 1),
+            bottom: Responsive.padding(getCtx()!, 3),
+          ),
+          child: Text(
+            "Médias liés",
+            style: FontHelper.captionStyle(color:ColorHelper.editIcon,fontWeight: FontWeight.bold)
+          ),
+        ),
+        // Grid layout for files
+        GridView.builder(
+          physics: NeverScrollableScrollPhysics(), // Prevents scrolling within the grid
+          shrinkWrap: true, // Important to make it work inside a Column
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3, // Number of items per row
+            crossAxisSpacing: Responsive.padding(getCtx()!, 2),
+            mainAxisSpacing: Responsive.padding(getCtx()!, 2),
+            childAspectRatio: 0.8, // Adjust based on your needs (width/height)
+          ),
+          itemCount: files.length,
+          itemBuilder: (context, index) {
+            final file = files[index];
+            final imageWidget = file['netImg'] != null
+                ? Image.memory(
+              file['netImg'],
+              width: double.infinity,
+              height: Responsive.screenW(getCtx()!, 15),
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => const Icon(
+                Icons.file_present_sharp,
+                size: 50,
+                color: Colors.grey,
+              ),
+            )
+                : Image.network(
+              'https://portail.groupstrategy7.com${file['file_url']}',
+              width: double.infinity,
+              height: Responsive.screenW(getCtx()!, 15),
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => const Icon(
+                Icons.file_present_sharp,
+                size: 50,
+                color: Colors.grey,
+              ),
+            );
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Card(
+                    elevation: 3.0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                      child: Container(
+                        width: double.infinity,
+                        height: double.infinity,
+                        child: imageWidget,
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.only(
+                    top: 5,
+                    left: Responsive.padding(getCtx()!, 1),
+                  ),
+                  child: Text(
+                    file['file_name'] ?? 'Unnamed File',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: Responsive.fontSize(getCtx()!, 2.8),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
     ),
   );
 }

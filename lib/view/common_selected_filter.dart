@@ -26,7 +26,7 @@ class CommonSelectedFilter extends StatefulWidget {
   // final Function(dynamic)? onApply;
   // final Function()? onCancel;
 
-  final List<String>? initialSelections;
+  var initialSelections;
 
 
    CommonSelectedFilter(LinkedHashMap<dynamic, dynamic>? args,{
@@ -39,7 +39,9 @@ class CommonSelectedFilter extends StatefulWidget {
     if(args!=null){
       if(args.containsKey('data')){
         filterType=args['data'];
-
+      }
+      if(args.containsKey('initialSelection')){
+        initialSelections=args['initialSelection'];
       }
     }
    }
@@ -51,8 +53,8 @@ class CommonSelectedFilter extends StatefulWidget {
 class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   String? _selectedSortOption;
   String? _selectedRegion;
-  List<String> _selectedMunicipalities = [];
-  List<String> _selectedSections = [];
+  String?  _selectedMunicipality;
+  List<String>? _selectedSections = [];
   DateTime? _fromDate;
   DateTime? _toDate;
   final TextEditingController _searchController = TextEditingController();
@@ -63,17 +65,24 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   void initState() {
     super.initState();
     _loadSectionsData();
-    // var sectionJson = await rootBundle.loadString('assets/sections/section.json');
-    //
-    // var sectionsData =json.decode(sectionJson);
+
     if (widget.initialSelections != null) {
       switch (widget.filterType) {
         case FilterType.municipalities:
-          _selectedMunicipalities = List.from(widget.initialSelections!);
+          _selectedMunicipality = widget.initialSelections.split(':').last.trim();
           break;
         case FilterType.sections:
-          _selectedSections = List.from(widget.initialSelections!);
-          _filteredSections = List.from(widget.initialSelections!);
+          _selectedSections = widget.initialSelections;
+
+        case FilterType.regions:
+          _selectedRegion=widget.initialSelections.split(':').last.trim();
+
+        case FilterType.sort:
+          _selectedSortOption=widget.initialSelections;
+        // case FilterType.dateRange:
+        //   _fromDate=DateTime.parse(widget.initialSelections.split(":").last.trim());
+        //   _toDate=DateTime.parse(widget.initialSelections.split(":").last.trim());
+
           break;
         default:
           break;
@@ -208,13 +217,13 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               CheckboxListTile(
                 activeColor: ColorHelper.buttonBrown,
                 title: Text(municipality),
-                value: _selectedMunicipalities.contains(municipality),
+                value: _selectedMunicipality==municipality,
                 onChanged: (bool? value) {
                   setState(() {
                     if (value == true) {
-                      _selectedMunicipalities.add(municipality);
+                      _selectedMunicipality=municipality;
                     } else {
-                      _selectedMunicipalities.remove(municipality);
+                      _selectedMunicipality='';
                     }
                   });
                 },
@@ -222,7 +231,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               const Divider(height: 1, thickness: 1),
             ],
           );
-        }).toList(),
+        }),
       ],
     );
   }
@@ -315,14 +324,14 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                     children: [
                       CheckboxListTile(
                         title: Text(section),
-                        value: _selectedSections.contains(section),
+                        value: _selectedSections?.contains(section),
                         activeColor: ColorHelper.buttonBrown,
                         onChanged: (bool? value) {
                           setState(() {
                             if (value == true) {
-                              _selectedSections.add(section);
+                              _selectedSections?.add(section);
                             } else {
-                              _selectedSections.remove(section);
+                              _selectedSections?.remove(section);
                             }
                           });
                         },
@@ -523,7 +532,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
           );
         }
 
-        getCtx()!.read<SurveyCubit>().state.currentFilter?.add(["municipality", "in", _selectedMunicipalities]);
+        getCtx()!.read<SurveyCubit>().state.currentFilter?.add(["municipality", "in", _selectedMunicipality]);
       case FilterType.sections:
 
         if (currentFilters != null) {
@@ -595,6 +604,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                   height: Responsive.boxH(context, 5),
                   onPressed: () {
                     _getSelectedValue();
+                    getCtx()!.read<SurveyCubit>().updateFilter();
                     print(  getCtx()!.read<SurveyCubit>().state.currentFilter);
 
                     Navigator.pop(context); // Apply

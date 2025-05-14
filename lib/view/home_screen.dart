@@ -7,6 +7,7 @@ import 'dart:math';
 
 import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/font_helper.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -15,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
+import 'package:flutter_map_compass/flutter_map_compass.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -32,7 +34,6 @@ import 'package:r_tree/r_tree.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../model/enterprise_data_model.dart';
-import '../widgets/common_sortFilter_widget.dart';
 import '../widgets/marker_widget.dart';
 import 'new_screen.dart';
 
@@ -159,14 +160,13 @@ class MyMapState extends State<MyMap> {
   bool hasInternet = false;
   DraggableScrollableController _controller = DraggableScrollableController();
 
-
   Map<String, List<Polygon>> polygonGrid = {}; // Spatial grid for polygons
   bool isProcessingPolygons = false;
   bool isAssignedParcelsLoaded = false; // Track if assigned parcels are loaded
-
   @override
   void initState() {
     super.initState();
+
     getDataFromServer();
     getCacheDirectory();
     initMapLoad();
@@ -183,6 +183,7 @@ class MyMapState extends State<MyMap> {
   }
 
 
+
   @override
   void dispose() {
     _mapEvents.close(); // ✅ Dispose stream to prevent memory leaks
@@ -195,6 +196,7 @@ class MyMapState extends State<MyMap> {
         .listen((event) {
       _handleMapUpdate(event: event);
     });
+
   }
 
   void _handleMapUpdate( { MapEvent? event}) async{
@@ -354,7 +356,6 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
 
 
   Future<void> fetchGeoJsonSample() async {
-     // layerData= await getCtx()!.read<SurveyCubit>().getAllLayers();
 
     try {
       print("fetchGeoJsonSample is in progress 1...................");
@@ -383,7 +384,6 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
 
       }
 
-      // getCtx()!.read<SurveyCubit>().getGeoPolygons(geoJsonPolygonsSample);
       print("fetchGeoJsonSample is completed------------------");
 
     } catch (e) {
@@ -414,12 +414,29 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
   }
 
   void _showBottomSheet() {
+
     if (_controller.isAttached) {
       _controller.animateTo(
         0.8, // Expand to max height
         duration: Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
+    }
+  }
+  void _handleTabChange(int index) {
+    getCtx()!.read<SurveyCubit>().getRegionCount(isEmpty: true);
+    switch (index) {
+      case 0:
+        context.read<SurveyCubit>().state.currentFilter=[];
+        break;
+      case 1:
+        var user=context.read<AuthCubit>().state.userData?.data?.email;
+        context.read<SurveyCubit>().state.currentFilter=[["_seen", "Like", "%$user%"]];
+        break;
+      case 2:
+        var user=context.read<AuthCubit>().state.userData?.data?.email;
+        context.read<SurveyCubit>().state.currentFilter=[["_seen", "Not Like", "%$user%"]];
+        break;
     }
   }
 
@@ -439,6 +456,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
           body: Stack(
             alignment: Alignment.center,
             children: [
+
               Stack(
                 alignment: Alignment.bottomRight,
                 children: [
@@ -617,7 +635,76 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                               ),
                             ),
                             // Main polygons layer
+                            Positioned(
+                              top: DeviceType.isMobile(context)?90:140,
+                              right: 20,
+                              child:  // use the default compass that is based on the cupertino compass icon
+                              MapCompass(
+                                icon: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black26,
+                                        blurRadius: 6,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                                  child: Icon(
+                                    Icons.explore, // or use a custom compass icon
+                                    color: Colors.black,
+                                    size: 28,
+                                  ),
+                                ),
+                                hideIfRotatedNorth: false,
+                              ),
 
+
+                            ),
+                            Positioned(
+                              top: DeviceType.isMobile(context)?150:220,
+                              right: 30,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(vertical:Responsive.padding(context,2)),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(Responsive.boxH(context, 10)),
+                                ),
+
+                                child: Column(
+                                  children: [
+                                    FloatingActionButton(
+                                      elevation: 0,
+                                      backgroundColor: Colors.transparent, // <-- Change this to any color you want
+                                      mini: true,
+                                      child: Icon(Icons.add,color: Colors.black,),
+                                      onPressed: () {
+                                        setState(() {
+                                          zoom += 1;
+                                          _mapController.move(_mapController.camera.center, zoom);
+                                        });
+                                      },
+                                    ),
+                                    SizedBox(height: Responsive.boxH(context, 0.5)),
+                                    FloatingActionButton(
+                                      elevation: 0,
+                                      backgroundColor: Colors.transparent, // <-- Change this to any color you want
+                                      mini: true,
+                                      child: Icon(Icons.remove,color: Colors.black,),
+                                      onPressed: () {
+                                        setState(() {
+                                          zoom -= 1;
+                                          _mapController.move(_mapController.camera.center, zoom);
+                                        });
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                             PolygonLayer(
                               polygons: geoJsonPolygons.map((polygon) {
                                 if (polygon == selectedPolygon) {
@@ -639,6 +726,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                 }
                                 return polygon;
                               }).toList(),
+                              polygonCulling: true,
                             ),
                             // Circle layer for assigned parcels
 
@@ -670,13 +758,15 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                               child: const Center(child: CircularProgressIndicator()),
                             ),
                           ],
+
                         );
+
 
                       }
                       ),
 
                   Positioned(
-                    bottom: Responsive.boxH(context, 10), // Adjust to place it above the draggable sheet
+                    bottom: Responsive.boxH(context, 13), // Adjust to place it above the draggable sheet
                     right:  Responsive.boxW(context, 3),   // Adjust for right-side placement
                     child: IconButton(
                       onPressed: () {
@@ -693,88 +783,217 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(Responsive.padding(context, 8)),
                         ),
-                        padding: EdgeInsets.all(Responsive.padding(context, 4)),
-                        child: const Icon(Icons.location_searching, color: Colors.blue),
+                        padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context)?3:2)),
+                        child: const Icon(Icons.location_searching, color: Colors.black),
                       ),
                     ),
                   ),
 
-                  GestureDetector(
-                    onVerticalDragUpdate: (details) {
-                      if (details.primaryDelta! < -5) {
-                        _showBottomSheet(); // Detect swipe up
-                      } else if (details.primaryDelta! > 5) {
-                        _swipeHideBottomSheet(); // Detect swipe down
-                      }
-                    },
-                    child: DraggableScrollableSheet(
-                      controller: _controller,
-                      snapAnimationDuration: Duration(milliseconds: 500),
-                      snap: true,
-                      initialChildSize: 0.1,
-                      minChildSize: 0.1,
-                      maxChildSize: 0.8,
-                      builder: (context, scrollController) {
-                        return Container(
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-                          ),
-                          child: DefaultTabController(
-                            length: 3,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.max,
-                              children: [
-                                // Drag handle
-                                Container(
-                                  height: 6,
-                                  width: 50,
-                                  margin:  EdgeInsets.only(top: 10, bottom: 0),
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey[400],
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
+                    GestureDetector(
+                      onVerticalDragUpdate: (details) {
+                        if (details.primaryDelta! < -5) {
+                          _showBottomSheet(); // Detect swipe up
+                        } else if (details.primaryDelta! > 5) {
+                          _swipeHideBottomSheet(); // Detect swipe down
+                        }
+                      },
+                      child: DraggableScrollableSheet(
 
-                                // Tab bar with fixed height
-                                 TabBar(
-                                  labelColor: ColorHelper.buttonBrown,
-                                  indicatorColor: ColorHelper.buttonBrown,
-                                  unselectedLabelColor: Colors.grey,
-                                  tabs: [
-                                    Tab(text: 'Toutes'),
-                                    Tab(text: 'Visitées'),
-                                    Tab(text: 'À visiter'),
-                                  ],
-                                ),
-
-                                // Tab Views with Expanded
-                                Expanded(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: TabBarView(
-                                      children: [
-                                        NewScreen(
-                                          scrollController: scrollController,
-                                        ),
-                                        NewScreen(
-                                          scrollController: scrollController,
-                                        ),
-                                        NewScreen(
-                                          scrollController: scrollController,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                        controller: _controller,
+                        snapAnimationDuration: Duration(milliseconds: 500),
+                        snap: true,
+                        initialChildSize: DeviceType.isMobile(context)?0.16:0.14,
+                        minChildSize: DeviceType.isMobile(context)?0.16:0.14,
+                        maxChildSize: 0.8,
+                        builder: (context, scrollController) {
+                          return Container(
+                            decoration: const BoxDecoration(
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black26,
+                                  blurRadius: 5,
+                                  offset: Offset(0, -2),
                                 ),
                               ],
+                              color: Colors.white,
+                              borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+                            ),
+                            child: DefaultTabController(
+                              length: 3,
+                              child: Builder(
+                                builder: (BuildContext context) {
+                                  final TabController controller = DefaultTabController.of(context);
+                                  controller.addListener(() {
+                                    if (!controller.indexIsChanging) {
+                                      _handleTabChange(controller.index);
+                                      // add code to be executed on TabBar change
+                                    }
+                                  });
+
+                                  return Column(
+                                    mainAxisSize: MainAxisSize.max,
+                                    children: [
+                                      // Drag handle
+
+                                      Container(
+                                        height: 5,
+                                        width: 50,
+                                        margin: EdgeInsets.only(top: 10, bottom: 0),
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey[400],
+                                          borderRadius: BorderRadius.circular(10),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding:  EdgeInsets.symmetric(vertical:Responsive.padding(context, DeviceType.isMobile(context)?2:1)),
+                                        child: Text('Parcelle (s) cadastrale(s)', style: FontHelper.bodyStyle(color: Colors.black),),
+                                      ),
+                                      // Tab bar with fixed height
+                                      TabBar(
+                                        dividerColor: ColorHelper.containerBorder,
+                                        labelColor: ColorHelper.buttonBrown,
+                                        indicatorColor: ColorHelper.buttonBrown,
+                                        unselectedLabelColor: Colors.grey,
+                                        labelStyle: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
+                                        unselectedLabelStyle: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
+
+                                        tabs: [
+                                          Tab(text: 'Toutes'),
+                                          Tab(text: 'Visitées'),
+                                          Tab(text: 'À visiter'),
+                                        ],
+                                      ),
+                                      // Tab Views with Expanded
+                                      Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(8.0),
+                                          child: TabBarView(
+                                            physics: const ClampingScrollPhysics(), // Explicitly set physics to ensure swipe works
+                                            children: [
+                                              NewScreen(
+                                                scrollController: scrollController,
+                                              ),
+                                              NewScreen(
+                                                scrollController: scrollController,
+                                              ),
+                                              NewScreen(
+                                                scrollController: scrollController,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+
+
+
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  /// Floating button positioned at the bottom right
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                       SizedBox(height: Responsive.boxH(context, 2)), // Spacing from top
+                      Center(
+                        child: SizedBox(
+                          height: Responsive.boxH(context, DeviceType.isMobile(context)?8:9),
+                          width: Responsive.boxW(context, 90),
+                          child: Card(
+                            color: Colors.white,
+                            elevation: 4,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Padding(
+                              padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 5), vertical:  Responsive.padding(context, DeviceType.isMobile(context)?2:1)),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.max,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  // Left side (Enquêtes réalisées)
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Row(
+                                        children:  [
+                                          Image.asset('assets/icon/Vector.png',height: Responsive.boxH(context, 3),width:Responsive.boxW(context, 3)),
+                                          SizedBox(width: Responsive.boxW(context, 1)),
+
+                                          Text(
+                                            "Enquêtes réalisées",
+                                            style:  FontHelper.smallStyle(color: Color(0xff625B71),fontWeight: FontWeight.bold),
+                                          ),
+                                        ],
+                                      ),
+
+                                      Padding(
+                                        padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
+                                        child: Text(
+                                          "7 391",
+                                          style:FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  // Arrow icon
+                                  Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      Padding(
+                                        padding:  EdgeInsets.only(top:Responsive.padding(context, 5),bottom: DeviceType.isTablet(context)?12:0),
+                                        child: Icon(Icons.arrow_forward, size: Responsive.boxH(context, 2), color: Colors.orange),
+                                      ),
+                                    ],
+                                  ),
+                                  // Right side (Parcelles visitées)
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Row(
+                                        children:  [
+                                          Image.asset('assets/icon/Vector_flag.png',height: Responsive.boxH(context, 3),width:Responsive.boxW(context, 3)),
+                                          SizedBox(width: Responsive.boxW(context, 1)),
+                                          Text(
+                                            "Parcelles visitées",
+                                            style:  FontHelper.smallStyle(color: Color(0xff625B71),fontWeight:FontWeight.bold),
+                                          ),
+                                        ],
+                                      ),
+
+                                      Padding(
+                                        padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
+
+                                        child: Text(
+                                          "1 276",
+                                          style:FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  // Grid icon
+                                   Padding(
+                                     padding:  EdgeInsets.only(top:Responsive.padding(context, 5),bottom: DeviceType.isTablet(context)?12:0),
+                                     child: Image.asset('assets/icon/grid.png',height: Responsive.boxH(context, 3.3),width:Responsive.boxW(context, 3.3)),
+                                   ),
+                                ],
+                              ),
                             ),
                           ),
-                        );
-                      },
-                    ),
-                  ),
-                  /// Floating button positioned at the bottom right
+                        ),
+                      ),
+
+
+                    ],
+                  )
 
                 ],
               ),
@@ -790,9 +1009,10 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                           CircularProgressIndicator(color: Colors.red),
                         ],
                       ))),
+
             ],
           ),
-    ));
+            ));
 
   }
 
@@ -836,6 +1056,8 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
   }
 
   Future<void> getDataFromServer() async {
+
+
     var vm = getCtx()!.read<SurveyCubit>();
     vm.state.currentFilter = [];
     getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
@@ -1006,13 +1228,15 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
             } else if (access == 'read') {
               openScreen(cadastralPage,
               args: LinkedHashMap.from({
-              "data": vm.state.enterPriseData?.data
+                "cadastralData": vm.state.mapCadastralParcel?.data?.firstOrNull,
+               "status": status,
+                "data": vm.state.enterPriseData?.data
                   ?.firstWhere(
               (item) =>
               item.nameOrBusinessName ==
               vm.state.list?[index]
                   .companyName,
-              orElse: () => EnterPrise())
+              orElse: () => EnterPrise()),
               }));
               } else {
               debugPrint("NO ENTERPRISE DATA FOUND");

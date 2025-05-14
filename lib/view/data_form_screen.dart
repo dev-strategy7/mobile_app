@@ -1,6 +1,8 @@
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'package:REPAE/helper/font_helper.dart';
+import 'package:REPAE/widgets/address_field.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
@@ -19,6 +21,7 @@ import 'package:REPAE/widgets/dropdown_custom.dart';
 import 'package:REPAE/widgets/dropdown_custom_widget.dart';
 import 'package:REPAE/widgets/table_widget.dart';
 import 'package:REPAE/widgets/textfield_widget.dart';
+import 'package:http/http.dart';
 
 class DataFormScreen extends StatelessWidget {
   int index = 0;
@@ -55,10 +58,13 @@ class DataFormScreen extends StatelessWidget {
         return !((data.fieldType ?? "").toLowerCase().contains("break")) &&
             !((data.fieldName ?? "").toLowerCase().contains("latitude")) &&
             !((data.fieldName ?? "").toLowerCase().contains("longitude")) &&
-            !((data.fieldName ?? "").toLowerCase().contains("status"));
+            !((data.fieldName ?? "").toLowerCase().contains("status")) &&
+            !((data.fieldName ?? "").toLowerCase().contains("name_or_business_name"))
+        ;
       }).toList();
       return Scaffold(
         appBar: AppBar(
+          backgroundColor: ColorHelper.biege,
           title: Text(
             "${(formData?.fieldName ?? "").contains("tax") ? tr("form1") : (formData?.fieldName ?? "").contains("head") ? tr("form2") : (formData?.fieldName ?? "").contains("activity") ? tr("form3") : tr("form4")} ",
             style: getTextTheme(context).bodyLarge?.copyWith(
@@ -66,78 +72,125 @@ class DataFormScreen extends StatelessWidget {
                 color: ColorHelper.textTitle),
           ),
         ),
-        backgroundColor: ColorHelper.limeGreen,
         body: Padding(
             padding: EdgeInsets.symmetric(
                 horizontal: Responsive.padding(context, 2),
                 vertical: Responsive.padding(context, 4)),
-            child: ListView.builder(
-              shrinkWrap: true,
-              itemCount: filteredFields.length,
-              itemBuilder: (context, index) {
-                var data = filteredFields[index];
-                for (var field in filteredFields) {
-                  _controllers[field.fieldName ?? ""] = TextEditingController();
-                }
-                if ((data.dependsOn ?? "").contains("eval")) {
-                  return const SizedBox.shrink();
-                }
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+              
+                children: [
+                  formData?.fieldName=='tax_payer'?
+                  buildAddressField(
+                      context,address:  provider.list![index]?.formPostData?['detail']['company_address']??"",
+                      latitude:  provider.list![index]?.formPostData?['detail']['latitude']??"",
+                      longitude:  provider.list![index]?.formPostData?['detail']['longitude']??"",
+                      onLocationTap: ()async {
+                          // Fetch the current location
+                          await getCtx()?.read<SurveyCubit>().getCurrentLocation();
+                          SurveyState state=getCtx()!.read<SurveyCubit>().state;
+                          // Update all related fields
+                          String? data=formatAddress(state);
 
-                return Padding(
-                  padding: EdgeInsets.symmetric(
-                      vertical: Responsive.padding(context, 2)),
-                  child: Column(
-                    children: [
-                      Visibility(
-                        visible: data.fieldType?.toLowerCase() != "check" &&
-                            data.fieldName?.toLowerCase() != "occupation_type",
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          // state.list![index].formPostData?['detail']?['company_address'] = ;
+                          // state.list![index].formPostData?['detail']?["latitude"] = (state.currentLocation?.latitude)?.toString() ?? "";
+                          // state.list![index].formPostData?['detail']?['longitude'] = (state.currentLocation?.longitude)?.toString() ?? "";
+
+                          // Notify the SurveyCubit to update form data
+                          getCtx()?.read<SurveyCubit>().updateSurveyData(
+                            isUpdateUI: true,
+                            enterPriseIndex,
+                            "company_address",
+                            data.toString(),
+                          );
+                          getCtx()?.read<SurveyCubit>().updateSurveyData(
+                            isUpdateUI: true,
+                            enterPriseIndex,
+                            "latitude",
+                            (state.currentLocation?.latitude)?.toString() ?? "",
+                          );
+                          getCtx()?.read<SurveyCubit>().updateSurveyData(
+                            isUpdateUI: true,
+                            enterPriseIndex,
+                            "longitude",
+                            (state.currentLocation?.longitude)?.toString() ?? "",
+                          );
+
+                        }
+                       ) :Container() ,
+                  ListView.builder(
+                    physics: NeverScrollableScrollPhysics(), // Disable inner scrolling
+                    shrinkWrap: true,
+                    itemCount: filteredFields.length,
+                    itemBuilder: (context, index) {
+                      var data = filteredFields[index];
+                      for (var field in filteredFields) {
+                        _controllers[field.fieldName ?? ""] = TextEditingController();
+                      }
+                      if ((data.dependsOn ?? "").contains("eval")) {
+                        return const SizedBox.shrink();
+                      }
+              
+                      return Padding(
+                        padding: EdgeInsets.symmetric(
+                            vertical: Responsive.padding(context, 2)),
+                        child: Column(
                           children: [
-                            Flexible(
-                              child: Text(
-                                data.label ?? "",
-                                style: getTextTheme(context)
-                                    .titleMedium
-                                    ?.copyWith(
-                                        fontSize:
-                                            Responsive.fontSize(context, 3)),
-                              ),
-                            ),
                             Visibility(
-                              visible: data.required == 1,
-                              child: Padding(
-                                padding: EdgeInsets.only(
-                                    left: Responsive.padding(context, 1)),
-                                child: Text(
-                                  '*',
-                                  style: TextStyle(
-                                    color: Colors.red,
-                                    fontSize: Responsive.fontSize(context, 3),
+                              visible: data.fieldType?.toLowerCase() != "check" &&
+                                  data.fieldName?.toLowerCase() != "occupation_type" && data.fieldName?.toLowerCase() != "photos_and_documents" && data.fieldName?.toLowerCase() != "name_or_business_name",
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      data.label ?? "",
+                                      style: getTextTheme(context)
+                                          .titleMedium
+                                          ?.copyWith(
+                                              fontSize:
+                                                  Responsive.fontSize(context, 3)),
+                                    ),
                                   ),
-                                ),
+                                  Visibility(
+                                    visible: data.required == 1,
+                                    child: Padding(
+                                      padding: EdgeInsets.only(
+                                          left: Responsive.padding(context, 1)),
+                                      child: Text(
+                                        '*',
+                                        style: TextStyle(
+                                          color: Colors.brown,
+                                          fontSize: Responsive.fontSize(context, 3),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
+                            SizedBox(
+                              height: Responsive.boxH(context, 1),
+                            ),
+                            buildField(data, provider),
                           ],
                         ),
-                      ),
-                      SizedBox(
-                        height: Responsive.boxH(context, 1),
-                      ),
-                      buildField(data, provider),
-                    ],
+                      );
+                    },
                   ),
-                );
-              },
+                ],
+              ),
             )),
         floatingActionButton: FloatingActionButton(
           onPressed: () {
-            // Validate required fields
             bool isValid = true;
             String errorMessage = "";
 
             var formData = provider.templateData?.customTemplateData![index];
             for (Fields field in formData?.fields ?? []) {
+              if(field.fieldName=='name_or_business_name')break;
+
               if (field.required == 1 &&
                   (provider.list![enterPriseIndex].formPostData?['detail']
                               [field.fieldName ?? ""] ==
@@ -330,7 +383,7 @@ class DataFormScreen extends StatelessWidget {
         if (field.fieldName == "occupation_type" && field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
-          return buildDropdown(field, provider);
+          return buildRadioBottomSheet(field, provider);
         }
       case FieldType.link:
         if (field.hidden == 1) {
@@ -355,12 +408,12 @@ class DataFormScreen extends StatelessWidget {
         } else {
           return buildDatePicker(field, provider);
         }
-      case FieldType.attach:
-        if (field.hidden == 1) {
-          return const SizedBox.shrink();
-        } else {
-          return buildAttachField(field, provider);
-        }
+      // case FieldType.attach:
+      //   if (field.hidden == 1) {
+      //     return const SizedBox.shrink();
+      //   } else {
+      //     return buildAttachField(field, provider);
+      //   }
       // Placeholder for attachment logic
       case FieldType.location:
         if (field.hidden == 1) {
@@ -375,11 +428,19 @@ class DataFormScreen extends StatelessWidget {
 
   Widget buildTableField(Fields field, SurveyState provider) {
     // Here, you can now build your DataTable or other UI elements
-    return TableFieldWidget(
-      field: field,
-      provider: provider,
-      enterPriseIndex: enterPriseIndex,
+    return Container(
+      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 2)), // Optional: adds space inside the border
+      decoration: BoxDecoration(
+        color: ColorHelper.tableColor,
+        borderRadius: BorderRadius.circular(Responsive.boxH(getCtx()!, 2)), // Optional: rounded corners
+      ),
+      child: TableFieldWidget(
+        field: field,
+        provider: provider,
+        enterPriseIndex: enterPriseIndex,
+      ),
     );
+
   }
 
   Widget buildTextField(Fields field, SurveyState provider,
@@ -527,62 +588,513 @@ class DataFormScreen extends StatelessWidget {
     );
   }
 
-  Widget buildDropdown(Fields field, SurveyState provider) {
-    return MyDropdown(
-        selectedItem: provider.list![enterPriseIndex].formPostData?['detail']
-            [field.fieldName ?? ""],
-        hint: field.label,
-        items: getItems(field.options ?? []),
-        onChanged: (value) async {
-          getCtx()?.read<SurveyCubit>().updateSurveyData(
-              enterPriseIndex, field.fieldName ?? "", value ?? "");
+  // buildAddressField(BuildContext context, {
+  //   required String address,
+  //   required String latitude,
+  //   required String longitude,
+  //   required VoidCallback onLocationTap,
+  // }) {
+  //   return Container(
+  //     padding: EdgeInsets.all(16),
+  //     decoration: BoxDecoration(
+  //       color: const Color(0xFFFFF3EE), // light pinkish background
+  //       borderRadius: BorderRadius.circular(16),
+  //     ),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //
+  //         /// 📍 Title Row
+  //         Row(
+  //           children: [
+  //             Icon(Icons.store, color: Colors.black87),
+  //             SizedBox(width: 8),
+  //             Text(
+  //               "Localisation de l’entreprise",
+  //               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+  //                 fontWeight: FontWeight.bold,
+  //                 fontSize: 16,
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //
+  //         SizedBox(height: 16),
+  //
+  //         /// 🏢 Address Label
+  //         Text.rich(
+  //           TextSpan(
+  //             text: "Adresse de l’entreprise ",
+  //             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+  //               fontWeight: FontWeight.bold,
+  //             ),
+  //             children: [
+  //               TextSpan(
+  //                 text: "*",
+  //                 style: TextStyle(color: Colors.red),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //
+  //         SizedBox(height: 8),
+  //
+  //         /// 📬 Address Field (Box)
+  //         Container(
+  //           padding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+  //           decoration: BoxDecoration(
+  //             border: Border.all(color: Colors.black54),
+  //             borderRadius: BorderRadius.circular(8),
+  //           ),
+  //           child: Row(
+  //             crossAxisAlignment: CrossAxisAlignment.start,
+  //             children: [
+  //               Expanded(
+  //                 child: Text(
+  //                   address,
+  //                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+  //                     fontSize: 15,
+  //                     color: Colors.black87,
+  //                   ),
+  //                 ),
+  //               ),
+  //               GestureDetector(
+  //                 onTap: onLocationTap,
+  //                 child: Icon(Icons.my_location, color: Colors.black54),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //
+  //         SizedBox(height: 16),
+  //
+  //         /// 🌐 Lat/Lng Fields
+  //         Row(
+  //           children: [
+  //             Expanded(
+  //               child: Column(
+  //                 crossAxisAlignment: CrossAxisAlignment.start,
+  //                 children: [
+  //                   Text("Latitude", style: Theme.of(context).textTheme.bodySmall),
+  //                   SizedBox(height: 6),
+  //                   Container(
+  //                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+  //                     decoration: BoxDecoration(
+  //                       border: Border.all(color: Colors.black12),
+  //                       borderRadius: BorderRadius.circular(8),
+  //                       color: Colors.white.withOpacity(0.4),
+  //                     ),
+  //                     child: Text(
+  //                       latitude,
+  //                       style: Theme.of(context).textTheme.bodyMedium,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             ),
+  //             SizedBox(width: 16),
+  //             Expanded(
+  //               child: Column(
+  //                 crossAxisAlignment: CrossAxisAlignment.start,
+  //                 children: [
+  //                   Text("Longitude", style: Theme.of(context).textTheme.bodySmall),
+  //                   SizedBox(height: 6),
+  //                   Container(
+  //                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+  //                     decoration: BoxDecoration(
+  //                       border: Border.all(color: Colors.black12),
+  //                       borderRadius: BorderRadius.circular(8),
+  //                       color: Colors.white.withOpacity(0.4),
+  //                     ),
+  //                     child: Text(
+  //                       longitude,
+  //                       style: Theme.of(context).textTheme.bodyMedium,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  //
+  // }
 
-          if (field.fieldName == "ncc_taxpayer_account_number") {
-            var tanValue = value?.toLowerCase() == "ncc oublié"
-                ? "11111111A"
-                : value?.toLowerCase() == "ncc inexistant"
-                    ? "0000000A"
-                    : "";
+  // Widget buildDropdown(Fields field, SurveyState provider) {
+  //   return MyDropdown(
+  //       selectedItem: provider.list![enterPriseIndex].formPostData?['detail']
+  //           [field.fieldName ?? ""],
+  //       hint: field.label,
+  //       items: getItems(field.options ?? []),
+  //       onChanged: (value) async {
+  //         getCtx()?.read<SurveyCubit>().updateSurveyData(
+  //             enterPriseIndex, field.fieldName ?? "", value ?? "");
+  //
+  //         if (field.fieldName == "ncc_taxpayer_account_number") {
+  //           var tanValue = value?.toLowerCase() == "ncc oublié"
+  //               ? "11111111A"
+  //               : value?.toLowerCase() == "ncc inexistant"
+  //                   ? "0000000A"
+  //                   : "";
+  //
+  //           getCtx()?.read<SurveyCubit>().updateSurveyData(
+  //               enterPriseIndex, "ncc_tan", tanValue,
+  //               isUpdateUI: true);
+  //         }
+  //
+  //         if (field.fieldName == "taxpayer_type") {
+  //           var taxValue = value == "Personne physique" ? "10" : null;
+  //           getCtx()?.read<SurveyCubit>().updateFields(value!);
+  //
+  //           await getCtx()?.read<SurveyCubit>().updateSurveyData(
+  //               enterPriseIndex, "legal_form", taxValue,
+  //               isUpdateUI: true);
+  //         }
+  //
+  //         // Check if the field name is "legalperson" and the value is "Yes"
+  //         if (field.fieldName == "legal_person") {
+  //           if (value == "Yes" || value == "Oui") {
+  //             await getCtx()?.read<SurveyCubit>().setMandatoryField(
+  //                 "rccm_trade_and_personal_property_credit_register", true);
+  //           } else {
+  //             await getCtx()?.read<SurveyCubit>().setMandatoryField(
+  //                 "rccm_trade_and_personal_property_credit_register", false);
+  //           }
+  //         }
+  //         if (field.fieldName == "are_you_the_owner") {
+  //           if (value == 'Yes' || value == 'Oui') {
+  //             await getCtx()
+  //                 ?.read<SurveyCubit>()
+  //                 .setMandatoryField("annual_rental_value", false);
+  //           } else {
+  //             await getCtx()
+  //                 ?.read<SurveyCubit>()
+  //                 .setMandatoryField("annual_rental_value", true);
+  //           }
+  //         }
+  //       });
+  // }
+  // Widget buildRadioBottomSheet(Fields field, SurveyState provider) {
+  //   final selectedValue = provider.list![enterPriseIndex].formPostData?['detail']
+  //   [field.fieldName ?? ""];
+  //
+  //   return InkWell(
+  //     onTap: () {
+  //       showModalBottomSheet(
+  //         backgroundColor: Colors.white,
+  //         isScrollControlled: true, // Makes the bottom sheet full height
+  //         context: getCtx()!,
+  //         shape: const RoundedRectangleBorder(
+  //           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+  //         ),
+  //         builder: (context) {
+  //           return Column(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               Container(
+  //                 padding:  EdgeInsets.all(Responsive.padding(context, 4)),
+  //                 width: double.infinity,
+  //                 child: Text(
+  //                   field.label ?? '',
+  //                   style: Theme.of(context).textTheme.titleMedium,
+  //                   overflow: TextOverflow.ellipsis,
+  //                   maxLines: 1,
+  //                   textAlign: TextAlign.center, // Center align the text
+  //                 ),
+  //               ),
+  //               Flexible(
+  //                 child: SingleChildScrollView(
+  //                   child: Column(
+  //                     children: List.generate(field.options?.length ?? 0, (index) {
+  //                       final option = field.options![index];
+  //                       return RadioListTile<String>(
+  //                         value: option,
+  //                         groupValue: selectedValue,
+  //                         activeColor:ColorHelper.buttonBrown,
+  //                         controlAffinity: ListTileControlAffinity.leading,
+  //                         title: Text(
+  //                           option,
+  //                         ),
+  //                         onChanged: (value) async {
+  //                           Navigator.pop(context); // Close bottom sheet
+  //
+  //                           getCtx()?.read<SurveyCubit>().updateSurveyData(
+  //                               enterPriseIndex, field.fieldName ?? "", value ?? "",isUpdateUI: true);
+  //
+  //                           // Custom logic preserved
+  //                           if (field.fieldName == "ncc_taxpayer_account_number") {
+  //                             var tanValue = value?.toLowerCase() == "ncc oublié"
+  //                                 ? "11111111A"
+  //                                 : value?.toLowerCase() == "ncc inexistant"
+  //                                 ? "0000000A"
+  //                                 : "";
+  //
+  //                             getCtx()?.read<SurveyCubit>().updateSurveyData(
+  //                                 enterPriseIndex, "ncc_tan", tanValue,
+  //                                 isUpdateUI: true);
+  //                           }
+  //
+  //                           if (field.fieldName == "taxpayer_type") {
+  //                             var taxValue = value == "Personne physique" ? "10" : null;
+  //                             getCtx()?.read<SurveyCubit>().updateFields(value!);
+  //
+  //                             await getCtx()?.read<SurveyCubit>().updateSurveyData(
+  //                                 enterPriseIndex, "legal_form", taxValue,
+  //                                 isUpdateUI: true);
+  //                           }
+  //
+  //                           if (field.fieldName == "legal_person") {
+  //                             if (value == "Yes" || value == "Oui") {
+  //                               await getCtx()?.read<SurveyCubit>().setMandatoryField(
+  //                                   "rccm_trade_and_personal_property_credit_register", true);
+  //                             } else {
+  //                               await getCtx()?.read<SurveyCubit>().setMandatoryField(
+  //                                   "rccm_trade_and_personal_property_credit_register", false);
+  //                             }
+  //                           }
+  //
+  //                           if (field.fieldName == "are_you_the_owner") {
+  //                             if (value == 'Yes' || value == 'Oui') {
+  //                               await getCtx()?.read<SurveyCubit>().setMandatoryField(
+  //                                   "annual_rental_value", false);
+  //                             } else {
+  //                               await getCtx()?.read<SurveyCubit>().setMandatoryField(
+  //                                   "annual_rental_value", true);
+  //                             }
+  //                           }
+  //                         },
+  //                       );
+  //                     }),
+  //                   ),
+  //                 ),
+  //               ),
+  //               const SizedBox(height: 16),
+  //               // Add divider after each item except the last one
+  //               if (index < (field.options?.length ?? 0) - 1)
+  //                 Container(
+  //                   height: 1,
+  //                   width: double.infinity,
+  //                   color: ColorHelper.containerBorder,
+  //                   margin: const EdgeInsets.only(left: 70),
+  //                 ),
+  //             ],
+  //           );
+  //         },
+  //       );
+  //     },
+  //     child: Container(
+  //       padding:  EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 5), horizontal: Responsive.padding(getCtx()!, 2)),
+  //       decoration: BoxDecoration(
+  //         border: Border.all(color: Colors.black),
+  //         borderRadius: BorderRadius.circular(Responsive.boxH(getCtx()!, 0.5)),
+  //         color: Colors.white,
+  //       ),
+  //       child: Row(
+  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //         children: [
+  //           Expanded(  // Add Expanded here to handle overflow in the button
+  //             child: Text(
+  //               selectedValue?.toString() ?? field.label ?? '',
+  //               style: TextStyle(
+  //                 color: selectedValue != null ? Colors.black : Colors.grey,
+  //                 fontSize: 16,
+  //               ),
+  //               overflow: TextOverflow.ellipsis,  // Add overflow here
+  //               maxLines: 1,
+  //             ),
+  //           ),
+  //           const Icon(Icons.arrow_drop_down, color: Colors.black),
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
+  Widget buildRadioBottomSheet(Fields field, SurveyState provider) {
+    final selectedValue = provider.list![enterPriseIndex].formPostData?['detail']
+    [field.fieldName ?? ""];
 
-            getCtx()?.read<SurveyCubit>().updateSurveyData(
-                enterPriseIndex, "ncc_tan", tanValue,
-                isUpdateUI: true);
-          }
+    return InkWell(
+      onTap: () {
+        showModalBottomSheet(
+          backgroundColor: Colors.white,
+          isScrollControlled: true,
+          context: getCtx()!,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+          ),
+          builder: (context) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Top handle indicator
+                  Container(
+                    height: 5,
+                    width: 50,
+                    margin: const EdgeInsets.only(bottom: 15),
+                    decoration: BoxDecoration(
+                      color: Colors.grey[400],
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
 
-          if (field.fieldName == "taxpayer_type") {
-            var taxValue = value == "Personne physique" ? "10" : null;
-            getCtx()?.read<SurveyCubit>().updateFields(value!);
+                  // Title with close button
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            field.label ?? '',
+                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 22,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () => Navigator.pop(context),
+                          child: Icon(
+                            Icons.close,
+                            color: Colors.black,
+                            size: 28,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
 
-            await getCtx()?.read<SurveyCubit>().updateSurveyData(
-                enterPriseIndex, "legal_form", taxValue,
-                isUpdateUI: true);
-          }
+                  const SizedBox(height: 20),
 
-          // Check if the field name is "legalperson" and the value is "Yes"
-          if (field.fieldName == "legal_person") {
-            if (value == "Yes" || value == "Oui") {
-              await getCtx()?.read<SurveyCubit>().setMandatoryField(
-                  "rccm_trade_and_personal_property_credit_register", true);
-            } else {
-              await getCtx()?.read<SurveyCubit>().setMandatoryField(
-                  "rccm_trade_and_personal_property_credit_register", false);
-            }
-          }
-          if (field.fieldName == "are_you_the_owner") {
-            if (value == 'Yes' || value == 'Oui') {
-              await getCtx()
-                  ?.read<SurveyCubit>()
-                  .setMandatoryField("annual_rental_value", false);
-            } else {
-              await getCtx()
-                  ?.read<SurveyCubit>()
-                  .setMandatoryField("annual_rental_value", true);
-            }
-          }
-        });
+                  // Bottom divider before options
+                  Container(
+                    height: 1,
+                    width: double.infinity,
+                    color: ColorHelper.containerBorder,
+                  ),
+
+                  // Radio options
+                  ...List.generate(field.options?.length ?? 0, (index) {
+                    final option = field.options![index];
+                    return Column(
+                      children: [
+                        RadioListTile<String>(
+                          value: option,
+                          groupValue: selectedValue,
+                          title: Text(
+                            option,
+                            style: FontHelper.bodyStyle(color: Colors.black)
+                          ),
+                          activeColor: ColorHelper.buttonBrown,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                          onChanged: (value) async {
+                            Navigator.pop(context);
+
+                            getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                enterPriseIndex, field.fieldName ?? "", value ?? "", isUpdateUI: true);
+
+                            // Custom logic preserved
+                            if (field.fieldName == "ncc_taxpayer_account_number") {
+                              var tanValue = value?.toLowerCase() == "ncc oublié"
+                                  ? "11111111A"
+                                  : value?.toLowerCase() == "ncc inexistant"
+                                  ? "0000000A"
+                                  : "";
+
+                              getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                  enterPriseIndex, "ncc_tan", tanValue,
+                                  isUpdateUI: true);
+                            }
+
+                            if (field.fieldName == "taxpayer_type") {
+                              var taxValue = value == "Personne physique" ? "10" : null;
+                              getCtx()?.read<SurveyCubit>().updateFields(value??"");
+
+                              await getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                  enterPriseIndex, "legal_form", taxValue,
+                                  isUpdateUI: true);
+                            }
+
+                            if (field.fieldName == "legal_person") {
+                              if (value == "Yes" || value == "Oui") {
+                                await getCtx()?.read<SurveyCubit>().setMandatoryField(
+                                    "rccm_trade_and_personal_property_credit_register", true);
+                              } else {
+                                await getCtx()?.read<SurveyCubit>().setMandatoryField(
+                                    "rccm_trade_and_personal_property_credit_register", false);
+                              }
+                            }
+
+                            if (field.fieldName == "are_you_the_owner") {
+                              if (value == 'Yes' || value == 'Oui') {
+                                await getCtx()?.read<SurveyCubit>().setMandatoryField(
+                                    "annual_rental_value", false);
+                              } else {
+                                await getCtx()?.read<SurveyCubit>().setMandatoryField(
+                                    "annual_rental_value", true);
+                              }
+                            }
+                          },
+                        ),
+                        // Add divider after each item except the last one
+                        if (index < (field.options?.length ?? 0) - 1)
+                          Container(
+                            height: 1,
+                            width: double.infinity,
+                            color: ColorHelper.containerBorder,
+                            margin: const EdgeInsets.only(left: 70),
+                          ),
+                      ],
+                    );
+                  }),
+
+                  // Bottom bar indicator
+                  const SizedBox(height: 20),
+                  Container(
+                    height: 5,
+                    width: 120,
+                    decoration: BoxDecoration(
+                      color: Colors.black,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+      child: Container(
+              padding:  EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 5), horizontal: Responsive.padding(getCtx()!, 2)),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.black),
+                borderRadius: BorderRadius.circular(Responsive.boxH(getCtx()!, 0.5)),
+          color: Colors.white,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                selectedValue?.toString() ?? field.label ?? '',
+                style:  FontHelper.bodyStyle(color: selectedValue != null ? Colors.black : Colors.grey,),
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+              ),
+            ),
+            const Icon(Icons.arrow_drop_down, color: Colors.black),
+          ],
+        ),
+      ),
+    );
   }
-
-
   getItems(List<String> item) {
     return item
         .map((data) => DropdownMenuItem(value: data, child: Text(data)))
@@ -629,7 +1141,7 @@ class DataFormScreen extends StatelessWidget {
         selected: true,
         selectedTileColor: ColorHelper.white,
         shape: RoundedRectangleBorder(
-          side: BorderSide(color: ColorHelper.cyan),
+          side: BorderSide(color: Colors.black),
           borderRadius:
               BorderRadius.circular(Responsive.padding(getCtx()!, 1.5)),
         ),
@@ -650,7 +1162,7 @@ class DataFormScreen extends StatelessWidget {
               .bodyLarge
               ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
         ),
-        trailing: const Icon(Icons.calendar_today),
+        trailing: const Icon(Icons.calendar_today,color: ColorHelper.buttonBrown,),
         onTap: () async {
           DateTime? pickedDate = await showDatePicker(
             context: getCtx()!,
@@ -658,12 +1170,48 @@ class DataFormScreen extends StatelessWidget {
             initialDate: DateTime.now(),
             firstDate: DateTime(1900),
             lastDate: DateTime(2100),
+            builder: (context, child) {
+              return Theme(
+                data: Theme.of(context).copyWith(
+                  colorScheme: const ColorScheme.light(
+                    primary: ColorHelper.buttonBrown, // Header background
+                    onPrimary: Colors.white, // Header text
+                    onSurface: Colors.black, // Body text
+                  ),
+                  textButtonTheme: TextButtonThemeData(
+                    style: TextButton.styleFrom(
+                      foregroundColor: ColorHelper.buttonBrown, // Button text color
+                    ),
+                  ),
+                ),
+                child: child!,
+              );
+            },
           );
           if (pickedDate != null) {
             if (field.fieldName != "start_of_activity") {
               TimeOfDay? pickedTime = await showTimePicker(
                 context: getCtx()!,
                 initialTime: TimeOfDay.now(),
+                builder: (context, child) {
+                  return Theme(
+                    data: Theme.of(context).copyWith(
+                      colorScheme: const ColorScheme.light(
+                        primary: ColorHelper.buttonBrown,
+                        onPrimary: Colors.white,
+                        onSurface: Colors.black,
+                      ),
+                      timePickerTheme: TimePickerThemeData(
+                        dialBackgroundColor: Colors.white,
+                        hourMinuteColor: WidgetStateColor.resolveWith((states) =>
+                        states.contains(WidgetState.selected)
+                            ? ColorHelper.buttonBrown
+                            : Colors.grey.shade200),
+                      ),
+                    ),
+                    child: child!,
+                  );
+                },
               );
 
               if (pickedTime != null) {
@@ -691,373 +1239,6 @@ class DataFormScreen extends StatelessWidget {
         },
       ),
     );
-  }
-
-  getFileSizeInMb(String filePath) async {
-    try {
-      final file = File(filePath);
-      final fileSizeInBytes = await file.length();
-      final fileSizeInMb = fileSizeInBytes / (1024 * 1024);
-      debugPrint("File size: ${fileSizeInMb.toStringAsFixed(2)} MB");
-      if (fileSizeInMb <= 20) {
-        return true;
-      } else {
-        toast(getCtx()!, tr("isValidSize"));
-
-        return false;
-      }
-    } catch (e) {
-      debugPrint("Error: $e");
-      return false;
-    }
-  }
-  processFiles(result,isCam,provider)async {
-    if (result != null) {
-      List<PlatformFile>?platformFiles = result;
-
-      bool isNew = true;
-
-      // Retrieve existing files from the provider
-      List existingFiles = provider.list![enterPriseIndex].formPostData?['files'] ?? [];
-
-      for (var platformFile in platformFiles??[]) {
-        // Check if the file already exists in the list
-        isNew = !existingFiles.any((e) =>
-        e['file_name'] ==
-            getCtx()!
-                .read<SurveyCubit>()
-                .getFileName(platformFile.path!));
-        var isValid=await getFileSizeInMb(platformFile.path!);
-
-        // Validate conditions for new files
-        if (fileCount >= 5) {
-          toast(getCtx()!, tr("max5"), isError: true);
-          break; // Stop adding files once the limit is reached
-        }
-
-        if (platformFile.path != null && isNew && isValid) {
-          // Increment file count
-          fileCount++;
-
-          // Convert the file to Base64
-          File fileTo64 = File(platformFile.path!);
-          String base64FileData = base64Encode(fileTo64.readAsBytesSync());
-          var fileName = getCtx()!
-              .read<SurveyCubit>()
-              .getFileName(platformFile.path ?? "");
-
-          // Create a file entry
-          var file = {
-            "file_name": fileName,
-            "file_data": base64FileData,
-          };
-
-          // Update the file list
-          getCtx()!.read<SurveyCubit>().updateFiles(
-              enterPriseIndex, file,
-              isUpdateUI: true, isFileModified: true, isFile: true);
-        }
-      }
-    }
-  }
-  void _useCamera(provider,field) {
-    showModalBottomSheet(
-      context: getCtx()!,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Responsive.boxW(getCtx()!, 5))),
-      ),
-      builder: (BuildContext context) {
-
-        return Wrap(
-          children: [
-            ListTile(
-              leading: Icon(Icons.camera),
-              title: Text(tr("captureMedia")),
-              onTap: () async {
-                Navigator.pop(context);
-                await openScreen(camera);
-                await processFiles([...?getCtx()!.read<SurveyCubit>().state.userCameraData], true,provider);
-              },
-
-            ),
-            ListTile(
-              leading: Icon(Icons.attach_file),
-
-              onTap: () async {
-                Navigator.pop(context);
-                FilePickerResult? result = await FilePicker.platform.pickFiles(
-                  allowMultiple: true,
-                  compressionQuality: 20,
-                  type: FileType.custom,
-                  allowedExtensions: [
-                    'jpg',
-                    'png',
-                    'jpeg',
-                    'mp4',
-                    'pdf',
-                    'doc',
-                    'docx'
-                  ],
-                );
-                await processFiles(result?.files, false,provider);
-
-              },
-              title: Text(
-                tr("isValidSize"),
-                style: TextStyle(
-                  fontSize: Responsive.fontSize(
-                      getCtx()!, 4), // Customize the font size
-                  color: Colors.green, // Customize the color
-                ),
-              ),
-            ),
-
-
-          ],
-        );
-      },
-    );
-  }
-
-  Widget buildAttachField(Fields field, SurveyState provider) {
-    // Logic for attachment
-    return Padding(
-        padding:
-            EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 1)),
-        child: Column(
-          children: [
-
-            ListTile(
-                selected: true,
-                selectedTileColor: ColorHelper.white,
-                contentPadding: EdgeInsets.symmetric(
-                    horizontal: Responsive.padding(getCtx()!, 2),
-                    vertical: Responsive.padding(
-                        getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
-                shape: RoundedRectangleBorder(
-                  side: const BorderSide(color: ColorHelper.cyan),
-                  borderRadius:
-                  BorderRadius.circular(Responsive.padding(getCtx()!, 2)),
-                ),
-                title: Text(
-
-                  field.label ?? "",
-                  style: getTextTheme(getCtx()!)
-                      .bodyLarge
-                      ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
-                ),
-                trailing: GestureDetector(
-                    child:
-                    const Icon(Icons.attach_file)
-                ),
-              onTap: (){
-                  _useCamera(provider,field);
-              },
-            ),
-
-
-
-            if (provider.list![enterPriseIndex].formPostData?['files'] != null &&
-                provider.list![enterPriseIndex].formPostData?['files'].isNotEmpty)
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: Responsive.padding(getCtx()!, 5),
-                ), // Add space between sections
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center, // Center the column contents vertically
-                  crossAxisAlignment: CrossAxisAlignment.center, // Align content to the start of the column
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
-                      child: Text(
-                       tr("unsaved"),
-                        style: TextStyle(
-                          fontSize: Responsive.fontSize(getCtx()!, 5),
-                          color: ColorHelper.orangeButton,
-                        ),
-                      ),
-                    ),
-                    Column(
-                      children: provider.list![enterPriseIndex].formPostData?['files']?.map<Widget>((file) {
-                        String? base64String = file['file_data']; // Get the base64 string
-                        Uint8List? bytes = base64String != null
-                            ? base64Decode(base64String) // Decode base64 to bytes
-                            : null;
-
-                        return Padding(
-                          padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 3)),
-                          child: Stack(
-                            alignment: Alignment.topRight,
-                            children: [
-                              // Image with file name
-                              Column(
-                                children: [
-                                  bytes != null
-                                      ? Card(
-                                    elevation: 5.0, // Add shadow
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        Responsive.padding(getCtx()!, 1),
-                                      ), // Rounded corners
-                                    ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(
-                                        Responsive.padding(getCtx()!, 1),
-                                      ), // Apply rounded corners to the image
-                                      child: Image.memory(
-                                        bytes,
-                                        width: Responsive.screenW(getCtx()!, 20),
-                                        // height: Responsive.screenH(getCtx()!, 30),
-                                        // fit: BoxFit.cover, // Ensures the image fits within the box
-                                        errorBuilder: (context, error, stackTrace) {
-                                          // Fallback to icon if decoding fails
-                                          return const Icon(
-                                            Icons.file_present_sharp,
-                                            size: 50,
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  )
-                                      : const Icon(
-                                    Icons.file_present_sharp,
-                                    size: 50,
-                                  ),
-                                  const SizedBox(height: 5), // Space between image and file name
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: Responsive.padding(getCtx()!, 10)),
-                                    child: Text(
-                                      file['file_name'] ?? '',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: Responsive.fontSize(getCtx()!, 4),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              // Delete button overlay
-                              Positioned(
-                                top: 0,
-                                right: 0,
-                                child: GestureDetector(
-                                  onTap: () {
-                                    // Remove item from the list using its index
-                                    getCtx()!
-                                        .read<SurveyCubit>()
-                                        .removeFiles(enterPriseIndex, file);
-                                    fileCount>0?fileCount--:fileCount;
-                                  },
-                                  child: const Icon(
-                                    Icons.delete,
-                                    size: 24,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList() ??
-                          [],
-                    ),
-                  ],
-                ),
-              ),
-            const SizedBox.shrink(),
-
-
-            // Wrap for network images (second section)
-            if (provider.list![enterPriseIndex].formPostData?['detail']['files'] != null)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 5)), // Add space between sections
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center, // Center the column contents vertically
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
-                      child: Text(
-                        "Your Files",
-                        style: TextStyle(
-                          fontSize: Responsive.fontSize(getCtx()!, 5),
-                          color: Colors.green,
-                        ),
-                      ),
-                    ),
-                    Column(
-                      children: provider.list![enterPriseIndex].formPostData?['detail']['files']
-                          ?.map<Widget>((file) {
-                        return Padding(
-                          padding: EdgeInsets.only(bottom: Responsive.padding(getCtx()!, 3)), // Space between images
-                          child: Column(
-                            children: [
-                              file['netImg'] != null
-                                  ? Card(
-                                elevation: 5.0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
-                                  child: Image.memory(
-                                    file['netImg'], // Display the image from memory if available
-                                    width: Responsive.screenW(getCtx()!, 20),
-                                    errorBuilder: (context, error, stackTrace) {
-                                      return const Icon(
-                                        Icons.file_present_sharp,
-                                        size: 50,
-                                      );
-                                    },
-                                  ),
-                                ),
-                              )
-                                  : Card(
-                                elevation: 5.0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(
-                                    Responsive.padding(getCtx()!, 1),
-                                  ), //
-                                  child: Image.network(
-                                    'https://portail.groupstrategy7.com${file['file_url']}', // Use correct file URL
-                                    width: Responsive.screenW(getCtx()!, 20),
-
-                                    errorBuilder: (context, error, stackTrace) {
-                                      // Fallback to icon if decoding fails
-                                      return const Icon(
-                                        Icons.file_present_sharp,
-                                        size: 50,
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 5), // Small space between image and text
-                              Padding(
-                                padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(getCtx()!, 10)),
-                                child: Text(
-                                  file['file_name'] ?? 'Unnamed File',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList() ??
-                          [],
-                    ),
-                  ],
-                ),
-              ),
-            const SizedBox.shrink(),
-
-          ],
-        ));
   }
 
   Widget buildLocationField(Fields field) {

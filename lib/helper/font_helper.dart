@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FontHelper {
-  // Font Sizes
-  static const double heading1 = 32.0;
-  static const double heading2 = 28.0;
-  static const double heading3 = 24.0;
-  static const double title = 20.0;
-  static const double subtitle = 18.0;
-  static const double body = 16.0;
-  static const double caption = 14.0;
-  static const double small = 12.0;
+  // Responsive Font Sizes using .sp
+  static double get heading1 => 32.sp;
+  static double get heading2 => 28.sp;
+  static double get heading3 => 24.sp;
+  static double get title => 20.sp;
+  static double get subtitle => 18.sp;
+  static double get body => 16.sp;
+  static double get caption => 14.sp;
+  static double get small => 12.sp;
 
   // TextStyle Getters
   static TextStyle heading1Style({
@@ -22,7 +23,7 @@ class FontHelper {
       fontSize: heading1,
       color: color,
       fontWeight: fontWeight,
-      letterSpacing: letterSpacing,
+      letterSpacing: letterSpacing.sp,
     );
   }
 
@@ -36,7 +37,7 @@ class FontHelper {
       fontSize: heading2,
       color: color,
       fontWeight: fontWeight,
-      letterSpacing: letterSpacing,
+      letterSpacing: letterSpacing.sp,
     );
   }
 
@@ -50,7 +51,7 @@ class FontHelper {
       fontSize: heading3,
       color: color,
       fontWeight: fontWeight,
-      letterSpacing: letterSpacing,
+      letterSpacing: letterSpacing.sp,
     );
   }
 
@@ -64,7 +65,7 @@ class FontHelper {
       fontSize: title,
       color: color,
       fontWeight: fontWeight,
-      letterSpacing: letterSpacing,
+      letterSpacing: letterSpacing.sp,
     );
   }
 
@@ -78,7 +79,7 @@ class FontHelper {
       fontSize: subtitle,
       color: color,
       fontWeight: fontWeight,
-      letterSpacing: letterSpacing,
+      letterSpacing: letterSpacing.sp,
     );
   }
 
@@ -92,7 +93,7 @@ class FontHelper {
       fontSize: body,
       color: color,
       fontWeight: fontWeight,
-      letterSpacing: letterSpacing,
+      letterSpacing: letterSpacing.sp,
     );
   }
 
@@ -106,7 +107,7 @@ class FontHelper {
       fontSize: caption,
       color: color,
       fontWeight: fontWeight,
-      letterSpacing: letterSpacing,
+      letterSpacing: letterSpacing.sp,
     );
   }
 
@@ -120,7 +121,7 @@ class FontHelper {
       fontSize: small,
       color: color,
       fontWeight: fontWeight,
-      letterSpacing: letterSpacing,
+      letterSpacing: letterSpacing.sp,
     );
   }
 }

@@ -23,8 +23,10 @@ import 'package:latlong2/latlong.dart';
 
   class NewScreen extends StatefulWidget {
     final ScrollController scrollController;
-
-    const NewScreen({super.key,  required this.scrollController});
+    final int tabIndex;
+    final bool isActive;
+    const NewScreen({super.key,  this.tabIndex = 0,
+      this.isActive = false, required this.scrollController});
 
     @override
     State<NewScreen> createState() => _NewScreenState();
@@ -36,35 +38,42 @@ import 'package:latlong2/latlong.dart';
     bool _isLoading = false;
     int fetchedCount = 0;
     List? regions=[];
-    bool _isExpanded = false;
-    var _fetchedData;
+
     bool _loading = false;
     int? _expandedIndex; // Track the expanded tile's index
-    var count1;
-    var count2;
-    var count3;
-    var count4;
 
-    ScrollController _horizontalController1 = ScrollController();
+    @override
     @override
     void initState() {
       super.initState();
-      // widget.scrollController.addListener(_onScroll);
-      // _localHorizontalController.addListener(() => _onHorizontalScroll(_horizontalController1));
-      getMunicipalityRegionList();
+      getCtx()!.read<SurveyCubit>().getMunicipalitiesRegion();
 
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Future.delayed(Duration(milliseconds: 500), () {
+          final surveyCubit = getCtx()!.read<SurveyCubit>();
+          final municipalitiesRegions = surveyCubit.state.municipalitiesRegions;
 
+          municipalitiesRegions?.forEach((item) {
+            var queryParameters = {
+              'doctype': 'Cadastral Parcel',
+              'fields': jsonEncode(['*']),
+              'filters': jsonEncode([
+                ["region", "=", item['region']],
+                ...surveyCubit.state.currentFilter?.where((filter) {
+                  return filter is List && filter.isNotEmpty && filter[0] == "_seen";
+                }) ?? [],
+              ]),
+            };
 
+            surveyCubit.getRegionCount(params: queryParameters);
+          });
+        });
+      });
     }
+
     @override
     void dispose() {
-      _horizontalController1.dispose();
       super.dispose();
-    }
-
-    getMunicipalityRegionList() async {
-
-      await getCtx()!.read<SurveyCubit>().getMunicipalitiesRegion();
     }
 
 
@@ -118,12 +127,12 @@ import 'package:latlong2/latlong.dart';
       try {
         var queryParameters = {
           'fields': jsonEncode(['*']),
-          'filters': jsonEncode([["region", "like", region]]),
+          'filters': jsonEncode([["region", "like", region], ...(getCtx()?.read<SurveyCubit>().state.currentFilter ?? [])]),
           'limit_start': '0',
-          'limit_page_length':'10',
+          'limit_page_length':'5',
           'order_by':'creation desc',
         };
-        await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(params: queryParameters, isMap: true);
+        await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(params: queryParameters);
       } catch (e) {
         debugPrint("Error fetching data: ${e.toString()}");
       } finally {
@@ -134,8 +143,13 @@ import 'package:latlong2/latlong.dart';
     }
     @override
     Widget build(BuildContext context) {
+
+
+
+
       return BlocBuilder<SurveyCubit, SurveyState>(
         builder: (context, data) {
+
           if ((data.cadastralParcel?.data ?? []).isNotEmpty) {
             cadastralData.clear();
             for (var parcel in data.cadastralParcel?.data??[]) {
@@ -160,201 +174,214 @@ import 'package:latlong2/latlong.dart';
             child: Column(
               children: [
 
-
                 Expanded(
                   child:
                   Stack(
                     alignment: Alignment.center,
                     children: [
+
                       Column(
-                        children: [
-                          Column(
-                            children: [
-                              BlocBuilder<SurveyCubit, SurveyState>(
+                       children: [
+                         Padding(
+                           padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, DeviceType.isMobile(context)?2:3),vertical: Responsive.padding(context,DeviceType.isMobile(context)? 1:1.5)),
+                           child: CommonSortFilterWidget(  filter: []),
+                         ),
+                         Divider(color: ColorHelper.containerBorder,),
+                         (getCtx()!.read<SurveyCubit>().state.municipalitiesRegions??[]).isNotEmpty && cadastralData.isNotEmpty
+                             ? Expanded(
+                                 child: ListView.builder(
+                                   controller: widget.scrollController,
+                                   padding: EdgeInsets.symmetric(
+                                     vertical: Responsive.padding(context, 10),
+                                     horizontal: Responsive.padding(context, 5),
+                                   ),
+                                   itemCount: getCtx()!.read<SurveyCubit>().state.municipalitiesRegions?.length,
+                                   itemBuilder: (_, index) {
 
-                                  builder: (context, state)  {
+                                     ScrollController localHorizontalController = ScrollController();
+                                     localHorizontalController.addListener(() => _onHorizontalScroll(localHorizontalController));
 
-                                    return Padding(
-                                      padding: const EdgeInsets.all(20.0),
-                                      child: CommonSortFilterWidget(  filter: []),
-                                    );
-                                  }
-                              ),
-                            ],
-                          ),
-                          Divider(),
-                          (getCtx()!.read<SurveyCubit>().state.municipalitiesRegions??[]).isNotEmpty && cadastralData.isNotEmpty
-                              ? Expanded(
-                                  child: ListView.builder(
-                                    controller: widget.scrollController,
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: Responsive.padding(context, 10),
-                                      horizontal: Responsive.padding(context, 5),
-                                    ),
-                                    itemCount: getCtx()!.read<SurveyCubit>().state.municipalitiesRegions?.length,
-                                    itemBuilder: (_, index) {
+                                     // Get current filters
+                                     final currentFilters = getCtx()!.read<SurveyCubit>().state.currentFilter;
+                                     final region = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions?[index]['region'];
+                                     // Check if this region should be shown based on filters
+                                     bool shouldShowRegion = true;
+                                     if (currentFilters != null) {
+                                       for (var filter in currentFilters) {
+                                         if (filter[0] == 'region' && filter[2] != region) {
+                                           shouldShowRegion = false;
+                                           break;
+                                         }
+                                         if (filter[0] == 'municipality') {
+                                           final municipality = filter[2] as String;
 
-                                      ScrollController _localHorizontalController = ScrollController();
-                                      _localHorizontalController.addListener(() => _onHorizontalScroll(_localHorizontalController));
+                                           final regionMunicipalities = getCtx()!
+                                               .read<SurveyCubit>()
+                                               .state
+                                               .municipalitiesRegions
+                                               ?.where((mr) => mr['region'] == region)
+                                               .map((mr) => mr['municipality'])
+                                               .toList();
 
-                                      // Get current filters
-                                      final currentFilters = getCtx()!.read<SurveyCubit>().state.currentFilter;
-                                      final region = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions?[index]['region'];
-                                      // Check if this region should be shown based on filters
-                                      bool shouldShowRegion = true;
-                                      if (currentFilters != null) {
-                                        for (var filter in currentFilters) {
-                                          if (filter[0] == 'region' && filter[2] != region) {
-                                            shouldShowRegion = false;
-                                            break;
-                                          }
-                                          if (filter[0] == 'municipality') {
-                                            final municipalities = filter[2] as List;
-                                            final regionMunicipalities = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions
-                                                ?.where((mr) => mr['region'] == region)
-                                                .map((mr) => mr['municipality'])
-                                                .toList();
-                                            if (!municipalities.any((m) => regionMunicipalities?.contains(m) ?? false)) {
-                                              shouldShowRegion = false;
-                                              break;
-                                            }
-                                          }
-                                        }
-                                      }
+                                           if (!(regionMunicipalities?.contains(municipality) ?? false)) {
+                                             shouldShowRegion = false;
+                                             break;
+                                           }
+                                         }
 
-                                      if (!shouldShowRegion) {
-                                        return SizedBox.shrink();
-                                      }
+                                       }
+                                     }
 
-                                      return Column(
-                                        children: [
-                                          ExpansionTile(
-                                            title: Text(region, style: FontHelper.heading3Style(color: Colors.black)),
-                                            initiallyExpanded: _expandedIndex == index,
-                                            onExpansionChanged: (expanded) async {
-                                              setState(() {
-                                                _expandedIndex = expanded ? index : null;
-                                              });
+                                     if (!shouldShowRegion) {
+                                       return SizedBox.shrink();
+                                     }
 
-                                              if (expanded) {
-                                                setState(() {
-                                                  _loading = true;
-                                                });
-                                                try {
-                                                  _fetchData(region);
-                                                } catch (e) {
-                                                  debugPrint("Error fetching data: ${e.toString()}");
-                                                }
-                                              }
-                                            },
-                                            children: [
-                                              _loading
-                                                ? ListView.builder(
-                                                    shrinkWrap: true,
-                                                    physics: NeverScrollableScrollPhysics(),
-                                                    itemCount: 3,
-                                                    itemBuilder: (_, index) => Padding(
-                                                      padding: EdgeInsets.symmetric(
-                                                        vertical: Responsive.padding(context, 4),
-                                                        horizontal: Responsive.padding(context, 5),
-                                                      ),
-                                                      child: CustomShimmerWidget(
-                                                        width: Responsive.boxW(context, 95),
-                                                        height: Responsive.boxW(context, 10),
-                                                      ),
-                                                    ),
-                                                  )
-                                                : SizedBox(
-                                                    height: Responsive.boxH(context, 23),
-                                                    child: Row(
-                                                      children: [
-                                                        Expanded(
-                                                          child: Scrollbar(
-                                                            child: ListView.builder(
-                                                              scrollDirection: Axis.horizontal,
-                                                              controller: _localHorizontalController,
-                                                              itemCount: cadastralData.length,
-                                                              padding: EdgeInsets.zero,
-                                                              itemBuilder: (context, index) {
-                                                                return Container(
-                                                                  width: Responsive.boxW(context, 60),
-                                                                  margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                                  decoration: BoxDecoration(
-                                                                    borderRadius: BorderRadius.circular(12),
-                                                                  ),
-                                                                  alignment: Alignment.center,
-                                                                  child: InkWell(
-                                                                    onTap: () async {
-                                                                      try {
-                                                                        await getCtx()?.read<SurveyCubit>().emptyData();
-                                                                        var res = await getCtx()?.read<SurveyCubit>().getTemplateData(
-                                                                            getCtx()!, cadastralData[index].name);
+                                     return Column(
+                                       children: [
+                                         Theme(
+                                           data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                                           child: ExpansionTile(
+                                             tilePadding: EdgeInsets.zero,
+                                             childrenPadding: EdgeInsets.zero,
+                                             key:ValueKey(region),
+                                             title: Row(
+                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                               children: [
+                                                 Text(
+                                                   region,
+                                                   style: FontHelper.heading3Style(color: Colors.black),
+                                                 ),
+                                                 Text(
+                                                   '${(getCtx()!.read<SurveyCubit>().state.regionCounts != null && index < getCtx()!.read<SurveyCubit>().state.regionCounts!.length)
+                                                       ? getCtx()!.read<SurveyCubit>().state.regionCounts![index]
+                                                       : 0}',
+                                                   style: FontHelper.bodyStyle(color: Colors.black),
+                                                 ),
+                                               ],
+                                             ),
+                                             initiallyExpanded: _expandedIndex == index,
+                                             onExpansionChanged: (expanded) async {
+                                               setState(() {
+                                                 _expandedIndex = expanded ? index : null;
+                                                 _loading = expanded;
+                                               });
+                                               if (expanded) {
+                                                 try {
+                                                   await _fetchData(region);
+                                                 } catch (e) {
+                                                   debugPrint("Error fetching data: ${e.toString()}");
+                                                 }
+                                               }
+                                             },
+                                             children: [
+                                               _loading && _expandedIndex == index
+                                                   ? ListView.builder(
+                                                 shrinkWrap: true,
+                                                 physics: NeverScrollableScrollPhysics(),
+                                                 itemCount: 3,
+                                                 itemBuilder: (_, index) => Padding(
+                                                   padding: EdgeInsets.symmetric(
+                                                     vertical: Responsive.padding(context, 4),
+                                                     horizontal: Responsive.padding(context, 5),
+                                                   ),
+                                                   child: CustomShimmerWidget(
+                                                     width: Responsive.boxW(context, 95),
+                                                     height: Responsive.boxW(context, 10),
+                                                   ),
+                                                 ),
+                                               )
+                                                 : SizedBox(
+                                                     height: Responsive.boxH(context, DeviceType.isMobile(context)?25:30),
+                                                     child: Row(
+                                                       children: [
+                                                         Expanded(
+                                                           child: Scrollbar(
+                                                             child: ListView.builder(
+                                                               scrollDirection: Axis.horizontal,
+                                                               controller: localHorizontalController,
+                                                               itemCount: cadastralData.length,
+                                                               itemBuilder: (context, index) {
+                                                                 return Container(
+                                                                   width: Responsive.boxW(context, 65),
 
-                                                                        await getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(
-                                                                            getCtx()!, cadastralData[index].name);
-                                                                        await getCtx()!.read<SurveyCubit>().getEnterpriseMapData(
-                                                                            name: cadastralData[index].name);
+                                                                   padding:  EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context)?2:1)),
+                                                                   decoration: BoxDecoration(
+                                                                     borderRadius: BorderRadius.circular(Responsive.boxH(context, 12)),
+                                                                   ),
+                                                                   alignment: Alignment.center,
+                                                                   child: InkWell(
+                                                                     onTap: () async {
+                                                                       try {
+                                                                         await getCtx()?.read<SurveyCubit>().emptyData();
+                                                                         var res = await getCtx()?.read<SurveyCubit>().getTemplateData(
+                                                                             getCtx()!, cadastralData[index].name);
 
-                                                                        if (res != null) {
-                                                                          openScreen(addSurvey,
-                                                                              args: LinkedHashMap.from({
-                                                                                "data": cadastralData[index]
-                                                                              }));
-                                                                          await getCtx()?.read<SurveyCubit>().getCurrentLocation();
-                                                                        }
-                                                                      } catch (e) {
-                                                                        debugPrint("NewScreen error: ${e.toString()}");
-                                                                      }
-                                                                    },
-                                                                    child: MapCardWidget(
-                                                                      text: '${cadastralData[index].name ?? cadastralData[index].cadastralParcel ?? ""} ${cadastralData[index].region != null ? '\n' : ''}${cadastralData[index].region ?? ""} ${(cadastralData[index].municipality != null && cadastralData[index].region != null) ? '-' : ''} ${cadastralData[index].municipality ?? ""} ',
-                                                                      section: 'Section : ${cadastralData[index].section ?? ' -'}',
-                                                                      lots: 'LOTS : ${cadastralData[index].lots ?? ' -'}',
-                                                                      ilots: '${tr('Ilots')} : ${(cadastralData[index].ilots?.isNotEmpty ?? false) ? cadastralData[index].ilots : ' -'}',
-                                                                      cadastral: '${tr('cadastral')} : ${cadastralData[index].cadastralParcel ?? ' -'}',
-                                                                      createDate: '${tr('creation')} : ${formatDate((cadastralData[index].creation != null) ? DateTime.parse(cadastralData[index].creation ?? "") : DateTime.now())}',
-                                                                    ),
-                                                                  ),
-                                                                );
-                                                              },
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        Visibility(
-                                                          visible: _isLoading,
-                                                          child: const Center(child: CircularProgressIndicator()),
-                                                        ),
-                                                      ],
-                                                    ),
+                                                                         await getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(
+                                                                             getCtx()!, cadastralData[index].name);
+                                                                         await getCtx()!.read<SurveyCubit>().getEnterpriseMapData(
+                                                                             name: cadastralData[index].name);
+
+                                                                         if (res != null) {
+                                                                           openScreen(addSurvey,
+                                                                               args: LinkedHashMap.from({
+                                                                                 "data": cadastralData[index]
+                                                                               }));
+                                                                           await getCtx()?.read<SurveyCubit>().getCurrentLocation();
+                                                                         }
+                                                                       } catch (e) {
+                                                                         debugPrint("NewScreen error: ${e.toString()}");
+                                                                       }
+                                                                     },
+                                                                     child: MapCardWidget(
+                                                                       text: '${cadastralData[index].name ?? cadastralData[index].cadastralParcel ?? ""} ${cadastralData[index].region != null ? '\n' : ''}${cadastralData[index].region ?? ""} ${(cadastralData[index].municipality != null && cadastralData[index].region != null) ? '-' : ''} ${cadastralData[index].municipality ?? ""} ',
+                                                                       section: 'Section : ${cadastralData[index].section ?? ' -'}',
+                                                                       lots: 'LOTS : ${cadastralData[index].lots ?? ' -'}',
+                                                                       ilots: '${tr('Ilots')} : ${(cadastralData[index].ilots?.isNotEmpty ?? false) ? cadastralData[index].ilots : ' -'}',
+                                                                       cadastral: '${tr('cadastral')} : ${cadastralData[index].cadastralParcel ?? ' -'}',
+                                                                       createDate: '${tr('creation')} : ${formatDate((cadastralData[index].creation != null) ? DateTime.parse(cadastralData[index].creation ?? "") : DateTime.now())}',
+                                                                     ),
+                                                                   ),
+                                                                 );
+                                                               },
+                                                             ),
+                                                           ),
+                                                         ),
+                                                         Visibility(
+                                                           visible: _isLoading,
+                                                           child: const Center(child: CircularProgressIndicator()),
+                                                         ),
+                                                       ],
+                                                     ),
+                                                   ),
+                                               // if (index < (getCtx()!.read<SurveyCubit>().state.municipalitiesRegions?.length ?? 0) - 1)
+                                               //   const Divider(
+                                               //     thickness: 1,
+                                               //     color: ColorHelper.containerBorder,
+                                               //     height: 1,
+                                               //   ),
+                                             ],
+                                           ),
+                                         ),
+                                         Divider( color: ColorHelper.containerBorder,)
+                                       ],
+                                     );
+                                   },
+                                 ),
+                               )
+                             : Expanded(
+                                 child: Center(
+                                   child: Text(
+                                     tr('noCadastralParcelFound'),
+                                     textAlign: TextAlign.center,
+                                     style: getTextTheme(context)
+                                         .bodyMedium
+                                         ?.copyWith(fontSize: Responsive.fontSize(context, 3)),
+                                   ),
+                                 ),
+                               ),
+
+                       ],
                                                   ),
-                                              if (index < (getCtx()!.read<SurveyCubit>().state.municipalitiesRegions?.length ?? 0) - 1)
-                                                const Divider(
-                                                  thickness: 1,
-                                                  color: Colors.grey,
-                                                  height: 1,
-                                                ),
-                                            ],
-                                          ),
-                                          Divider()
-                                        ],
-                                      );
-                                    },
-                                  ),
-                                )
-                              : Expanded(
-                                  child: Center(
-                                    child: Text(
-                                      tr('noCadastralParcelFound'),
-                                      textAlign: TextAlign.center,
-                                      style: getTextTheme(context)
-                                          .bodyMedium
-                                          ?.copyWith(fontSize: Responsive.fontSize(context, 3)),
-                                    ),
-                                  ),
-                                ),
-
-                        ],
-                      ),
                         Visibility(
                           visible: data.getTemplateProcessState ==
                               ProcessState.loading,
@@ -376,6 +403,7 @@ import 'package:latlong2/latlong.dart';
         },
       );
     }
+
 
 
 

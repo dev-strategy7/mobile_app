@@ -84,7 +84,7 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
-              border: Border.all(color: ColorHelper.cyan),
+              border: Border.all(color: Colors.black),
               borderRadius: BorderRadius.circular(Responsive.padding(context, 1.5)),
             ),
             padding: EdgeInsets.symmetric(

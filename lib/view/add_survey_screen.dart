@@ -125,136 +125,172 @@ showEnterpriseMarkers()async{
               return ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  SizedBox(
-                    height: MediaQuery.of(context).size.height * 0.3,
-                    child: StreamBuilder<Position>(
-                        stream: data.currentPosition,
-                        builder: (context, snapshot) {
-                          final Position? position =
-                              snapshot.hasData
-                                  ? snapshot.data
-                                  : null;
-                          if (!snapshot.hasData) {
-                            // toast(context, 'Location not available');
-                          } else {}
-                          return FlutterMap(
-                            options: MapOptions(
-                              initialCenter: LatLng(
-                                double.parse((widget.cadastralData
-                                            .latitude ??
-                                        '0')
-                                    .toString()),
-                                double.parse((widget.cadastralData
-                                            .longitude ??
-                                        '0')
-                                    .toString()),
-                              ),
-                              interactionOptions:
-                                  const InteractionOptions(
-                                      flags: InteractiveFlag.none),
-                              initialZoom: 20,
-                              keepAlive: true,
-                              minZoom: 2,
-                            ),
-                            children: [
-                              TileLayer(
-                                urlTemplate:
-                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                userAgentPackageName:
-                                    'com.example.app',
-                                tileProvider: CachedTileProvider(
-                                  store: HiveCacheStore(
-                                    cacheDirectory,
-                                  ), // Cache duration (optional)
+                  Stack(
+                    children: [
+                      SizedBox(
+                      height: MediaQuery.of(context).size.height * 0.3,
+                      child: StreamBuilder<Position>(
+                          stream: data.currentPosition,
+                          builder: (context, snapshot) {
+                            final Position? position =
+                                snapshot.hasData
+                                    ? snapshot.data
+                                    : null;
+                            if (!snapshot.hasData) {
+                              // toast(context, 'Location not available');
+                            } else {}
+                            return FlutterMap(
+                              options: MapOptions(
+                                initialCenter: LatLng(
+                                  double.parse((widget.cadastralData
+                                              .latitude ??
+                                          '0')
+                                      .toString()),
+                                  double.parse((widget.cadastralData
+                                              .longitude ??
+                                          '0')
+                                      .toString()),
                                 ),
+                                interactionOptions:
+                                    const InteractionOptions(
+                                        flags: InteractiveFlag.none),
+                                initialZoom: 20,
+                                keepAlive: true,
+                                minZoom: 2,
                               ),
-                              PolygonLayer(
-                                polygons: geoPolygons.map((polygon) {
-                                  if (polygon == widget.selectedPolygon) {
-                                    return Polygon(
-                                      points: polygon.points,
-                                      label: polygon.label,
-                                      color: Colors.blue.withValues(alpha: 0.7),
-                                      borderColor: Colors.black,
-                                      borderStrokeWidth: 2,
-                                    );
-                                  }
-                                  return polygon;
-                                }).toList(),
-                              ),
-                              MarkerLayer(
-                                markers: [
-                                  ...(data.cadastralMapEnterpriseData?.message ?? []).map((element) {
-                                    var status = getSurveyStatus(
-                                        element.status ?? "");
-                                    Random random = Random();
-
-                                    double baseLat =
-                                        double.tryParse(element
-                                                    .cadastralParentDetails?[0]
-                                                    .latitude ??
-                                                '0') ??
-                                            0.0;
-                                    double baseLon =
-                                        double.tryParse(element
-                                                    .cadastralParentDetails?[0]
-                                                    .longitude ??
-                                                '0') ??
-                                            0.0;
-
-                                    double latOffset =
-                                        (random.nextDouble() -
-                                                0.5) *
-                                            0.000180; // ±5 meters
-                                    double lonOffset =
-                                        (random.nextDouble() -
-                                                0.5) *
-                                            0.000180; // ±5 meters
-
-                                    return Marker(
-                                      point: LatLng(
-                                          baseLat + latOffset,
-                                          baseLon + lonOffset),
-                                      child: CircleAvatar(
-                                        backgroundColor: Colors.transparent,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color:
-                                                getSurveyStatusColor(
-                                                    status),
-                                            borderRadius:
-                                                BorderRadius
-                                                    .circular(10),
-                                            border: Border.all(color: (status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected)?Colors.red:Colors.white, width: 3), // Thin white border
-
-                                          ),
-                                          height: Responsive.padding(context, 4),
-                                          width: Responsive.padding(context, 4),
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                                  Marker(
-                                    point: LatLng(
-                                      double.parse((position
-                                                  ?.latitude ??
-                                              userLocation.latitude)
-                                          .toString()),
-                                      double.parse(
-                                          (position?.longitude ??
-                                                  userLocation
-                                                      .longitude)
-                                              .toString()),
-                                    ),
-                                    child: const Icon(
-                                        Icons.location_pin,
-                                        color: Colors.red),
+                              children: [
+                                TileLayer(
+                                  urlTemplate:
+                                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                  userAgentPackageName:
+                                      'com.example.app',
+                                  tileProvider: CachedTileProvider(
+                                    store: HiveCacheStore(
+                                      cacheDirectory,
+                                    ), // Cache duration (optional)
                                   ),
-                                ],
-                              )
-                            ],
-                          );
-                        }),
+                                ),
+                                PolygonLayer(
+                                  polygons: geoPolygons.map((polygon) {
+                                    if (polygon == widget.selectedPolygon) {
+                                      return Polygon(
+                                        points: polygon.points,
+                                        label: polygon.label,
+                                        color: Colors.blue.withValues(alpha: 0.7),
+                                        borderColor: Colors.black,
+                                        borderStrokeWidth: 2,
+                                      );
+                                    }
+                                    return polygon;
+                                  }).toList(),
+                                ),
+                                MarkerLayer(
+                                  markers: [
+                                    ...(data.cadastralMapEnterpriseData?.message ?? []).map((element) {
+                                      var status = getSurveyStatus(
+                                          element.status ?? "");
+                                      Random random = Random();
+
+                                      double baseLat =
+                                          double.tryParse(element
+                                                      .cadastralParentDetails?[0]
+                                                      .latitude ??
+                                                  '0') ??
+                                              0.0;
+                                      double baseLon =
+                                          double.tryParse(element
+                                                      .cadastralParentDetails?[0]
+                                                      .longitude ??
+                                                  '0') ??
+                                              0.0;
+
+                                      double latOffset =
+                                          (random.nextDouble() -
+                                                  0.5) *
+                                              0.000180; // ±5 meters
+                                      double lonOffset =
+                                          (random.nextDouble() -
+                                                  0.5) *
+                                              0.000180; // ±5 meters
+
+                                      return Marker(
+                                        point: LatLng(
+                                            baseLat + latOffset,
+                                            baseLon + lonOffset),
+                                        child: CircleAvatar(
+                                          backgroundColor: Colors.transparent,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color:
+                                                  getSurveyStatusColor(
+                                                      status),
+                                              borderRadius:
+                                                  BorderRadius
+                                                      .circular(Responsive.boxH(context, 2)),
+                                              border: Border.all(color: (status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected)?Colors.red:Colors.white, width: 3), // Thin white border
+
+                                            ),
+                                            height: Responsive.padding(context, 4),
+                                            width: Responsive.padding(context, 4),
+                                          ),
+                                        ),
+                                      );
+                                    }),
+                                    Marker(
+                                      point: LatLng(
+                                        double.parse((position
+                                                    ?.latitude ??
+                                                userLocation.latitude)
+                                            .toString()),
+                                        double.parse(
+                                            (position?.longitude ??
+                                                    userLocation
+                                                        .longitude)
+                                                .toString()),
+                                      ),
+                                      child: const Icon(
+                                          Icons.location_pin,
+                                          color: Colors.red),
+                                    ),
+                                  ],
+                                )
+                              ],
+                            );
+                          }),
+                    ),
+                      Padding(
+                        padding:  EdgeInsets.all(Responsive.padding(context, 3)),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5)),
+                              decoration: BoxDecoration(
+                                color: ColorHelper.biege, // Replace with your soft pink/biege
+                                borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
+                              ),
+                              child: Text(
+                                'Visitée',
+                                style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                              ),
+                            ),
+                            SizedBox(width: Responsive.boxW(context, 1)),
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5 )),
+                              decoration: BoxDecoration(
+                                color: Colors.white, // White background for the second tag
+                                borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
+                              ),
+                              child: Text(
+                                  '${(data.list ?? []).whereType<EnterPriseData>().length.toString()} Enterprises',
+                                style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+
+                    ]
                   ),
                   Container(
                     padding: EdgeInsets.all(Responsive.padding(context, 4)),
@@ -265,54 +301,83 @@ showEnterpriseMarkers()async{
                       children: [
                         Text(
                           "Propriétés de la parcelle cadastrale",
-                          style: FontHelper.titleStyle(color: Colors.black),
+                          style: FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold),
                         ),
                         Text(
                           widget.cadastralData.name ?? "",
-                          style: FontHelper.captionStyle(
-                            fontWeight: FontWeight.w500,
+                          style: FontHelper.smallStyle(
+                            fontWeight: FontWeight.bold,
                             color: ColorHelper.textTitle,
                           ),
                         ),
                         Text(
                           'Section: ${widget.cadastralData.section ?? ""}',
-                          style: FontHelper.captionStyle(
-                            fontWeight: FontWeight.w500,
-                            color: ColorHelper.textTitle,
+                          style: FontHelper.smallStyle(
+                            color: Colors.black,
+                            fontWeight: FontWeight.w400
                           ),
                         ),
                         Text(
                           'LOTS: ${widget.cadastralData.lots ?? ""}',
-                          style: FontHelper.captionStyle(
-                            fontWeight: FontWeight.w500,
-                            color: ColorHelper.textTitle,
+                          style: FontHelper.smallStyle(
+                            color:Colors.black,
+                              fontWeight: FontWeight.w400
                           ),
                         ),
                         Text(
                           'ILOTS: ${widget.cadastralData.ilots ?? ":-"}',
-                          style: FontHelper.captionStyle(
-                            fontWeight: FontWeight.w500,
-                            color: ColorHelper.textTitle,
+                          style: FontHelper.smallStyle(
+                            color: Colors.black,
+                              fontWeight: FontWeight.w400
                           ),
                         ),
-                        Text(
-                          'Parcelle cadastrale: ${widget.cadastralData.cadastralParcel ?? ""}',
-                          style: FontHelper.captionStyle(
-                            fontWeight: FontWeight.w500,
-                            color: ColorHelper.textTitle,
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Parcelle cadastrale:\n',
+                              style: FontHelper.smallStyle(
+                                color: ColorHelper.textTitle,
+                                fontWeight: FontWeight.bold, // Optional: make value bold
+                              ),
+                            ),
+                            TextSpan(
+                              text: widget.cadastralData.cadastralParcel ?? "",
+                              style: FontHelper.smallStyle(
+                                fontWeight: FontWeight.w400,
+                                color: ColorHelper.editIcon, // Or another color/style for value
+
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'Date de création :\n',
+                                style: FontHelper.smallStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: ColorHelper.textTitle,
+                                ),
+                              ),
+                              TextSpan(
+                                text: formatDate(
+                                  (widget.cadastralData.creation != null &&
+                                      widget.cadastralData.creation!.isNotEmpty)
+                                      ? DateTime.parse(widget.cadastralData.creation!)
+                                      : DateTime.now(),
+                                ),
+                                style: FontHelper.smallStyle(
+                                  fontWeight: FontWeight.w400,
+                                  color: ColorHelper.editIcon, // Different color for the date
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        Text(
-                          'Date de création : ${formatDate(
-                              (widget.cadastralData.creation != null && widget.cadastralData.creation!.isNotEmpty)
-                                  ? DateTime.parse(widget.cadastralData.creation!)
-                                  : DateTime.now()
-                          )}',
-                          style: FontHelper.captionStyle(
-                            fontWeight: FontWeight.w500,
-                            color: ColorHelper.textTitle,
-                          ),
-                        ),
+
                         Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: MyButton(
@@ -323,10 +388,13 @@ showEnterpriseMarkers()async{
                               openScreen(properties,
                                   args: LinkedHashMap.from({
                                     "data": widget.cadastralData,
-                                    "location": locationParts
+                                    "location": locationParts,
+                                    "selectedPolygon":widget.selectedPolygon
                                   }));
                             },
-                            child:  Text(tr("cadastralProperties"),style: FontHelper.titleStyle(color: ColorHelper.buttonBrown),)
+                            child:  Text(tr("cadastralProperties"),
+                              overflow: TextOverflow.ellipsis,
+                              style: FontHelper.titleStyle(color: ColorHelper.buttonBrown),)
                           ),
                         ),
                       ],
@@ -361,35 +429,94 @@ showEnterpriseMarkers()async{
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   /// Building Name
-                  MyButton(
-                    gradient: LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
-                    height: Responsive.boxH(context, 5),
-                    width: Responsive.boxW(context, 90),
-                    borderColor: ColorHelper.borderButton,
-                    onPressed: () {
-                      context.read<SurveyCubit>().addEnterPrise();
-                    },
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.add, color: ColorHelper.white),
-                        SizedBox(width: Responsive.boxW(context, 2)),
-                        Text(tr("addCompany"), style: FontHelper.titleStyle(color: Colors.white)),
-                      ],
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      MyButton(
+                        gradient: LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
+                        height: Responsive.boxH(context, 5),
+                        width: Responsive.boxW(context, 45),
+                        borderColor: ColorHelper.borderButton,
+                        onPressed: () {
+                          context.read<SurveyCubit>().state.selectedForm=0;
+
+                          context.read<SurveyCubit>().addEnterPrise();
+                          openScreen(enterpriseDetails,
+                              args: LinkedHashMap.from({
+                                "enterPriseData": (data.list ?? []).whereType<EnterPriseData>().toList()[0],
+                                "data": widget.cadastralData,
+                                "index": 0,
+                                "status": getSurveyStatus('Pending Verification'),
+                                "selectedPolygon":widget.selectedPolygon
+                              }));
+                        },
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Icon(Icons.add, color: ColorHelper.white,size: Responsive.boxH(context, DeviceType.isMobile(context)?2:3),),
+
+                            Flexible(
+                              child: Text(tr("Ajouter une identification"),
+                                  softWrap: true,
+                                  maxLines: 2,
+                                  textScaler: TextScaler.linear(0.8),
+                                  style: FontHelper.captionStyle(color: Colors.white,fontWeight: FontWeight.bold)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      MyButton(
+                        gradient: LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
+                        height: Responsive.boxH(context, 5),
+                        width: Responsive.boxW(context, 45),
+                        borderColor: ColorHelper.borderButton,
+                        onPressed: () {
+                          context.read<SurveyCubit>().state.selectedForm=1;
+                          context.read<SurveyCubit>().addEnterPrise();
+                          openScreen(enterpriseDetails,
+                              args: LinkedHashMap.from({
+                                "enterPriseData": (data.list ?? []).whereType<EnterPriseData>().toList()[0],
+                                "data": widget.cadastralData,
+                                "index": 0,
+                                "status": getSurveyStatus('Pending Verification'),
+                                "selectedPolygon":widget.selectedPolygon
+                              }));
+                        },
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                             Icon(Icons.add, color: ColorHelper.white,size: Responsive.boxH(context, DeviceType.isMobile(context)?2:3),),
+
+                            Flexible(
+                              child: Text(tr("addCompany"),  softWrap: true,
+                                  textScaler: TextScaler.linear(0.9),
+                                  maxLines: 2, // Allow wrapping into two lines
+                                style: FontHelper.captionStyle(color: Colors.white,fontWeight: FontWeight.bold)),
+                            ),
+                          ],
+                        ),
+                      ),
+
+
+                    ],
                   ),
+
                   Container(
                     margin: EdgeInsets.symmetric(vertical: 20),
+                    padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context)?0:2)),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       border: Border.all(
                         color: ColorHelper.borderButton,
                       ),
-                      borderRadius: BorderRadius.circular(Responsive.padding(context, 5)),
+                      borderRadius: BorderRadius.circular(Responsive.padding(context, DeviceType.isMobile(context)?5:3)),
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(Responsive.padding(context, 5)),
+                      borderRadius: BorderRadius.circular(Responsive.padding(context, DeviceType.isMobile(context)?5:3)),
                       child: Theme(
                         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
                         child: ExpansionTile(
@@ -400,21 +527,17 @@ showEnterpriseMarkers()async{
                           },
                           backgroundColor: Colors.white,
                           collapsedBackgroundColor: Colors.white,
-                          tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-                          childrenPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+
                           leading: Image.asset(
                             'assets/icon/enterprise_eye.png', // Update the path if different
-                            width: Responsive.boxW(context, 9),
-                            height:  Responsive.boxH(context, 9),
+                            width: Responsive.boxW(context, 8),
+                            height:  Responsive.boxH(context, 8),
                             fit: BoxFit.contain,
                           ),
-                          title: const Center(
+                          title:  Center(
                             child: Text(
                               'Entreprise(s) identifiée(s)',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                              ),
+                              style:  FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold)
                             ),
                           ),
                           trailing: Row(
@@ -422,7 +545,7 @@ showEnterpriseMarkers()async{
                             children: [
                               Text(
                                 '${nonEnterpriseItems.length}',
-                                style: FontHelper.titleStyle(color: Colors.black),
+                                style: FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(width: 4),
                               AnimatedRotation(
@@ -446,8 +569,7 @@ showEnterpriseMarkers()async{
                                 final hasName = detail != null && detail['name'] != null;
 
                                 return Padding(
-                                  padding: EdgeInsets.all(
-                                     Responsive.padding(context, 3)),
+                                  padding: EdgeInsets.all(Responsive.padding(context, 2)),
                                   child: hasName
                                       ? InkWell(
                                     onTap: () {
@@ -460,7 +582,9 @@ showEnterpriseMarkers()async{
                                             entry.nameOrTradeName ==
                                                 item.companyName,
                                             orElse: () => IdentificationEnterPrise(),
-                                          )
+                                          ),
+                                            "cadastralData": widget.cadastralData
+
                                         }),
                                       );
                                     },
@@ -482,18 +606,20 @@ showEnterpriseMarkers()async{
                       )
                     )),
                   Container(
-                    margin: EdgeInsets.symmetric(vertical: 8),
+                    margin: EdgeInsets.symmetric(vertical: DeviceType.isMobile(context)?7:12),
+                    padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context)?0:2)),
+
                     decoration: BoxDecoration(
                       border: Border.all(
                         color: ColorHelper.borderButton,
                       ),
-                      borderRadius: BorderRadius.circular(Responsive.padding(context, 5)),
+                      borderRadius: BorderRadius.circular(Responsive.padding(context, DeviceType.isMobile(context)?5:3)),
                     ),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(Responsive.padding(context, 5)),
+                      borderRadius: BorderRadius.circular(Responsive.padding(context,  DeviceType.isMobile(context)?5:3)),
                       child: ExpansionTile(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Responsive.padding(context, 5)),
+                          borderRadius: BorderRadius.circular(Responsive.padding(context,  DeviceType.isMobile(context)?5:3)),
                           side: BorderSide(color: Colors.transparent),
                         ),
                         backgroundColor: Colors.white,
@@ -507,8 +633,8 @@ showEnterpriseMarkers()async{
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              '${data.list?.length ?? 0}',
-                              style: FontHelper.titleStyle(color: Colors.black),
+                              '${enterpriseItems.length}',
+                              style: FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold),
                             ),
                             SizedBox(width: 4),
                             AnimatedRotation(
@@ -523,17 +649,14 @@ showEnterpriseMarkers()async{
                         ),
                         leading: Image.asset(
                           'assets/icon/enterprise_icon.png',
-                          width: Responsive.boxW(context, 9),
-                          height:  Responsive.boxH(context, 9),
+                          width: Responsive.boxW(context, 8),
+                          height:  Responsive.boxH(context, 8),
                           fit: BoxFit.contain,
                         ),
                         title: Center(
                           child: Text(
                             'Entreprise(s) contrôlée(s)',
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                            ),
+                            style: FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold)
                           ),
                         ),
                         children: [
@@ -551,28 +674,8 @@ showEnterpriseMarkers()async{
                               }
 
                               return Padding(
-                                padding: EdgeInsets.symmetric(
-                                  vertical: Responsive.padding(context, 2),
-                                ),
-                                child: (item.identifyFormPostData?['detail']?['name'] != null)
-                                    ? InkWell(
-                                  onTap: () {
-                                    openScreen(verifiedEnterprise,
-                                        args: LinkedHashMap.from({
-                                          "data": data.identificationEnterPriseData?.data?.firstWhere(
-                                                (e) =>
-                                            e.nameOrTradeName == item.companyName,
-                                            orElse: () => IdentificationEnterPrise(),
-                                          )
-                                        }));
-                                  },
-                                  child: CustomContainerWidget(
-                                    color: ColorHelper.white,
-                                    enterpriseID: item.companyName ?? "",
-                                    validated: true,
-                                  ),
-                                )
-                                    : InkWell(
+                                padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                                child: InkWell(
                                   onTap: () {
                                     String? access = getPermission(
                                       context.read<AuthCubit>().state.userData?.data?.name ?? "",
@@ -587,7 +690,8 @@ showEnterpriseMarkers()async{
                                             "enterPriseData": item,
                                             "data": widget.cadastralData,
                                             "index": index,
-                                            "status": status
+                                            "status": status,
+                                            "selectedPolygon":widget.selectedPolygon
                                           }));
                                     } else if (access == 'read') {
                                       openScreen(cadastralPage,
@@ -595,45 +699,44 @@ showEnterpriseMarkers()async{
                                             "data": data.enterPriseData?.data?.firstWhere(
                                                   (e) => e.nameOrBusinessName == item.companyName,
                                               orElse: () => EnterPrise(),
-                                            )
+                                            ),
+                                            "status":detail?['status'],
+                                            "cadastralData": widget.cadastralData
                                           }));
                                     } else {
                                       debugPrint("NO ENTERPRISE DATA FOUND");
                                     }
                                   },
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(8.0),
-                                    child: CustomContainerWidget(
-                                      color: ColorHelper.white,
-                                      enterpriseName: detail?['name'],
-                                      status: detail?['status'] ?? tr('Pending Verification'),
-                                      enterpriseCreateDate: formatDate(detail?['creation'] != null
-                                          ? DateTime.parse(detail?['creation'])
-                                          : DateTime.now()),
-                                      enterpriseModifyDate: formatDate(detail?['modified'] != null
-                                          ? DateTime.parse(detail?['modified'])
-                                          : DateTime.now()),
-                                      enterpriseID: item?.companyName ?? "",
-                                      unSaved: item?.identifyFormPostData?['detail']?['unsaved'] ??
-                                          item?.formPostData?['detail']?['unsaved'],
-                                      validated: item?.identifyFormPostData?['detail']?['name'] != null,
-                                      child: Container(
-                                        margin: const EdgeInsets.only(right: 8),
-                                        decoration: BoxDecoration(
-                                          color: getSurveyStatusColor(status ?? SurveyStatus.issue),
-                                          borderRadius:
-                                          BorderRadius.circular(Responsive.boxW(context, 5)),
-                                          border: Border.all(
-                                            color: (status == SurveyStatus.supervisorRejected ||
-                                                status == SurveyStatus.saidCheifRejected)
-                                                ? Colors.red
-                                                : Colors.transparent,
-                                            width: 2,
-                                          ),
+                                  child: CustomContainerWidget(
+                                    color: ColorHelper.white,
+                                    enterpriseName: detail?['name'],
+                                    status: detail?['status'] ?? 'Pending Verification',
+                                    enterpriseCreateDate: formatDate(detail?['creation'] != null
+                                        ? DateTime.parse(detail?['creation'])
+                                        : DateTime.now()),
+                                    enterpriseModifyDate: formatDate(detail?['modified'] != null
+                                        ? DateTime.parse(detail?['modified'])
+                                        : DateTime.now()),
+                                    enterpriseID: item.companyName ?? "",
+                                    unSaved: item.identifyFormPostData?['detail']?['unsaved'] ??
+                                        item.formPostData?['detail']?['unsaved'],
+                                    validated: item.identifyFormPostData?['detail']?['name'] != null,
+                                    child: Container(
+                                      margin: const EdgeInsets.only(right: 8),
+                                      decoration: BoxDecoration(
+                                        color: getSurveyStatusColor(status ?? SurveyStatus.issue),
+                                        borderRadius:
+                                        BorderRadius.circular(Responsive.boxW(context, 5)),
+                                        border: Border.all(
+                                          color: (status == SurveyStatus.supervisorRejected ||
+                                              status == SurveyStatus.saidCheifRejected)
+                                              ? Colors.red
+                                              : Colors.transparent,
+                                          width: 2,
                                         ),
-                                        height: 12,
-                                        width: 12,
                                       ),
+                                      height: Responsive.boxH(context, 5),
+                                      width: Responsive.boxW(context, 5),
                                     ),
                                   ),
                                 ),

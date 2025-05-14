@@ -1,7 +1,17 @@
 import 'dart:collection';
+import 'dart:math';
 
+import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/helper/font_helper.dart';
+import 'package:REPAE/model/template_model.dart';
+import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_cache/flutter_map_cache.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../helper/color_helper.dart';
 import '../helper/dependency.dart';
@@ -16,218 +26,444 @@ class CadastralProperties extends StatefulWidget {
          cadastralData = args["data"];
          locationParts=args['location'];
        }
+       if (args.containsKey("selectedPolygon")) {
+         selectedPolygon = args["selectedPolygon"];
+       }
      }
    }
    List<String> locationParts=[];
   CadastralData cadastralData = CadastralData();
-
+   Polygon? selectedPolygon;
 
   @override
   State<CadastralProperties> createState() => _CadastralPropertiesState();
 }
 
 class _CadastralPropertiesState extends State<CadastralProperties> {
+  String? cacheDirectory;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-        backgroundColor: ColorHelper.limeGreen,
-        appBar:  AppBar(
-          title: Text(
-            tr("cadastralProperties"),
-            style: getTextTheme(context).bodyLarge?.copyWith(
-                fontSize: Responsive.fontSize(getCtx()!, 4),
-                color: ColorHelper.textTitle
-            ),
-          ),
-          centerTitle: true,
-        ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-
-            children: [
-              Padding(
-                  padding: EdgeInsets.symmetric(
-                      vertical: Responsive.padding(context, 3))),
-              Text(
-                tr("addressCadastral"),
-                style: getTextTheme(context).bodySmall?.copyWith(
-                  fontSize: Responsive.fontSize(context, 3),
-                ),
-                textAlign: TextAlign.start,
+    return BlocBuilder<SurveyCubit,SurveyState>(
+      builder: (context,data) {
+        List<Polygon> geoPolygons = data.geoPolygons;
+        LatLng userLocation =
+            (data.currentLocation) ?? const LatLng(0, 0);
+        return Scaffold(
+            appBar:  AppBar(
+              title: Text(
+                tr("cadastralProperties"),
+                style:FontHelper.bodyStyle(color: Colors.black)
               ),
-              SizedBox(height: Responsive.boxH(context, 1)),
-              TextFieldWidget(
-                enable: false,
-                fillColor: ColorHelper.white,
-                fill: true,
-                labelText: tr("addressCadastral"),
-                textFontSize: Responsive.fontSize(context, 4),
-                suffix: Padding(
-                  padding: EdgeInsets.only(
-                      top: Responsive.padding(context, 2),
-                      bottom: Responsive.padding(context, 2)),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Box for longitude
+              centerTitle: true,
+            ),
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                Padding(
+                  padding:  EdgeInsets.all(Responsive.padding(context, 2)),
+                  child: Text(
+                      widget.cadastralData.cadastralParcel??"",
+                      style: FontHelper.bodyStyle(color: Colors.black)
+                  ),
+                ),
+                Stack(
+                  children: [
+                    SizedBox(
+                      height: MediaQuery.of(context).size.height * 0.3,
+                      child: StreamBuilder<Position>(
+                          stream: data.currentPosition,
+                          builder: (context, snapshot) {
+                            final Position? position =
+                            snapshot.hasData
+                                ? snapshot.data
+                                : null;
+                            if (!snapshot.hasData) {
+                              // toast(context, 'Location not available');
+                            } else {}
+                            return FlutterMap(
+                              options: MapOptions(
+                                initialCenter: LatLng(
+                                  double.parse((widget.cadastralData
+                                      .latitude ??
+                                      '0')
+                                      .toString()),
+                                  double.parse((widget.cadastralData
+                                      .longitude ??
+                                      '0')
+                                      .toString()),
+                                ),
+                                interactionOptions:
+                                const InteractionOptions(
+                                    flags: InteractiveFlag.none),
+                                initialZoom: 20,
+                                keepAlive: true,
+                                minZoom: 2,
+                              ),
+                              children: [
+                                TileLayer(
+                                  urlTemplate:
+                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                  userAgentPackageName:
+                                  'com.example.app',
+                                  tileProvider: CachedTileProvider(
+                                    store: HiveCacheStore(
+                                      cacheDirectory,
+                                    ), // Cache duration (optional)
+                                  ),
+                                ),
+                                PolygonLayer(
+                                  polygons: geoPolygons.map((polygon) {
+                                    if (polygon == widget.selectedPolygon) {
+                                      return Polygon(
+                                        points: polygon.points,
+                                        label: polygon.label,
+                                        color: Colors.blue.withValues(alpha: 0.7),
+                                        borderColor: Colors.black,
+                                        borderStrokeWidth: 2,
+                                      );
+                                    }
+                                    return polygon;
+                                  }).toList(),
+                                ),
+                                MarkerLayer(
+                                  markers: [
+                                    ...(data.cadastralMapEnterpriseData?.message ?? []).map((element) {
+                                      var status = getSurveyStatus(
+                                          element.status ?? "");
+                                      Random random = Random();
 
-                      Column(
+                                      double baseLat =
+                                          double.tryParse(element
+                                              .cadastralParentDetails?[0]
+                                              .latitude ??
+                                              '0') ??
+                                              0.0;
+                                      double baseLon =
+                                          double.tryParse(element
+                                              .cadastralParentDetails?[0]
+                                              .longitude ??
+                                              '0') ??
+                                              0.0;
+
+                                      double latOffset =
+                                          (random.nextDouble() -
+                                              0.5) *
+                                              0.000180; // ±5 meters
+                                      double lonOffset =
+                                          (random.nextDouble() -
+                                              0.5) *
+                                              0.000180; // ±5 meters
+
+                                      return Marker(
+                                        point: LatLng(
+                                            baseLat + latOffset,
+                                            baseLon + lonOffset),
+                                        child: CircleAvatar(
+                                          backgroundColor: Colors.transparent,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color:
+                                              getSurveyStatusColor(
+                                                  status),
+                                              borderRadius:
+                                              BorderRadius
+                                                  .circular(10),
+                                              border: Border.all(color: (status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected)?Colors.red:Colors.white, width: 3), // Thin white border
+
+                                            ),
+                                            height: Responsive.padding(context, 4),
+                                            width: Responsive.padding(context, 4),
+                                          ),
+                                        ),
+                                      );
+                                    }),
+                                    Marker(
+                                      point: LatLng(
+                                        double.parse((position
+                                            ?.latitude ??
+                                            userLocation.latitude)
+                                            .toString()),
+                                        double.parse(
+                                            (position?.longitude ??
+                                                userLocation
+                                                    .longitude)
+                                                .toString()),
+                                      ),
+                                      child: const Icon(
+                                          Icons.location_pin,
+                                          color: Colors.red),
+                                    ),
+                                  ],
+                                )
+                              ],
+                            );
+                          }),
+                    ),
+                    Padding(
+                      padding:  EdgeInsets.all(Responsive.padding(context, 3)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            tr("latitude"),
-                            style: getTextTheme(context).bodySmall?.copyWith(
-                              fontSize: Responsive.fontSize(context, 3),
-                            ),
-                            textAlign: TextAlign.start,
-                          ),
                           Container(
-                            width: Responsive.padding(context, 20),
-                            margin: EdgeInsets.all(
-                                Responsive.padding(context, 1)),
-                            padding: EdgeInsets.all(
-                                Responsive.padding(context, 2)),
+                            padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5)),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8.0),
-                              color: ColorHelper.latBg,
+                              color: ColorHelper.biege, // Replace with your soft pink/biege
+                              borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
                             ),
                             child: Text(
-                                textAlign: TextAlign.center,
-                                (widget.locationParts[0].trim().isNotEmpty == true
+                                'Visitée',
+                                style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  ],
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4),vertical: Responsive.padding(context, 4)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      /// 📍 Geolocation Section
+                      Row(
+                        children: [
+                          Icon(Icons.my_location, color: ColorHelper.textTitle),
+                          SizedBox(width: 8),
+                          Text(
+                            tr("addressCadastral"),
+                            style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: Responsive.boxH(context, 2)),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tr("latitude"),
+                                style: getTextTheme(context).bodyMedium?.copyWith(
+                                  color: Colors.black,
+                                  fontSize: Responsive.fontSize(context, 3),
+
+                                ),
+                              ),
+                              Text(
+                                (widget.locationParts[0].trim().isNotEmpty
                                     ? double.parse(widget.locationParts[0].trim())
                                     : 0.0)
-                                    .toStringAsFixed(4), // Latitude
-                                style: TextStyle(color: ColorHelper.lat, fontSize:
-                                Responsive.fontSize(context, 3))
-                            ),
-
+                                    .toStringAsFixed(4),
+                                textAlign: TextAlign.center,
+                                  style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                              ),
+                            ],
+                          ),
+                          SizedBox(width: Responsive.boxW(context, 35)),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tr("longitude"),
+                                style: getTextTheme(context).bodyMedium?.copyWith(
+                                  color: Colors.black,
+                                  fontSize: Responsive.fontSize(context, 3),
+                                ),
+                              ),
+                              Text(
+                                (widget.locationParts[1].trim().isNotEmpty
+                                    ? double.parse(widget.locationParts[1].trim())
+                                    : 0.0)
+                                    .toStringAsFixed(4),
+                                textAlign: TextAlign.center,
+                                style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      SizedBox(width: Responsive.boxW(context, 5)), // Space between the two boxes
-                      // Box for latitude
-                      Column(
+
+                      SizedBox(height: Responsive.boxH(context, 4)),
+
+                      /// 📄 Parcel Info Section
+                      Row(
                         children: [
+                          Icon(Icons.info_outline, color: ColorHelper.textTitle),
+                          SizedBox(width: 8),
                           Text(
-                            tr("longitude"),
-                            style: getTextTheme(context).bodySmall?.copyWith(
-                              fontSize: Responsive.fontSize(context, 3),
-                            ),
-                            textAlign: TextAlign.start,
+                            "Informations de la parcelle Cadastrale",
+                              style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold)
                           ),
-                          Container(
-                            width: Responsive.padding(context, 20),
-                            margin: EdgeInsets.all(
-                                Responsive.padding(context, 1)),
-                            padding: EdgeInsets.all(
-                                Responsive.padding(context, 2)),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(8.0),
-                              color: ColorHelper.longBg,
-                            ),
-                            child: Text(
-                              textAlign: TextAlign.center,
-                              (widget.locationParts[1].trim().isNotEmpty == true
-                                  ? double.parse(widget.locationParts[1].trim())
-                                  : 0.0)
-                                  .toStringAsFixed(4), // Latitude
-                              style: TextStyle(color:ColorHelper.long , fontSize:
-                              Responsive.fontSize(context, 3)),
+                        ],
+                      ),
+                      SizedBox(height: Responsive.boxH(context, 2)),
 
+                      Text(
+                        tr("cadastralParcel"),
+                        style: getTextTheme(context).bodyMedium?.copyWith(
+                          color: Colors.black,
+                          fontSize: Responsive.fontSize(context, 3),
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        widget.cadastralData.cadastralParcel ?? "-",
+                          style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                      ),
+
+                      SizedBox(height: Responsive.boxH(context, 3)),
+
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tr("region"),
+                                  style: getTextTheme(context).bodyMedium?.copyWith(
+                                    color: Colors.black,
+                                    fontSize: Responsive.fontSize(context, 3),
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  widget.cadastralData.region ?? "-",
+                                  style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: Responsive.boxW(context, 4)),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tr("municipality"),
+                                  style: getTextTheme(context).bodyMedium?.copyWith(
+                                    color: Colors.black,
+                                    fontSize: Responsive.fontSize(context, 3),
+
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  widget.cadastralData.municipality ?? "-",
+                                  style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
+
+                      SizedBox(height: Responsive.boxH(context, 3)),
+
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Section",
+                                  style: getTextTheme(context).bodyMedium?.copyWith(
+                                    color: Colors.black,
+                                    fontSize: Responsive.fontSize(context, 3),
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  widget.cadastralData.section ?? "-",
+                                  style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: Responsive.boxW(context, 4)),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Lots",
+                                  style: getTextTheme(context).bodyMedium?.copyWith(
+                                    color: Colors.black,
+                                    fontSize: Responsive.fontSize(context, 3),
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  widget.cadastralData.lots ?? "-",
+                                  style:FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      SizedBox(height: Responsive.boxH(context, 3)),
+
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tr("Ilots"),
+                                  style: getTextTheme(context).bodyMedium?.copyWith(
+                                    color: Colors.black,
+                                    fontSize: Responsive.fontSize(context, 3),
+
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  widget.cadastralData.ilots ?? "-",
+                                  style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: Responsive.boxW(context, 4)),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  tr("creation"),
+                                  style: getTextTheme(context).bodyMedium?.copyWith(
+                                    color: Colors.black,
+                                    fontSize: Responsive.fontSize(context, 3),
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  formatDate(DateTime.parse(widget.cadastralData.creation??"")), // replace if you want this dynamic
+                                  style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: Responsive.boxH(context, 4)),
                     ],
                   ),
                 ),
-              ),
-              SizedBox(height: Responsive.boxH(context, 3)),
+              ],
+            ),
+          ),
 
-
-            Text(tr("regionAndMunicipality"),style: getTextTheme(context).bodySmall?.copyWith(
-              fontSize: Responsive.fontSize(context, 3),
-            ),
-              textAlign: TextAlign.start,),
-            SizedBox(height: Responsive.boxH(context, 1)),
-
-            TextFieldWidget(
-              readOnly: true,
-              fill: true,
-              fillColor: ColorHelper.white,
-              initialValue: "${widget.cadastralData.region??''} ${(widget.cadastralData.region!=null && widget.cadastralData.municipality !=null)?'-':''} ${widget.cadastralData.municipality??''}",
-            ),
-
-            SizedBox(
-              height: Responsive.boxH(context, 3),
-            ),
-            Text("Section",style: getTextTheme(context).bodySmall?.copyWith(
-              fontSize: Responsive.fontSize(context, 3),
-            ),
-              textAlign: TextAlign.start,),
-            SizedBox(height: Responsive.boxH(context, 1)),
-
-            TextFieldWidget(
-              readOnly: true,
-              fill: true,
-              fillColor: ColorHelper.white,
-              initialValue: widget.cadastralData.section??'',
-            ),
-            SizedBox(
-              height: Responsive.boxH(context, 3),
-            ),
-            Text("Lots",style: getTextTheme(context).bodySmall?.copyWith(
-              fontSize: Responsive.fontSize(context, 3),
-            ),
-              textAlign: TextAlign.start,),
-            SizedBox(height: Responsive.boxH(context, 1)),
-
-            TextFieldWidget(
-              readOnly: true,
-              fill: true,
-              fillColor: ColorHelper.white,
-              initialValue: widget.cadastralData.lots??'',
-            ),
-            SizedBox(
-              height: Responsive.boxH(context, 3),
-            ),
-            Text(tr("Ilots"),style: getTextTheme(context).bodySmall?.copyWith(
-              fontSize: Responsive.fontSize(context, 3),
-            ),
-              textAlign: TextAlign.start,),
-            SizedBox(height: Responsive.boxH(context, 1)),
-
-            TextFieldWidget(
-              readOnly: true,
-              fill: true,
-              fillColor: ColorHelper.white,
-              initialValue: widget.cadastralData.ilots??'',
-            ),
-            SizedBox(
-              height: Responsive.boxH(context, 3),
-            ),
-            Text(tr("cadastralParcel"),style: getTextTheme(context).bodySmall?.copyWith(
-              fontSize: Responsive.fontSize(context, 3),
-            ),
-              textAlign: TextAlign.start,),
-            SizedBox(height: Responsive.boxH(context, 1)),
-
-            TextFieldWidget(
-              readOnly: true,
-              fill: true,
-              fillColor: ColorHelper.white,
-              initialValue: widget.cadastralData.cadastralParcel,
-            ),
-            SizedBox(
-              height: Responsive.boxH(context, 3),
-            ),
-
-          ],
-              ),
-        ),
-      )
+        );
+      }
     );
   }
 }

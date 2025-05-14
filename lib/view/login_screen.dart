@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:REPAE/helper/color_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -79,6 +80,7 @@ class LoginScreen extends StatelessWidget {
                                     }
                                   },
                                   child: MyButton(
+                                    gradient: LinearGradient(colors: [ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
                                       borderRadius: BorderRadius.circular(
                                           Responsive.boxW(context, 2.5)),
                                       onPressed: () {
@@ -93,7 +95,7 @@ class LoginScreen extends StatelessWidget {
                                           style: getTextTheme(context)
                                               .bodyLarge
                                               ?.copyWith(
-                                                  color: Colors.white,
+                                                  color: ColorHelper.white,
                                                   fontSize: Responsive.fontSize(
                                                       context, 3)),
                                           textAlign: TextAlign.center,

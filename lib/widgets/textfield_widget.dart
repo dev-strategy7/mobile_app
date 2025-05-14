@@ -120,7 +120,8 @@ class TextFieldWidget extends StatelessWidget {
       autofillHints: autofillHints,
       textAlign: textAlign ?? TextAlign.start,
       inputFormatters: inputFormat,
-      style: getTextTheme(context).bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 3)),
+      style: getTextTheme(context).bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 4)),
+
       decoration: InputDecoration(
 
         hoverColor: hoverColor,
@@ -128,19 +129,19 @@ class TextFieldWidget extends StatelessWidget {
         suffixIcon: suffix,
         suffixIconColor: isValid ? Theme.of(context).primaryColor :  Colors.red,
         contentPadding: contentPadding ??  EdgeInsets.symmetric(
-          vertical: Responsive.fontSize(context, 3),
+          vertical: Responsive.fontSize(context, 5),
           horizontal: Responsive.boxW(context, 2),
         ),
         fillColor: fillColor,
         filled: fill,
         errorStyle: errorStyle ??  TextStyle(color: Colors.red,fontSize: Responsive.fontSize(context, 3)),
         errorBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.red),
-          borderRadius: BorderRadius.circular(borderRadius ?? 8),
+          borderSide:  BorderSide(color: Colors.red),
+          borderRadius: BorderRadius.circular(borderRadius ?? 3),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderSide: BorderSide(color: enableColor ?? Colors.red),
-          borderRadius: BorderRadius.circular(borderRadius ?? 8),
+          borderRadius: BorderRadius.circular(borderRadius ?? 3),
         ),
         // label: Padding(
         //     padding: const EdgeInsets.only(left: 5.0),
@@ -153,37 +154,36 @@ class TextFieldWidget extends StatelessWidget {
         //             style: labelStyle ?? Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 3),color: Colors.grey),
         //           )),
         labelText: labelText,
-        floatingLabelBehavior: FloatingLabelBehavior.auto,
+        floatingLabelBehavior: FloatingLabelBehavior.never,
         labelStyle: TextStyle(
           letterSpacing: letterSpace,
-          fontFamily: labelFontFamily ?? "Poppins",
+          fontFamily: labelFontFamily ?? "Roboto",
           color: color ?? Colors.grey,
-          fontSize: fontSize ?? Responsive.fontSize(context, 3),
+          fontSize: fontSize ?? Responsive.fontSize(context, 4),
           fontWeight: fontWeight ?? FontWeight.w400,
         ),
         hintText: hintText,
         alignLabelWithHint: alignWithHint ?? true,
         hintStyle: TextStyle(
-          fontFamily: textFontFamily ?? "Poppins",
+          fontFamily: textFontFamily ?? "Roboto",
           color: color ?? Colors.grey,
-          fontSize: fontSize ?? Responsive.fontSize(context, 3),
+          fontSize: fontSize ?? Responsive.fontSize(context, 4),
           fontWeight: fontWeight ?? FontWeight.w400,
         ),
         enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: isValid ? (borderColor ??ColorHelper.cyan) : Colors.red, width: borderSize ?? 1),
-          borderRadius: BorderRadius.circular(borderRadius ?? 8),
+          borderSide: BorderSide(color: isValid ? (borderColor ??Colors.black) : Colors.red, ),
+          borderRadius: BorderRadius.circular(borderRadius ?? 3),
         ),
         focusedBorder: OutlineInputBorder(
           borderSide:
-              BorderSide( color: ColorHelper.cyan, width: borderSize ?? 1),
-          borderRadius: BorderRadius.circular(borderRadius ?? 8),
+              BorderSide( color: Colors.black),
+          borderRadius: BorderRadius.circular(borderRadius ?? 3),
         ),
         disabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: ColorHelper.cyan, width: borderSize ?? 1),
-          borderRadius: BorderRadius.circular(borderRadius ?? 8),
+          borderSide: BorderSide(color: Colors.grey),
+          borderRadius: BorderRadius.circular(borderRadius ?? 3),
         ),
-        floatingLabelStyle: getTextTheme(context).bodyMedium?.copyWith(color: Colors.red,fontSize: Responsive.fontSize(context, 3)),
-        focusColor: Colors.red
+        // floatingLabelStyle: getTextTheme(context).bodyMedium?.copyWith(color: Colors.red,fontSize: Responsive.fontSize(context, 3)),
       ),
     );
   }
@@ -238,7 +238,7 @@ class TextFieldBox extends StatelessWidget {
         validator: validate,
         style: TextStyle(
           fontSize: fontSize ?? 16,
-            fontFamily:"Poppins",
+            fontFamily:"Roboto",
           color: Theme.of(context).primaryColor,
           fontWeight: FontWeight.w400,
         ),
@@ -253,7 +253,7 @@ class TextFieldBox extends StatelessWidget {
             labelText: labelText,
 
             labelStyle: TextStyle(
-                fontFamily:"Poppins",
+                fontFamily:"Roboto",
               color: color ?? Theme.of(context).primaryColor,
               fontSize: fontSize ?? 14,
               fontWeight: fontWeight ?? FontWeight.w400,

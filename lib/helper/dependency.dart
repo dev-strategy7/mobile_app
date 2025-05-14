@@ -1,7 +1,9 @@
+import 'package:REPAE/helper/color_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../bloc/survey_cubit.dart';
 import 'nav_observer.dart';
 
 /// get current Context
@@ -35,7 +37,8 @@ enum FieldType {
   location,
   currency,
   link,
-  table
+  table,
+  radio
 }
 
 FieldType getFieldType(String type) {
@@ -45,7 +48,11 @@ FieldType getFieldType(String type) {
     return FieldType.phone;
   } else if (type == "select" || type == "autocomplete") {
     return FieldType.dropdown;
-  } else if (type == "check" || type=="Select") {
+  }
+  else if(type =='radio'){
+    return FieldType.radio;
+  }
+  else if (type == "check" || type=="Select") {
     return FieldType.check;
   } else if (type == "date") {
     return FieldType.date;
@@ -106,7 +113,27 @@ class CurrencyInputFormatter extends TextInputFormatter {
     return newValue;
   }
 }
+formatAddress(SurveyState provider) {
+  List<String> addressParts = [];
 
+  void addIfNotEmpty(String? value) {
+    if (value != null && value.trim().isNotEmpty) {
+      addressParts.add(value.trim());
+    }
+  }
+
+  // Add address components in a structured manner
+  addIfNotEmpty(provider.getCurrentAddress?.name?.toString());
+  addIfNotEmpty(provider.getCurrentAddress?.street?.toString());
+  addIfNotEmpty(provider.getCurrentAddress?.subLocality?.toString());
+  addIfNotEmpty(provider.getCurrentAddress?.locality?.toString());
+  addIfNotEmpty(provider.getCurrentAddress?.subAdministrativeArea?.toString());
+  addIfNotEmpty(provider.getCurrentAddress?.administrativeArea?.toString());
+  addIfNotEmpty(provider.getCurrentAddress?.postalCode?.toString());
+  addIfNotEmpty(provider.getCurrentAddress?.country?.toString());
+
+  return addressParts.join(", ");
+}
 
 
 enum SurveyStatus { pendingVerification, pendingSupervisorValidation, supervisorRejected, saidCheifRejected ,pendingSaidChiefApproval, submitted,issue}
@@ -137,23 +164,42 @@ SurveyStatus getSurveyStatus(String status) {
 }
 
 
+getStatusTextColor(SurveyStatus status){
+  switch (status) {
+    case SurveyStatus.pendingSaidChiefApproval:
+      return Colors.redAccent[100];
+    case SurveyStatus.saidCheifRejected:
+      return Color(0xffBA1A1A);
+    case SurveyStatus.supervisorRejected:
+      return Color(0xffBA1A1A);
+    case SurveyStatus.pendingSupervisorValidation:
+      return Color(0xffE17200);
+    case SurveyStatus.pendingVerification:
+      return Colors.black45;
+    case SurveyStatus.submitted:
+      return Color(0xff13512D);
+    case SurveyStatus.issue:
+      return ColorHelper.white;
+  }
+}
+
 getSurveyStatusColor(SurveyStatus status) {
   switch (status) {
     case SurveyStatus.pendingSaidChiefApproval:
-      return Colors.blue;
+      return ColorHelper.pendingSaidChiefApproval;
     case SurveyStatus.saidCheifRejected:
-      return Colors.yellow;
+      return ColorHelper.rejectedStatus;
     case SurveyStatus.supervisorRejected:
-      return Colors.yellow;
+      return ColorHelper.rejectedStatus;
       case SurveyStatus.pendingSupervisorValidation:
-      return Colors.orange;
+      return ColorHelper.pendingSupervisorValidation;
       case SurveyStatus.pendingVerification:
-      return Colors.grey[400];
+      return ColorHelper.pendingVerification;
       case SurveyStatus.submitted:
-      return Colors.green;
+      return ColorHelper.successStatus;
 
     case SurveyStatus.issue:
-      return Colors.white;
+      return ColorHelper.white;
   }
 
 }

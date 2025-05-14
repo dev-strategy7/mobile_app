@@ -12,6 +12,7 @@ class ColorHelper{
   static const orange=Color.fromRGBO(247, 147, 0, 1);
   static const orangeButton=Color.fromRGBO(255, 60, 0,0.9);
   static const editIcon=Color(0xff52443B);
+  static const tableColor=Color.fromRGBO(250,240,230,0.5);
   static const white=Colors.white;
   static const textTitle=Color(0xff242424);
   static const text=Color(0xff919191);
@@ -22,5 +23,10 @@ class ColorHelper{
   static const polygonBorder=Color(0xff0a35d6);
   static const buttonBrown=Color(0xff8A5022);
   static const containerBorder=Color(0xffD7C3B7);
+  static const rejectedStatus=Color(0xffFFDAD6);
+  static const successStatus=Color(0xffB2F1C0);
+  static const pendingSupervisorValidation=Color(0xffFFEDE4);
+  static const pendingSaidChiefApproval = Color(0xFFB3E5FC);
+  static const pendingVerification = Color(0xFFBDBDBD); // equivalent to Colors.grey[400]
 
 }

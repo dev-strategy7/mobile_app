@@ -1,3 +1,4 @@
+import 'package:REPAE/helper/font_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,6 +34,7 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
   bool isAnySelected = false; // To check if any row is selected
   late int selectedRowIndex;
   int rowCount = 0;
+  List<bool> _expanded = [];
 
 @override
   void initState() {
@@ -78,165 +80,187 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
             "0";
         rowCount = state.list![widget.enterPriseIndex].formPostData?['detail'][parentName]?.length ?? 0;
 
-        if (rowCount > 0) {
-          _selectedRows = List.generate(rowCount, (index) => _selectedRows.length > index ? _selectedRows[index] : false);
+        // Create a list to track expanded state for each row
+        if (_expanded.length != rowCount) {
+          _expanded = List.generate(rowCount, (index) => false);
         }
 
-        List<Fields>? data =widget.field.templateTableData?.docs?[0].fields!;
+        List<Fields>? data = widget.field.templateTableData?.docs?[0].fields!;
 
         if (data != null && rowCount > 0) {
           data.removeWhere((element) => element.fieldType == "Select");
-          // Initialize _controllers if rowCount has changed
+
+          // Initialize controllers for text fields
           _controllers = List.generate(rowCount, (rowIndex) {
             Map<String, TextEditingController> rowControllers = {};
             for (var field in data) {
-              rowControllers[field.fieldName.toString()] =
-                  TextEditingController(
-                    text: state.list![widget.enterPriseIndex]
-                        .formPostData?['detail'][parentName][rowIndex]
-                    [field.fieldName.toString()] ?? "",
-                  );
+              rowControllers[field.fieldName.toString()] = TextEditingController(
+                text: state.list![widget.enterPriseIndex]
+                    .formPostData?['detail'][parentName][rowIndex][field.fieldName.toString()] ?? "",
+              );
             }
             return rowControllers;
           });
 
-
           if (rowCount == 0) {
-            return const Center(
-                child: Text('No secondary activities available.'));
+            return const Center(child: Text('No secondary activities available.'));
           }
-          print("Row Count: $rowCount, Controllers Count: ${_controllers.length}"); // Debugging
 
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: FittedBox(
-                  fit: BoxFit.fitWidth,
-                  child: DataTable(
-                    decoration: const BoxDecoration(color: ColorHelper.white) ,
-                    border: const TableBorder(verticalInside: BorderSide(color:ColorHelper.cyan,width: 1),top: BorderSide(color:ColorHelper.cyan,width: 1),bottom: BorderSide(color:ColorHelper.cyan,width: 1),left: BorderSide(color:ColorHelper.cyan,width: 1),right: BorderSide(color:ColorHelper.cyan,width: 1)),
-                    columnSpacing: Responsive.boxW(context, 7),
-                    columns: [
-                      DataColumn(
-                        label: Text(tr('select'),
-                            style: getTextTheme(context)
-                                .titleMedium
-                                ?.copyWith(fontSize: Responsive.fontSize(context, 3))),
-                      ),
+              // Title for the section
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 2)),
+                // child: Text(
+                //   parentName == "establishments" ? tr('establishments') : tr('activités_secondaires'),
+                //   style: getTextTheme(context).titleLarge?.copyWith(
+                //     fontWeight: FontWeight.bold,
+                //     fontSize: Responsive.fontSize(context, 4),
+                //   ),
+                // ),
+              ),
 
-                      ...data.map((e) {
-                        return DataColumn(
-                          label: Row(
+              // List of activities
+              ListView.builder(
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                itemCount: rowCount,
+                itemBuilder: (context, index) {
+                  return Card(
+                    elevation: 0,
+                    color: Colors.transparent,
+                    margin: EdgeInsets.only(bottom: Responsive.padding(context, 2)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
+                      side: BorderSide(color: Colors.black, width: 1),
+                    ),
+                    child: Column(
+                      children: [
+                        // Row header with activity title and edit icon
+                        ListTile(
+                          title: Text(
+                            parentName == "establishments"
+                                ? "${tr('establishment')} ${index + 1}"
+                                : "${tr('activité secondaire')} ${index + 1}",
+                            style: getTextTheme(context).titleMedium,
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(e.label ?? '',
-                                  style: getTextTheme(context)
-                                      .titleMedium
-                                      ?.copyWith(fontSize: Responsive.fontSize(context, 3))),
-                              Visibility(
-                                visible: e.required == 1,
-                                child: Padding(
-                                  padding: EdgeInsets.only(
-                                      left:
-                                      Responsive.padding(context, 1)),
-                                  child: Text(
-                                    '*',
-                                    style: TextStyle(
-                                      color: Colors.red,
-                                      fontSize:
-                                      Responsive.fontSize(context, 3),
-                                    ),
-                                  ),
-                                ),
+                              // Edit icon
+                              IconButton(
+                                icon: Icon(Icons.edit, color: ColorHelper.editIcon),
+                                onPressed: () {
+                                  setState(() {
+                                    _expanded[index] = !_expanded[index];
+                                  });
+                                },
+                              ),
+                              // Delete icon
+                              IconButton(
+                                icon: Icon(Icons.delete, color: ColorHelper.buttonBrown),
+                                onPressed: () {
+                                  // Delete single row
+                                  context.read<SurveyCubit>().deleteSingleSelectedRows(
+                                    index,widget.enterPriseIndex, parentName );
+                                },
                               ),
                             ],
                           ),
-                        );
-                      }),
-                    ],
+                        ),
 
-                    rows: List.generate(rowCount, (index) {
-                      if (index >= _selectedRows.length) {
-                        _selectedRows.add(false); // Add new entries for new rows
-                      }
-                      return DataRow(
-                        cells: [
-                          DataCell(
-                            Checkbox(
-                              value: _selectedRows[index],
-                              onChanged: (bool? value) {
-                                setState(() {
-                                  _selectedRows[index] = value ?? false;
-                                  // isAnySelected = _selectedRows.any((selected) => selected);
-                                });
-                              },
+                        // Expandable content
+                        if (_expanded[index])
+                          Padding(
+                            padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: data.map((field) {
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // Field label
+                                    Row(
+                                      children: [
+                                        Text(
+                                          field.label ?? '',
+                                          style: getTextTheme(context).titleMedium,
+                                        ),
+                                        if (field.required == 1)
+                                          Text(
+                                            ' *',
+                                            style: TextStyle(
+                                              color: Colors.red,
+                                              fontSize: Responsive.fontSize(context, 3),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    SizedBox(height: Responsive.padding(context, 1)),
+                                    // Text field
+                                    TextFormField(
+                                      controller: _controllers[index][field.fieldName],
+                                      onChanged: (value) {
+                                        context.read<SurveyCubit>().updateEstablishments(
+                                            widget.enterPriseIndex,
+                                            widget.field.fieldName ?? "",
+                                            index,
+                                            field.fieldName ?? "",
+                                            value);
+                                      },
+                                      decoration: InputDecoration(
+                                        hintText: "Entrer ${field.label}",
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(Responsive.boxH(context, 0.3)),
+                                        ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(Responsive.boxH(context, 0.3)),
+                                          borderSide: BorderSide(color: Colors.black),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(Responsive.boxH(context, 0.3)),
+                                          borderSide: BorderSide(color:Colors.black),
+                                        ),
+                                        contentPadding: EdgeInsets.all(Responsive.padding(context, 2)),
+                                      ),
+                                      maxLines: 3,
+                                      style: getTextTheme(context).bodyMedium,
+                                    ),
+                                    SizedBox(height: Responsive.padding(context, 2)),
+                                  ],
+                                );
+                              }).toList(),
                             ),
-
                           ),
-                          // DataCell(Text('${index + 1}')),
-
-                          ...data.map((e) {
-                            return DataCell(
-                              TextField(
-                                controller: _controllers[index][e.fieldName],
-                                onChanged: (value) {
-                                  context
-                                      .read<SurveyCubit>()
-                                      .updateEstablishments(
-                                      widget.enterPriseIndex,
-                                      widget.field.fieldName ?? "",
-                                      index,
-                                      e.fieldName ?? "",
-                                      value);
-                                },
-                                decoration: InputDecoration(
-                                  hintText: "Enter ${e.label}",
-                                  disabledBorder: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                ),
-                                style: getTextTheme(context)
-                                    .titleMedium
-                                    ?.copyWith(
-                                    fontSize: Responsive.fontSize(
-                                        context, 3)),
-
-                              ),
-                            );
-
-                          }),
-
-
-                        ],
-                      );
-                    }
+                      ],
                     ),
+                  );
+                },
+              ),
 
-
+              // Add row button
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 4)),
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: ColorHelper.buttonBrown),
+                    padding: EdgeInsets.symmetric(
+                      vertical: Responsive.padding(context, 4),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                  ),
+                  onPressed: () => addRow(data, newCount, parentName),
+                  icon: Icon(Icons.add, color: ColorHelper.buttonBrown),
+                  label: Text(
+                    tr('ajouter_une_ligne'),
+                    style: FontHelper.captionStyle(color: ColorHelper.buttonBrown),
                   ),
                 ),
-
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: ColorHelper.orangeButton),
-                    onPressed: () => addRow(data,newCount,parentName,), // Add Row button
-                    child:  Text(tr('addRow'),style:TextStyle(color: ColorHelper.white)),
-                  ),
-                  Visibility(
 
-                    visible: _selectedRows.any((selected) => selected),
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: ColorHelper.orangeButton),
-
-                      onPressed: deleteSelectedRows, // Set to null if not selected
-                      child:  Text(tr('deleteSelected'),style:TextStyle(color: ColorHelper.white),),
-                    ),
-                  ),
-                ],
-              ),
             ],
           );
         }
@@ -246,166 +270,132 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
 
   }
   else{
-    return BlocBuilder<SurveyCubit,SurveyState>(
-      builder:(context,state){
-        List<Fields>? data =widget.field.templateTableData?.docs?[0].fields!;
-        if(data!=null){
+    return BlocBuilder<SurveyCubit, SurveyState>(
+      builder: (context, state) {
+        List<Fields>? data = widget.field.templateTableData?.docs?[0].fields!;
+        if (data != null) {
           data.removeWhere((element) => element.fieldType == "Select");
-           rowCount = state.list![widget.enterPriseIndex].formPostData?['detail'][parentName]?.length ?? 0;
-          if (rowCount > 0) {
-            _selectedRows = List.generate(rowCount, (index) => _selectedRows.length > index ? _selectedRows[index] : false);
-          }
 
+          final formPostData = state.list![widget.enterPriseIndex].formPostData?['detail'][parentName] ?? [];
+          rowCount = formPostData.length;
+
+          // Keep _controllers synced with rowCount
           _controllers = List.generate(rowCount, (rowIndex) {
             Map<String, TextEditingController> rowControllers = {};
             for (var field in data) {
-              rowControllers[field.fieldName.toString()] =
-                  TextEditingController(
-                    text: state.list![widget.enterPriseIndex]
-                        .formPostData?['detail'][parentName][rowIndex]
-                    [field.fieldName.toString()] ?? "",
-                  );
+              rowControllers[field.fieldName.toString()] = TextEditingController(
+                text: formPostData[rowIndex][field.fieldName.toString()] ?? "",
+              );
             }
             return rowControllers;
           });
 
-          return Column(crossAxisAlignment: CrossAxisAlignment.start,
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: DataTable(
-                  decoration: BoxDecoration(color: ColorHelper.white),
-                  border: const TableBorder(verticalInside: BorderSide(color:ColorHelper.cyan,width: 1),top: BorderSide(color:ColorHelper.cyan,width: 1),bottom: BorderSide(color:ColorHelper.cyan,width: 1),left: BorderSide(color:ColorHelper.cyan,width: 1),right: BorderSide(color:ColorHelper.cyan,width: 1)),
-                  columnSpacing: Responsive.boxW(context, 40),
-                  columns: [
-                    DataColumn(
-                      label: Text(tr('select'),
-                          style: getTextTheme(context)
-                              .titleMedium
-                              ?.copyWith(fontSize: Responsive.fontSize(context, 3))),
-                    ),
-
-                    ...data.map((e) {
-                      return DataColumn(
-                        label: Row(
-                          children: [
-                            Text(e.label ?? '',
-                                style: getTextTheme(context)
-                                    .titleMedium
-                                    ?.copyWith(fontSize: Responsive.fontSize(context, 3))),
-                            Visibility(
-                              visible: e.required == 1,
-                              child: Padding(
-                                padding: EdgeInsets.only(
-                                    left:
-                                    Responsive.padding(context, 1)),
-                                child: Text(
-                                  '*',
-                                  style: TextStyle(
-                                    color: Colors.red,
-                                    fontSize:
-                                    Responsive.fontSize(context, 3),
+              ...List.generate(rowCount, (rowIndex) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Container(
+                    padding:  EdgeInsets.all(Responsive.padding(context, 1)),
+                    // decoration: BoxDecoration(
+                    //   color: Colors.transparent,
+                    //   border: Border.all(color: Colors.brown.shade300),
+                    //   borderRadius: BorderRadius.circular(10),
+                    // ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            children: List.generate(data.length, (fieldIndex) {
+                              final field = data[fieldIndex];
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 0.2),
+                                child: TextField(
+                                  controller: _controllers[rowIndex][field.fieldName.toString()],
+                                  onChanged: (value) {
+                                    context.read<SurveyCubit>().updateEstablishments(
+                                      widget.enterPriseIndex,
+                                      widget.field.fieldName ?? "",
+                                      rowIndex,
+                                      field.fieldName ?? "",
+                                      value.trim(),
+                                    );
+                                  },
+                                  decoration: InputDecoration(
+                                    hintText: "${field.label}${field.required == 1 ? '*' : ''}",
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(Responsive.boxH(context, 0.3)),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(Responsive.boxH(context, 0.3)),
+                                      borderSide: BorderSide(color: Colors.black),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(Responsive.boxH(context, 0.3)),
+                                      borderSide: BorderSide(color: Colors.black),
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
-
-
-                  ],
-
-                  rows: List.generate(rowCount, (index) {
-                    if (index >= _selectedRows.length) {
-                      _selectedRows.add(false); // Add new entries for new rows
-                    }
-                    return DataRow(
-                      cells: [
-                        DataCell(
-                          Checkbox(
-                            value: _selectedRows[index],
-                            onChanged: (bool? value) {
-                              setState(() {
-                                _selectedRows[index] = value ?? false;
-                                // isAnySelected = _selectedRows.any((selected) => selected);
-                              });
-                            },
+                              );
+                            }),
                           ),
-
                         ),
-                        // DataCell(Text('${index + 1}')),
-
-                        ...data.map((e) {
-                          return DataCell(
-                            TextField(
-                              controller: _controllers[index][e.fieldName],
-                              onChanged: (value) {
-                                context
-                                    .read<SurveyCubit>()
-                                    .updateEstablishments(
-                                    widget.enterPriseIndex,
-                                    widget.field.fieldName ?? "",
-                                    index,
-                                    e.fieldName ?? "",
-                                    value);
-                              },
-                              decoration: InputDecoration(
-                                hintText: "Enter ${e.label}",
-                                disabledBorder: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                              ),
-                              style: getTextTheme(context)
-                                  .titleMedium
-                                  ?.copyWith(
-                                  fontSize: Responsive.fontSize(
-                                      context, 3)),
-
-                            ),
-                          );
-
-                        }),
-
-
+                        IconButton(
+                          icon: const Icon(Icons.delete, color: Colors.brown),
+                          onPressed: () {
+                            context.read<SurveyCubit>().deleteSingleSelectedRows(
+                              rowIndex,
+                              widget.enterPriseIndex,
+                              widget.field.fieldName,
+                            );
+                          },
+                        ),
                       ],
-                    );
-                  }
-
-
-                  ),
-
-
-                ),
-
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: ColorHelper.orangeButton),
-
-                    onPressed: () => context.read<SurveyCubit>().addTableData(widget.enterPriseIndex,parentName??"",data), // Add Row button
-                    child:  Text(tr('addRow'),style:TextStyle(color: ColorHelper.white)),
-                  ),
-                  Visibility(
-                    visible: _selectedRows.any((selected) => selected),
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: ColorHelper.orangeButton),
-
-                      onPressed: deleteSelectedRows, // Set to null if not selected
-                      child:  Text(tr('deleteSelected'),style:TextStyle(color: ColorHelper.white)),
                     ),
                   ),
-                ],
+                );
+              }),
+
+              const SizedBox(height: 12),
+
+              // Add Row Button
+              Center(
+                child: SizedBox(
+                  width: double.infinity, // Makes the button take full width
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      side: const BorderSide(color: ColorHelper.buttonBrown),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(Responsive.boxH(context, 10)),
+                      ),
+                      padding:  EdgeInsets.symmetric(vertical: Responsive.padding(context, 5)), // Optional: adds height
+                    ),
+                    onPressed: () {
+                      context.read<SurveyCubit>().addTableData(
+                        widget.enterPriseIndex,
+                        parentName ?? "",
+                        data,
+                      );
+                    },
+                    icon: const Icon(Icons.add, color: ColorHelper.buttonBrown),
+                    label: const Text(
+                      "Ajouter une ligne",
+                      style: TextStyle(color: ColorHelper.buttonBrown),
+                    ),
+                  ),
+                ),
               ),
+
             ],
           );
         }
-      return Container();
-      } ,
+        return Container();
+      },
     );
+
+
   }
   }
 
@@ -417,6 +407,10 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
       toast(context, "${tr("cannotAddMoreRow")} $rowCount");
 
     }
+    // Add new expanded state entry
+    setState(() {
+      _expanded.add(false);
+    });
 
   }
 
@@ -431,8 +425,6 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
     context.read<SurveyCubit>().deleteSelectedRows(selectedIndices,widget.enterPriseIndex,widget.field.fieldName);
 
 
-    // Sort selected indices in descending order to safely remove items
-    // selectedIndices.sort((a, b) => b.compareTo(a));
 
 
   }

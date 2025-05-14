@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:REPAE/bloc/auth_cubit.dart';
@@ -66,7 +67,12 @@ void main() async {
         ],
         path: 'language', // <-- change the path of the translation files
         fallbackLocale: const Locale('fr', 'FR'),
-        child: const MyApp()),
+        child: ScreenUtilInit(
+          designSize: Size(390, 844), // Mobile-first size, scales up for tablets
+          minTextAdapt: true,
+          splitScreenMode: true,
+          builder: (context, child) => const MyApp(),
+        ),),
   );
 }
 

@@ -47,15 +47,26 @@ class CustomContainerWidget extends StatelessWidget {
               child:  Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
+                    (status??"").isNotEmpty? Container(
                       height: Responsive.boxH(context, 4),
                       width: Responsive.boxW(context, 35),
                       decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(Responsive.padding(context, 1.5)),
                         color: getSurveyStatusColor(getSurveyStatus(status??"")),
+                        border:Border.all(
+                          color:getSurveyStatusColor(getSurveyStatus(status??""))==ColorHelper.rejectedStatus?Color(0xffBA1A1A):Colors.transparent, // 🔹 Set your desired border color here
+                          width: 1.0,         // Optional: border width
+                        ),
                       ),
-                        child: Center(child: Text(status??"",style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.bold),textAlign: TextAlign.center)),
-                    ),
+                        child: Center(
+                            child: Text(
+                                status??"",
+                                style: FontHelper.smallStyle(
+                                    color: getStatusTextColor(getSurveyStatus(status??"")),
+                                    fontWeight: FontWeight.bold),
+                                textAlign: TextAlign.center)
+                        ),
+                    ):SizedBox.shrink(),
                     Text(
                       enterpriseName ?? "[Nom de l'entreprise]",
                       style: FontHelper.subtitleStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold),
@@ -74,13 +85,11 @@ class CustomContainerWidget extends StatelessWidget {
                             children: [
                               Text(
                                 "Date de création :",
-                                style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.w500),
+                                style: FontHelper.smallStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold),
                               ),
                               Text(
                               enterpriseCreateDate ?? "",
-                                style: TextStyle(
-                                  color: Color(0xFF4A3C32),
-                                ),
+                              style: FontHelper.smallStyle(color: Color(0xFF4A3C32),fontWeight: FontWeight.w400),
                               ),
                             ],
                           ),
@@ -91,13 +100,11 @@ class CustomContainerWidget extends StatelessWidget {
                             children: [
                               Text(
                                 "Date de modification :",
-                              style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.w500),
+                              style: FontHelper.smallStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold),
                               ),
                               Text(
                                 enterpriseModifyDate ?? "",
-                                style: TextStyle(
-                                  color: Color(0xFF4A3C32),
-                                ),
+                                style: FontHelper.smallStyle(color: Color(0xFF4A3C32),fontWeight: FontWeight.w400),
                               ),
                             ],
                           ),

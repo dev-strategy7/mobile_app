@@ -6,8 +6,8 @@ final ThemeData lightTheme = ThemeData(
   useMaterial3: true,
   brightness: Brightness.light,
   primaryColorDark: Colors.white,
-  primaryColorLight: ColorHelper.paleOrange,
-  primaryColor:  ColorHelper.orangeButton,
+  primaryColorLight: ColorHelper.buttonBrown,
+  primaryColor:  ColorHelper.editIcon,
   scaffoldBackgroundColor: Colors.white,
   appBarTheme: const AppBarTheme(
     backgroundColor: ColorHelper.white,

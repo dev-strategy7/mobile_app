@@ -3,6 +3,8 @@ import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 
+import '../helper/font_helper.dart';
+
 class MyDropdown extends StatefulWidget {
   final String? title;
   final String? hint;
@@ -36,74 +38,69 @@ class MyDropdownState extends State<MyDropdown> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     return Container(
-
-      // padding: EdgeInsets.all(Responsive.padding(context, 1)),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color:ColorHelper.cyan),
-        borderRadius: BorderRadius.circular(Responsive.padding(context, 1.5)),
+        border: Border.all(color: ColorHelper.editIcon),
+        borderRadius: BorderRadius.circular(Responsive.padding(context, DeviceType.isMobile(context)?3:1.5)),
       ),
-      
-      child: DropdownButton<String>(
-        padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2),vertical: Responsive.padding(context,2),),
-        isExpanded: true,
-        iconSize: Responsive.padding(context, 5),
-        underline: Container(), // Removing the underline
-        value: selectedItem,
-        style: getTextTheme(context).bodyLarge?.copyWith(
-          fontSize: Responsive.fontSize(context, 3),
-          color: selectedItem != null ? Colors.black : Colors.grey, // Selected text in black, hint in grey
-        ),
+      padding: EdgeInsets.symmetric(
+        horizontal: Responsive.padding(context, DeviceType.isMobile(context)?4:2),
+        vertical: Responsive.padding(context, DeviceType.isMobile(context)? 3 :1.2), // Adjusted to prevent clipping
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          dropdownColor: ColorHelper.biege,
+          isExpanded: true,
+          value: selectedItem,
+          iconSize: Responsive.padding(context, 5),
+          itemHeight: kMinInteractiveDimension, // Ensures enough vertical space
+          alignment: Alignment.centerLeft,
 
-        selectedItemBuilder: (BuildContext context) {
-          return menuList.map((item) {
-            if (item.child is Padding) {
-              Padding padding = item.child as Padding;
-              if (padding.child is SizedBox) {
-                SizedBox sizedBox = padding.child as SizedBox;
-                if (sizedBox.child is Text) {
-                  Text data = sizedBox.child as Text;
-                  return Text(
-                    data.data ?? '', // Use `data.data` for the text string
-                    overflow: TextOverflow.ellipsis, // Truncate the text with ellipsis
-                    softWrap: true, // Allow soft wrapping
-                    maxLines: 1, // Limit to a single line
-                    style: getTextTheme(context).bodyLarge?.copyWith(
-                      fontSize: Responsive.fontSize(context, 3),
-                      color: Colors.black, // Text color for the selected item
-                    ),
-                  );
+          style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.w400),
+          selectedItemBuilder: (BuildContext context) {
+            return menuList.map((item) {
+              if (item.child is Padding) {
+                final padding = item.child as Padding;
+                if (padding.child is SizedBox) {
+                  final sizedBox = padding.child as SizedBox;
+                  if (sizedBox.child is Text) {
+                    final text = sizedBox.child as Text;
+                    return Text(
+                      text.data ?? '',
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                      style: FontHelper.bodyStyle(color: Colors.black)
+                    );
+                  }
                 }
               }
-            }
-            // Fallback in case the structure doesn't match
-            return Text(
-              selectedItem??"", // Placeholder for unexpected cases
-            );
-          }).toList();
-        },
 
-        items: menuList,
-        itemHeight: null,
-        onChanged: (String? selectedItemData) {
-          setState(() {
-            selectedItem = selectedItemData;
-          });
-          widget.onChanged(selectedItem);
-        },
-        hint: Text(
-          widget.hint ?? 'Select an item',
-          style: getTextTheme(context).bodyLarge?.copyWith(
-            fontSize: Responsive.fontSize(context, 3),
-            color: Colors.grey, // Hint text in grey
+              return Text(selectedItem ?? "");
+            }).toList();
+          },
+
+          items: menuList,
+          onChanged: (String? selectedItemData) {
+            setState(() {
+              selectedItem = selectedItemData;
+            });
+            widget.onChanged(selectedItemData);
+          },
+
+
+          hint: Text(
+            widget.hint ?? 'Select an item',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style:FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.w400)
           ),
         ),
-
       ),
     );
-
   }
+
 
 }

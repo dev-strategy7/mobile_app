@@ -32,7 +32,8 @@ class MapCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(Responsive.padding(context, 3)),
+
+      padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context)?3:1)),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Responsive.padding(context, 3)),
         border: Border.all(color: ColorHelper.containerBorder),

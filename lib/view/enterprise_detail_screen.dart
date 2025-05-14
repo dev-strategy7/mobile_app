@@ -1,8 +1,14 @@
 import 'dart:collection';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
 
 import 'package:REPAE/helper/font_helper.dart';
 import 'package:REPAE/model/identification_template_model.dart';
+import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
@@ -15,6 +21,10 @@ import 'package:REPAE/model/cadestral_survey_model.dart';
 import 'package:REPAE/model/template_model.dart';
 import 'package:REPAE/widgets/bottom_sheet_action_widget.dart';
 import 'package:REPAE/widgets/custom_container_widget.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_cache/flutter_map_cache.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../bloc/auth_cubit.dart';
 import '../widgets/elevated_button.dart';
@@ -26,7 +36,7 @@ class EnterpriseDetailScreen extends StatefulWidget {
   int index = 0;
   CadastralData parcelCadastral = CadastralData();
   SurveyStatus status=SurveyStatus.pendingVerification;
-
+  Polygon? selectedPolygon;
   EnterpriseDetailScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
 
     if (args != null) {
@@ -42,6 +52,9 @@ class EnterpriseDetailScreen extends StatefulWidget {
       if (args.containsKey("status")) {
         status = args["status"];
       }
+      if (args.containsKey("selectedPolygon")) {
+        selectedPolygon = args["selectedPolygon"];
+      }
 
     }
   }
@@ -52,7 +65,8 @@ class EnterpriseDetailScreen extends StatefulWidget {
 
 class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
   bool areAllFieldsFilled = true;
-
+  int fileCount = 0;
+  String? cacheDirectory;
   @override
   void initState() {
     super.initState();
@@ -67,21 +81,722 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
   //   }
   // }
 
+  getFileSizeInMb(String filePath) async {
+    try {
+      final file = File(filePath);
+      final fileSizeInBytes = await file.length();
+      final fileSizeInMb = fileSizeInBytes / (1024 * 1024);
+      debugPrint("File size: ${fileSizeInMb.toStringAsFixed(2)} MB");
+      if (fileSizeInMb <= 20) {
+        return true;
+      } else {
+        toast(getCtx()!, tr("isValidSize"));
 
-  void _updateFieldsStatus() {
-    final provider = context.read<SurveyCubit>().state;
-    areAllFieldsFilled = true;
+        return false;
+      }
+    } catch (e) {
+      debugPrint("Error: $e");
+      return false;
+    }
+  }
+  processFiles(result,isCam,enterPriseIndex)async {
+    if (result != null) {
+      List<PlatformFile>?platformFiles = result;
 
-    for (var formData in provider.identificationTemplateData?.customIdentityTemplateData ?? []) {
-      if (formData.fields?.any((field) =>
-      field.required == 1 &&
-          (provider.list![widget.index].identifyFormPostData?['detail'][field.fieldName ?? ""]?.toString().isEmpty ?? true)
-      ) ?? false) {
-        areAllFieldsFilled = false;
-        break;
+      bool isNew = true;
+
+      // Retrieve existing files from the provider
+      List existingFiles = getCtx()!.read<SurveyCubit>().state.list![enterPriseIndex].identifyFormPostData?['files'] ?? [];
+
+      for (var platformFile in platformFiles??[]) {
+        // Check if the file already exists in the list
+        isNew = !existingFiles.any((e) =>
+        e['file_name'] ==
+            getCtx()!
+                .read<SurveyCubit>()
+                .getFileName(platformFile.path!));
+        var isValid=await getFileSizeInMb(platformFile.path!);
+
+        // Validate conditions for new files
+        if (fileCount >= 5) {
+          toast(getCtx()!, tr("max5"), isError: true);
+          break; // Stop adding files once the limit is reached
+        }
+
+        if (platformFile.path != null && isNew && isValid) {
+          // Increment file count
+          fileCount++;
+
+          // Convert the file to Base64
+          File fileTo64 = File(platformFile.path!);
+          String base64FileData = base64Encode(fileTo64.readAsBytesSync());
+          var fileName = getCtx()!
+              .read<SurveyCubit>()
+              .getFileName(platformFile.path ?? "");
+
+          // Create a file entry
+          var file = {
+            "file_name": fileName,
+            "file_data": base64FileData,
+          };
+
+          // Update the file list
+          getCtx()!.read<SurveyCubit>().updateFiles(
+              enterPriseIndex, file,
+              isUpdateUI: true, isFileModified: true, isFile: true,isIdFormFile:true);
+        }
       }
     }
   }
+  void _useCamera() {
+    showModalBottomSheet(
+      context: getCtx()!,
+      backgroundColor: ColorHelper.biege,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: ColorHelper.biege2),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Responsive.boxW(getCtx()!, 5))),
+      ),
+      builder: (BuildContext context) {
+
+        return Wrap(
+          children: [
+            ListTile(
+              leading: Icon(Icons.camera),
+              title: Text(tr("captureMedia")),
+              onTap: () async {
+                Navigator.pop(context);
+                await openScreen(camera,args:LinkedHashMap.from({
+                  "appointmentForm":true
+                }));
+                await processFiles([...?getCtx()!.read<SurveyCubit>().state.identityUserCameraData],true,widget.index);
+              },
+
+            ),
+            ListTile(
+              leading: Icon(Icons.attach_file),
+
+              onTap: () async {
+                Navigator.pop(context);
+                FilePickerResult? result = await FilePicker.platform.pickFiles(
+                  allowMultiple: true,
+                  compressionQuality: 20,
+                  type: FileType.custom,
+                  allowedExtensions: [
+                    'jpg',
+                    'png',
+                    'jpeg',
+                    'mp4',
+                    'pdf',
+                    'doc',
+                    'docx'
+                  ],
+                );
+                await processFiles(result?.files, false,widget.index);
+
+              },
+              title: Text(
+                tr("isValidSize"),
+                style: TextStyle(
+                  fontSize: Responsive.fontSize(
+                      getCtx()!, 4), // Customize the font size
+                  color: Colors.green, // Customize the color
+                ),
+              ),
+            ),
+
+
+          ],
+        );
+      },
+    );
+  }
+
+   Widget buildAttachField(enterPriseIndex) {
+    // Logic for attachment
+    return Padding(
+        padding:
+        EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 4)),
+        child: Column(
+          children: [
+
+            ListTile(
+              selected: true,
+              selectedTileColor: ColorHelper.white,
+              contentPadding: EdgeInsets.symmetric(
+                  horizontal: Responsive.padding(getCtx()!, 7),
+                  vertical: Responsive.padding(
+                      getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
+              shape: RoundedRectangleBorder(
+                side:  BorderSide(color: ColorHelper.buttonBrown),
+                borderRadius:
+                BorderRadius.circular(Responsive.padding(getCtx()!, 10)),
+              ),
+              title: Text(
+                "Ajouter des photos ou vidéos",
+                style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown)),
+              leading: GestureDetector(
+                  child:
+                  const Icon(Icons.attach_file,color: ColorHelper.buttonBrown)
+              ),
+              onTap: (){
+                _useCamera();
+              },
+            ),
+
+
+
+            if (getCtx()!.read<SurveyCubit>().state.list![enterPriseIndex].identifyFormPostData?['files'] != null &&
+                getCtx()!.read<SurveyCubit>().state.list![enterPriseIndex].identifyFormPostData?['files'].isNotEmpty)
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: Responsive.padding(getCtx()!, 5),
+                ), // Add space between sections
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center, // Center the column contents vertically
+                  crossAxisAlignment: CrossAxisAlignment.center, // Align content to the start of the column
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
+                      child: Text(
+                        tr("unsaved"),
+                        style: TextStyle(
+                          fontSize: Responsive.fontSize(getCtx()!, 5),
+                          color: ColorHelper.orangeButton,
+                        ),
+                      ),
+                    ),
+                    Wrap(
+                      spacing: Responsive.padding(getCtx()!, 3), // Horizontal spacing between items
+                      runSpacing: Responsive.padding(getCtx()!, 3), // Vertical spacing between rows
+                      children: getCtx()!
+                          .read<SurveyCubit>()
+                          .state
+                          .list![enterPriseIndex]
+                          .identifyFormPostData?['files']
+                          ?.map<Widget>((file) {
+                        String? base64String = file['file_data'];
+                        Uint8List? bytes = base64String != null ? base64Decode(base64String) : null;
+
+                        return Stack(
+                          alignment: Alignment.topRight,
+                          children: [
+                            Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                bytes != null
+                                    ? Card(
+                                  elevation: 5.0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                                    child: Image.memory(
+                                      bytes,
+                                      width: Responsive.screenW(getCtx()!, 20),
+                                      errorBuilder: (context, error, stackTrace) =>
+                                      const Icon(Icons.file_present_sharp, size: 50),
+                                    ),
+                                  ),
+                                )
+                                    : const Icon(Icons.file_present_sharp, size: 50),
+                                const SizedBox(height: 5),
+                                SizedBox(
+                                  width: Responsive.screenW(getCtx()!, 20),
+                                  child: Text(
+                                    file['file_name'] ?? '',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontSize: Responsive.fontSize(getCtx()!, 4)),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: GestureDetector(
+                                onTap: () {
+                                  getCtx()!.read<SurveyCubit>().removeIdFiles(enterPriseIndex, file);
+                                  fileCount > 0 ? fileCount-- : fileCount;
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(4), // Optional: control icon padding inside the circle
+                                  decoration: const BoxDecoration(
+                                    color: Colors.black, // Background color of the circle
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.clear,
+                                    size: 24,
+                                    color: Colors.white, // Icon color for better contrast
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      }).toList() ??
+                          [],
+                    )
+
+                  ],
+                ),
+              ),
+            const SizedBox.shrink(),
+
+
+            // Wrap for network images (second section)
+            if (getCtx()!.read<SurveyCubit>().state.list![enterPriseIndex].identifyFormPostData?['detail']['files'] != null)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 5)), // Add space between sections
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center, // Center the column contents vertically
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
+                      child: Text(
+                        "Your Files",
+                        style: TextStyle(
+                          fontSize: Responsive.fontSize(getCtx()!, 5),
+                          color: Colors.green,
+                        ),
+                      ),
+                    ),
+                    Wrap(
+                      spacing: Responsive.padding(getCtx()!, 3), // horizontal spacing
+                      runSpacing: Responsive.padding(getCtx()!, 3), // vertical spacing
+                      children: getCtx()!
+                          .read<SurveyCubit>()
+                          .state
+                          .list![enterPriseIndex]
+                          .identifyFormPostData?['detail']['files']
+                          ?.map<Widget>((file) {
+                        final imageWidget = file['netImg'] != null
+                            ? Image.memory(
+                          file['netImg'],
+                          width: Responsive.screenW(getCtx()!, 20),
+                          errorBuilder: (context, error, stackTrace) => const Icon(Icons.file_present_sharp, size: 50),
+                        )
+                            : Image.network(
+                          'https://portail.groupstrategy7.com${file['file_url']}',
+                          width: Responsive.screenW(getCtx()!, 20),
+                          errorBuilder: (context, error, stackTrace) => const Icon(Icons.file_present_sharp, size: 50),
+                        );
+
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Card(
+                              elevation: 5.0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                                child: imageWidget,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            SizedBox(
+                              width: Responsive.screenW(getCtx()!, 20),
+                              child: Text(
+                                file['file_name'] ?? 'Unnamed File',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ],
+                        );
+                      }).toList() ??
+                          [],
+                    )
+
+                  ],
+                ),
+              ),
+            const SizedBox.shrink(),
+
+          ],
+        ));
+  }
+
+  getFileSizeInMb2(String filePath) async {
+    try {
+      final file = File(filePath);
+      final fileSizeInBytes = await file.length();
+      final fileSizeInMb = fileSizeInBytes / (1024 * 1024);
+      debugPrint("File size: ${fileSizeInMb.toStringAsFixed(2)} MB");
+      if (fileSizeInMb <= 20) {
+        return true;
+      } else {
+        toast(getCtx()!, tr("isValidSize"));
+
+        return false;
+      }
+    } catch (e) {
+      debugPrint("Error: $e");
+      return false;
+    }
+  }
+  processFiles2(result,isCam,provider,enterPriseIndex)async {
+    if (result != null) {
+      List<PlatformFile>?platformFiles = result;
+
+      bool isNew = true;
+
+      // Retrieve existing files from the provider
+      List existingFiles = provider.list![enterPriseIndex].formPostData?['files'] ?? [];
+
+      for (var platformFile in platformFiles??[]) {
+        // Check if the file already exists in the list
+        isNew = !existingFiles.any((e) =>
+        e['file_name'] ==
+            getCtx()!
+                .read<SurveyCubit>()
+                .getFileName(platformFile.path!));
+        var isValid=await getFileSizeInMb2(platformFile.path!);
+
+        // Validate conditions for new files
+        if (fileCount >= 5) {
+          toast(getCtx()!, tr("max5"), isError: true);
+          break; // Stop adding files once the limit is reached
+        }
+
+        if (platformFile.path != null && isNew && isValid) {
+          // Increment file count
+          fileCount++;
+
+          // Convert the file to Base64
+          File fileTo64 = File(platformFile.path!);
+          String base64FileData = base64Encode(fileTo64.readAsBytesSync());
+          var fileName = getCtx()!
+              .read<SurveyCubit>()
+              .getFileName(platformFile.path ?? "");
+
+          // Create a file entry
+          var file = {
+            "file_name": fileName,
+            "file_data": base64FileData,
+          };
+
+          // Update the file list
+          getCtx()!.read<SurveyCubit>().updateFiles(
+              enterPriseIndex, file,
+              isUpdateUI: true, isFileModified: true, isFile: true);
+        }
+      }
+    }
+  }
+  void _useCamera2(provider,enterPriseIndex) {
+    showModalBottomSheet(
+      context: getCtx()!,
+      backgroundColor: ColorHelper.biege,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: ColorHelper.biege),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Responsive.boxW(getCtx()!, 5))),
+      ),
+      builder: (BuildContext context) {
+
+        return Wrap(
+          children: [
+            ListTile(
+              leading: Icon(Icons.camera),
+              title: Text(tr("captureMedia")),
+              onTap: () async {
+                Navigator.pop(context);
+                await openScreen(camera);
+                await processFiles2([...?getCtx()!.read<SurveyCubit>().state.userCameraData], true,provider,enterPriseIndex);
+              },
+
+            ),
+            ListTile(
+              leading: Icon(Icons.attach_file),
+
+              onTap: () async {
+                Navigator.pop(context);
+                FilePickerResult? result = await FilePicker.platform.pickFiles(
+                  allowMultiple: true,
+                  compressionQuality: 20,
+                  type: FileType.custom,
+                  allowedExtensions: [
+                    'jpg',
+                    'png',
+                    'jpeg',
+                    'mp4',
+                    'pdf',
+                    'doc',
+                    'docx'
+                  ],
+                );
+                await processFiles2(result?.files, false,provider,enterPriseIndex);
+
+              },
+              title: Text(
+                tr("isValidSize"),
+                style: TextStyle(
+                  fontSize: Responsive.fontSize(
+                      getCtx()!, 4), // Customize the font size
+                  color: Colors.green, // Customize the color
+                ),
+              ),
+            ),
+
+
+          ],
+        );
+      },
+    );
+  }
+
+  Widget buildAttachField2(enterPriseIndex, SurveyState provider) {
+    // Logic for attachment
+    return Padding(
+        padding:
+        EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 1)),
+        child: Column(
+          children: [
+
+            ListTile(
+              selected: true,
+              selectedTileColor: ColorHelper.white,
+              contentPadding: EdgeInsets.symmetric(
+                  horizontal: Responsive.padding(getCtx()!, 6),
+                  vertical: Responsive.padding(
+                      getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
+              shape: RoundedRectangleBorder(
+                side:  BorderSide(color: ColorHelper.buttonBrown),
+                borderRadius:
+                BorderRadius.circular(Responsive.padding(getCtx()!, 10)),
+              ),
+              title: Text(
+
+                "Ajouter des photos ou vidéos",
+                  style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
+              ),
+              leading: GestureDetector(
+                  child:
+                  const Icon(Icons.attach_file,color: ColorHelper.buttonBrown,)
+              ),
+              onTap: (){
+                _useCamera2(provider,enterPriseIndex);
+              },
+            ),
+
+
+
+            if (provider.list![enterPriseIndex].formPostData?['files'] != null &&
+                provider.list![enterPriseIndex].formPostData?['files'].isNotEmpty)
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: Responsive.padding(getCtx()!, 5),
+                ), // Add space between sections
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center, // Center the column contents vertically
+                  crossAxisAlignment: CrossAxisAlignment.center, // Align content to the start of the column
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
+                      child: Text(
+                        tr("unsaved"),
+                        style: TextStyle(
+                          fontSize: Responsive.fontSize(getCtx()!, 5),
+                          color: ColorHelper.orangeButton,
+                        ),
+                      ),
+                    ),
+                    Wrap(
+                      spacing: Responsive.padding(getCtx()!, 3), // Horizontal spacing between items
+                      runSpacing: Responsive.padding(getCtx()!, 3), // Vertical spacing between rows
+                      children: provider.list![enterPriseIndex].formPostData?['files']?.map<Widget>((file) {
+                        String? base64String = file['file_data'];
+                        Uint8List? bytes = base64String != null ? base64Decode(base64String) : null;
+
+                        return Stack(
+                          alignment: Alignment.topRight,
+                          children: [
+                            Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                bytes != null
+                                    ? Card(
+                                  elevation: 5.0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                                    child: Image.memory(
+                                      bytes,
+                                      width: Responsive.screenW(getCtx()!, 20),
+                                      errorBuilder: (context, error, stackTrace) =>
+                                      const Icon(Icons.file_present_sharp, size: 50),
+                                    ),
+                                  ),
+                                )
+                                    : const Icon(Icons.file_present_sharp, size: 50),
+                                const SizedBox(height: 5),
+                                SizedBox(
+                                  width: Responsive.screenW(getCtx()!, 20),
+                                  child: Text(
+                                    file['file_name'] ?? '',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontSize: Responsive.fontSize(getCtx()!, 4)),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: GestureDetector(
+                                onTap: () {
+                                  getCtx()!.read<SurveyCubit>().removeFiles(enterPriseIndex, file);
+                                  fileCount > 0 ? fileCount-- : fileCount;
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(4),
+                                  decoration: const BoxDecoration(
+                                    color: Colors.black,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.clear,
+                                    size: 20,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      }).toList() ?? [],
+                    )
+
+                  ],
+                ),
+              ),
+            const SizedBox.shrink(),
+
+
+            // Wrap for network images (second section)
+            if (provider.list![enterPriseIndex].formPostData?['detail']['files'] != null)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 5)), // Add space between sections
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center, // Center the column contents vertically
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
+                      child: Text(
+                        "Your Files",
+                        style: TextStyle(
+                          fontSize: Responsive.fontSize(getCtx()!, 5),
+                          color: Colors.green,
+                        ),
+                      ),
+                    ),
+                    Wrap(
+                      spacing: Responsive.padding(getCtx()!, 3), // Horizontal spacing
+                      runSpacing: Responsive.padding(getCtx()!, 3), // Vertical spacing
+                      children: provider.list![enterPriseIndex].formPostData?['detail']['files']
+                          ?.map<Widget>((file) {
+                        final Uint8List? netImgBytes = file['netImg'];
+                        final String? fileUrl = file['file_url'];
+                        final String fileName = file['file_name'] ?? 'Unnamed File';
+
+                        return Stack(
+                          alignment: Alignment.topRight,
+                          children: [
+                            Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Card(
+                                  elevation: 5.0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
+                                    child: netImgBytes != null
+                                        ? Image.memory(
+                                      netImgBytes,
+                                      width: Responsive.screenW(getCtx()!, 20),
+                                      errorBuilder: (context, error, stackTrace) =>
+                                      const Icon(Icons.file_present_sharp, size: 50),
+                                    )
+                                        : Image.network(
+                                      'https://portail.groupstrategy7.com$fileUrl',
+                                      width: Responsive.screenW(getCtx()!, 20),
+                                      errorBuilder: (context, error, stackTrace) =>
+                                      const Icon(Icons.file_present_sharp, size: 50),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                SizedBox(
+                                  width: Responsive.screenW(getCtx()!, 20),
+                                  child: Text(
+                                    fileName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(fontSize: Responsive.fontSize(getCtx()!, 4)),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: const BoxDecoration(
+                                  color: Colors.black,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.clear,
+                                  size: 20,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      }).toList() ?? [],
+                    )
+
+                  ],
+                ),
+              ),
+            const SizedBox.shrink(),
+
+          ],
+        ));
+  }
+
+
+  // void _updateFieldsStatus() {
+  //   final provider = context.read<SurveyCubit>().state;
+  //   areAllFieldsFilled = true;
+  //
+  //   for (var formData in provider.identificationTemplateData?.customIdentityTemplateData ?? []) {
+  //     if (formData.fields?.any((field) =>
+  //     field.required == 1 &&
+  //         (provider.list![widget.index].identifyFormPostData?['detail'][field.fieldName ?? ""]?.toString().isEmpty ?? true)
+  //     ) ?? false) {
+  //       areAllFieldsFilled = false;
+  //       break;
+  //     }
+  //   }
+  // }
   @override
   Widget build(BuildContext context) {
 
@@ -100,6 +815,9 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
       backgroundColor: ColorHelper.white,
       body: BlocBuilder<SurveyCubit, SurveyState>(
           builder: (context, data) {
+            List<Polygon> geoPolygons = data.geoPolygons;
+            LatLng userLocation =
+                (data.currentLocation) ?? const LatLng(0, 0);
             bool isDisabled =
                 data.list?[widget.index]?.formPostData?['detail']?['name'] != null &&
                     context.read<AuthCubit>().state.userData?.data?.name != "Administrator" &&
@@ -111,8 +829,214 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
           return Stack(
                 alignment: Alignment.center,
                 children: [
+
                   Column(
                     children: [
+                      Container(
+                        color: ColorHelper.biege,
+                        padding: EdgeInsets.all(Responsive.padding(context, 3)),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.1,
+                              width: MediaQuery.of(context).size.height * 0.1,
+                              child: StreamBuilder<Position>(
+                                  stream: data.currentPosition,
+                                  builder: (context, snapshot) {
+                                    final Position? position =
+                                    snapshot.hasData
+                                        ? snapshot.data
+                                        : null;
+                                    if (!snapshot.hasData) {
+                                      // toast(context, 'Location not available');
+                                    } else {}
+                                    return FlutterMap(
+                                      options: MapOptions(
+                                        initialCenter: LatLng(
+                                          double.parse((widget.parcelCadastral
+                                              .latitude ??
+                                              '0')
+                                              .toString()),
+                                          double.parse((widget.parcelCadastral
+                                              .longitude ??
+                                              '0')
+                                              .toString()),
+                                        ),
+                                        interactionOptions:
+                                        const InteractionOptions(
+                                            flags: InteractiveFlag.none),
+                                        initialZoom: 18,
+                                        keepAlive: true,
+                                        minZoom: 2,
+                                      ),
+                                      children: [
+                                        TileLayer(
+                                          urlTemplate:
+                                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                          userAgentPackageName:
+                                          'com.example.app',
+                                          tileProvider: CachedTileProvider(
+                                            store: HiveCacheStore(
+                                              cacheDirectory,
+                                            ), // Cache duration (optional)
+                                          ),
+                                        ),
+                                        PolygonLayer(
+                                          polygons: geoPolygons.map((polygon) {
+                                            if (polygon == widget.selectedPolygon) {
+                                              return Polygon(
+                                                points: polygon.points,
+                                                label: polygon.label,
+                                                color: Colors.blue.withValues(alpha: 0.7),
+                                                borderColor: Colors.black,
+                                                borderStrokeWidth: 2,
+                                              );
+                                            }
+                                            return polygon;
+                                          }).toList(),
+                                        ),
+                                        MarkerLayer(
+                                          markers: [
+                                            ...(data.cadastralMapEnterpriseData?.message ?? []).map((element) {
+                                              var status = getSurveyStatus(
+                                                  element.status ?? "");
+                                              Random random = Random();
+
+                                              double baseLat =
+                                                  double.tryParse(element
+                                                      .cadastralParentDetails?[0]
+                                                      .latitude ??
+                                                      '0') ??
+                                                      0.0;
+                                              double baseLon =
+                                                  double.tryParse(element
+                                                      .cadastralParentDetails?[0]
+                                                      .longitude ??
+                                                      '0') ??
+                                                      0.0;
+
+                                              double latOffset =
+                                                  (random.nextDouble() -
+                                                      0.5) *
+                                                      0.000180; // ±5 meters
+                                              double lonOffset =
+                                                  (random.nextDouble() -
+                                                      0.5) *
+                                                      0.000180; // ±5 meters
+
+                                              return Marker(
+                                                point: LatLng(
+                                                    baseLat + latOffset,
+                                                    baseLon + lonOffset),
+                                                child: CircleAvatar(
+                                                  backgroundColor: Colors.transparent,
+                                                  child: Container(
+                                                    decoration: BoxDecoration(
+                                                      color:
+                                                      getSurveyStatusColor(
+                                                          status),
+                                                      borderRadius:
+                                                      BorderRadius
+                                                          .circular(Responsive.boxH(context, 2)),
+                                                      border: Border.all(color: (status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected)?Colors.red:Colors.white, width: 3), // Thin white border
+
+                                                    ),
+                                                    height: Responsive.padding(context, 4),
+                                                    width: Responsive.padding(context, 4),
+                                                  ),
+                                                ),
+                                              );
+                                            }),
+                                            Marker(
+                                              point: LatLng(
+                                                double.parse((position
+                                                    ?.latitude ??
+                                                    userLocation.latitude)
+                                                    .toString()),
+                                                double.parse(
+                                                    (position?.longitude ??
+                                                        userLocation
+                                                            .longitude)
+                                                        .toString()),
+                                              ),
+                                              child: const Icon(
+                                                  Icons.location_pin,
+                                                  color: Colors.red),
+                                            ),
+                                          ],
+                                        )
+                                      ],
+                                    );
+                                  }),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 5)),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: 'Parcelle cadastrale:\n',
+                                          style: FontHelper.smallStyle(
+                                            color: ColorHelper.textTitle,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: widget.parcelCadastral.cadastralParcel ?? "",
+                                          style: FontHelper.smallStyle(
+                                            fontWeight: FontWeight.w400,
+                                            color: ColorHelper.editIcon,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(height: Responsive.boxH(context, 1)),// optional spacing
+                                  Text(
+                                    widget.parcelCadastral.name ?? "",
+                                    style: FontHelper.smallStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: ColorHelper.textTitle,
+                                    ),
+                                  ),
+                                  SizedBox(height: Responsive.boxH(context, 1)), // optional spacing
+                                  Row(
+                                    children: [
+                                      Text(
+                                        'Section: ${widget.parcelCadastral.section ?? ""}',
+                                        style: FontHelper.smallStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                      SizedBox(width: Responsive.boxW(context, 1)),
+                                      Text(
+                                        'LOTS: ${widget.parcelCadastral.lots ?? ""}',
+                                        style: FontHelper.smallStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                      SizedBox(width: Responsive.boxW(context, 1)),
+                                      Text(
+                                        'ILOTS: ${widget.parcelCadastral.ilots ?? ":-"}',
+                                        style: FontHelper.smallStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            )
+
+                          ],
+                        ),
+                      ),
                       // Use DefaultTabController for tabs
                       Expanded(
                         child: DefaultTabController(
@@ -127,9 +1051,10 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                                   unselectedLabelColor: Colors.grey,
                                   indicatorColor: ColorHelper.buttonBrown,
                                   indicatorWeight: 3,
+                                  labelStyle: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
                                   onTap: (index) {
                                     setState(() {
-                                      data.selectedForm = index + 1;
+                                      data.selectedForm = index;
                                     });
                                   },
                                   tabs: [
@@ -144,141 +1069,217 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                                   physics: const NeverScrollableScrollPhysics(),
                                   children: [
                                     // Tab 1: Identifier et géolocaliser
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4), vertical: Responsive.padding(context, 4)),
-                                      child: !isDisabled?Column(
-                                        children: [
-                                          NewCardWidget(
-                                            title: "Informations générales",
-                                            onTap: () {
-                                              context.read<SurveyCubit>().initFields(widget.index);
-                                              openScreen(identificationDataFormScreen,
-                                                  args: LinkedHashMap.from({
-                                                    "index": 0,
-                                                    "enterPriseIndex": widget.index,
-                                                    "parcelCadastral": widget.parcelCadastral,
-                                                  }));
-                                            },
-                                          ),
-                                          NewCardWidget(
-                                            title: 'Identification de l’activité',
-                                            onTap: () {
-                                              context.read<SurveyCubit>().initFields(widget.index);
-                                              openScreen(identificationDataFormScreen,
-                                                  args: LinkedHashMap.from({
-                                                    "index": 1,
-                                                    "enterPriseIndex": widget.index,
-                                                    "parcelCadastral": widget.parcelCadastral,
-                                                  }));
-                                            },
-                                          ),
-                                          NewCardWidget(
-                                            title: 'Fixer un rendez-vous',
-                                            onTap: () {
-                                              context.read<SurveyCubit>().initFields(widget.index);
-                                              openScreen(identificationDataFormScreen,
-                                                  args: LinkedHashMap.from({
-                                                    "index": 2,
-                                                    "enterPriseIndex": widget.index,
-                                                    "parcelCadastral": widget.parcelCadastral,
-                                                  }));
-                                            },
-                                          ),
-                                        ],
-                                      ):Container(),
-                                    ),
-                                    // Tab 2: Contrôler l'activité
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: Responsive.padding(context, 4),
-                                        vertical: Responsive.padding(context, 4),
-                                      ),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          TextField(
-                                            controller: TextEditingController(text: widget.enterPriseData.companyName ?? ""),
-                                            readOnly: true,
-                                            decoration: InputDecoration(
-                                              // labelText: labelText,
-                                              // hintText: hintText,
-                                              // labelStyle: TextStyle(color: color),
-                                              focusedBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                              enabledBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                              border: OutlineInputBorder(
-                                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                            ),
-                                          ),
-
-                                          SizedBox(height: Responsive.boxH(context, 2)),
-                                          MyButton(onPressed: (){},
-                                            borderColor: ColorHelper. buttonBrown,
-                                            gradient:  LinearGradient(colors: [ColorHelper.white, ColorHelper.white]),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                    SingleChildScrollView(
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4), vertical: Responsive.padding(context, 4)),
+                                        child: !isDisabled?Column(
+                                          children: [
+                                            Row(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
-                                                Icon(Icons.attach_file,color: ColorHelper.buttonBrown,size: Responsive.boxH(context, 3),),
-                                                Text('Ajouter des photos ou vidéos',style: FontHelper.titleStyle(color: ColorHelper.buttonBrown),),
+                                                Flexible(
+                                                  child: Text(
+                                                   "Nom de l'entreprise",
+                                                    style: FontHelper.bodyStyle(color: ColorHelper.editIcon)
+                                                  ),
+                                                ),
+                                                Visibility(
+                                                  visible: true,
+                                                  child: Padding(
+                                                    padding: EdgeInsets.only(
+                                                        left: Responsive.padding(context, 1)),
+                                                    child: Text(
+                                                      '*',
+                                                      style: TextStyle(
+                                                        color: Colors.brown,
+                                                        fontSize: Responsive.fontSize(context, 4),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
                                               ],
                                             ),
 
+                                            TextField(
+                                              style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.w400),
+                                              controller: TextEditingController(text:data.list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"]?? ""),
+                                              decoration: InputDecoration(
+                                                hintText: 'Nom ou raison sociale',
+                                                hintStyle:  FontHelper.smallStyle(color: Colors.black38,fontWeight: FontWeight.w400),
+                                                focusedBorder: OutlineInputBorder(
+                                                  borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                enabledBorder: OutlineInputBorder(
+                                                  borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                border: OutlineInputBorder(
+                                                  borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                              ),
+                                              onChanged: (value){
+                                                  getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(widget.index,'name_or_trade_name' , value.trim());
+                                              },
+                                            ),
 
-                                          ),
-                                          SizedBox(height: Responsive.boxH(context, 2)),
-                                          NewCardWidget(
-                                            title: 'Identification du contribuable',
-                                            onTap: () {
-                                              context.read<SurveyCubit>().initFields(widget.index);
-                                              openScreen(dataFormScreen, args: LinkedHashMap.from({
-                                                "index": 0,
-                                                "enterPriseIndex": widget.index,
-                                                "parcelCadastral": widget.parcelCadastral,
-                                              }));
-                                            },
-                                          ),
-                                          NewCardWidget(
-                                            title: 'Siège social et propriétaire des lieux',
-                                            onTap: () {
-                                              context.read<SurveyCubit>().initFields(widget.index);
-                                              openScreen(dataFormScreen, args: LinkedHashMap.from({
-                                                "index": 1,
-                                                "enterPriseIndex": widget.index,
-                                                "parcelCadastral": widget.parcelCadastral,
-                                              }));
-                                            },
-                                          ),
-                                          NewCardWidget(
-                                            title: 'Activités (Description et chiffre d’affaires)',
-                                            onTap: () {
-                                              context.read<SurveyCubit>().initFields(widget.index);
-                                              openScreen(dataFormScreen, args: LinkedHashMap.from({
-                                                "index": 2,
-                                                "enterPriseIndex": widget.index,
-                                                "parcelCadastral": widget.parcelCadastral,
-                                              }));
-                                            },
-                                          ),
-                                          NewCardWidget(
-                                            title: 'Activités (Description et chiffre d’affaires)',
-                                            onTap: () {
-                                              context.read<SurveyCubit>().initFields(widget.index);
-                                              openScreen(dataFormScreen, args: LinkedHashMap.from({
-                                                "index": 3,
-                                                "enterPriseIndex": widget.index,
-                                                "parcelCadastral": widget.parcelCadastral,
-                                              }));
-                                            },
-                                          ),
-                                          SizedBox(height: 80), // Add bottom space for padding above BottomSheetActionWidget
-                                        ],
+                                            buildAttachField(widget.index),
+                                            SizedBox(height: Responsive.boxH(context, 2)),
+                                      
+                                            NewCardWidget(
+                                              title: "Informations générales",
+                                              onTap: () {
+                                                context.read<SurveyCubit>().initFields(widget.index);
+                                                openScreen(identificationDataFormScreen,
+                                                    args: LinkedHashMap.from({
+                                                      "index": 0,
+                                                      "enterPriseIndex": widget.index,
+                                                      "parcelCadastral": widget.parcelCadastral,
+                                                    }));
+                                              },
+                                            ),
+                                            NewCardWidget(
+                                              title: 'Identification de l’activité',
+                                              onTap: () {
+                                                context.read<SurveyCubit>().initFields(widget.index);
+                                                openScreen(identificationDataFormScreen,
+                                                    args: LinkedHashMap.from({
+                                                      "index": 1,
+                                                      "enterPriseIndex": widget.index,
+                                                      "parcelCadastral": widget.parcelCadastral,
+                                                    }));
+                                              },
+                                            ),
+                                            NewCardWidget(
+                                              title: 'Fixer un rendez-vous',
+                                              onTap: () {
+                                                context.read<SurveyCubit>().initFields(widget.index);
+                                                openScreen(identificationDataFormScreen,
+                                                    args: LinkedHashMap.from({
+                                                      "index": 2,
+                                                      "enterPriseIndex": widget.index,
+                                                      "parcelCadastral": widget.parcelCadastral,
+                                                    }));
+                                              },
+                                            ),
+                                          ],
+                                        ):Container(),
+                                      ),
+                                    ),
+                                    // Tab 2: Contrôler l'activité
+                                    SingleChildScrollView(
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: Responsive.padding(context, 4),
+                                          vertical: Responsive.padding(context, 4),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Flexible(
+                                                  child: Text(
+                                                      "Nom de l'entreprise",
+                                                      style: FontHelper.bodyStyle(color: ColorHelper.editIcon)
+                                                  ),
+                                                ),
+                                                Visibility(
+                                                  visible: true,
+                                                  child: Padding(
+                                                    padding: EdgeInsets.only(
+                                                        left: Responsive.padding(context, 1)),
+                                                    child: Text(
+                                                      '*',
+                                                      style: TextStyle(
+                                                        color: Colors.brown,
+                                                        fontSize: Responsive.fontSize(context, 4),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+
+                                            TextField(
+                                              style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.w400),
+                                              controller: TextEditingController(text:data.list![widget.index].formPostData?['detail']["name_or_business_name"]?? ""),
+
+                                              decoration: InputDecoration(
+                                                hintText: 'Nom ou raison sociale',
+                                                hintStyle:  FontHelper.smallStyle(color: Colors.black38,fontWeight: FontWeight.w400),
+                                                focusedBorder: OutlineInputBorder(
+                                                  borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                enabledBorder: OutlineInputBorder(
+                                                  borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                border: OutlineInputBorder(
+                                                  borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                              ),
+                                              onChanged: (value){
+                                                getCtx()!.read<SurveyCubit>().updateSurveyData(widget.index,'name_or_business_name' , value.trim());
+                                              },
+                                            ),
+
+
+                                            SizedBox(height: Responsive.boxH(context, 2)),
+                                            buildAttachField2(widget.index,getCtx()!.read<SurveyCubit>().state),
+
+                                            SizedBox(height: Responsive.boxH(context, 2)),
+                                            NewCardWidget(
+                                              title: tr('form1'),
+                                              onTap: () {
+                                                context.read<SurveyCubit>().initFields(widget.index);
+                                                openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                  "index": 0,
+                                                  "enterPriseIndex": widget.index,
+                                                  "parcelCadastral": widget.parcelCadastral,
+                                                }));
+                                              },
+                                            ),
+                                            NewCardWidget(
+                                              title: tr('form2'),
+                                              onTap: () {
+                                                context.read<SurveyCubit>().initFields(widget.index);
+                                                openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                  "index": 1,
+                                                  "enterPriseIndex": widget.index,
+                                                  "parcelCadastral": widget.parcelCadastral,
+                                                }));
+                                              },
+                                            ),
+                                            NewCardWidget(
+                                              title: tr('form3'),
+                                              onTap: () {
+                                                context.read<SurveyCubit>().initFields(widget.index);
+                                                openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                  "index": 2,
+                                                  "enterPriseIndex": widget.index,
+                                                  "parcelCadastral": widget.parcelCadastral,
+                                                }));
+                                              },
+                                            ),
+                                            NewCardWidget(
+                                              title: tr('form4'),
+                                              onTap: () {
+                                                context.read<SurveyCubit>().initFields(widget.index);
+                                                openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                  "index": 3,
+                                                  "enterPriseIndex": widget.index,
+                                                  "parcelCadastral": widget.parcelCadastral,
+                                                }));
+                                              },
+                                            ),
+                                            SizedBox(height: 80), // Add bottom space for padding above BottomSheetActionWidget
+                                          ],
+                                        ),
                                       ),
                                     ),
 
@@ -359,11 +1360,22 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                       }, onSave: () async{
                         bool isValid = true;
                         String errorMessage = "";
-                        if(data.selectedForm==1){
+                        if(data.selectedForm==0){
                           // Iterate over all custom template data
                           for (CustomIdentityTemplateData formData
                           in data.identificationTemplateData?.customIdentityTemplateData ?? []) {
                             for (IdentityFields field in formData.fields ?? []) {
+                              if(data.list![widget.index]
+                                  .identifyFormPostData?['detail']["name_or_trade_name"] ==
+                                  null ||
+                                  data
+                                      .list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"]
+                                      .toString()
+                                      .isEmpty==true){
+                                isValid=false;
+                                errorMessage="Enterprise name is required";
+                                break;
+                              }
                               if (field.required == 1 &&
                                   (data.list![widget.index]
                                       .identifyFormPostData?['detail'][field.fieldName ?? ""] ==
@@ -425,6 +1437,17 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                           for (CustomTemplateData formData
                           in data.templateData?.customTemplateData ?? []) {
                             for (Fields field in formData.fields ?? []) {
+                              if(data.list![widget.index]
+                                  .formPostData?['detail']["name_or_business_name"] ==
+                                  null ||
+                                  data
+                                      .list![widget.index].formPostData?['detail']["name_or_business_name"]
+                                      .toString()
+                                      .isEmpty==true){
+                                isValid=false;
+                                errorMessage="Enterprise name is required";
+                                break;
+                              }
                               if (field.required == 1 &&
                                   (data.list![widget.index]
                                       .formPostData?['detail'][field.fieldName ?? ""] ==

@@ -82,6 +82,16 @@ class ApiHelper {
       rethrow;
     }
   }
+  getRegionsCount(params)async{
+    try{
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.getCount}",params,
+          method: Method.get);
+      return res['message'];
+    }catch(e){
+      rethrow;
+    }
+  }
   parcelNumbersList(section)async{
     try{
      var  queryParameters = {

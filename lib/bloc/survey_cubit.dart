@@ -60,7 +60,9 @@ class SurveyCubit extends Cubit<SurveyState> {
   connectionChanged(internet){
     emit(state.copyWith(connectionStatus: internet));
   }
-
+  updateFilter({filter}){
+    emit(state.copyWith(currentFilter:state.currentFilter));
+  }
 
   showSelectedRegionFilter(){
     String selectedRegion = state.currentFilter
@@ -79,8 +81,8 @@ class SurveyCubit extends Cubit<SurveyState> {
     return   selectedDateRange!=""?'${tr('selectedDate')}: $selectedDateRange':"";
   }
   showSelectedSectionFilter(){
-    String selectedSection = state.currentFilter
-        ?.firstWhere((filter) => filter.contains('section'), orElse: () => null)?[2] ?? "";
+    List<String> selectedSection = state.currentFilter
+        ?.firstWhere((filter) => filter.contains('section'), orElse: () => null)?[2] ?? [];
     return selectedSection;
   }
   showSelectedParcelNumberFilter(){
@@ -353,7 +355,40 @@ showReportMenu(user,startDate,endDate)async{
     emit(state.copyWith(identificationTemplateData: state.identificationTemplateData));
   }
 
+  Future<List> getRegionCount({params,isEmpty=false})async{
+    try {
+      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
 
+      if (!connectivityStatus.contains(ConnectivityResult.none)) {
+        if(isEmpty){
+          emit(state.copyWith(regionCounts: []));
+          return [];
+        }
+        int? res = await ApiHelper().getRegionsCount(params);
+        state.regionCounts ??= [];
+        state.regionCounts?.add(res??0);
+        emit(state.copyWith(regionCounts: state.regionCounts));
+      }
+    } on ApiFailure catch (e) {
+      debugPrint("getRegionCount error ${e.message.toString()}");
+      if (e.code == 401) {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        await getRegionCount(params:params);
+        getCtx();
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
+        debugPrint("getRegionCount ${e.message.toString()}");
+        getCtx();
+      }
+    } catch (error) {
+      debugPrint("getRegionCount ${error.toString()}");
+    }
+    return [];
+  }
 
   Future<List> getMunicipalitiesRegion()async{
     try {
@@ -364,7 +399,7 @@ showReportMenu(user,startDate,endDate)async{
       }
       else{
         var res = await ApiHelper().municipalityList();
-        state.municipalitiesRegions= res;
+        emit(state.copyWith(municipalitiesRegions: res));
       }
     } on ApiFailure catch (e) {
       debugPrint("getMunicipalityList error ${e.message.toString()}");
@@ -635,18 +670,19 @@ showReportMenu(user,startDate,endDate)async{
         queryParameters = {
           'fields': jsonEncode(['*']),
           'filters': jsonEncode(state.currentFilter),
-          'limit_start': limitStart??'0',
-          'limit_page_length':pageLimit??'10',
-          'order_by': sort??'creation desc',
+          'limit_start': limitStart ?? '0',
+          'limit_page_length': pageLimit ?? '5',
+          'order_by': sort ?? 'creation desc',
           // Add the filters to query parameters
         };
+
         var mapRes;
         var res;
         if(isMap==true){
            mapRes= await ApiHelper().getSurveyData(params);
         }
         else{
-          res = await ApiHelper().getSurveyData(queryParameters);
+          res = await ApiHelper().getSurveyData((params ==null)?queryParameters:params);
         }
         bool? containsFilter = state.currentFilter?.any((filter) =>
         filter.contains('region') ||
@@ -1231,6 +1267,20 @@ showReportMenu(user,startDate,endDate)async{
       }
     } else {
       debugPrint("formPostData is either not a List or is empty.");
+    }
+    state.list![enterPriseIndex].formPostData?['detail'][fieldName!] = formPostData;
+    emit(state.copyWith(list: state.list));
+  }
+  void deleteSingleSelectedRows(
+      int selectedIndex, int enterPriseIndex, String? fieldName) {
+    var formPostData = state.list![enterPriseIndex].formPostData?['detail'][fieldName];
+    if (formPostData is List && formPostData.isNotEmpty) {
+      // Remove the element at index 0
+
+        formPostData.removeAt(selectedIndex);
+
+    } else {
+      debugPrint("formPostData is empty.");
     }
     state.list![enterPriseIndex].formPostData?['detail'][fieldName!] = formPostData;
     emit(state.copyWith(list: state.list));
@@ -2065,6 +2115,7 @@ class SurveyState {
   List<LatLng>? enterprisePoints;
   Set<Polygon>? polygonsWithAssignedParcels;
   int? selectedForm;
+  List<int>? regionCounts;
   bool isTokenValid=false;
   bool? filterOn;
   List? municipalitiesRegions;
@@ -2106,6 +2157,7 @@ class SurveyState {
         this.enterprisePoints,
         this.selectedForm,
         this.reportData,
+        this.regionCounts,
         this.mapEnterpriseData,
         this.mapCadastralParcel,
         this.parcelNumbers,
@@ -2148,6 +2200,7 @@ class SurveyState {
             List<PlatformFile>? userCameraData,
             bool isTokenValid=false,
             List? municipalitiesRegions,
+            List<int>? regionCounts,
             int? selectedForm,
             List<Polygon>? geoPolygons,
             EnterpriseMapData? mapEnterpriseData,
@@ -2179,6 +2232,7 @@ class SurveyState {
           ProcessState? createSurveyProcessState}) =>
       SurveyState(
         list: list ?? this.list,
+        regionCounts: regionCounts ?? this.regionCounts,
         polygonsWithAssignedParcels: polygonsWithAssignedParcels ?? this.polygonsWithAssignedParcels,
         mapEnterpriseData: mapEnterpriseData?? this.mapEnterpriseData,
         enterprisePoints: enterprisePoints?? this.enterprisePoints,

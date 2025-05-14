@@ -30,6 +30,24 @@ class _ReportingScreenState extends State<ReportingScreen> {
           ),
       firstDate: DateTime(DateTime.now().year - 10),
       lastDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: ColorHelper.buttonBrown,
+              onPrimary: Colors.white,
+              surface: Colors.white,
+              onSurface: Colors.black,
+            ),
+            textButtonTheme: TextButtonThemeData(
+              style: TextButton.styleFrom(
+                foregroundColor: ColorHelper.buttonBrown,
+              ),
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (pickedRange != null) {
@@ -46,7 +64,6 @@ class _ReportingScreenState extends State<ReportingScreen> {
   Widget build(BuildContext context) {
 
     return Scaffold(
-      backgroundColor: ColorHelper.limeGreen,
       body: BlocBuilder<SurveyCubit,SurveyState>(
           buildWhen: (oldState, newState) {
 
@@ -69,7 +86,7 @@ class _ReportingScreenState extends State<ReportingScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: ColorHelper.cyan, width: 1),
+                      border: Border.all(color: ColorHelper.containerBorder, width: 1),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -84,7 +101,7 @@ class _ReportingScreenState extends State<ReportingScreen> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        Icon(Icons.calendar_today, color: ColorHelper.cyan),
+                        Icon(Icons.calendar_today, color: ColorHelper.borderButton),
                       ],
                     ),
                   ),
@@ -127,7 +144,7 @@ class _ReportingScreenState extends State<ReportingScreen> {
                 
                       decoration: BoxDecoration(
                         shape: BoxShape.rectangle,
-                        border: Border.all(color: ColorHelper.cyan),
+                        border: Border.all(color: ColorHelper.containerBorder),
                         borderRadius: BorderRadius.circular(Responsive.boxW(context, 3)),
                         color: Colors.white, // Background color
                       ),
@@ -154,7 +171,7 @@ class _ReportingScreenState extends State<ReportingScreen> {
                           SizedBox(
                             width: double.infinity,
                             child: Divider(
-                              color: ColorHelper.cyan,
+                              color: ColorHelper.containerBorder,
                               thickness: 1,
                             ),
                           ),

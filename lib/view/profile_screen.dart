@@ -55,6 +55,7 @@ class ProfileScreen extends StatelessWidget {
                         onPressed: () {
                           logout(context);
                         },
+                        gradient: LinearGradient(colors: [ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
                         child: Text(
                           tr("logout"),
                           style: getTextTheme(context)
@@ -65,7 +66,7 @@ class ProfileScreen extends StatelessWidget {
                     //   height: Responsive.boxH(context, 35),
                     // ),
                     Expanded(child: Container()),
-                    Text(tr("test Version "))
+                    Text(tr("Version 8.9"))
                   ],
                 ),
               );
