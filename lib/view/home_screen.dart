@@ -661,8 +661,6 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                 ),
                                 hideIfRotatedNorth: false,
                               ),
-
-
                             ),
                             Positioned(
                               top: DeviceType.isMobile(context)?150:220,
@@ -1229,7 +1227,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
               openScreen(cadastralPage,
               args: LinkedHashMap.from({
                 "cadastralData": vm.state.mapCadastralParcel?.data?.firstOrNull,
-               "status": status,
+               "status": element.status,
                 "data": vm.state.enterPriseData?.data
                   ?.firstWhere(
               (item) =>

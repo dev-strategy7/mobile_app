@@ -67,12 +67,25 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
   bool areAllFieldsFilled = true;
   int fileCount = 0;
   String? cacheDirectory;
+  final FocusNode _focusNode = FocusNode();
+
   @override
   void initState() {
     super.initState();
     context.read<SurveyCubit>().addInEnterpriseName(widget.index, false);
+    // Wait until the first frame is rendered, then unfocus
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // This will hide the keyboard when the screen first loads
+      FocusManager.instance.primaryFocus?.unfocus();
+    });
   }
-  //
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Unfocus when dependencies change (like when returning to screen)
+    FocusScope.of(context).unfocus();
+  }
+
   // void _onFocusChange() {
   //   if (FocusManager.instance.primaryFocus != null) {
   //     setState(() {
@@ -1204,9 +1217,10 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                                             ),
 
                                             TextField(
+                                              onTap:  ()=> FocusScope.of(context).requestFocus(),
                                               style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.w400),
                                               controller: TextEditingController(text:data.list![widget.index].formPostData?['detail']["name_or_business_name"]?? ""),
-
+                                              autofocus: false,
                                               decoration: InputDecoration(
                                                 hintText: 'Nom ou raison sociale',
                                                 hintStyle:  FontHelper.smallStyle(color: Colors.black38,fontWeight: FontWeight.w400),
@@ -1236,6 +1250,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                                             NewCardWidget(
                                               title: tr('form1'),
                                               onTap: () {
+                                                FocusScope.of(context).unfocus();
                                                 context.read<SurveyCubit>().initFields(widget.index);
                                                 openScreen(dataFormScreen, args: LinkedHashMap.from({
                                                   "index": 0,
@@ -1247,6 +1262,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                                             NewCardWidget(
                                               title: tr('form2'),
                                               onTap: () {
+                                                FocusScope.of(context).unfocus();
                                                 context.read<SurveyCubit>().initFields(widget.index);
                                                 openScreen(dataFormScreen, args: LinkedHashMap.from({
                                                   "index": 1,
@@ -1258,6 +1274,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                                             NewCardWidget(
                                               title: tr('form3'),
                                               onTap: () {
+                                                FocusScope.of(context).unfocus();
                                                 context.read<SurveyCubit>().initFields(widget.index);
                                                 openScreen(dataFormScreen, args: LinkedHashMap.from({
                                                   "index": 2,
@@ -1269,6 +1286,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
                                             NewCardWidget(
                                               title: tr('form4'),
                                               onTap: () {
+                                                FocusScope.of(context).unfocus();
                                                 context.read<SurveyCubit>().initFields(widget.index);
                                                 openScreen(dataFormScreen, args: LinkedHashMap.from({
                                                   "index": 3,
