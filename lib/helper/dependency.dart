@@ -1,10 +1,51 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
 import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/model/marker_model.dart';
+import 'package:REPAE/service/markers_manager.dart';
+import 'package:archive/archive_io.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../bloc/survey_cubit.dart';
+import '../model/enterprise_map_model.dart';
+import '../model/polygon_tile.dart';
 import 'nav_observer.dart';
+class TileCoordinate {
+  final int x;
+  final int y;
+
+  TileCoordinate(this.x, this.y);
+}
+
+List<TileCoordinate> getCoveringTiles(LatLngBounds bounds, int zoom) {
+  final topLeft = latLngToTile(bounds.north, bounds.west, zoom);
+  final bottomRight = latLngToTile(bounds.south, bounds.east, zoom);
+
+  final tiles = <TileCoordinate>[];
+  for (int x = topLeft.x; x <= bottomRight.x; x++) {
+    for (int y = topLeft.y; y <= bottomRight.y; y++) {
+      tiles.add(TileCoordinate(x, y));
+    }
+  }
+  return tiles;
+}
+TileCoordinate latLngToTile(double lat, double lon, int zoom) {
+  final latRad = lat * pi / 180.0;
+  final n = pow(2.0, zoom);
+
+  final x = ((lon + 180.0) / 360.0 * n).floor();
+  final y = ((1.0 - log(tan(latRad) + 1.0 / cos(latRad)) / pi) / 2.0 * n).floor();
+
+  return TileCoordinate(x, y);
+}
 
 /// get current Context
 BuildContext? getCtx([BuildContext? context]) =>
@@ -18,6 +59,125 @@ void hideKeyboard(BuildContext buildContext) {
     FocusManager.instance.primaryFocus?.unfocus();
   }
 }
+
+Future<void> loadPolygonZipToHive(Box tileBox, {void Function(int, int)? onProgress}) async {
+  final byteData = await rootBundle.load('assets/polygons.zip');
+  final archive = ZipDecoder().decodeBytes(byteData.buffer.asUint8List());
+
+  final jsonFiles = archive.where((file) => file.isFile && file.name.endsWith('.json')).toList();
+  int totalFiles = jsonFiles.length;
+  int processedFiles = 0;
+
+  int successCount = 0;
+  int failureCount = 0;
+
+  for (final file in jsonFiles) {
+    try {
+      final content = utf8.decode(file.content);
+      final jsonData = jsonDecode(content);
+
+      final parts = file.name.split('/');
+      if (parts.length >= 5) {
+        final region = parts[1];
+        final z = parts[2];
+        final x = parts[3];
+        final y = parts[4].split('.').first;
+
+        final key = '$region-$z-$x-$y';
+        final tile = PolygonTile(
+          int.parse(z),
+          int.parse(x),
+          int.parse(y),
+          (jsonData['polygons'] as List).map<LabeledPolygon>((polygon) {
+            final points = (polygon['points'] as List).map<LatLngPoint>((pt) {
+              return LatLngPoint(
+                (pt['lat'] as num).toDouble(),
+                (pt['lng'] as num).toDouble(),
+              );
+            }).toList();
+
+            final label = polygon['label'] as String;
+            final color = '0x4DB388FF';
+
+            return LabeledPolygon(
+              points: points,
+              label: label,
+              color: color,
+            );
+          }).toList(),
+          (jsonData['metadata']['bounds'] as List).map((b) => (b as num).toDouble()).toList(),
+        );
+
+        await tileBox.put(key, tile);
+        successCount++;
+      } else {
+        failureCount++;
+      }
+    } catch (e) {
+      failureCount++;
+    }
+
+    processedFiles++;
+    if (onProgress != null) {
+      onProgress(processedFiles, totalFiles);
+    }
+  }
+
+  print("Successfully inserted: $successCount");
+  print("Failed/skipped: $failureCount");
+  print('✅ Loaded $totalFiles polygons from zip into Hive');
+}
+Future<void> initializeTileDatabase({void Function(int, int)? onProgress}) async {
+  try {
+    print('Opening Hive box for polygon tiles...');
+    final tileBox = await Hive.openBox('polygon_tiles');
+
+    print('Hive box opened. Current count: ${tileBox.length}');
+    if (tileBox.length > 10000) {
+      print('Existing count: ${tileBox.length}');
+      return;
+    }
+
+    await loadPolygonZipToHive(tileBox, onProgress: onProgress);
+
+    print('Tile database initialization complete');
+  } catch (e) {
+    print('Error initializing tile database: $e');
+  }
+}
+class Tile {
+  final int x;
+  final int y;
+  Tile(this.x, this.y);
+}
+//
+
+extension MessageToMarker on Message {
+  MapMarkerModel? toMarkerModel() {
+    if (cadastralParentDetails != null && cadastralParentDetails!.isNotEmpty) {
+      final detail = cadastralParentDetails!.first;
+
+      if (detail.latitude != null &&
+          detail.longitude != null &&
+          double.tryParse(detail.latitude!) != null &&
+          double.tryParse(detail.longitude!) != null) {
+        return MapMarkerModel(
+          name: name ?? 'Unnamed',
+          latitude: double.parse(detail.latitude!),
+          longitude: double.parse(detail.longitude!),
+          status: status ?? 'unknown', cadastralParent: cadastralParent,
+        );
+      }
+    }
+    return null;
+  }
+}
+
+
+
+
+
+
 
 bool isEmailValid(String email) {
   String pattern =

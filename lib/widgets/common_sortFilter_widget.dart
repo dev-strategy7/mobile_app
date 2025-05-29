@@ -171,7 +171,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                       filter?.add(['region', 'in', _selectedRegion]);
                       getCtx()!.read<SurveyCubit>().updateFilter();
                       getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-                      getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
+                      // getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
                     },
                     hint: 'Région',
                     selectedItem: (regions != null && regions!.contains(_selectedRegion)) ? _selectedRegion : null,
@@ -273,7 +273,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                       filter?.add(['municipality', 'in', _selectedMunicipality]);
                       getCtx()!.read<SurveyCubit>().updateFilter();
                       getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-                      getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
+                      // getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
                     },
                   ),
                 ),

@@ -1686,6 +1686,15 @@ updateData(res){
   }
 
 
+  void updateMarkerProgress(double progress) {
+    emit(state.copyWith(startupProgress: progress));
+  }
+  void showMarkersLoading(MarkerLoading status) {
+    emit(state.copyWith(status: status));
+  }
+
+
+
   saveEnterpriseToServer(String key, int index, data) async {
     try {
       var response = await ApiHelper().createSurvey(data);
@@ -2109,9 +2118,11 @@ enum ProcessState {
   error,
 }
 enum ConnectivityStatus { online, offline }
+enum MarkerLoading { loading, done,none }
 
 
 class SurveyState {
+  final double startupProgress;
   List<LatLng>? enterprisePoints;
   Set<Polygon>? polygonsWithAssignedParcels;
   int? selectedForm;
@@ -2149,10 +2160,12 @@ class SurveyState {
   int? cadCount;
   List<Polygon> geoPolygons=[];
   ConnectivityStatus? connectionStatus;
+  MarkerLoading? status;
   Map? reportData;
 
   SurveyState(
       {this.list,
+        this.startupProgress=0.0,
         this.polygonsWithAssignedParcels,
         this.enterprisePoints,
         this.selectedForm,
@@ -2189,11 +2202,13 @@ class SurveyState {
       this.dataRes,
       this.mainActivityRes,
          this.connectionStatus,
+        this.status,
       this.cadCount});
 
   SurveyState copyWith(
           {List<dynamic>? list,
             bool? filterOn,
+            double? startupProgress,
             Set<Polygon>? polygonsWithAssignedParcels,
             List<LatLng>? enterprisePoints,
             Map? reportData,
@@ -2229,9 +2244,13 @@ class SurveyState {
           Stream<Position>? currentPosition,
           ProcessState? getTemplateProcessState,
           ConnectivityStatus? connectionStatus,
-          ProcessState? createSurveyProcessState}) =>
+            MarkerLoading? status,
+
+            ProcessState? createSurveyProcessState}) =>
       SurveyState(
         list: list ?? this.list,
+        startupProgress: startupProgress ?? this.startupProgress,
+        status: status ?? this.status,
         regionCounts: regionCounts ?? this.regionCounts,
         polygonsWithAssignedParcels: polygonsWithAssignedParcels ?? this.polygonsWithAssignedParcels,
         mapEnterpriseData: mapEnterpriseData?? this.mapEnterpriseData,

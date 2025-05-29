@@ -2,13 +2,12 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 import 'dart:math';
 
 import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/font_helper.dart';
-import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:REPAE/view/new_screen.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -17,25 +16,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:flutter_map_compass/flutter_map_compass.dart';
-import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
-import 'package:REPAE/helper/db_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/helper/dialog_helper.dart';
 import 'package:REPAE/helper/map_helper.dart';
 import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
-import 'package:http/http.dart' as http;
-import 'package:REPAE/service/connectivity_service.dart';
 import 'package:r_tree/r_tree.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../model/enterprise_data_model.dart';
+import '../model/marker_model.dart';
+import '../service/markers_manager.dart';
+import '../service/polygon_manager.dart';
 import '../widgets/marker_widget.dart';
-import 'new_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -60,45 +58,7 @@ class MyMap extends StatefulWidget {
   @override
   MyMapState createState() => MyMapState();
 }
-class GeoJsonParser {
 
-
-
-  List<Polygon> parsePolygons(Map<String, dynamic> geoJsonData) {
-    final features = geoJsonData['features'] as List;
-
-    // Use `where` to filter for Polygon types and then map the results directly.
-    return features
-        .where((feature) => feature['geometry']['type'] == 'Polygon')
-          .map((feature) {
-        final geometry = feature['geometry'];
-        final coordinates = geometry['coordinates'];
-        var numParcel = feature['properties']['NUM_PARCEL'] ?? feature['properties']['NUM_PARC'];
-      var section = feature['properties']['NOM_SECTIO'] ?? feature['properties']['NUMERO_SEC'] ?? feature['properties']['SECTIONS'] ?? feature['properties']['NUM_SECT'];
-      var label='';
-
-       label='${section??""} ${numParcel!=null?'-':''} ${numParcel??""}';
-
-      // Convert Polygon coordinates into LatLng points
-      final List<LatLng> polygonPoints = (coordinates[0] as List)
-          .map<LatLng>((coord) => LatLng(
-        double.parse(coord[1].toString()),
-        double.parse(coord[0].toString()),
-      ))
-          .toList();
-
-      return Polygon(
-        points: polygonPoints,
-        label: label,
-        color: Colors.purpleAccent.withValues(alpha: 0.6),
-        borderColor: Colors.black ,
-        borderStrokeWidth: 2,
-      );
-    })
-        .toList(); // Convert the iterable to a list
-  }
-
-}
 
 
 class MyMapState extends State<MyMap> {
@@ -110,50 +70,21 @@ class MyMapState extends State<MyMap> {
   int selectedIndex = 5;
   var layerData=[];
   Polygon? selectedPolygon; // Track the currently selected polygon
+  List<Polygon>? currentPolygons=[];
 
 
   // late StreamSubscription<Position> positionStream;
-  List<Marker> markers = [];
+  List<Marker> finalMarkers = [];
   Stream<Position>? positionStream;
   String? cacheDirectory;
   bool _isLongPressInProgress = false;
+   double startupProgress=0;
 
   // ✅ Use BehaviorSubject for reactive state management
   final _mapEvents = BehaviorSubject<MapEvent>();
 
 
-  final List<String> geoJsonUrl=[
-    "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20LOTS&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675544%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.groupstrategy7.com/geoserver/dabou_10_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou_10_04_25%3AMOBILE_LOTS_DABOU&bbox=-4.391495321575626%2C5.308011601517835%2C-4.347255453871916%2C5.343094881232202&width=768&height=609&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Lot_Aboisso&bbox=-3.234421304344891%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.groupstrategy7.com/geoserver/korhogo_11_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo_11_04_25%3AMOBILE_LOTS_KORHOGO&bbox=-5.724672890710018%2C9.379845964981914%2C-5.541241619118506%2C9.543650566373758&width=768&height=685&srs=EPSG%3A4326&styles=&format=geojson"
-  ];
-  // final List<String> geoJsonUrl=[
-  //   "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20LOTS&bbox=-3.9988931065645748%2C5.269779511148065%2C-3.9538879129675544%2C5.319415286624702&width=696&height=768&srs=EPSG%3A4326&styles=&format=geojson",
-  //   "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMOBILE_LOTS_DABOU_APR&bbox=-4.391495321575626%2C5.308011601517835%2C-4.347255453871916%2C5.343094881232202&width=768&height=609&srs=EPSG%3A4326&styles=&format=geojson",
-  //   "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Lot_Aboisso&bbox=-3.234421304344891%2C5.443568974296954%2C-3.1764186341133462%2C5.4919986293932315&width=768&height=641&srs=EPSG%3A4326&styles=&format=geojson",
-  //   "https://geoserver.portail-repae.com/geoserver/korhogo/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo%3AMOBILE_LOTS_KORHOGO_APR&bbox=200872.3756999998%2C1038006.6119999996%2C220893.3146000001%2C1055984.7885999996&width=768&height=689&srs=EPSG%3A4326&styles=&format=geojson"
-  // ];
 
-  // final List<String> sampleGeoJsonUrl=[
-  //   "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20SECTION&bbox=-3.998893050288066%2C5.269779511350837%2C-3.952643378102213%2C5.319460655688514&width=714&height=768&srs=EPSG%3A4326&styles=&format=geojson",
-  //   "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMobile%20Section_Dabou&bbox=-4.404918829933076%2C5.307492822223735%2C-4.34685235236303%2C5.343196803390676&width=768&height=472&srs=EPSG%3A4326&styles=&format=geojson",
-  //   "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Section_Aboisso&bbox=-3.234541758932181%2C5.440428854646875%2C-3.1763260936140765%2C5.492220636324138&width=768&height=683&srs=EPSG%3A4326&styles=&format=geojson",
-  //   "https://geoserver.groupstrategy7.com/geoserver/korhogo_11_04_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo_11_04_25%3ASECTIONS_KORHOGO&bbox=-5.726025922469238%2C9.378387323120359%2C-5.537406305129311%2C9.545130216643564&width=768&height=678&srs=EPSG%3A4326&styles=&format=geojson"
-  // ];
-  final List<String> sampleGeoJsonUrl=[
-    "https://geoserver.portail-repae.com/geoserver/donness_app_recensement/wms?service=WMS&version=1.1.0&request=GetMap&layers=donness_app_recensement%3AMobile%20SECTION&bbox=-3.998893050288066%2C5.269779511350837%2C-3.952643378102213%2C5.319460655688514&width=714&height=768&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.portail-repae.com/geoserver/dabou/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou%3AMOBILE_DABOU_SECTION_APR&bbox=-4.404918829933076%2C5.307492822223735%2C-4.34685235236303%2C5.343196803390676&width=768&height=472&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.portail-repae.com/geoserver/aboisso/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso%3AMobile%20Section_Aboisso&bbox=-3.234541758932181%2C5.440428854646875%2C-3.1763260936140765%2C5.492220636324138&width=768&height=683&srs=EPSG%3A4326&styles=&format=geojson",
-    "https://geoserver.portail-repae.com/geoserver/korhogo/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo%3AMOBILE_KORHOGO_SECTION_APR&bbox=-5.726025922469238%2C9.378387323120359%2C-5.537406305129311%2C9.545130216643564&width=768&height=678&srs=EPSG%3A4326&styles=&format=geojson"
-  ];
-
-  List<Polygon> geoJsonPolygonsTotal = [];
-  List<Polygon> geoJsonPolygons= [];
-  List<Polygon> geoJsonPolygonsSample = [];
-  GeoJsonParser myGeoJson = GeoJsonParser();
-
-  // Parse GeoJSON data and extract polygons
 
   RTree<Marker> spatialTree = RTree(); // R-tree for fast lookup
 
@@ -163,6 +94,12 @@ class MyMapState extends State<MyMap> {
   Map<String, List<Polygon>> polygonGrid = {}; // Spatial grid for polygons
   bool isProcessingPolygons = false;
   bool isAssignedParcelsLoaded = false; // Track if assigned parcels are loaded
+  PolygonManager? _polygonManager;
+  bool _isManagerReady = false;
+  Timer? _debounce;
+  double _lastZoom = 6.0; // Track the last zoom level
+  bool _isZooming = false; // Track if we're currently zooming
+
   @override
   void initState() {
     super.initState();
@@ -170,8 +107,6 @@ class MyMapState extends State<MyMap> {
     getDataFromServer();
     getCacheDirectory();
     initMapLoad();
-    fetchGeoJsonSample();
-    fetchGeoJson();
     _listenToMapEvents();
     _controller = DraggableScrollableController();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -180,77 +115,284 @@ class MyMapState extends State<MyMap> {
       }
     });
 
+    // Initialize Hive box and PolygonManager
+    Hive.openBox('polygon_tiles').then((box) {
+      _polygonManager = PolygonManager(tileBox: box);
+      _isManagerReady = true;
+      _updateVisibleBounds(); // load initial visible area
+    });
+
+    // Listen to map events with improved debouncing
+    _mapController.mapEventStream.listen((event) {
+      // Set zooming flag for MapEventMove events
+      if (event is MapEventMove) {
+        _isZooming = true;
+      }
+
+      // Handle zoom end events
+      if (event is MapEventMoveEnd || event is MapEventDoubleTapZoom) {
+        _isZooming = false;
+        final currentZoom = event.camera.zoom;
+
+        // Cancel existing debounce timer
+        if (_debounce?.isActive ?? false) {
+          _debounce!.cancel();
+        }
+
+        // Different debounce times based on zoom level change magnitude
+        int debounceMs = 300; // default debounce
+        if ((currentZoom - _lastZoom).abs() > 2) {
+          debounceMs = 600; // longer debounce for large zoom changes
+        }
+
+        // Debounce the update
+        _debounce = Timer(Duration(milliseconds: debounceMs), () {
+          _lastZoom = currentZoom;
+          _updateVisibleBounds();
+        });
+      }
+    });
+
   }
 
+  void _updateVisibleBounds() async{
+    if (!_isManagerReady || _polygonManager == null || _isZooming) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Give it one more microtask turn to stabilize the camera
+      Future.delayed(Duration(milliseconds: 20), () async {
+        final bounds = _mapController.camera.visibleBounds;
+        final currentZoom = _mapController.camera.zoom;
+
+        // Optional zoom adjustment to prefetch more detail
+        double adjustedZoom = currentZoom < 18 ? currentZoom + 2 : 20;
+
+        _polygonManager?.updateVisibleRegion(bounds, adjustedZoom);
 
 
+        // 3. Load markers from Hive based on current tile
+        await loadMarkersForMapView(
+        bounds: bounds,
+        zoomLevel: currentZoom,
+        );
+
+      });
+    });
+  }
   @override
   void dispose() {
+    _debounce?.cancel();
+    _polygonManager?.dispose();
     _mapEvents.close(); // ✅ Dispose stream to prevent memory leaks
+
     super.dispose();
   }
+
+
   void _listenToMapEvents() {
     _mapEvents
         .debounceTime(const Duration(milliseconds: 500)) // ✅ Debounce rapid updates
         .distinct((prev, next) => prev.camera.zoom == next.camera.zoom) // ✅ Avoid redundant updates
         .listen((event) {
-      _handleMapUpdate(event: event);
     });
 
   }
 
-  void _handleMapUpdate( { MapEvent? event}) async{
-    double zoom = _mapController.camera.zoom;
-    LatLngBounds bounds = _mapController.camera.visibleBounds;
+  // void _handleMapUpdate( { MapEvent? event}) async{
+  //   double zoom = _mapController.camera.zoom;
+  //   LatLngBounds bounds = _mapController.camera.visibleBounds;
+  //
+  //   // print("Processing Map Update: Zoom = $zoom");
+  //
+  //   final searchBounds = Rectangle<num>(
+  //     bounds.southWest.longitude,
+  //     bounds.southWest.latitude,
+  //     bounds.northEast.longitude - bounds.southWest.longitude,
+  //     bounds.northEast.latitude - bounds.southWest.latitude,
+  //   );
+  //   // Search the entire RTree space to count all markers
+  //
+  //     List<RTreeDatum<Marker>> searchResults = spatialTree.search(searchBounds).toList();
+  //   List<Marker> allMarkers = searchResults.map((datum) => datum.value).toList();
+  //   allMarkers.shuffle();
+  //   List<Marker> newMarkers;
+  //
+  //   if (zoom < 12 && allMarkers.length>1000) {
+  //     // print("Zoom level is 12, clustering markers.");
+  //     newMarkers = allMarkers.take((allMarkers.length * 0.17).toInt()).toList();
+  //   } else if (zoom < 17 && allMarkers.length>1000) {
+  //     // print("Zoom level is 15, clustering markers.");
+  //     newMarkers = allMarkers.take((allMarkers.length * 0.20).toInt()).toList();
+  //   } else {
+  //     // print("Zoom level is high, showing all markers.");
+  //     newMarkers = allMarkers; // ✅ Show all markers for zoom >= 15
+  //   }
+  //
+  //   // ✅ Only update UI if marker list has changed
+  //   if (!listEquals(newMarkers, markers)) {
+  //     // setState(() {
+  //       markers = newMarkers;
+  //     // });
+  //   }
+  // }
 
-    // print("Processing Map Update: Zoom = $zoom");
+  /// Handle marker tap with your original logic
+  Future<void> _handleMarkerTap(MapMarkerModel marker) async {
+    showLoader(getCtx()!);
+    print(DateTime.now());
+    var vm = getCtx()!.read<SurveyCubit>();
+    var status = getSurveyStatus((marker.status ?? ""));
 
-    final searchBounds = Rectangle<num>(
-      bounds.southWest.longitude,
-      bounds.southWest.latitude,
-      bounds.northEast.longitude - bounds.southWest.longitude,
-      bounds.northEast.latitude - bounds.southWest.latitude,
+
+    var cadastralName = marker.cadastralParent; // You'll need to add this to MapMarkerModel
+
+    await getCtx()!.read<SurveyCubit>().emptyData();
+    await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!, cadastralName);
+    getCtx()!.read<SurveyCubit>().getCurrentLocation();
+    getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(getCtx()!);
+
+    var queryParameters = {
+      'fields': jsonEncode(['*']),
+      'filters': jsonEncode([['name','=', cadastralName]]),
+    };
+
+    await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(
+        params: queryParameters,
+        isMap: true
     );
-    // Search the entire RTree space to count all markers
 
-      List<RTreeDatum<Marker>> searchResults = spatialTree.search(searchBounds).toList();
-    List<Marker> allMarkers = searchResults.map((datum) => datum.value).toList();
-    allMarkers.shuffle();
-    List<Marker> newMarkers;
+    getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name: cadastralName);
 
-    if (zoom < 12 && allMarkers.length>1000) {
-      // print("Zoom level is 12, clustering markers.");
-      newMarkers = allMarkers.take((allMarkers.length * 0.17).toInt()).toList();
-    } else if (zoom < 17 && allMarkers.length>1000) {
-      // print("Zoom level is 15, clustering markers.");
-      newMarkers = allMarkers.take((allMarkers.length * 0.20).toInt()).toList();
+    await Future.delayed(const Duration(seconds: 2));
+    hideLoading(getCtx()!);
+
+    int index = vm.state.enterPriseData?.data?.indexWhere(
+          (item) => item.name == marker.name,
+    ) ?? -1;
+
+    String? access = getPermission(
+        (getCtx()!.read<AuthCubit>().state.userData?.data?.name) ?? "",
+        getCtx()!.read<AuthCubit>().state.userData?.data?.roles ?? [],
+        status,
+        vm.state.list?[index]?.formPostData?['detail']['name']
+    );
+
+    if (access == 'write') {
+      openScreen(enterpriseDetails, args: LinkedHashMap.from({
+        "enterPriseData": vm.state.list![index],
+        "data": vm.state.mapCadastralParcel?.data?.firstOrNull,
+        "index": index,
+        "status": status
+      }));
+    } else if (access == 'read') {
+      openScreen(cadastralPage, args: LinkedHashMap.from({
+        "cadastralData": vm.state.mapCadastralParcel?.data?.firstOrNull,
+        "status": status,
+        "data": vm.state.enterPriseData?.data?.firstWhere(
+                (item) => item.nameOrBusinessName == vm.state.list?[index].companyName,
+            orElse: () => EnterPrise()
+        ),
+      }));
     } else {
-      // print("Zoom level is high, showing all markers.");
-      newMarkers = allMarkers; // ✅ Show all markers for zoom >= 15
+      debugPrint("NO ENTERPRISE DATA FOUND");
     }
 
-    // ✅ Only update UI if marker list has changed
-    if (!listEquals(newMarkers, markers)) {
-      setState(() {
-        markers = newMarkers;
-      });
-    }
+    print(DateTime.now());
   }
 
-  void updateZoomLevel(zoom) {
-    setState(() {
+  List<MapMarkerModel> reduceMarkersRandomly(List<MapMarkerModel> markers, int zoom) {
+    if (zoom != 17 && zoom != 18) return markers;
 
-    if(zoom<17){
-        geoJsonPolygons=[];
-        geoJsonPolygons=geoJsonPolygonsSample;
+    final random = Random();
+    final reductionFactor = zoom == 17 ? 0.1 : 0.1; // Show 40% at zoom 17, 20% at zoom 18
+
+    final countToKeep = (markers.length * reductionFactor).floor();
+    markers.shuffle(random);
+
+    return markers.take(countToKeep).toList();
+  }
+  /// Get markers for your map view with your custom onTap functionality
+  Future<void> loadMarkersForMapView({
+    required LatLngBounds bounds,
+    required double zoomLevel,
+  }) async {
+    Random random = Random();
+    Map<String, int> cadastralParentCount = {}; // Tracks occurrences of each cadastralParent
+    final markerStorage = MarkerTileStorage();
+    final markers = await markerStorage.getMarkersForBounds(
+      bounds: bounds,
+      zoomLevel: zoomLevel.round(),
+    );
+    final List<MapMarkerModel> visibleMarkers = reduceMarkersRandomly(markers, zoomLevel.round());
+
+
+    // Clear existing markers
+    finalMarkers.clear();
+
+    // Convert to map markers with your onTap functionality
+    for (final marker in visibleMarkers) {
+      // Apply offset only if there are duplicates
+      cadastralParentCount[marker.cadastralParent??""] = (cadastralParentCount[marker.cadastralParent] ?? 0) + 1;
+
+      double latOffset = 0.0;
+      double lonOffset = 0.0;
+
+      if (cadastralParentCount[marker.cadastralParent]! > 1) {
+        latOffset = (random.nextDouble() - 1) * 0.000090; // ±5 meters in latitude
+        lonOffset = (random.nextDouble() - 1) * 0.000090; // ±5 meters in longitude
       }
-      else{
-        geoJsonPolygons=[];
-        geoJsonPolygons=geoJsonPolygonsTotal;
-      }
+
+
+      // // Create a bounding box for the marker
+      // final bounds = Rectangle<num>(
+      //     markerPosition.longitude - 0.0001,  // Slightly adjust bounds for better indexing
+      //     markerPosition.latitude - 0.0001,   // Slightly adjust bounds for better indexing
+      //     0.0002, // Width of the bounding box
+      //     0.0002  // Height of the bounding box
+      // );
+
+      var status = getSurveyStatus((marker.status ?? ""));
+      final position = LatLng(marker.latitude + latOffset, marker.longitude  + lonOffset);
+
+      final markerWidget = Marker(
+        point: position,
+        child: InkWell(
+          onTap: () async {
+            await _handleMarkerTap(marker);
+          },
+          child: CustomMarker(
+              color: getSurveyStatusColor(status),
+              isRejected: status == SurveyStatus.supervisorRejected ||
+                  status == SurveyStatus.saidCheifRejected
+          ),
+        ),
+      );
+
+      finalMarkers.add(markerWidget);
+    }
+
+    setState(() {
+      // finalMarkers updated above
+      finalMarkers;
     });
 
+    print('Loaded ${finalMarkers.length} markers for map view');
   }
+
+  // void updateZoomLevel(zoom) {
+  //   setState(() {
+  //
+  //   if(zoom<17){
+  //       geoJsonPolygons=[];
+  //       geoJsonPolygons=geoJsonPolygonsSample;
+  //     }
+  //     else{
+  //       geoJsonPolygons=[];
+  //       geoJsonPolygons=geoJsonPolygonsTotal;
+  //     }
+  //   });
+  //
+  // }
 
   Future<String> getCacheDirectory() async {
     // Get the application's document directory
@@ -286,122 +428,8 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
     }
     return (intersectCount % 2) == 1;
   }
-   fetchGeoJson() async {
-    try {
-      print("fetchGeoJson is in progress 1...................");
-      var queryParameters = {
-        'fields': jsonEncode(['*']),
-        'filters': jsonEncode(getCtx()!.read<SurveyCubit>().state.currentFilter),
-        'limit_start': '0',
-        'limit_page_length':'*',
-        // Add the filters to query parameters
-      };
-      await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(isMap:true,params: queryParameters);
-      var data=getCtx()!.read<SurveyCubit>();
-
-      if(data.state.geoPolygons.isNotEmpty && data.state.geoPolygons.length>55000 && (data.state.polygonsWithAssignedParcels??{}).isNotEmpty){
-         geoJsonPolygonsTotal=getCtx()!.read<SurveyCubit>().state.geoPolygons;
-        return;
-      }
-      List<ConnectivityResult> connectivityStatus =
-      await ConnectivityService().getConnectivityStatus();
-      bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
-          connectivityStatus.contains(ConnectivityResult.mobile);
-      if(hasInternet){
-        if(!mounted)return;
-        toast(context, tr("waitUntilMapsLoaded"));
-        print("${DateTime.now()} ££££££££££££££££££££ ");
-
-        for(var i=0;i<geoJsonUrl.length ;i++){
-          final wholeRes=await http.get(Uri.parse(geoJsonUrl[i]));
-          if(wholeRes.statusCode==200 ){
-            final totalGeoData=jsonDecode(wholeRes.body);
-            final totalPolygons=await Isolate.run(()=>GeoJsonParser().parsePolygons(totalGeoData));
-            await loadAssignedParcels(totalPolygons);
-
-            geoJsonPolygonsTotal.addAll(totalPolygons);
-            await Future.delayed(Duration(milliseconds: 5));
-
-            print(geoJsonPolygonsTotal.length);
-
-          }
-          else {
-            print("Failed to fetch GeoJSON: ${wholeRes.statusCode}");
-          }
-        }
-        print("${DateTime.now()} ££££££££££££££££££££ ");
 
 
-        await DbHelper().setMapPolygons("_totalPolygons", geoJsonPolygonsTotal);
-        await getCtx()!.read<SurveyCubit>().getGeoPolygons();
-
-        if(!mounted)return;
-        toast(context, tr("mapLoadedSuccessfully"));
-
-
-      }
-      else{
-        getCtx()!.read<SurveyCubit>().getGeoPolygons();
-        geoJsonPolygonsTotal=getCtx()!.read<SurveyCubit>().state.geoPolygons;
-        print("Total polygons fetched successfully from db");
-
-      }
-      print("fetchGeoJson is in completed-------------------");
-
-
-    } catch (e) {
-      print("Error fetching GeoJSON: $e");
-    }
-  }
-
-
-  Future<void> fetchGeoJsonSample() async {
-
-    try {
-      print("fetchGeoJsonSample is in progress 1...................");
-
-      List<ConnectivityResult> connectivityStatus =
-      await ConnectivityService().getConnectivityStatus();
-     bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
-          connectivityStatus.contains(ConnectivityResult.mobile);
-      if(hasInternet){
-        for(var i=0;i<sampleGeoJsonUrl.length ;i++){
-          final sampleRes=await http.get(Uri.parse(sampleGeoJsonUrl[i]));
-          if(sampleRes.statusCode==200){
-            final sampleGeoData=jsonDecode(sampleRes.body);
-            final samplePolygons=GeoJsonParser().parsePolygons(sampleGeoData);
-            geoJsonPolygonsSample.addAll(samplePolygons);
-          }
-          else {
-            print("Failed to fetch GeoJSON: ${sampleRes.statusCode}");
-          }
-        }
-        await DbHelper().setMapPolygons("_samplePolygons", geoJsonPolygonsSample);
-
-      }else{
-        geoJsonPolygonsSample=await DbHelper().getMapPolygons("_samplePolygons");
-        print("sample polygons fetched successfully from db");
-
-      }
-
-      print("fetchGeoJsonSample is completed------------------");
-
-    } catch (e) {
-      print("Error fetching GeoJSON: $e");
-    }
-  }
-
-  checkRole(){
-    if(getCtx()!.read<AuthCubit>().state.userData?.data?.name=="Administrator")return true;
-    var roles= getCtx()!.read<AuthCubit>().state.userData?.data?.roles??[];
-    for(var role in roles){
-      var userRole=role.role;
-      if(userRole=="Investigator" || userRole=="Investigator Assessment Agent" ){
-        return true;
-      }
-    }
-    return false;
-  }
 
   void _swipeHideBottomSheet() {
     if (_controller.isAttached) {
@@ -447,10 +475,10 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
         listenWhen: (previous, current) => previous.mapEnterpriseData != current.mapEnterpriseData,
 
         listener: (BuildContext context, state) {
-          markers=[];
-          spatialTree=RTree();
-          mapMarkersData(context);
-          _handleMapUpdate();
+          // markers=[];
+          // spatialTree=RTree();
+          // mapMarkersData(context);
+          // _handleMapUpdate();
         },
         child:  Scaffold(
           body: Stack(
@@ -477,6 +505,8 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                             onTap: (tapPosition, latlng) async{
                               if (_isLongPressInProgress) return;
                               // Check if a polygon was tapped
+
+
                               Polygon? tappedPolygon = findTappedPolygon(latlng);
                               bool isNotSection = tappedPolygon?.label?.contains('-') ?? false;
                               if (tappedPolygon != null && isNotSection) {
@@ -530,19 +560,13 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                               });
                             },
                               onMapEvent: (MapEvent event) {
-
                                 event.camera.center;
-                                zoom = _mapController.camera.zoom;
-                                if (event is MapEventMove || event is MapEventDoubleTapZoom) {
-                                 updateZoomLevel(zoom);
-                                 // var bounds = _mapController.camera.visibleBounds; // Get visible area
-                                 // loadMarkersInBounds(bounds, zoom);  // Update markers based on zoom and bounds
-                                }
                                 _mapEvents.add(event);
+                                zoom = _mapController.camera.zoom;
                               },
 
                               onMapReady: () {
-
+                                _updateVisibleBounds();
                                 setState(() {
                                   isMapLoaded = true;
                                 });
@@ -557,9 +581,10 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                               //    initialCenter:   LatLng(5.27024, -4.00193),
 
                               // Set fallback if initialPosition is null
-                              initialZoom: 150,
+                              initialZoom: 9,
                               keepAlive: true,
                               minZoom: 2,
+                              maxZoom: 21,
 
                               onLongPress: getCtx()!.read<AuthCubit>().state.userData?.data?.name=='Administrator'? (position, latLong) async {
                                 if (_isLongPressInProgress) return;
@@ -626,12 +651,20 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                             // Base tile layer
                             TileLayer(
                               urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                              subdomains: ['a', 'b', 'c'],
+                              // subdomains: ['a', 'b', 'c'],
                               userAgentPackageName: 'com.example.app',
                               tileProvider: CachedTileProvider(
                                 store: HiveCacheStore(
                                   cacheDirectory,
                                 ),
+
+                              ),
+                              keepBuffer: 5,  // Keep more tiles in memory (default is 2)
+                              panBuffer: 2,
+                              tileDisplay: TileDisplay.fadeIn(
+                                duration: Duration(milliseconds: 200),
+                                // startOpacity: 1.0,
+                                // reloadStartOpacity: 1.0
                               ),
                             ),
                             // Main polygons layer
@@ -676,6 +709,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                   children: [
                                     FloatingActionButton(
                                       elevation: 0,
+                                      heroTag: 'zoomIn',
                                       backgroundColor: Colors.transparent, // <-- Change this to any color you want
                                       mini: true,
                                       child: Icon(Icons.add,color: Colors.black,),
@@ -689,6 +723,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                     SizedBox(height: Responsive.boxH(context, 0.5)),
                                     FloatingActionButton(
                                       elevation: 0,
+                                      heroTag: 'zoomOut',
                                       backgroundColor: Colors.transparent, // <-- Change this to any color you want
                                       mini: true,
                                       child: Icon(Icons.remove,color: Colors.black,),
@@ -703,29 +738,40 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                 ),
                               ),
                             ),
-                            PolygonLayer(
-                              polygons: geoJsonPolygons.map((polygon) {
-                                if (polygon == selectedPolygon) {
-                                  return Polygon(
-                                    points: polygon.points,
-                                    label: polygon.label,
-                                    color: Colors.blue.withValues(alpha: 0.7),
-                                    borderColor: Colors.black,
-                                    borderStrokeWidth: 2,
+                            if (_isManagerReady)
+                              StreamBuilder<List<Polygon>>(
+                                stream: _polygonManager!.polygonsStream,
+                                builder: (context, snapshot) {
+                                  // Always provide a default empty list
+                                  final List<Polygon<Object>> polygons = snapshot.data ?? [];
+                                  currentPolygons=polygons;
+
+                                  // Skip rendering polygons during rapid zoom changes
+                                  if (_isZooming && (_lastZoom - _mapController.camera.zoom).abs() > 2) {
+                                    return const SizedBox(); // Don't render polygons during rapid zoom
+                                  }
+
+                                  return Stack(
+                                    children: [
+                                      PolygonLayer(
+                                        polygons: polygons,
+                                        polygonCulling: true,
+                                      ),
+                                      if (selectedPolygon != null)
+                                        PolygonLayer(
+                                          polygons: [
+                                            Polygon(
+                                              points: selectedPolygon?.points??[],
+                                              color: Colors.lightBlueAccent.withValues(alpha: 0.5),
+                                              borderColor: Colors.black,
+                                              borderStrokeWidth: 1.0,
+                                            )
+                                          ],
+                                        ),
+                                    ],
                                   );
-                                } else if ((getCtx()!.read<SurveyCubit>().state.polygonsWithAssignedParcels??{}).contains(polygon)) {
-                                  return Polygon(
-                                    points: polygon.points,
-                                    label: polygon.label,
-                                    color: Colors.green.withValues(alpha: 0.5),
-                                    borderColor: Colors.black,
-                                    borderStrokeWidth: 2,
-                                  );
-                                }
-                                return polygon;
-                              }).toList(),
-                              polygonCulling: true,
-                            ),
+                                },
+                              ),
                             // Circle layer for assigned parcels
 
                             // Current location marker
@@ -737,19 +783,19 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                 width: 80,
                                 height: 80,
                                 child: const Icon(Icons.location_pin, color: Colors.red),
-                              ),
+                              ),...finalMarkers
                             ]),
                             // Enterprise markers with clustering
 
-                            MarkerClusterLayerWidget(
-                              options: MarkerClusterLayerOptions(
-                                disableClusteringAtZoom: 18,
-                                markers: markers,
-                                builder: (context, clusterMarkers) {
-                                  return clusterMarkers.first.child;
-                                },
-                              ),
-                            ),
+                            // MarkerClusterLayerWidget(
+                            //   options: MarkerClusterLayerOptions(
+                            //     disableClusteringAtZoom: 20,
+                            //     markers: finalMarkers,
+                            //     builder: (context, clusterMarkers) {
+                            //       return clusterMarkers.first.child;
+                            //     },
+                            //   ),
+                            // ),
 
                             Visibility(
                               visible: !isMapLoaded,
@@ -1004,9 +1050,61 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                       child: const Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          CircularProgressIndicator(color: Colors.red),
+                          CircularProgressIndicator(color: ColorHelper.buttonBrown),
                         ],
                       ))),
+              BlocBuilder<SurveyCubit, SurveyState>(
+                builder: (context, state) {
+                  if (state.status == MarkerLoading.loading) {
+                    return Center(
+                      child: Card(
+                        elevation: 6,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        color: Colors.white.withOpacity(0.95),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: const [
+                                  Icon(Icons.map, color: Colors.green, size: 28),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    "Loading map data...",
+                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              SizedBox(
+                                width: 220,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: LinearProgressIndicator(
+                                    value: state.startupProgress,
+                                    minHeight: 6,
+                                    backgroundColor: Colors.grey[300],
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                "${(state.startupProgress * 100).toStringAsFixed(0)}% complete",
+                                style: const TextStyle(fontSize: 14, color: Colors.black54),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  return const SizedBox();
+                },
+              )
+
 
             ],
           ),
@@ -1059,13 +1157,20 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
     var vm = getCtx()!.read<SurveyCubit>();
     vm.state.currentFilter = [];
     getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+    // await vm.getEnterpriseMapData();
+    // if (!mounted) return;
+    vm.showMarkersLoading(MarkerLoading.loading);
     await vm.getEnterpriseMapData();
-    if (!mounted) return;
-
-    setState(() {
-      mapMarkersData(context);
-      // showAssignedParcels();
+    await initializeMarkers(onProgress: (processed, total) {
+      final progress = total == 0 ? 0.0 : processed / total;
+      vm.updateMarkerProgress(progress); // NEW: Update BLoC state
     });
+
+    vm.showMarkersLoading(MarkerLoading.done);
+    // setState(() {
+    //   mapMarkersData(context);
+    //   // showAssignedParcels();
+    // });
   }
 
   Future<void> loadAssignedParcels(List<Polygon> polygons) async {
@@ -1257,7 +1362,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
 
   // Add this method to find the tapped polygon
   Polygon? findTappedPolygon(LatLng tapPoint) {
-    for (var polygon in geoJsonPolygons) {
+    for (var polygon in currentPolygons??[]) {
       if (isPointInPolygon(tapPoint, polygon.points)) {
         return polygon;
       }

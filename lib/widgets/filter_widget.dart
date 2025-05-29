@@ -82,7 +82,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
       //   ]);
       // }
       getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-      getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
+      // getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
       Navigator.of(context).pop();
     });
   }

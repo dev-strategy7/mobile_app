@@ -15,14 +15,12 @@ class LandingScreen extends StatefulWidget {
 }
 
 class _LandingScreenState extends State<LandingScreen> {
-  late ConnectivityService _connectivityService;
 
   @override
   void initState() {
     getData(context);
 
     super.initState();
-    _connectivityService = ConnectivityService();
   }
   @override
   Widget build(BuildContext context) {
@@ -33,12 +31,17 @@ class _LandingScreenState extends State<LandingScreen> {
 
   getData(context) async {
     String data = await SharedPreferenceHelper().getToken();
+
+
     if (data.isNotEmpty) {
       try {
         await getCtx()!.read<AuthCubit>().getUserData();
-        await getCtx()!.read<SurveyCubit>().getGeoPolygons();
+        // await getCtx()!.read<SurveyCubit>().getGeoPolygons();
 
          getCtx()!.read<SurveyCubit>().getTemplateData(context);
+        // Initialize markers into Hive tiles - call this once when app starts
+
+
       } catch (e) {
         rethrow;
       } finally {

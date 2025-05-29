@@ -1,3 +1,4 @@
+import 'package:REPAE/model/marker_model.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,14 +15,19 @@ import 'package:REPAE/model/template_model.dart';
 import 'package:REPAE/model/user_model.dart';
 import 'package:REPAE/service/connectivity_service.dart';
 
+import 'helper/color_helper.dart';
+import 'helper/dependency.dart';
 import 'helper/nav_helper.dart';
 import 'helper/nav_observer.dart';
 import 'helper/shared_preference_helper.dart';
 import 'helper/theme_helper.dart';
+import 'model/polygon_tile.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+
+
   SharedPreferenceHelper.init();
 
   await Hive.initFlutter();
@@ -42,7 +48,11 @@ void main() async {
   Hive.registerAdapter(SurveyEntryModelAdapter());
   Hive.registerAdapter(EnterPriseAdapter());
   Hive.registerAdapter(RoleAdapter());
-
+  Hive.registerAdapter(PolygonTileAdapter());
+  Hive.registerAdapter(LatLngPointAdapter());
+  Hive.registerAdapter(MapMarkerModelAdapter());
+  Hive.registerAdapter(MarkerTileAdapter());
+  Hive.registerAdapter(LabeledPolygonAdapter());
 
   await Future.wait([
     Hive.openBox("surveyAppData"),
@@ -53,7 +63,9 @@ void main() async {
     Hive.openBox("saveSurvey"),
     Hive.openBox("mapCadastral"),
     Hive.openBox("unsavedSurvey"),
-    Hive.openBox("saveIdentitySurveyData")
+    Hive.openBox("saveIdentitySurveyData"),
+    Hive.openBox("polygon_tiles"),
+    Hive.openBox('marker_tiles')
 
   ]);
 
@@ -85,14 +97,81 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   final ThemeMode _themeMode = ThemeMode.system;
+  bool _isLoading = true;
+  int _progress = 0;
+  int _total = 0;
 
   @override
   void initState() {
+    loadData();
+
+    print("All tiles loaded from assets");
+
     super.initState();
 }
+
+  loadData() async {
+    await initializeTileDatabase(onProgress: (processed, total) {
+      setState(() {
+        _progress = processed;
+        _total = total;
+      });
+    });
+    setState(() {
+      _isLoading = false;
+    });
+    print("All tiles loaded from assets");
+  }
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+      double progressPercent = (_total > 0) ? _progress / _total : 0;
+
+      return MaterialApp(
+        home: Scaffold(
+          backgroundColor: Colors.white,
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('Downloading Maps...', style: TextStyle(fontSize: 18)),
+                const SizedBox(height: 20),
+                TweenAnimationBuilder<double>(
+                  tween: Tween<double>(begin: 0, end: progressPercent),
+                  duration: const Duration(milliseconds: 500),
+                  curve: Curves.easeInOut,
+                  builder: (context, value, _) => SizedBox(
+                    width: 220,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: LinearProgressIndicator(
+                        value: value,
+                        minHeight: 10,
+                        backgroundColor: ColorHelper.white,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          ColorHelper.buttonBrown,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '${(_progress / _total * 100).toStringAsFixed(1)}% (${_progress} / ${_total})',
+                  style: TextStyle(fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+        ),
+        localizationsDelegates: context.localizationDelegates,
+        supportedLocales: context.supportedLocales,
+        locale: context.locale,
+        debugShowCheckedModeBanner: false,
+      );
+    }
+
     return MultiProvider(
       providers: [
         BlocProvider(create: (context) => SurveyCubit()),
@@ -118,4 +197,6 @@ class _MyAppState extends State<MyApp> {
       ),
     );
   }
+
+
 }
