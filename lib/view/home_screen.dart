@@ -460,8 +460,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                               if (_isLongPressInProgress) return;
                               // Check if a polygon was tapped
                               Polygon? tappedPolygon = findTappedPolygon(latlng);
-                              bool isNotSection = tappedPolygon?.label?.contains('-') ?? false;
-                              if (tappedPolygon != null && isNotSection) {
+                              if (tappedPolygon != null ) {
                                 setState(() {
                                   selectedPolygon = tappedPolygon;
                                 });

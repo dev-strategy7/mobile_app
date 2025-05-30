@@ -485,13 +485,22 @@ showReportMenu(user,startDate,endDate)async{
       var res = await ApiHelper().geoMapSpatialData(body);
 
       if (res != null) {
-
+       var queryParameters;
         if (res.message?.cadastralParcel?.isNotEmpty ?? false) {
-         var queryParameters = {
-            'fields': jsonEncode(['*']),
-            'filters': jsonEncode([['cadastral_parcel','=',res.message?.cadastralParcel]]),
-            // Add the filters to query parameters
-          };
+          if((res.message?.number??"").isEmpty){
+            queryParameters = {
+              'fields': jsonEncode(['*']),
+              'filters': jsonEncode([['cadastral_parcel','like','%${res.message?.cadastralParcel}%']]),
+              // Add the filters to query parameters
+            };
+          }
+          else{
+            queryParameters = {
+              'fields': jsonEncode(['*']),
+              'filters': jsonEncode([['cadastral_parcel','=',res.message?.cadastralParcel]]),
+              // Add the filters to query parameters
+            };
+          }
           var response=await ApiHelper().getSurveyData(queryParameters);
           emit(state.copyWith(mapCadastralParcel: response));
         }
