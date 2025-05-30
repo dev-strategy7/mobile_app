@@ -469,18 +469,13 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
   }
 
 
+
+
   @override
   Widget build(BuildContext context) {
-    return BlocListener<SurveyCubit, SurveyState>(
-        listenWhen: (previous, current) => previous.mapEnterpriseData != current.mapEnterpriseData,
-
-        listener: (BuildContext context, state) {
-          // markers=[];
-          // spatialTree=RTree();
-          // mapMarkersData(context);
-          // _handleMapUpdate();
-        },
-        child:  Scaffold(
+    return BlocBuilder<SurveyCubit,SurveyState>(
+      builder: (context,state) {
+        return Scaffold(
           body: Stack(
             alignment: Alignment.center,
             children: [
@@ -508,8 +503,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
 
 
                               Polygon? tappedPolygon = findTappedPolygon(latlng);
-                              bool isNotSection = tappedPolygon?.label?.contains('-') ?? false;
-                              if (tappedPolygon != null && isNotSection) {
+                              if (tappedPolygon != null ) {
                                 setState(() {
                                   selectedPolygon = tappedPolygon;
                                 });
@@ -898,13 +892,13 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                         labelColor: ColorHelper.buttonBrown,
                                         indicatorColor: ColorHelper.buttonBrown,
                                         unselectedLabelColor: Colors.grey,
-                                        labelStyle: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
-                                        unselectedLabelStyle: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
+                                        labelStyle: FontHelper.captionStyle(color: ColorHelper.buttonBrown),
+                                        unselectedLabelStyle: FontHelper.captionStyle(color: ColorHelper.buttonBrown),
 
                                         tabs: [
-                                          Tab(text: 'Toutes'),
-                                          Tab(text: 'Visitées'),
-                                          Tab(text: 'À visiter'),
+                                          Tab(text:'Toutes(${(context.read<SurveyCubit>().state.allCadastralsCount??0).toString()})'),
+                                          Tab(text:'Visitées(${(context.read<SurveyCubit>().state.seenCadastralsCount??0).toString()})'),
+                                          Tab(text:'À visiter(${(context.read<SurveyCubit>().state.unseenCadastralsCount??0).toString()})'),
                                         ],
                                       ),
                                       // Tab Views with Expanded
@@ -981,7 +975,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                       Padding(
                                         padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
                                         child: Text(
-                                          "7 391",
+                                          (context.read<SurveyCubit>().state.conductedCadastralsCount??0).toString(),
                                           style:FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold),
                                         ),
                                       ),
@@ -1017,7 +1011,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                         padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
 
                                         child: Text(
-                                          "1 276",
+                                            (context.read<SurveyCubit>().state.cadastralsVisitedCount??0).toString(),
                                           style:FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold),
                                         ),
                                       ),
@@ -1108,7 +1102,9 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
 
             ],
           ),
-            ));
+            );
+      }
+    );
 
   }
 
@@ -1155,6 +1151,8 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
 
 
     var vm = getCtx()!.read<SurveyCubit>();
+    vm.showAllCount(getCtx()?.read<AuthCubit>().state.userData?.data?.name=='Administrator'?getCtx()?.read<AuthCubit>().state.userData?.data?.name:getCtx()?.read<AuthCubit>().state.userData?.data?.email);
+
     vm.state.currentFilter = [];
     getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
     // await vm.getEnterpriseMapData();

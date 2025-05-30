@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class CustomShimmerWidget extends StatefulWidget {
   final double width;
@@ -45,6 +46,7 @@ class _CustomShimmerWidgetState extends State<CustomShimmerWidget>
               width: widget.width,
               height: widget.height,
               decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(100.r),
                 gradient: LinearGradient(
                   begin: Alignment(-1.0 + _animation.value, 0.0),
                   end: Alignment(1.0 + _animation.value, 0.0),

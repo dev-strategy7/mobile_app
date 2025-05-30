@@ -354,6 +354,28 @@ class ApiHelper {
       rethrow;
     }
   }
+  cadastralConductedVisitedCount(body) async {
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.cadastralConductedVisited}",
+          body,
+          method: Method.get);
+      return res['message'];
+    } catch (e) {
+      rethrow;
+    }
+  }
+  cadastralUserSeenCount(body) async {
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.cadastralUserSeen}",
+          body,
+          method: Method.get);
+      return res['message'];
+    } catch (e) {
+      rethrow;
+    }
+  }
 
   getEnterPrise(queryString) async {
     try {

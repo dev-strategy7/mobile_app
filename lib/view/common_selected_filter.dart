@@ -27,6 +27,7 @@ class CommonSelectedFilter extends StatefulWidget {
   // final Function()? onCancel;
 
   var initialSelections;
+  bool? isFilterApply;
 
 
    CommonSelectedFilter(LinkedHashMap<dynamic, dynamic>? args,{
@@ -35,6 +36,7 @@ class CommonSelectedFilter extends StatefulWidget {
     // this.onApply,
     // this.onCancel,
     this.initialSelections,
+     this.isFilterApply
   }){
     if(args!=null){
       if(args.containsKey('data')){
@@ -42,6 +44,9 @@ class CommonSelectedFilter extends StatefulWidget {
       }
       if(args.containsKey('initialSelection')){
         initialSelections=args['initialSelection'];
+      }
+      if(args.containsKey('isFilterApply')){
+        isFilterApply=args['isFilterApply'];
       }
     }
    }
@@ -569,52 +574,60 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Filter',style: FontHelper.titleStyle(color: Colors.black),textAlign: TextAlign.center,)
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: _buildFilterContent(),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                MyButton(
-                  width:Responsive.boxW(context,45),
-                  height: Responsive.boxH(context, 5),
-                  // style: ElevatedButton.styleFrom(
-                  //   backgroundColor: Colors.grey[300],
-                  // ),
-                  borderColor: ColorHelper.borderButton,
-                  onPressed: () {
-                    Navigator.pop(context); // Cancel
-                  },
-                  child:  Text(
-                    'Annuler',
-                      style: FontHelper.titleStyle(color: ColorHelper.buttonBrown),
-                  ),
-                ),
-                MyButton(
-                  gradient:  LinearGradient(colors: [ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
-                  width:Responsive.boxW(context,45),
-                  height: Responsive.boxH(context, 5),
-                  onPressed: () {
-                    _getSelectedValue();
-                    getCtx()!.read<SurveyCubit>().updateFilter();
-                    print(  getCtx()!.read<SurveyCubit>().state.currentFilter);
-
-                    Navigator.pop(context); // Apply
-                  },
-                  child:  Text('Appliquer',style:  FontHelper.titleStyle(color: ColorHelper.white)),
-                ),
-              ],
+    return SafeArea(
+      bottom: true,
+      top:false,
+      minimum: EdgeInsets.only(bottom: Responsive.padding(context, 3)),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('Filter',style: FontHelper.titleStyle(color: Colors.black),textAlign: TextAlign.center,)
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: _buildFilterContent(),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  MyButton(
+                    width:Responsive.boxW(context,45),
+                    height: Responsive.boxH(context, 5),
+                    // style: ElevatedButton.styleFrom(
+                    //   backgroundColor: Colors.grey[300],
+                    // ),
+                    borderColor: ColorHelper.borderButton,
+                    onPressed: () {
+                      Navigator.pop(context); // Cancel
+                    },
+                    child:  Text(
+                      'Annuler',
+                        style: FontHelper.titleStyle(color: ColorHelper.buttonBrown),
+                    ),
+                  ),
+                  MyButton(
+                    gradient:  LinearGradient(colors: [ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
+                    width:Responsive.boxW(context,45),
+                    height: Responsive.boxH(context, 5),
+                    onPressed: () {
+                      _getSelectedValue();
+                      getCtx()!.read<SurveyCubit>().updateFilter();
+                      print(  getCtx()!.read<SurveyCubit>().state.currentFilter);
+                      if(widget.isFilterApply??false){
+                        getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+                      }
+
+                      Navigator.pop(context); // Apply
+                    },
+                    child:  Text('Appliquer',style:  FontHelper.titleStyle(color: ColorHelper.white)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -520,13 +520,23 @@ showReportMenu(user,startDate,endDate)async{
       var res = await ApiHelper().geoMapSpatialData(body);
 
       if (res != null) {
-
+        Map<String, String> queryParameters;
         if (res.message?.cadastralParcel?.isNotEmpty ?? false) {
-         var queryParameters = {
-            'fields': jsonEncode(['*']),
-            'filters': jsonEncode([['cadastral_parcel','=',res.message?.cadastralParcel]]),
-            // Add the filters to query parameters
-          };
+          if((res.message?.number??"").isEmpty){
+             queryParameters = {
+              'fields': jsonEncode(['*']),
+              'filters': jsonEncode([['cadastral_parcel','like','%${res.message?.cadastralParcel}%']]),
+              // Add the filters to query parameters
+            };
+          }
+          else{
+            queryParameters = {
+              'fields': jsonEncode(['*']),
+              'filters': jsonEncode([['cadastral_parcel','=',res.message?.cadastralParcel]]),
+              // Add the filters to query parameters
+            };
+          }
+
           var response=await ApiHelper().getSurveyData(queryParameters);
           emit(state.copyWith(mapCadastralParcel: response));
         }
@@ -1693,7 +1703,41 @@ updateData(res){
     emit(state.copyWith(status: status));
   }
 
+    showAllCount(user)async{
+     try{
+       if( state.connectionStatus==ConnectivityStatus.online){
+         var body={
+           "user":user
+         };
+         var res_1=await ApiHelper().cadastralConductedVisitedCount(body);
+         var res_2=await ApiHelper().cadastralUserSeenCount(body);
 
+         emit(state.copyWith(allCadastralsCount: res_2['all'],seenCadastralsCount:res_2['seen'] , unseenCadastralsCount:res_2['not_seen'] , conductedCadastralsCount: res_1['conducted'],cadastralsVisitedCount: res_1['visited'] ));
+       }
+
+     }
+     on ApiFailure catch(e){
+
+       if (e.code == 401) {
+         // Handle 401 (Unauthorized) error and refresh the token
+         await getCtx()!.read<AuthCubit>().refreshToken();
+         // Retry the data fetching once the token is refreshed
+         return await showAllCount(user);
+       }
+       else if(e.code == 403){
+         toast(getCtx()!,tr("unauthorized"),isError: false);
+         debugPrint("User do not have permission to access this api");
+       }
+       else {// Show an error toast for other API failures
+         toast(getCtx()!, e.message, isError: true);
+       }
+
+     }
+     catch(e){
+       toast(getCtx()!, e.toString(), isError: true);
+
+     }
+    }
 
   saveEnterpriseToServer(String key, int index, data) async {
     try {
@@ -2123,6 +2167,11 @@ enum MarkerLoading { loading, done,none }
 
 class SurveyState {
   final double startupProgress;
+  int? conductedCadastralsCount;
+  int? cadastralsVisitedCount;
+  int? allCadastralsCount;
+  int? seenCadastralsCount;
+  int? unseenCadastralsCount;
   List<LatLng>? enterprisePoints;
   Set<Polygon>? polygonsWithAssignedParcels;
   int? selectedForm;
@@ -2168,6 +2217,11 @@ class SurveyState {
         this.startupProgress=0.0,
         this.polygonsWithAssignedParcels,
         this.enterprisePoints,
+        this.unseenCadastralsCount,
+        this.seenCadastralsCount,
+        this.conductedCadastralsCount,
+        this.cadastralsVisitedCount,
+        this.allCadastralsCount,
         this.selectedForm,
         this.reportData,
         this.regionCounts,
@@ -2212,6 +2266,11 @@ class SurveyState {
             Set<Polygon>? polygonsWithAssignedParcels,
             List<LatLng>? enterprisePoints,
             Map? reportData,
+            int? conductedCadastralsCount,
+            int? cadastralsVisitedCount,
+            int? allCadastralsCount,
+            int? seenCadastralsCount,
+            int? unseenCadastralsCount,
             List<PlatformFile>? userCameraData,
             bool isTokenValid=false,
             List? municipalitiesRegions,
@@ -2249,6 +2308,11 @@ class SurveyState {
             ProcessState? createSurveyProcessState}) =>
       SurveyState(
         list: list ?? this.list,
+        seenCadastralsCount: seenCadastralsCount ?? this.seenCadastralsCount,
+        unseenCadastralsCount: unseenCadastralsCount ?? this.unseenCadastralsCount,
+        cadastralsVisitedCount: cadastralsVisitedCount ?? this.cadastralsVisitedCount,
+        allCadastralsCount: allCadastralsCount ?? this.allCadastralsCount,
+        conductedCadastralsCount: conductedCadastralsCount ?? this.conductedCadastralsCount,
         startupProgress: startupProgress ?? this.startupProgress,
         status: status ?? this.status,
         regionCounts: regionCounts ?? this.regionCounts,

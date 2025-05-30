@@ -45,7 +45,7 @@ class MapCardWidget extends StatelessWidget {
           // Main title (bold)
           Text(
             text,
-            style: FontHelper.titleStyle(color: ColorHelper.textTitle).copyWith(fontWeight: FontWeight.bold),
+            style: FontHelper.bodyStyle(color: ColorHelper.textTitle).copyWith(fontWeight: FontWeight.bold),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

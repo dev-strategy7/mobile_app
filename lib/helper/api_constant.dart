@@ -27,5 +27,7 @@ class ApiConstant {
   static const parcelNumbersList='/api/resource/Cadastral Parcel';
   static const reportMenuData='/api/method/strategy_custom_app.strategy_custom_app.api.dashboard.mobile_dashboard';
   static const mapEnterpriseStatus='/api/method/strategy_custom_app.strategy_custom_app.api.custom.enterprise_with_cadastrals';
+  static const cadastralConductedVisited='/api/method/strategy_custom_app.strategy_custom_app.api.custom.get_cadastral_parcel_user_activity';
+  static const cadastralUserSeen='/api/method/strategy_custom_app.strategy_custom_app.api.custom.get_cadastral_parcel_user_seen_count';
 
 }

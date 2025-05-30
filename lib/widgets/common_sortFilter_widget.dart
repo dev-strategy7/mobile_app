@@ -53,8 +53,10 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
 
   void updateFilterCount() {
     final filters = getCtx()!.read<SurveyCubit>().state.currentFilter ?? [];
+    final visibleFilters = filters.where((f) => f is List && f.isNotEmpty && f[0] != '_seen').toList();
+
     setState(() {
-      selectedFilterCount = filters.length;
+      selectedFilterCount = visibleFilters.length;
     });
   }
 
@@ -293,6 +295,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                         commonSelectedFilter,
                         args: LinkedHashMap.from({
                           "data": FilterType.sections,
+                          "isFilterApply":true
                         }),
                       );
                     },

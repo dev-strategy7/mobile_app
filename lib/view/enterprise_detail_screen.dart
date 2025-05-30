@@ -31,6 +31,7 @@ import '../widgets/elevated_button.dart';
 import '../widgets/textfield_widget.dart';
 import '../widgets/new_card_widget.dart';
 
+
 class EnterpriseDetailScreen extends StatefulWidget {
   EnterPriseData enterPriseData = EnterPriseData();
   int index = 0;
@@ -63,36 +64,21 @@ class EnterpriseDetailScreen extends StatefulWidget {
   State<EnterpriseDetailScreen> createState() => _EnterpriseDetailScreenState();
 }
 
-class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
+class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with WidgetsBindingObserver{
   bool areAllFieldsFilled = true;
   int fileCount = 0;
   String? cacheDirectory;
-  final FocusNode _focusNode = FocusNode();
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+
     context.read<SurveyCubit>().addInEnterpriseName(widget.index, false);
-    // Wait until the first frame is rendered, then unfocus
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      // This will hide the keyboard when the screen first loads
-      FocusManager.instance.primaryFocus?.unfocus();
-    });
-  }
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Unfocus when dependencies change (like when returning to screen)
-    FocusScope.of(context).unfocus();
+
+
   }
 
-  // void _onFocusChange() {
-  //   if (FocusManager.instance.primaryFocus != null) {
-  //     setState(() {
-  //       _updateFieldsStatus();
-  //     });
-  //   }
-  // }
 
   getFileSizeInMb(String filePath) async {
     try {
@@ -163,6 +149,8 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
   }
   void _useCamera() {
     showModalBottomSheet(
+      useSafeArea: true,
+      isScrollControlled: true,
       context: getCtx()!,
       backgroundColor: ColorHelper.biege,
       shape: RoundedRectangleBorder(
@@ -171,54 +159,59 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
       ),
       builder: (BuildContext context) {
 
-        return Wrap(
-          children: [
-            ListTile(
-              leading: Icon(Icons.camera),
-              title: Text(tr("captureMedia")),
-              onTap: () async {
-                Navigator.pop(context);
-                await openScreen(camera,args:LinkedHashMap.from({
-                  "appointmentForm":true
-                }));
-                await processFiles([...?getCtx()!.read<SurveyCubit>().state.identityUserCameraData],true,widget.index);
-              },
+        return SafeArea(
+          bottom: true,
+          top:false,
+          minimum: EdgeInsets.only(bottom: Responsive.padding(context, 8)),
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: Icon(Icons.camera),
+                title: Text(tr("captureMedia")),
+                onTap: () async {
+                  Navigator.pop(context);
+                  await openScreen(camera,args:LinkedHashMap.from({
+                    "appointmentForm":true
+                  }));
+                  await processFiles([...?getCtx()!.read<SurveyCubit>().state.identityUserCameraData],true,widget.index);
+                },
 
-            ),
-            ListTile(
-              leading: Icon(Icons.attach_file),
+              ),
+              ListTile(
+                leading: Icon(Icons.attach_file),
 
-              onTap: () async {
-                Navigator.pop(context);
-                FilePickerResult? result = await FilePicker.platform.pickFiles(
-                  allowMultiple: true,
-                  compressionQuality: 20,
-                  type: FileType.custom,
-                  allowedExtensions: [
-                    'jpg',
-                    'png',
-                    'jpeg',
-                    'mp4',
-                    'pdf',
-                    'doc',
-                    'docx'
-                  ],
-                );
-                await processFiles(result?.files, false,widget.index);
+                onTap: () async {
+                  Navigator.pop(context);
+                  FilePickerResult? result = await FilePicker.platform.pickFiles(
+                    allowMultiple: true,
+                    compressionQuality: 20,
+                    type: FileType.custom,
+                    allowedExtensions: [
+                      'jpg',
+                      'png',
+                      'jpeg',
+                      'mp4',
+                      'pdf',
+                      'doc',
+                      'docx'
+                    ],
+                  );
+                  await processFiles(result?.files, false,widget.index);
 
-              },
-              title: Text(
-                tr("isValidSize"),
-                style: TextStyle(
-                  fontSize: Responsive.fontSize(
-                      getCtx()!, 4), // Customize the font size
-                  color: Colors.green, // Customize the color
+                },
+                title: Text(
+                  tr("isValidSize"),
+                  style: TextStyle(
+                    fontSize: Responsive.fontSize(
+                        getCtx()!, 4), // Customize the font size
+                    color: Colors.green, // Customize the color
+                  ),
                 ),
               ),
-            ),
 
 
-          ],
+            ],
+          ),
         );
       },
     );
@@ -506,6 +499,8 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
   }
   void _useCamera2(provider,enterPriseIndex) {
     showModalBottomSheet(
+      useSafeArea: true,
+      isScrollControlled: true,
       context: getCtx()!,
       backgroundColor: ColorHelper.biege,
       shape: RoundedRectangleBorder(
@@ -514,52 +509,57 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
       ),
       builder: (BuildContext context) {
 
-        return Wrap(
-          children: [
-            ListTile(
-              leading: Icon(Icons.camera),
-              title: Text(tr("captureMedia")),
-              onTap: () async {
-                Navigator.pop(context);
-                await openScreen(camera);
-                await processFiles2([...?getCtx()!.read<SurveyCubit>().state.userCameraData], true,provider,enterPriseIndex);
-              },
+        return SafeArea(
+          bottom: true,
+          top:false,
+          minimum: EdgeInsets.only(bottom: Responsive.padding(context, 8)),
+          child: Wrap(
+            children: [
+              ListTile(
+                leading: Icon(Icons.camera),
+                title: Text(tr("captureMedia")),
+                onTap: () async {
+                  Navigator.pop(context);
+                  await openScreen(camera);
+                  await processFiles2([...?getCtx()!.read<SurveyCubit>().state.userCameraData], true,provider,enterPriseIndex);
+                },
 
-            ),
-            ListTile(
-              leading: Icon(Icons.attach_file),
+              ),
+              ListTile(
+                leading: Icon(Icons.attach_file),
 
-              onTap: () async {
-                Navigator.pop(context);
-                FilePickerResult? result = await FilePicker.platform.pickFiles(
-                  allowMultiple: true,
-                  compressionQuality: 20,
-                  type: FileType.custom,
-                  allowedExtensions: [
-                    'jpg',
-                    'png',
-                    'jpeg',
-                    'mp4',
-                    'pdf',
-                    'doc',
-                    'docx'
-                  ],
-                );
-                await processFiles2(result?.files, false,provider,enterPriseIndex);
+                onTap: () async {
+                  Navigator.pop(context);
+                  FilePickerResult? result = await FilePicker.platform.pickFiles(
+                    allowMultiple: true,
+                    compressionQuality: 20,
+                    type: FileType.custom,
+                    allowedExtensions: [
+                      'jpg',
+                      'png',
+                      'jpeg',
+                      'mp4',
+                      'pdf',
+                      'doc',
+                      'docx'
+                    ],
+                  );
+                  await processFiles2(result?.files, false,provider,enterPriseIndex);
 
-              },
-              title: Text(
-                tr("isValidSize"),
-                style: TextStyle(
-                  fontSize: Responsive.fontSize(
-                      getCtx()!, 4), // Customize the font size
-                  color: Colors.green, // Customize the color
+                },
+                title: Text(
+                  tr("isValidSize"),
+                  style: TextStyle(
+                    fontSize: Responsive.fontSize(
+                        getCtx()!, 4), // Customize the font size
+                    color: Colors.green, // Customize the color
+                  ),
                 ),
               ),
-            ),
 
 
-          ],
+            ],
+          ),
         );
       },
     );
@@ -796,759 +796,754 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> {
   }
 
 
-  // void _updateFieldsStatus() {
-  //   final provider = context.read<SurveyCubit>().state;
-  //   areAllFieldsFilled = true;
-  //
-  //   for (var formData in provider.identificationTemplateData?.customIdentityTemplateData ?? []) {
-  //     if (formData.fields?.any((field) =>
-  //     field.required == 1 &&
-  //         (provider.list![widget.index].identifyFormPostData?['detail'][field.fieldName ?? ""]?.toString().isEmpty ?? true)
-  //     ) ?? false) {
-  //       areAllFieldsFilled = false;
-  //       break;
-  //     }
-  //   }
-  // }
+
   @override
   Widget build(BuildContext context) {
 
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.enterPriseData.companyName ?? "",
-          style: getTextTheme(context).bodyLarge?.copyWith(
-                fontSize: Responsive.fontSize(getCtx()!, 4),
-            color: ColorHelper.textTitle
-              ),
+    return SafeArea(
+      bottom: true,
+      top:false,
+      minimum: EdgeInsets.only(bottom: Responsive.padding(context, 3)),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.enterPriseData.companyName ?? "",
+            style: getTextTheme(context).bodyLarge?.copyWith(
+                  fontSize: Responsive.fontSize(getCtx()!, 4),
+              color: ColorHelper.textTitle
+                ),
+          ),
+          centerTitle: true,
         ),
-        centerTitle: true,
-      ),
-      backgroundColor: ColorHelper.white,
-      body: BlocBuilder<SurveyCubit, SurveyState>(
-          builder: (context, data) {
-            List<Polygon> geoPolygons = data.geoPolygons;
-            LatLng userLocation =
-                (data.currentLocation) ?? const LatLng(0, 0);
-            bool isDisabled =
-                data.list?[widget.index]?.formPostData?['detail']?['name'] != null &&
-                    context.read<AuthCubit>().state.userData?.data?.name != "Administrator" &&
-                    context.read<AuthCubit>().state.userData?.data?.roles?.any(
-                            (r) => r.role == "Investigator" || r.role == "Investigator Assessment Agent"
-                    ) == true &&
-                    widget.status == SurveyStatus.pendingVerification;
+        backgroundColor: ColorHelper.white,
+        body: BlocBuilder<SurveyCubit, SurveyState>(
+            builder: (context, data) {
+              List<Polygon> geoPolygons = data.geoPolygons;
+              LatLng userLocation =
+                  (data.currentLocation) ?? const LatLng(0, 0);
+              bool isDisabled =
+                  data.list?[widget.index]?.formPostData?['detail']?['name'] != null &&
+                      context.read<AuthCubit>().state.userData?.data?.name != "Administrator" &&
+                      context.read<AuthCubit>().state.userData?.data?.roles?.any(
+                              (r) => r.role == "Investigator" || r.role == "Investigator Assessment Agent"
+                      ) == true &&
+                      widget.status == SurveyStatus.pendingVerification;
 
-          return Stack(
-                alignment: Alignment.center,
-                children: [
+            return Stack(
+                  alignment: Alignment.center,
+                  children: [
 
-                  Column(
-                    children: [
-                      Container(
-                        color: ColorHelper.biege,
-                        padding: EdgeInsets.all(Responsive.padding(context, 3)),
-                        child: Row(
-                          children: [
-                            SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.1,
-                              width: MediaQuery.of(context).size.height * 0.1,
-                              child: StreamBuilder<Position>(
-                                  stream: data.currentPosition,
-                                  builder: (context, snapshot) {
-                                    final Position? position =
-                                    snapshot.hasData
-                                        ? snapshot.data
-                                        : null;
-                                    if (!snapshot.hasData) {
-                                      // toast(context, 'Location not available');
-                                    } else {}
-                                    return FlutterMap(
-                                      options: MapOptions(
-                                        initialCenter: LatLng(
-                                          double.parse((widget.parcelCadastral
-                                              .latitude ??
-                                              '0')
-                                              .toString()),
-                                          double.parse((widget.parcelCadastral
-                                              .longitude ??
-                                              '0')
-                                              .toString()),
-                                        ),
-                                        interactionOptions:
-                                        const InteractionOptions(
-                                            flags: InteractiveFlag.none),
-                                        initialZoom: 18,
-                                        keepAlive: true,
-                                        minZoom: 2,
-                                      ),
-                                      children: [
-                                        TileLayer(
-                                          urlTemplate:
-                                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                          userAgentPackageName:
-                                          'com.example.app',
-                                          tileProvider: CachedTileProvider(
-                                            store: HiveCacheStore(
-                                              cacheDirectory,
-                                            ), // Cache duration (optional)
-                                          ),
-                                        ),
-                                        PolygonLayer(
-                                          polygons: geoPolygons.map((polygon) {
-                                            if (polygon == widget.selectedPolygon) {
-                                              return Polygon(
-                                                points: polygon.points,
-                                                label: polygon.label,
-                                                color: Colors.blue.withValues(alpha: 0.7),
-                                                borderColor: Colors.black,
-                                                borderStrokeWidth: 2,
-                                              );
-                                            }
-                                            return polygon;
-                                          }).toList(),
-                                        ),
-                                        MarkerLayer(
-                                          markers: [
-                                            ...(data.cadastralMapEnterpriseData?.message ?? []).map((element) {
-                                              var status = getSurveyStatus(
-                                                  element.status ?? "");
-                                              Random random = Random();
-
-                                              double baseLat =
-                                                  double.tryParse(element
-                                                      .cadastralParentDetails?[0]
-                                                      .latitude ??
-                                                      '0') ??
-                                                      0.0;
-                                              double baseLon =
-                                                  double.tryParse(element
-                                                      .cadastralParentDetails?[0]
-                                                      .longitude ??
-                                                      '0') ??
-                                                      0.0;
-
-                                              double latOffset =
-                                                  (random.nextDouble() -
-                                                      0.5) *
-                                                      0.000180; // ±5 meters
-                                              double lonOffset =
-                                                  (random.nextDouble() -
-                                                      0.5) *
-                                                      0.000180; // ±5 meters
-
-                                              return Marker(
-                                                point: LatLng(
-                                                    baseLat + latOffset,
-                                                    baseLon + lonOffset),
-                                                child: CircleAvatar(
-                                                  backgroundColor: Colors.transparent,
-                                                  child: Container(
-                                                    decoration: BoxDecoration(
-                                                      color:
-                                                      getSurveyStatusColor(
-                                                          status),
-                                                      borderRadius:
-                                                      BorderRadius
-                                                          .circular(Responsive.boxH(context, 2)),
-                                                      border: Border.all(color: (status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected)?Colors.red:Colors.white, width: 3), // Thin white border
-
-                                                    ),
-                                                    height: Responsive.padding(context, 4),
-                                                    width: Responsive.padding(context, 4),
-                                                  ),
-                                                ),
-                                              );
-                                            }),
-                                            Marker(
-                                              point: LatLng(
-                                                double.parse((position
-                                                    ?.latitude ??
-                                                    userLocation.latitude)
-                                                    .toString()),
-                                                double.parse(
-                                                    (position?.longitude ??
-                                                        userLocation
-                                                            .longitude)
-                                                        .toString()),
-                                              ),
-                                              child: const Icon(
-                                                  Icons.location_pin,
-                                                  color: Colors.red),
-                                            ),
-                                          ],
-                                        )
-                                      ],
-                                    );
-                                  }),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 5)),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text.rich(
-                                    TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: 'Parcelle cadastrale:\n',
-                                          style: FontHelper.smallStyle(
-                                            color: ColorHelper.textTitle,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        TextSpan(
-                                          text: widget.parcelCadastral.cadastralParcel ?? "",
-                                          style: FontHelper.smallStyle(
-                                            fontWeight: FontWeight.w400,
-                                            color: ColorHelper.editIcon,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(height: Responsive.boxH(context, 1)),// optional spacing
-                                  Text(
-                                    widget.parcelCadastral.name ?? "",
-                                    style: FontHelper.smallStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: ColorHelper.textTitle,
-                                    ),
-                                  ),
-                                  SizedBox(height: Responsive.boxH(context, 1)), // optional spacing
-                                  Row(
-                                    children: [
-                                      Text(
-                                        'Section: ${widget.parcelCadastral.section ?? ""}',
-                                        style: FontHelper.smallStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                      SizedBox(width: Responsive.boxW(context, 1)),
-                                      Text(
-                                        'LOTS: ${widget.parcelCadastral.lots ?? ""}',
-                                        style: FontHelper.smallStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                      SizedBox(width: Responsive.boxW(context, 1)),
-                                      Text(
-                                        'ILOTS: ${widget.parcelCadastral.ilots ?? ":-"}',
-                                        style: FontHelper.smallStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            )
-
-                          ],
-                        ),
-                      ),
-                      // Use DefaultTabController for tabs
-                      Expanded(
-                        child: DefaultTabController(
-                          length: 2,
-                          initialIndex: (data.selectedForm??0 - 1).clamp(0, 1),
-                          child: Column(
+                    Column(
+                      children: [
+                        Container(
+                          color: ColorHelper.biege,
+                          padding: EdgeInsets.all(Responsive.padding(context, 3)),
+                          child: Row(
                             children: [
-                              Container(
-                                color: Colors.white,
-                                child: TabBar(
-                                  labelColor: ColorHelper.buttonBrown,
-                                  unselectedLabelColor: Colors.grey,
-                                  indicatorColor: ColorHelper.buttonBrown,
-                                  indicatorWeight: 3,
-                                  labelStyle: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
-                                  onTap: (index) {
-                                    setState(() {
-                                      data.selectedForm = index;
-                                    });
-                                  },
-                                  tabs: [
-                                    Tab(text: tr("identityForm")),
-                                    Tab(text: tr("enterpriseForm")),
-                                  ],
-                                ),
-                              ),
-                              Flexible(
-                                child: TabBarView(
+                              SizedBox(
+                                height: MediaQuery.of(context).size.height * 0.1,
+                                width: MediaQuery.of(context).size.height * 0.1,
+                                child: StreamBuilder<Position>(
+                                    stream: data.currentPosition,
+                                    builder: (context, snapshot) {
+                                      final Position? position =
+                                      snapshot.hasData
+                                          ? snapshot.data
+                                          : null;
+                                      if (!snapshot.hasData) {
+                                        // toast(context, 'Location not available');
+                                      } else {}
+                                      return FlutterMap(
+                                        options: MapOptions(
+                                          initialCenter: LatLng(
+                                            double.parse((widget.parcelCadastral
+                                                .latitude ??
+                                                '0')
+                                                .toString()),
+                                            double.parse((widget.parcelCadastral
+                                                .longitude ??
+                                                '0')
+                                                .toString()),
+                                          ),
+                                          interactionOptions:
+                                          const InteractionOptions(
+                                              flags: InteractiveFlag.none),
+                                          initialZoom: 18,
+                                          keepAlive: true,
+                                          minZoom: 2,
+                                        ),
+                                        children: [
+                                          TileLayer(
+                                            urlTemplate:
+                                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                            userAgentPackageName:
+                                            'com.example.app',
+                                            tileProvider: CachedTileProvider(
+                                              store: HiveCacheStore(
+                                                cacheDirectory,
+                                              ), // Cache duration (optional)
+                                            ),
+                                          ),
+                                          PolygonLayer(
+                                            polygons: geoPolygons.map((polygon) {
+                                              if (polygon == widget.selectedPolygon) {
+                                                return Polygon(
+                                                  points: polygon.points,
+                                                  label: polygon.label,
+                                                  color: Colors.blue.withValues(alpha: 0.7),
+                                                  borderColor: Colors.black,
+                                                  borderStrokeWidth: 2,
+                                                );
+                                              }
+                                              return polygon;
+                                            }).toList(),
+                                          ),
+                                          MarkerLayer(
+                                            markers: [
+                                              ...(data.cadastralMapEnterpriseData?.message ?? []).map((element) {
+                                                var status = getSurveyStatus(
+                                                    element.status ?? "");
+                                                Random random = Random();
 
-                                  physics: const NeverScrollableScrollPhysics(),
+                                                double baseLat =
+                                                    double.tryParse(element
+                                                        .cadastralParentDetails?[0]
+                                                        .latitude ??
+                                                        '0') ??
+                                                        0.0;
+                                                double baseLon =
+                                                    double.tryParse(element
+                                                        .cadastralParentDetails?[0]
+                                                        .longitude ??
+                                                        '0') ??
+                                                        0.0;
+
+                                                double latOffset =
+                                                    (random.nextDouble() -
+                                                        0.5) *
+                                                        0.000180; // ±5 meters
+                                                double lonOffset =
+                                                    (random.nextDouble() -
+                                                        0.5) *
+                                                        0.000180; // ±5 meters
+
+                                                return Marker(
+                                                  point: LatLng(
+                                                      baseLat + latOffset,
+                                                      baseLon + lonOffset),
+                                                  child: CircleAvatar(
+                                                    backgroundColor: Colors.transparent,
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                        color:
+                                                        getSurveyStatusColor(
+                                                            status),
+                                                        borderRadius:
+                                                        BorderRadius
+                                                            .circular(Responsive.boxH(context, 2)),
+                                                        border: Border.all(color: (status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected)?Colors.red:Colors.white, width: 3), // Thin white border
+
+                                                      ),
+                                                      height: Responsive.padding(context, 4),
+                                                      width: Responsive.padding(context, 4),
+                                                    ),
+                                                  ),
+                                                );
+                                              }),
+                                              Marker(
+                                                point: LatLng(
+                                                  double.parse((position
+                                                      ?.latitude ??
+                                                      userLocation.latitude)
+                                                      .toString()),
+                                                  double.parse(
+                                                      (position?.longitude ??
+                                                          userLocation
+                                                              .longitude)
+                                                          .toString()),
+                                                ),
+                                                child: const Icon(
+                                                    Icons.location_pin,
+                                                    color: Colors.red),
+                                              ),
+                                            ],
+                                          )
+                                        ],
+                                      );
+                                    }),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 5)),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    // Tab 1: Identifier et géolocaliser
-                                    SingleChildScrollView(
-                                      child: Padding(
-                                        padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4), vertical: Responsive.padding(context, 4)),
-                                        child: !isDisabled?Column(
-                                          children: [
-                                            Row(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Flexible(
-                                                  child: Text(
-                                                   "Nom de l'entreprise",
-                                                    style: FontHelper.bodyStyle(color: ColorHelper.editIcon)
-                                                  ),
-                                                ),
-                                                Visibility(
-                                                  visible: true,
-                                                  child: Padding(
-                                                    padding: EdgeInsets.only(
-                                                        left: Responsive.padding(context, 1)),
-                                                    child: Text(
-                                                      '*',
-                                                      style: TextStyle(
-                                                        color: Colors.brown,
-                                                        fontSize: Responsive.fontSize(context, 4),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
+                                    Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: 'Parcelle cadastrale:\n',
+                                            style: FontHelper.smallStyle(
+                                              color: ColorHelper.textTitle,
+                                              fontWeight: FontWeight.bold,
                                             ),
-
-                                            TextField(
-                                              style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.w400),
-                                              controller: TextEditingController(text:data.list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"]?? ""),
-                                              decoration: InputDecoration(
-                                                hintText: 'Nom ou raison sociale',
-                                                hintStyle:  FontHelper.smallStyle(color: Colors.black38,fontWeight: FontWeight.w400),
-                                                focusedBorder: OutlineInputBorder(
-                                                  borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
-                                                  borderRadius: BorderRadius.circular(8),
-                                                ),
-                                                enabledBorder: OutlineInputBorder(
-                                                  borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
-                                                  borderRadius: BorderRadius.circular(8),
-                                                ),
-                                                border: OutlineInputBorder(
-                                                  borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
-                                                  borderRadius: BorderRadius.circular(8),
-                                                ),
-                                              ),
-                                              onChanged: (value){
-                                                  getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(widget.index,'name_or_trade_name' , value.trim());
-                                              },
+                                          ),
+                                          TextSpan(
+                                            text: widget.parcelCadastral.cadastralParcel ?? "",
+                                            style: FontHelper.smallStyle(
+                                              fontWeight: FontWeight.w400,
+                                              color: ColorHelper.editIcon,
                                             ),
-
-                                            buildAttachField(widget.index),
-                                            SizedBox(height: Responsive.boxH(context, 2)),
-                                      
-                                            NewCardWidget(
-                                              title: "Informations générales",
-                                              onTap: () {
-                                                context.read<SurveyCubit>().initFields(widget.index);
-                                                openScreen(identificationDataFormScreen,
-                                                    args: LinkedHashMap.from({
-                                                      "index": 0,
-                                                      "enterPriseIndex": widget.index,
-                                                      "parcelCadastral": widget.parcelCadastral,
-                                                    }));
-                                              },
-                                            ),
-                                            NewCardWidget(
-                                              title: 'Identification de l’activité',
-                                              onTap: () {
-                                                context.read<SurveyCubit>().initFields(widget.index);
-                                                openScreen(identificationDataFormScreen,
-                                                    args: LinkedHashMap.from({
-                                                      "index": 1,
-                                                      "enterPriseIndex": widget.index,
-                                                      "parcelCadastral": widget.parcelCadastral,
-                                                    }));
-                                              },
-                                            ),
-                                            NewCardWidget(
-                                              title: 'Fixer un rendez-vous',
-                                              onTap: () {
-                                                context.read<SurveyCubit>().initFields(widget.index);
-                                                openScreen(identificationDataFormScreen,
-                                                    args: LinkedHashMap.from({
-                                                      "index": 2,
-                                                      "enterPriseIndex": widget.index,
-                                                      "parcelCadastral": widget.parcelCadastral,
-                                                    }));
-                                              },
-                                            ),
-                                          ],
-                                        ):Container(),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    // Tab 2: Contrôler l'activité
-                                    SingleChildScrollView(
-                                      child: Padding(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: Responsive.padding(context, 4),
-                                          vertical: Responsive.padding(context, 4),
-                                        ),
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Flexible(
-                                                  child: Text(
-                                                      "Nom de l'entreprise",
-                                                      style: FontHelper.bodyStyle(color: ColorHelper.editIcon)
-                                                  ),
-                                                ),
-                                                Visibility(
-                                                  visible: true,
-                                                  child: Padding(
-                                                    padding: EdgeInsets.only(
-                                                        left: Responsive.padding(context, 1)),
-                                                    child: Text(
-                                                      '*',
-                                                      style: TextStyle(
-                                                        color: Colors.brown,
-                                                        fontSize: Responsive.fontSize(context, 4),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-
-                                            TextField(
-                                              onTap:  ()=> FocusScope.of(context).requestFocus(),
-                                              style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.w400),
-                                              controller: TextEditingController(text:data.list![widget.index].formPostData?['detail']["name_or_business_name"]?? ""),
-                                              autofocus: false,
-                                              decoration: InputDecoration(
-                                                hintText: 'Nom ou raison sociale',
-                                                hintStyle:  FontHelper.smallStyle(color: Colors.black38,fontWeight: FontWeight.w400),
-                                                focusedBorder: OutlineInputBorder(
-                                                  borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
-                                                  borderRadius: BorderRadius.circular(8),
-                                                ),
-                                                enabledBorder: OutlineInputBorder(
-                                                  borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
-                                                  borderRadius: BorderRadius.circular(8),
-                                                ),
-                                                border: OutlineInputBorder(
-                                                  borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
-                                                  borderRadius: BorderRadius.circular(8),
-                                                ),
-                                              ),
-                                              onChanged: (value){
-                                                getCtx()!.read<SurveyCubit>().updateSurveyData(widget.index,'name_or_business_name' , value.trim());
-                                              },
-                                            ),
-
-
-                                            SizedBox(height: Responsive.boxH(context, 2)),
-                                            buildAttachField2(widget.index,getCtx()!.read<SurveyCubit>().state),
-
-                                            SizedBox(height: Responsive.boxH(context, 2)),
-                                            NewCardWidget(
-                                              title: tr('form1'),
-                                              onTap: () {
-                                                FocusScope.of(context).unfocus();
-                                                context.read<SurveyCubit>().initFields(widget.index);
-                                                openScreen(dataFormScreen, args: LinkedHashMap.from({
-                                                  "index": 0,
-                                                  "enterPriseIndex": widget.index,
-                                                  "parcelCadastral": widget.parcelCadastral,
-                                                }));
-                                              },
-                                            ),
-                                            NewCardWidget(
-                                              title: tr('form2'),
-                                              onTap: () {
-                                                FocusScope.of(context).unfocus();
-                                                context.read<SurveyCubit>().initFields(widget.index);
-                                                openScreen(dataFormScreen, args: LinkedHashMap.from({
-                                                  "index": 1,
-                                                  "enterPriseIndex": widget.index,
-                                                  "parcelCadastral": widget.parcelCadastral,
-                                                }));
-                                              },
-                                            ),
-                                            NewCardWidget(
-                                              title: tr('form3'),
-                                              onTap: () {
-                                                FocusScope.of(context).unfocus();
-                                                context.read<SurveyCubit>().initFields(widget.index);
-                                                openScreen(dataFormScreen, args: LinkedHashMap.from({
-                                                  "index": 2,
-                                                  "enterPriseIndex": widget.index,
-                                                  "parcelCadastral": widget.parcelCadastral,
-                                                }));
-                                              },
-                                            ),
-                                            NewCardWidget(
-                                              title: tr('form4'),
-                                              onTap: () {
-                                                FocusScope.of(context).unfocus();
-                                                context.read<SurveyCubit>().initFields(widget.index);
-                                                openScreen(dataFormScreen, args: LinkedHashMap.from({
-                                                  "index": 3,
-                                                  "enterPriseIndex": widget.index,
-                                                  "parcelCadastral": widget.parcelCadastral,
-                                                }));
-                                              },
-                                            ),
-                                            SizedBox(height: 80), // Add bottom space for padding above BottomSheetActionWidget
-                                          ],
-                                        ),
+                                    SizedBox(height: Responsive.boxH(context, 1)),// optional spacing
+                                    Text(
+                                      widget.parcelCadastral.name ?? "",
+                                      style: FontHelper.smallStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: ColorHelper.textTitle,
                                       ),
                                     ),
-
+                                    SizedBox(height: Responsive.boxH(context, 1)), // opti onal spacing
+                                    Row(
+                                      children: [
+                                        Text(
+                                          'Section: ${widget.parcelCadastral.section ?? ""}',
+                                          style: FontHelper.smallStyle(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                        SizedBox(width: Responsive.boxW(context, 1)),
+                                        Text(
+                                          'LOTS: ${widget.parcelCadastral.lots ?? ""}',
+                                          style: FontHelper.smallStyle(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                        SizedBox(width: Responsive.boxW(context, 1)),
+                                        Text(
+                                          'ILOTS: ${widget.parcelCadastral.ilots ?? ":-"}',
+                                          style: FontHelper.smallStyle(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ],
                                 ),
-                              ),
+                              )
+
                             ],
                           ),
                         ),
-                      ),
+                        // Use DefaultTabController for tabs
+                        Expanded(
+                          child: DefaultTabController(
+                            length: 2,
+                            initialIndex: (data.selectedForm??0 - 1).clamp(0, 1),
+                            child: Column(
+                              children: [
+                                Container(
+                                  color: Colors.white,
+                                  child: TabBar(
+                                    labelColor: ColorHelper.buttonBrown,
+                                    unselectedLabelColor: Colors.grey,
+                                    indicatorColor: ColorHelper.buttonBrown,
+                                    indicatorWeight: 3,
+                                    labelStyle: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
+                                    onTap: (index) {
+                                      setState(() {
+                                        data.selectedForm = index;
+                                      });
+                                    },
+                                    tabs: [
+                                      Tab(text: tr("identityForm")),
+                                      Tab(text: tr("enterpriseForm")),
+                                    ],
+                                  ),
+                                ),
+                                Flexible(
+                                  child: TabBarView(
 
-                      (data.getTemplateProcessState != ProcessState.loading )
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    children: [
+                                      // Tab 1: Identifier et géolocaliser
+                                      SingleChildScrollView(
+                                        child: Padding(
+                                          padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4), vertical: Responsive.padding(context, 4)),
+                                          child: !isDisabled?Column(
+                                            children: [
+                                              Row(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Flexible(
+                                                    child: Text(
+                                                     "Nom de l'entreprise",
+                                                      style: FontHelper.bodyStyle(color: ColorHelper.editIcon)
+                                                    ),
+                                                  ),
+                                                  Visibility(
+                                                    visible: true,
+                                                    child: Padding(
+                                                      padding: EdgeInsets.only(
+                                                          left: Responsive.padding(context, 1)),
+                                                      child: Text(
+                                                        '*',
+                                                        style: TextStyle(
+                                                          color: Colors.brown,
+                                                          fontSize: Responsive.fontSize(context, 4),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
 
-                      ?   (data.list?[widget.index]?.formPostData?['detail']['name']!=null &&
-                          context.read<AuthCubit>().state.userData?.data?.name !="Administrator" &&
-            context.read<AuthCubit>().state.userData?.data?.roles?.any((r)=>r.role=="Investigator" || r.role == "Investigator Assessment Agent")==true &&
-                          widget.status==SurveyStatus.pendingVerification )? Container():
-                          BottomSheetActionWidget(
-                          onCancel: () {
-                            showDialog(
-                              context: context,
-                              builder: (BuildContext dialogContext) {
-                                return  AlertDialog(
-                                  contentPadding:EdgeInsets.all(Responsive.fontSize(context, 8)) ,
-                                  backgroundColor: ColorHelper.white,
-                                  content: Text(tr("cancelWarningMessage")),
-                                  actions: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween, // Ensures buttons are on opposite sides
-                                      children: [
-                                        Expanded(
-                                          child: MyButton(
-                                            borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
-                                            gradient: const LinearGradient(colors: [ColorHelper.white, ColorHelper.white]),
-                                            borderColor: ColorHelper.borderButton,
-                                            onPressed: () {
-                                              Navigator.pop(dialogContext);
+                                          TextField(
+                                            style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.w400),
+                                            controller: TextEditingController(text:data.list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"]?? ""),
+                                            decoration: InputDecoration(
+                                              hintText: 'Nom ou raison sociale',
+                                              hintStyle:  FontHelper.smallStyle(color: Colors.black38,fontWeight: FontWeight.w400),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              enabledBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              border: OutlineInputBorder(
+                                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                            ),
+                                            onChanged: (value){
+                                                getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(widget.index,'name_or_trade_name' , value.trim());
                                             },
-                                            child: Padding(
-                                              padding: EdgeInsets.all(Responsive.fontSize(context, 1)),
-                                              child: Text(
-                                                tr("stayOnPage"),
-                                                style: getTextTheme(context).bodyLarge?.copyWith(
-                                                    color: ColorHelper.text,
-                                                    fontSize: Responsive.fontSize(context, 3)),
+                                          ),
+
+                                              buildAttachField(widget.index),
+                                              SizedBox(height: Responsive.boxH(context, 2)),
+
+                                              NewCardWidget(
+                                                title: "Informations générales",
+                                                onTap: () {
+                                                  FocusManager.instance.primaryFocus?.unfocus();
+
+                                                  context.read<SurveyCubit>().initFields(widget.index);
+                                                  openScreen(identificationDataFormScreen,
+                                                      args: LinkedHashMap.from({
+                                                        "index": 0,
+                                                        "enterPriseIndex": widget.index,
+                                                        "parcelCadastral": widget.parcelCadastral,
+                                                      }));
+                                                },
+                                              ),
+                                              NewCardWidget(
+                                                title: 'Identification de l’activité',
+                                                onTap: () {
+                                                  FocusManager.instance.primaryFocus?.unfocus();
+                                                  context.read<SurveyCubit>().initFields(widget.index);
+                                                  openScreen(identificationDataFormScreen,
+                                                      args: LinkedHashMap.from({
+                                                        "index": 1,
+                                                        "enterPriseIndex": widget.index,
+                                                        "parcelCadastral": widget.parcelCadastral,
+                                                      }));
+                                                },
+                                              ),
+                                              NewCardWidget(
+                                                title: 'Fixer un rendez-vous',
+                                                onTap: () {
+                                                  FocusManager.instance.primaryFocus?.unfocus();
+                                                  context.read<SurveyCubit>().initFields(widget.index);
+                                                  openScreen(identificationDataFormScreen,
+                                                      args: LinkedHashMap.from({
+                                                        "index": 2,
+                                                        "enterPriseIndex": widget.index,
+                                                        "parcelCadastral": widget.parcelCadastral,
+                                                      }));
+                                                },
+                                              ),
+                                            ],
+                                          ):Container(),
+                                        ),
+                                      ),
+                                      // Tab 2: Contrôler l'activité
+                                      SingleChildScrollView(
+                                        child: Padding(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: Responsive.padding(context, 4),
+                                            vertical: Responsive.padding(context, 4),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Row(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Flexible(
+                                                    child: Text(
+                                                        "Nom de l'entreprise",
+                                                        style: FontHelper.bodyStyle(color: ColorHelper.editIcon)
+                                                    ),
+                                                  ),
+                                                  Visibility(
+                                                    visible: true,
+                                                    child: Padding(
+                                                      padding: EdgeInsets.only(
+                                                          left: Responsive.padding(context, 1)),
+                                                      child: Text(
+                                                        '*',
+                                                        style: TextStyle(
+                                                          color: Colors.brown,
+                                                          fontSize: Responsive.fontSize(context, 4),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+
+                                              TextField(
+                                                style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.w400),
+                                                controller: TextEditingController(text:data.list![widget.index].formPostData?['detail']["name_or_business_name"]?? ""),
+                                                autofocus: false,
+                                                decoration: InputDecoration(
+                                                  hintText: 'Nom ou raison sociale',
+                                                  hintStyle:  FontHelper.smallStyle(color: Colors.black38,fontWeight: FontWeight.w400),
+                                                  focusedBorder: OutlineInputBorder(
+                                                    borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
+                                                    borderRadius: BorderRadius.circular(8),
+                                                  ),
+                                                  enabledBorder: OutlineInputBorder(
+                                                    borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
+                                                    borderRadius: BorderRadius.circular(8),
+                                                  ),
+                                                  border: OutlineInputBorder(
+                                                    borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
+                                                    borderRadius: BorderRadius.circular(8),
+                                                  ),
+                                                ),
+                                                onChanged: (value){
+                                                  getCtx()!.read<SurveyCubit>().updateSurveyData(widget.index,'name_or_business_name' , value.trim());
+                                                },
+                                              ),
+
+
+                                              SizedBox(height: Responsive.boxH(context, 2)),
+                                              buildAttachField2(widget.index,getCtx()!.read<SurveyCubit>().state),
+
+                                              SizedBox(height: Responsive.boxH(context, 2)),
+                                              NewCardWidget(
+                                                title: tr('form1'),
+                                                onTap: () {
+                                                  FocusManager.instance.primaryFocus?.unfocus();
+                                                  context.read<SurveyCubit>().initFields(widget.index);
+                                                  openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                    "index": 0,
+                                                    "enterPriseIndex": widget.index,
+                                                    "parcelCadastral": widget.parcelCadastral,
+                                                  }));
+                                                },
+                                              ),
+                                              NewCardWidget(
+                                                title: tr('form2'),
+                                                onTap: () {
+                                                  FocusManager.instance.primaryFocus?.unfocus();
+                                                  context.read<SurveyCubit>().initFields(widget.index);
+                                                  openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                    "index": 1,
+                                                    "enterPriseIndex": widget.index,
+                                                    "parcelCadastral": widget.parcelCadastral,
+                                                  }));
+                                                },
+                                              ),
+                                              NewCardWidget(
+                                                title: tr('form3'),
+                                                onTap: () {
+                                                  FocusManager.instance.primaryFocus?.unfocus();
+                                                  context.read<SurveyCubit>().initFields(widget.index);
+                                                  openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                    "index": 2,
+                                                    "enterPriseIndex": widget.index,
+                                                    "parcelCadastral": widget.parcelCadastral,
+                                                  }));
+                                                },
+                                              ),
+                                              NewCardWidget(
+                                                title: tr('form4'),
+                                                onTap: () {
+                                                  FocusManager.instance.primaryFocus?.unfocus();
+                                                  context.read<SurveyCubit>().initFields(widget.index);
+                                                  openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                    "index": 3,
+                                                    "enterPriseIndex": widget.index,
+                                                    "parcelCadastral": widget.parcelCadastral,
+                                                  }));
+                                                },
+                                              ),
+                                              SizedBox(height: 80), // Add bottom space for padding above BottomSheetActionWidget
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        (data.getTemplateProcessState != ProcessState.loading )
+
+                        ?   (data.list?[widget.index]?.formPostData?['detail']['name']!=null &&
+                            context.read<AuthCubit>().state.userData?.data?.name !="Administrator" &&
+              context.read<AuthCubit>().state.userData?.data?.roles?.any((r)=>r.role=="Investigator" || r.role == "Investigator Assessment Agent")==true &&
+                            widget.status==SurveyStatus.pendingVerification )? Container():
+                            BottomSheetActionWidget(
+                            onCancel: () {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext dialogContext) {
+                                  return  AlertDialog(
+                                    contentPadding:EdgeInsets.all(Responsive.fontSize(context, 8)) ,
+                                    backgroundColor: ColorHelper.white,
+                                    content: Text(tr("cancelWarningMessage")),
+                                    actions: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween, // Ensures buttons are on opposite sides
+                                        children: [
+                                          Expanded(
+                                            child: MyButton(
+                                              borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
+                                              gradient: const LinearGradient(colors: [ColorHelper.white, ColorHelper.white]),
+                                              borderColor: ColorHelper.borderButton,
+                                              onPressed: () {
+                                                Navigator.pop(dialogContext);
+                                              },
+                                              child: Padding(
+                                                padding: EdgeInsets.all(Responsive.fontSize(context, 1)),
+                                                child: Text(
+                                                  tr("stayOnPage"),
+                                                  style: getTextTheme(context).bodyLarge?.copyWith(
+                                                      color: ColorHelper.text,
+                                                      fontSize: Responsive.fontSize(context, 3)),
+                                                ),
                                               ),
                                             ),
                                           ),
-                                        ),
-                                        SizedBox(width: 10), // Add spacing between buttons
-                                        Expanded(
-                                          child: MyButton(
-                                            borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
-                                            gradient: const LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
-                                            borderColor: ColorHelper.buttonBrown,
-                                            onPressed: () {
-                                              Navigator.pop(dialogContext); // Close the dialog
-                                              back(); // Navigate back
-                                            },
-                                            child: Padding(
-                                              padding: EdgeInsets.all(Responsive.fontSize(context, 1)),
-                                              child: Text(
-                                                tr("discardChanges"),
-                                                style: getTextTheme(context).bodyLarge?.copyWith(
-                                                    color: ColorHelper.white,
-                                                    fontSize: Responsive.fontSize(context, 3)),
+                                          SizedBox(width: 10), // Add spacing between buttons
+                                          Expanded(
+                                            child: MyButton(
+                                              borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
+                                              gradient: const LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
+                                              borderColor: ColorHelper.buttonBrown,
+                                              onPressed: () {
+                                                Navigator.pop(dialogContext); // Close the dialog
+                                                back(); // Navigate back
+                                              },
+                                              child: Padding(
+                                                padding: EdgeInsets.all(Responsive.fontSize(context, 1)),
+                                                child: Text(
+                                                  tr("discardChanges"),
+                                                  style: getTextTheme(context).bodyLarge?.copyWith(
+                                                      color: ColorHelper.white,
+                                                      fontSize: Responsive.fontSize(context, 3)),
+                                                ),
                                               ),
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                );
+                                        ],
+                                      ),
+                                    ],
+                                  );
 
-                              },
-                            );
-                      }, onSave: () async{
-                        bool isValid = true;
-                        String errorMessage = "";
-                        if(data.selectedForm==0){
-                          // Iterate over all custom template data
-                          for (CustomIdentityTemplateData formData
-                          in data.identificationTemplateData?.customIdentityTemplateData ?? []) {
-                            for (IdentityFields field in formData.fields ?? []) {
-                              if(data.list![widget.index]
-                                  .identifyFormPostData?['detail']["name_or_trade_name"] ==
-                                  null ||
-                                  data
-                                      .list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"]
-                                      .toString()
-                                      .isEmpty==true){
-                                isValid=false;
-                                errorMessage="Enterprise name is required";
-                                break;
-                              }
-                              if (field.required == 1 &&
-                                  (data.list![widget.index]
-                                      .identifyFormPostData?['detail'][field.fieldName ?? ""] ==
-                                      null ||
-                                      data
-                                          .list![widget.index].identifyFormPostData?['detail'][field.fieldName ?? ""]
-                                          .toString()
-                                          .isEmpty==true)) {
-                                isValid = false;
-                                errorMessage =
-                                "${tr("someFieldsMissing")} ${formData.fieldName!.contains("general_information") ? tr('idForm1') : formData.fieldName!.contains("activity_identification") ? tr('idForm2') : formData.fieldName!.contains("schedule_an_appointment") ? tr('idForm3'): ""} Tab";
-                                break;
-                              }
-                            }
-                            if (!isValid) {
-                              break; // Exit the outer loop if any validation fails
-                            }
-                          }
-
-                          if (!isValid) {
-                            // Show error message using a SnackBar or any other way
-                            toast(context, errorMessage, isError: true);
-                          } else {
-                            if (data.list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"] != null) {
-                              context.read<SurveyCubit>().addInIdentityEnterpriseName(
-                                  widget.index);
-                              }
-                            if ((data.list ?? []).isNotEmpty) {
-                              if ((data.list?[widget.index]
-                                  ?.identifyFormPostData?[
-                              'detail'] ??
-                                  {})
-                                  .isNotEmpty) {
-
-                                var saveRes = await context
-                                    .read<SurveyCubit>()
-                                    .saveIdentitySurvey(
-                                    widget.parcelCadastral,data.list?[widget.index]);
-
-                                if (saveRes != null && saveRes!=false) {
-
-                                  back();
-                                  toast(getCtx()!,
-                                      tr("surveyIdentificationSavedSuccessfully"),
-                                      isError: false);
+                                },
+                              );
+                        }, onSave: () async{
+                          bool isValid = true;
+                          String errorMessage = "";
+                          if(data.selectedForm==0){
+                            // Iterate over all custom template data
+                            for (CustomIdentityTemplateData formData
+                            in data.identificationTemplateData?.customIdentityTemplateData ?? []) {
+                              for (IdentityFields field in formData.fields ?? []) {
+                                if(data.list![widget.index]
+                                    .identifyFormPostData?['detail']["name_or_trade_name"] ==
+                                    null ||
+                                    data
+                                        .list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"]
+                                        .toString()
+                                        .isEmpty==true){
+                                  isValid=false;
+                                  errorMessage="Enterprise name is required";
+                                  break;
                                 }
-                              }else {
-                                toast(context, tr("pleaseAddAllRequiredField"),
+                                if (field.required == 1 &&
+                                    (data.list![widget.index]
+                                        .identifyFormPostData?['detail'][field.fieldName ?? ""] ==
+                                        null ||
+                                        data
+                                            .list![widget.index].identifyFormPostData?['detail'][field.fieldName ?? ""]
+                                            .toString()
+                                            .isEmpty==true)) {
+                                  isValid = false;
+                                  errorMessage =
+                                  "${tr("someFieldsMissing")} ${formData.fieldName!.contains("general_information") ? tr('idForm1') : formData.fieldName!.contains("activity_identification") ? tr('idForm2') : formData.fieldName!.contains("schedule_an_appointment") ? tr('idForm3'): ""} Tab";
+                                  break;
+                                }
+                              }
+                              if (!isValid) {
+                                break; // Exit the outer loop if any validation fails
+                              }
+                            }
+
+                            if (!isValid) {
+                              // Show error message using a SnackBar or any other way
+                              toast(context, errorMessage, isError: true);
+                            } else {
+                              if (data.list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"] != null) {
+                                context.read<SurveyCubit>().addInIdentityEnterpriseName(
+                                    widget.index);
+                                }
+                              if ((data.list ?? []).isNotEmpty) {
+                                if ((data.list?[widget.index]
+                                    ?.identifyFormPostData?[
+                                'detail'] ??
+                                    {})
+                                    .isNotEmpty) {
+
+                                  var saveRes = await context
+                                      .read<SurveyCubit>()
+                                      .saveIdentitySurvey(
+                                      widget.parcelCadastral,data.list?[widget.index]);
+
+                                  if (saveRes != null && saveRes!=false) {
+
+                                    back();
+                                    toast(getCtx()!,
+                                        tr("surveyIdentificationSavedSuccessfully"),
+                                        isError: false);
+                                  }
+                                }else {
+                                  toast(context, tr("pleaseAddAllRequiredField"),
+                                      isError: true);
+                                }
+                              }
+                              }
+                              // If form is valid, proceed with saving
+
+
+                          }
+                          else{
+                            // Iterate over all custom template data
+                            for (CustomTemplateData formData
+                            in data.templateData?.customTemplateData ?? []) {
+                              for (Fields field in formData.fields ?? []) {
+                                if(data.list![widget.index]
+                                    .formPostData?['detail']["name_or_business_name"] ==
+                                    null ||
+                                    data
+                                        .list![widget.index].formPostData?['detail']["name_or_business_name"]
+                                        .toString()
+                                        .isEmpty==true){
+                                  isValid=false;
+                                  errorMessage="Enterprise name is required";
+                                  break;
+                                }
+                                if (field.required == 1 &&
+                                    (data.list![widget.index]
+                                        .formPostData?['detail'][field.fieldName ?? ""] ==
+                                        null ||
+                                        data
+                                            .list![widget.index].formPostData?['detail'][field.fieldName ?? ""]
+                                            .toString()
+                                            .isEmpty==true)) {
+                                  isValid = false;
+                                  errorMessage =
+                                  "${tr("someFieldsMissing")} ${formData.fieldName!.contains("tax") ? tr('form1') : formData.fieldName!.contains("head") ? tr('form2') : formData.fieldName!.contains("activity") ? tr('form3'): tr('form4')} Tab";
+                                  break;
+                                }
+                              }
+                              if (!isValid) {
+                                break; // Exit the outer loop if any validation fails
+                              }
+                            }
+
+                            if (!isValid) {
+                              // Show error message using a SnackBar or any other way
+                              toast(context, errorMessage, isError: true);
+                            }
+                            else {
+                              // if (data.list![widget.index].formPostData?['detail']["name"] != null) {
+                              //   context.read<SurveyCubit>().addInEnterpriseName(widget.index, false);
+                              // }
+                              // else {
+                              //   context.read<SurveyCubit>().addInEnterpriseName(widget.index, false);
+                              // }
+                              if ((data.list ?? []).isNotEmpty) {
+                                try {
+                                    if ( (data
+                                        .selectedForm !=null)  && (data.list?[widget.index]
+                                        ?.formPostData?[
+                                    'detail'] ??
+                                        {}).isNotEmpty) {
+                                      var saveRes = await context
+                                          .read<SurveyCubit>()
+                                          .saveSurvey(widget.parcelCadastral,data.list?[widget.index]);
+
+                                      if (saveRes != null) {
+                                        back();
+                                        toast(getCtx()!,
+                                            tr("surveySavedSuccessfully"),
+                                            isError: false);
+                                      }
+                                    }else {
+                                      toast(context, tr("pleaseAddAllRequiredField"),
+                                          isError: true);
+                                    }
+
+
+                                } catch (e) {
+                                  debugPrint(e.toString());
+                                }
+
+
+                              } else {
+                                toast(context,
+                                    tr("pleaseAddAtleastOneEnterprise"),
                                     isError: true);
                               }
-                            }
-                            }
-                            // If form is valid, proceed with saving
-
-
-                        }
-                        else{
-                          // Iterate over all custom template data
-                          for (CustomTemplateData formData
-                          in data.templateData?.customTemplateData ?? []) {
-                            for (Fields field in formData.fields ?? []) {
-                              if(data.list![widget.index]
-                                  .formPostData?['detail']["name_or_business_name"] ==
-                                  null ||
-                                  data
-                                      .list![widget.index].formPostData?['detail']["name_or_business_name"]
-                                      .toString()
-                                      .isEmpty==true){
-                                isValid=false;
-                                errorMessage="Enterprise name is required";
-                                break;
-                              }
-                              if (field.required == 1 &&
-                                  (data.list![widget.index]
-                                      .formPostData?['detail'][field.fieldName ?? ""] ==
-                                      null ||
-                                      data
-                                          .list![widget.index].formPostData?['detail'][field.fieldName ?? ""]
-                                          .toString()
-                                          .isEmpty==true)) {
-                                isValid = false;
-                                errorMessage =
-                                "${tr("someFieldsMissing")} ${formData.fieldName!.contains("tax") ? tr('form1') : formData.fieldName!.contains("head") ? tr('form2') : formData.fieldName!.contains("activity") ? tr('form3'): tr('form4')} Tab";
-                                break;
-                              }
-                            }
-                            if (!isValid) {
-                              break; // Exit the outer loop if any validation fails
+                              // If form is valid, proceed with saving
+                              // back();
                             }
                           }
 
-                          if (!isValid) {
-                            // Show error message using a SnackBar or any other way
-                            toast(context, errorMessage, isError: true);
-                          }
-                          else {
-                            // if (data.list![widget.index].formPostData?['detail']["name"] != null) {
-                            //   context.read<SurveyCubit>().addInEnterpriseName(widget.index, false);
-                            // }
-                            // else {
-                            //   context.read<SurveyCubit>().addInEnterpriseName(widget.index, false);
-                            // }
-                            if ((data.list ?? []).isNotEmpty) {
-                              try {
-                                  if ( (data
-                                      .selectedForm !=null)  && (data.list?[widget.index]
-                                      ?.formPostData?[
-                                  'detail'] ??
-                                      {}).isNotEmpty) {
-                                    var saveRes = await context
-                                        .read<SurveyCubit>()
-                                        .saveSurvey(widget.parcelCadastral,data.list?[widget.index]);
+                        }, areAllFieldsFilled: areAllFieldsFilled,
+                        ): Text(tr("dataSync")),
 
-                                    if (saveRes != null) {
-                                      back();
-                                      toast(getCtx()!,
-                                          tr("surveySavedSuccessfully"),
-                                          isError: false);
-                                    }
-                                  }else {
-                                    toast(context, tr("pleaseAddAllRequiredField"),
-                                        isError: true);
-                                  }
+                      ],
+                    ),
+                    Visibility(
+                        visible: data.createSurveyProcessState ==
+                            ProcessState.loading,
+                        child: buildLoader(context))
+                  ],
+                );
+          }
+        )
 
 
-                              } catch (e) {
-                                debugPrint(e.toString());
-                              }
-
-
-                            } else {
-                              toast(context,
-                                  tr("pleaseAddAtleastOneEnterprise"),
-                                  isError: true);
-                            }
-                            // If form is valid, proceed with saving
-                            // back();
-                          }
-                        }
-
-                      }, areAllFieldsFilled: areAllFieldsFilled,
-                      ): Text(tr("dataSync")),
-
-                    ],
-                  ),
-                  Visibility(
-                      visible: data.createSurveyProcessState ==
-                          ProcessState.loading,
-                      child: buildLoader(context))
-                ],
-              );
-        }
-      )
-
-
+      ),
     );
   }
 }

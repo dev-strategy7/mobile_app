@@ -4,6 +4,7 @@ import 'dart:convert';
   import 'package:REPAE/widgets/map_card_widget.dart';
 import 'package:easy_localization/easy_localization.dart';
   import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
   import 'package:flutter_bloc/flutter_bloc.dart';
   import 'package:REPAE/bloc/survey_cubit.dart';
   import 'package:REPAE/helper/color_helper.dart';
@@ -46,10 +47,10 @@ import 'package:latlong2/latlong.dart';
     @override
     void initState() {
       super.initState();
-      getCtx()!.read<SurveyCubit>().getMunicipalitiesRegion();
 
+      showData();
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        Future.delayed(Duration(milliseconds: 500), () {
+        Future.delayed(Duration(milliseconds: 3000), () {
           final surveyCubit = getCtx()!.read<SurveyCubit>();
           final municipalitiesRegions = surveyCubit.state.municipalitiesRegions;
 
@@ -69,6 +70,7 @@ import 'package:latlong2/latlong.dart';
           });
         });
       });
+
     }
 
     @override
@@ -76,7 +78,10 @@ import 'package:latlong2/latlong.dart';
       super.dispose();
     }
 
+ showData()async{
+   await getCtx()!.read<SurveyCubit>().getMunicipalitiesRegion();
 
+ }
 
     void _onHorizontalScroll( controller) {
       if (getCtx()!.read<SurveyCubit>().state.connectionStatus == ConnectivityStatus.online) {
@@ -187,7 +192,7 @@ import 'package:latlong2/latlong.dart';
                            child: CommonSortFilterWidget(  filter: []),
                          ),
                          Divider(color: ColorHelper.containerBorder,),
-                         (getCtx()!.read<SurveyCubit>().state.municipalitiesRegions??[]).isNotEmpty && cadastralData.isNotEmpty
+                         (getCtx()!.read<SurveyCubit>().state.municipalitiesRegions??[]).isNotEmpty
                              ? Expanded(
                                  child: ListView.builder(
                                    controller: widget.scrollController,
