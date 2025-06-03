@@ -21,69 +21,74 @@ class VerifiedEnterprise extends StatelessWidget {
   IdentificationEnterPrise enterPrise = IdentificationEnterPrise();
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(),
-      backgroundColor: ColorHelper.limeGreen,
-      body:
-         (enterPrise.toJson().isNotEmpty)? SingleChildScrollView(
-           child: Column(
-                    // IdentificationEnterPrise enterPrise =
-                    //     data.identificationEnterPriseData?.data?[index] ?? IdentificationEnterPrise();
-                   children:[
-                            _buildKeyValueRow("Adresse de l'entreprise", enterPrise.companyAddress),
-                            _buildKeyValueRow("Latitude", enterPrise.latitude),
-                            _buildKeyValueRow("Longitude", enterPrise.longitude),
-                            _buildKeyValueRow("Région", enterPrise.region),
-                            _buildKeyValueRow("Commune", enterPrise.municipality),
-                            _buildKeyValueRow("Section", enterPrise.section),
-                            _buildKeyValueRow("Ilot", enterPrise.ilot),
-                            _buildKeyValueRow("Lot", enterPrise.lot),
-                            _buildKeyValueRow("Numéro de parcelle cadastrale", enterPrise.cadastralParcelNumber),
-                            _buildKeyValueRow("Nom ou raison sociale", enterPrise.nameOrTradeName),
-                            _buildKeyValueRow("Photos et images", enterPrise.photosAndImages),
-                            _buildKeyValueRow("Situation géographique", enterPrise.geographicalLocation),
-                            _buildKeyValueRow("Autres information", enterPrise.otherInformation),
-                            _buildKeyValueRow("Nature du terrain", enterPrise.typeOfLand),
-                            _buildKeyValueRow("Numéro PADA", enterPrise.padaNumber),
-                            _buildKeyValueRow("Numéro de porte", enterPrise.doorNumber),
-                            _buildKeyValueRow("Nature du local occupé", enterPrise.typeOfOccupiedPremises),
-                            _buildKeyValueRow("Numéro d'immeuble", enterPrise.buildingNumber?.toString()),
-                            _buildKeyValueRow("Niveau (RDC, R+1, ..., R+10, etc.)", enterPrise.levelGroundFloor1stFloor10thFloorEtc?.toString()),
-                            _buildKeyValueRow("Nom ou raison sociale", enterPrise.nameOrTradeName1),
-                            _buildKeyValueRow("Adresse e-mail", enterPrise.emailAddress),
-                            _buildKeyValueRow("Date et heure du rendez-vous", enterPrise.dateAndTimeOfTheAppointment),
-                            _buildKeyValueRow("Numéro de téléphone du répondant", enterPrise.respondentsPhoneNumber),
-                            _buildKeyValueRow("Numéro de téléphone du dirigeant", enterPrise.managersPhoneNumber),
-           
-                          ]),
-         )
+    return SafeArea(
+      bottom: true,
+      top:false,
+      minimum: EdgeInsets.only(bottom: Responsive.padding(context, 3)),
+      child: Scaffold(
+        appBar: AppBar(),
+        backgroundColor: ColorHelper.limeGreen,
+        body:
+           (enterPrise.toJson().isNotEmpty)? SingleChildScrollView(
+             child: Column(
+                      // IdentificationEnterPrise enterPrise =
+                      //     data.identificationEnterPriseData?.data?[index] ?? IdentificationEnterPrise();
+                     children:[
+                              _buildKeyValueRow("Adresse de l'entreprise", enterPrise.companyAddress),
+                              _buildKeyValueRow("Latitude", enterPrise.latitude),
+                              _buildKeyValueRow("Longitude", enterPrise.longitude),
+                              _buildKeyValueRow("Région", enterPrise.region),
+                              _buildKeyValueRow("Commune", enterPrise.municipality),
+                              _buildKeyValueRow("Section", enterPrise.section),
+                              _buildKeyValueRow("Ilot", enterPrise.ilot),
+                              _buildKeyValueRow("Lot", enterPrise.lot),
+                              _buildKeyValueRow("Numéro de parcelle cadastrale", enterPrise.cadastralParcelNumber),
+                              _buildKeyValueRow("Nom ou raison sociale", enterPrise.nameOrTradeName),
+                              _buildKeyValueRow("Photos et images", enterPrise.photosAndImages),
+                              _buildKeyValueRow("Situation géographique", enterPrise.geographicalLocation),
+                              _buildKeyValueRow("Autres information", enterPrise.otherInformation),
+                              _buildKeyValueRow("Nature du terrain", enterPrise.typeOfLand),
+                              _buildKeyValueRow("Numéro PADA", enterPrise.padaNumber),
+                              _buildKeyValueRow("Numéro de porte", enterPrise.doorNumber),
+                              _buildKeyValueRow("Nature du local occupé", enterPrise.typeOfOccupiedPremises),
+                              _buildKeyValueRow("Numéro d'immeuble", enterPrise.buildingNumber?.toString()),
+                              _buildKeyValueRow("Niveau (RDC, R+1, ..., R+10, etc.)", enterPrise.levelGroundFloor1stFloor10thFloorEtc?.toString()),
+                              _buildKeyValueRow("Nom ou raison sociale", enterPrise.nameOrTradeName1),
+                              _buildKeyValueRow("Adresse e-mail", enterPrise.emailAddress),
+                              _buildKeyValueRow("Date et heure du rendez-vous", enterPrise.dateAndTimeOfTheAppointment),
+                              _buildKeyValueRow("Numéro de téléphone du répondant", enterPrise.respondentsPhoneNumber),
+                              _buildKeyValueRow("Numéro de téléphone du dirigeant", enterPrise.managersPhoneNumber),
 
-                : SizedBox(
-              height: MediaQuery.of(context)
-                  .size
-                  .height, // Take full available height
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  // Center vertically
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  // Center horizontally
-                  children: [
-                    Text(
-                      tr('noEnterpriseData'),
-                      textAlign: TextAlign
-                          .center, // Align text in the center
-                      style: getTextTheme(context)
-                          .bodyMedium
-                          ?.copyWith(
-                          fontSize: Responsive.fontSize(context,
-                              3)), // Customize font size if needed
-                    ),
-                  ],
+                            ]),
+           )
+
+                  : SizedBox(
+                height: MediaQuery.of(context)
+                    .size
+                    .height, // Take full available height
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    // Center vertically
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    // Center horizontally
+                    children: [
+                      Text(
+                        tr('noEnterpriseData'),
+                        textAlign: TextAlign
+                            .center, // Align text in the center
+                        style: getTextTheme(context)
+                            .bodyMedium
+                            ?.copyWith(
+                            fontSize: Responsive.fontSize(context,
+                                3)), // Customize font size if needed
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            )
+              )
 
+      ),
     );
   }
 }
