@@ -470,10 +470,10 @@ class IdentificationDataformscreen extends StatelessWidget {
                 }
               } else {
                 if (field.fieldName=='name_or_trade_name'){
-                  getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,'name_or_trade_name_1' , value.trim());
+                  getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,'name_or_trade_name_1' , replaceWithFrenchApostrophe(value).trim());
                 }
                 if(field.fieldName =='name_or_trade_name_1'){
-                  getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,'name_or_trade_name' , value.trim());
+                  getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,'name_or_trade_name' , replaceWithFrenchApostrophe(value).trim());
                 }
                 getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(
                   enterPriseIndex,

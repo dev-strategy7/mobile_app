@@ -67,7 +67,9 @@ FieldType getFieldType(String type) {
 
   return FieldType.textField;
 }
-
+String replaceWithFrenchApostrophe(String input) {
+  return input.replaceAll("'", "’");
+}
 TextInputType getInputType(String type) {
   if (type == "data" || type == "smalltext") {
     return TextInputType.text;

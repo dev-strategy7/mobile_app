@@ -221,6 +221,9 @@ class SurveyCubit extends Cubit<SurveyState> {
       state.list![index].formPostData?['detail'][key] = value;
       state.list![index].formPostData?['detail']["establishments"] = newActivities;
     } else {
+      if(key=="name_or_business_name"){
+       value=replaceWithFrenchApostrophe(value);
+      }
 
         state.list![index].formPostData?['detail'][key] = value;
     }
@@ -236,6 +239,7 @@ class SurveyCubit extends Cubit<SurveyState> {
       {bool? isUpdateUI = false,
         bool isFileModified = false,
         bool isFile = false}) {
+
 
       state.list![index].identifyFormPostData?['detail'][key] = value;
 
