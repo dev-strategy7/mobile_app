@@ -223,6 +223,9 @@ class SurveyCubit extends Cubit<SurveyState> {
       state.list![index].formPostData?['detail'][key] = value;
       state.list![index].formPostData?['detail']["establishments"] = newActivities;
     } else {
+      if(key=="name_or_business_name"){
+        value=replaceWithFrenchApostrophe(value);
+      }
 
         state.list![index].formPostData?['detail'][key] = value;
     }
@@ -238,6 +241,11 @@ class SurveyCubit extends Cubit<SurveyState> {
       {bool? isUpdateUI = false,
         bool isFileModified = false,
         bool isFile = false}) {
+
+    if(key=="name_or_trade_name"){
+      value=replaceWithFrenchApostrophe(value);
+    }
+
 
       state.list![index].identifyFormPostData?['detail'][key] = value;
 
@@ -355,18 +363,19 @@ showReportMenu(user,startDate,endDate)async{
     emit(state.copyWith(identificationTemplateData: state.identificationTemplateData));
   }
 
-  Future<List> getRegionCount({params,isEmpty=false})async{
+  Future<List> getRegionCount({params,isEmpty=false,region})async{
     try {
       List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
 
       if (!connectivityStatus.contains(ConnectivityResult.none)) {
         if(isEmpty){
-          emit(state.copyWith(regionCounts: []));
+          emit(state.copyWith(regionCounts: {}));
           return [];
         }
         int? res = await ApiHelper().getRegionsCount(params);
-        state.regionCounts ??= [];
-        state.regionCounts?.add(res??0);
+        state.regionCounts ??= {};
+        state.regionCounts?.addAll({region: res});
+        print(state.regionCounts);
         emit(state.copyWith(regionCounts: state.regionCounts));
       }
     } on ApiFailure catch (e) {
@@ -1710,9 +1719,8 @@ updateData(res){
            "user":user
          };
          var res_1=await ApiHelper().cadastralConductedVisitedCount(body);
-         var res_2=await ApiHelper().cadastralUserSeenCount(body);
 
-         emit(state.copyWith(allCadastralsCount: res_2['all'],seenCadastralsCount:res_2['seen'] , unseenCadastralsCount:res_2['not_seen'] , conductedCadastralsCount: res_1['conducted'],cadastralsVisitedCount: res_1['visited'] ));
+         emit(state.copyWith( conductedCadastralsCount: res_1['conducted'],cadastralsVisitedCount: res_1['visited'] ));
        }
 
      }
@@ -2175,7 +2183,7 @@ class SurveyState {
   List<LatLng>? enterprisePoints;
   Set<Polygon>? polygonsWithAssignedParcels;
   int? selectedForm;
-  List<int>? regionCounts;
+  Map<String,int?>? regionCounts;
   bool isTokenValid=false;
   bool? filterOn;
   List? municipalitiesRegions;
@@ -2274,7 +2282,7 @@ class SurveyState {
             List<PlatformFile>? userCameraData,
             bool isTokenValid=false,
             List? municipalitiesRegions,
-            List<int>? regionCounts,
+            Map<String,int?>? regionCounts,
             int? selectedForm,
             List<Polygon>? geoPolygons,
             EnterpriseMapData? mapEnterpriseData,

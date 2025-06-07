@@ -438,7 +438,7 @@ showEnterpriseMarkers()async{
 
             Padding(
               padding:
-                  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
+                  EdgeInsets.only(right: Responsive.padding(context, 4),left:Responsive.padding(context, 4),bottom: Responsive.padding(context, 5) ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -722,6 +722,7 @@ showEnterpriseMarkers()async{
                                     }
                                   },
                                   child: CustomContainerWidget(
+
                                     color: ColorHelper.white,
                                     enterpriseName: detail?['name'],
                                     status: detail?['status'] ?? 'Pending Verification',

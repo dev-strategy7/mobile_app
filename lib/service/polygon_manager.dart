@@ -1,10 +1,15 @@
 import 'dart:async';
+import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/model/polygon_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:latlong2/latlong.dart';
 import 'dart:math' as math;
+
+import 'package:r_tree/r_tree.dart';
+
+import '../model/cadestral_survey_model.dart';
 
 class PolygonManager {
   final Box _tileBox; // Hive tile box
@@ -27,12 +32,13 @@ class PolygonManager {
   final Color defaultFillColor;
   final Color defaultBorderColor;
   final double defaultStrokeWidth;
+  RTree<CadastralData> spatialTree = RTree(); // R-tree for fast lookup
 
 
 
   PolygonManager({
     required Box tileBox,
-    this.defaultFillColor = const Color(0x4DB388FF),
+    this.defaultFillColor = const Color(0xffdb87ea),
     this.defaultBorderColor = Colors.black,
     this.defaultStrokeWidth = 1.0,
   }) : _tileBox = tileBox;
@@ -78,16 +84,7 @@ class PolygonManager {
 
   /// Show a simplified version of polygons during fast transitions
   void _showSimplifiedPolygons(LatLngBounds bounds, double zoom) {
-    // During fast zoom, we can:
-    // 1. Show a very small subset of polygons
-    // 2. Show cached polygons from nearby zoom level
-    // 3. Or show nothing at all
 
-    // if (_lastSimplePolygons.isNotEmpty) {
-    //   // Option 1: Show last known simplified polygons
-    //   _polygonsController.add(_lastSimplePolygons);
-    // } else {
-      // Option 2: Load a very minimal set
       final simplifiedZoom = math.max(zoom.round() - 2, 6);
       final tiles = _calculateVisibleTiles(bounds, simplifiedZoom);
 
@@ -133,11 +130,7 @@ class PolygonManager {
       final regionPolygons = await _fetchPolygonsForTiles(region, tiles);
       allPolygons.addAll(regionPolygons);
     }
-    // Apply polygon limits based on zoom level
-    // final limitedPolygons = _limitPolygonsForZoom(polygons, zoomLevel);
 
-    // Cache the result
-    // _updateCache(cacheKey, polygons);
 
     // Only update if this is still the current request
     if (_currentZoom == zoom) {
@@ -148,27 +141,6 @@ class PolygonManager {
       // _lastSimplePolygons = polygons.take(50).toList();
     }
   }
-  //
-  // /// Limit the number of polygons based on zoom level
-  // List<Polygon> _limitPolygonsForZoom(List<Polygon> polygons, int zoomLevel) {
-  //   // // Find the appropriate limit for this zoom level
-  //   // int limit = 200; // Default
-  //   //
-  //   // // Find the nearest defined zoom level
-  //   // int closestZoom = _maxPolygonsByZoom.keys.reduce((a, b) {
-  //   //   return (a - zoomLevel).abs() < (b - zoomLevel).abs() ? a : b;
-  //   // });
-  //   //
-  //   // limit = _maxPolygonsByZoom[closestZoom] ?? limit;
-  //
-  //   // Apply limit if needed
-  //   if (polygons.length > limit) {
-  //     // TODO: For better results, sort by importance if you have that data
-  //     return polygons.take(limit).toList();
-  //   }
-  //
-  //   return polygons;
-  // }
 
   /// Generate a cache key for the given bounds and zoom
   String _getCacheKey(LatLngBounds bounds, int zoom) {
@@ -180,85 +152,6 @@ class PolygonManager {
         "${ne.latitude.toStringAsFixed(2)},${ne.longitude.toStringAsFixed(2)}_$zoom";
   }
 
-  /// Update the cache with new polygons
-  // void _updateCache(String key, List<Polygon> polygons) {
-  //   // Limit cache size (simple LRU eviction)
-  //   if (_polygonCache.length > 15) {
-  //     // Find oldest entry
-  //     String? oldestKey;
-  //     DateTime oldestTime = DateTime.now();
-  //
-  //     _polygonCache.forEach((k, v) {
-  //       if (v.timestamp.isBefore(oldestTime)) {
-  //         oldestTime = v.timestamp;
-  //         oldestKey = k;
-  //       }
-  //     });
-  //
-  //     if (oldestKey != null) {
-  //       _polygonCache.remove(oldestKey);
-  //     }
-  //   }
-  //
-  //   // Add new entry
-  //   _polygonCache[key] = PolygonCacheEntry(polygons, DateTime.now());
-  // }
-
-  /// Calculate tile keys (zoom/x/y) for the visible map bounds
-  /// Using Web Mercator tiling scheme like your upload code.
-  // List<_Tile> _calculateVisibleTiles(LatLngBounds bounds, int zoom) {
-  //   final tiles = <_Tile>[];
-  //
-  //   int lon2tileX(double lon, int zoom) {
-  //     return ((lon + 180.0) / 360.0 * math.pow(2, zoom)).floor();
-  //   }
-  //
-  //   int lat2tileY(double lat, int zoom) {
-  //     final latRad = lat * math.pi / 180.0;
-  //     return ((1.0 -
-  //         (math.log(math.tan(latRad) + 1 / math.cos(latRad)) / math.pi)) /
-  //         2.0 *
-  //         math.pow(2, zoom)).floor();
-  //   }
-  //
-  //   final xStart = lon2tileX(bounds.west, zoom);
-  //   final xEnd = lon2tileX(bounds.east, zoom);
-  //
-  //   final yStart = lat2tileY(bounds.north, zoom); // north is top (min y)
-  //   final yEnd = lat2tileY(bounds.south, zoom);   // south is bottom (max y)
-  //
-  //   // Calculate total tiles
-  //   final totalTiles = (xEnd - xStart + 1) * (yEnd - yStart + 1);
-  //
-  //   // Limit tiles if there are too many
-  //   int maxTiles = 36; // Default max tiles
-  //
-  //   // If we have too many tiles, get a representative sample
-  //   if (totalTiles > maxTiles) {
-  //     // Calculate step sizes to evenly sample the area
-  //     final xStep = math.max(1, ((xEnd - xStart + 1) / math.sqrt(maxTiles)).floor());
-  //     final yStep = math.max(1, ((yEnd - yStart + 1) / math.sqrt(maxTiles)).floor());
-  //
-  //     for (int x = xStart; x <= xEnd; x += xStep) {
-  //       for (int y = yStart; y <= yEnd; y += yStep) {
-  //         tiles.add(_Tile(zoom, x, y));
-  //
-  //         // Stop if we've reached max tiles
-  //         if (tiles.length >= maxTiles) break;
-  //       }
-  //       if (tiles.length >= maxTiles) break;
-  //     }
-  //   } else {
-  //     // Add all tiles if within reasonable bounds
-  //     for (int x = xStart; x <= xEnd; x++) {
-  //       for (int y = yStart; y <= yEnd; y++) {
-  //         tiles.add(_Tile(zoom, x, y));
-  //       }
-  //     }
-  //   }
-  //
-  //   return tiles;
-  // }
 
   List<_Tile> _calculateVisibleTiles(LatLngBounds bounds, int zoom) {
     final tiles = <_Tile>[];
@@ -372,59 +265,121 @@ class PolygonManager {
         final points = labeledPolygon.points.map((pt) => pt.toLatLng()).toList();
         if (points.length < 3) continue; // Skip invalid polygons
 
+        // Compute bounding box
+        final bounds = _getBoundingBox(points);
+
+        // Search spatial index
+        final searchRect = math.Rectangle<num>(
+          bounds.left,
+          bounds.top,
+          bounds.width,
+          bounds.height,
+        );
+
+        final candidateParcels = spatialTree.search(searchRect);
+
+        // Filter parcels inside polygon
+        final parcelsInPolygon = <CadastralData>[];
+        for (final datum in candidateParcels) {
+          final data = datum.value;
+          final lat = double.tryParse(data.latitude ?? "");
+          final lon = double.tryParse(data.longitude ?? "");
+          if (lat == null || lon == null) continue;
+
+          final point = LatLng(lat, lon);
+          if (_isPointInPolygon(point, points)) {
+            parcelsInPolygon.add(data);
+          }
+        }
+        print(parcelsInPolygon.length);
+
+        // Step 4: Create polygon with color based on whether it contains parcels
         final polygon = Polygon(
           points: points,
-          color: defaultFillColor,
+          color: parcelsInPolygon.isEmpty ? defaultFillColor : Color(0xff87eaa2),
           borderColor: defaultBorderColor,
           borderStrokeWidth: defaultStrokeWidth,
-          label: labeledPolygon.label, // Optional: depends on your Polygon class
+          label: labeledPolygon.label,
         );
 
         allPolygons.add(polygon);
+
+        // Optional: Log for debugging
+        if (parcelsInPolygon.isNotEmpty) {
+          print('Polygon ${labeledPolygon.label}: Found ${parcelsInPolygon.length} parcels');
+          for (final parcel in parcelsInPolygon) {
+            print('  - Parcel: ${parcel.name ?? parcel.cadastralParcelNumber ?? "Unknown"}');
+          }
+        }
       }
     }
 
     return allPolygons;
   }
-  Color? _parseColor(String hex) {
-    try {
-      hex = hex.replaceAll("#", "");
-      if (hex.length == 6) hex = "FF$hex"; // Add full opacity if missing
-      return Color(int.parse("0x$hex"));
-    } catch (_) {
-      return null;
+
+  math.Rectangle<double> _getBoundingBox(List<LatLng> points) {
+    double minLat = double.infinity, maxLat = double.negativeInfinity;
+    double minLng = double.infinity, maxLng = double.negativeInfinity;
+
+    for (final pt in points) {
+      minLat = math.min(minLat, pt.latitude);
+      maxLat = math.max(maxLat, pt.latitude);
+      minLng = math.min(minLng, pt.longitude);
+      maxLng = math.max(maxLng, pt.longitude);
     }
+
+    return math.Rectangle<double>(
+      minLng,
+      minLat,
+      maxLng - minLng,
+      maxLat - minLat,
+    );
   }
 
-  // /// Get the simplification factor for a given zoom level
-  // int _getSimplificationFactorForZoom(int zoom) {
-  //   // Higher number = more simplification (fewer points)
-  //   if (zoom >= 16) return 1;      // No simplification at high zoom
-  //   if (zoom >= 14) return 2;      // Minimal simplification
-  //   if (zoom >= 12) return 4;      // Medium simplification
-  //   if (zoom >= 10) return 6;      // More simplification
-  //   return 8;                     // Maximum simplification at low zoom
-  // }
+// Point-in-polygon test using ray casting algorithm
+  bool _isPointInPolygon(LatLng point, List<LatLng> polygon) {
+    bool inside = false;
+    int j = polygon.length - 1;
+    for (int i = 0; i < polygon.length; j = i++) {
+      if ((polygon[i].latitude > point.latitude) != (polygon[j].latitude > point.latitude) &&
+          (point.longitude < (polygon[j].longitude - polygon[i].longitude) *
+              (point.latitude - polygon[i].latitude) /
+              (polygon[j].latitude - polygon[i].latitude) +
+              polygon[i].longitude)) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  }
 
-  // /// Simple polygon simplification - take every Nth point
-  // List<LatLng> _simplifyPolygon(List<LatLng> points, int factor) {
-  //   if (factor <= 1) return points;
-  //
-  //   // Always include first and last point
-  //   final result = <LatLng>[points.first];
-  //
-  //   // Add every Nth point
-  //   for (int i = 1; i < points.length - 1; i += factor) {
-  //     result.add(points[i]);
-  //   }
-  //
-  //   // Add last point if not already added
-  //   if (points.last != points.first) {
-  //     result.add(points.last);
-  //   }
-  //
-  //   return result;
-  // }
+
+
+  void buildParcelRTree(List<CadastralData> parcels) {
+
+
+    for (final element in parcels) {
+      final lat = double.tryParse(element.latitude ?? "") ?? 0.0;
+      final lon = double.tryParse(element.longitude ?? "") ?? 0.0;
+      if (lat == 0.0 && lon == 0.0) continue;
+
+      final point = LatLng(lat, lon);
+      // Create a bounding box for the parcel
+      final bounds = math.Rectangle<num>(
+          point.longitude - 0.0001,  // Slightly adjust bounds for better indexing
+          point.latitude - 0.0001,   // Slightly adjust bounds for better indexing
+          0.0002, // Width of the bounding box
+          0.0002  // Height of the bounding box
+      );
+
+      // final rect = Rect.fromLTWH(lon, lat, 0.000001, 0.000001); // Tiny bounding box
+
+      spatialTree.add([RTreeDatum<CadastralData>(bounds, element)]);
+
+    }
+    print("data added to spatial tree");
+
+  }
+
 
   void refreshPolygons() {
     _polygonCache.clear();

@@ -25,6 +25,10 @@ class TileCoordinate {
   TileCoordinate(this.x, this.y);
 }
 
+String replaceWithFrenchApostrophe(String input) {
+  return input.replaceAll("'", "’");
+}
+
 List<TileCoordinate> getCoveringTiles(LatLngBounds bounds, int zoom) {
   final topLeft = latLngToTile(bounds.north, bounds.west, zoom);
   final bottomRight = latLngToTile(bounds.south, bounds.east, zoom);

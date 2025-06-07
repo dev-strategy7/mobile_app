@@ -66,7 +66,7 @@ import 'package:latlong2/latlong.dart';
               ]),
             };
 
-            surveyCubit.getRegionCount(params: queryParameters);
+            surveyCubit.getRegionCount(params: queryParameters,region: item['region']);
           });
         });
       });
@@ -208,7 +208,7 @@ import 'package:latlong2/latlong.dart';
 
                                      // Get current filters
                                      final currentFilters = getCtx()!.read<SurveyCubit>().state.currentFilter;
-                                     final region = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions?[index]['region'];
+                                     String? region = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions?[index]['region'];
                                      // Check if this region should be shown based on filters
                                      bool shouldShowRegion = true;
                                      if (currentFilters != null) {
@@ -253,15 +253,14 @@ import 'package:latlong2/latlong.dart';
                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                children: [
                                                  Text(
-                                                   region,
+                                                   region??"",
                                                    style: FontHelper.heading3Style(color: Colors.black),
                                                  ),
                                                  Text(
-                                                   '${(getCtx()!.read<SurveyCubit>().state.regionCounts != null && index < getCtx()!.read<SurveyCubit>().state.regionCounts!.length)
-                                                       ? getCtx()!.read<SurveyCubit>().state.regionCounts![index]
-                                                       : 0}',
+                                                   '${getCtx()!.read<SurveyCubit>().state.regionCounts?[region]??0}',
                                                    style: FontHelper.bodyStyle(color: Colors.black),
                                                  ),
+
                                                ],
                                              ),
                                              initiallyExpanded: _expandedIndex == index,
@@ -272,7 +271,7 @@ import 'package:latlong2/latlong.dart';
                                                });
                                                if (expanded) {
                                                  try {
-                                                   await _fetchData(region);
+                                                   await _fetchData(region??"");
                                                  } catch (e) {
                                                    debugPrint("Error fetching data: ${e.toString()}");
                                                  }

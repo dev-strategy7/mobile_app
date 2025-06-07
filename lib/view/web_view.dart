@@ -20,8 +20,8 @@ class WebViewScreen extends StatefulWidget {
 }
 
 class _WebViewScreenState extends State<WebViewScreen> {
-  Uri url = Uri.parse("https://portail.groupstrategy7.com/api/method/frappe.integrations.oauth2.authorize?client_id=70a1960b52&state=444&response_type=code&scope=openid all&redirect_uri=https://portail.groupstrategy7.com/callback");
-  // Uri url = Uri.parse("https://portail-repae.com/api/method/frappe.integrations.oauth2.authorize?client_id=4j10ufn17e&state=444&response_type=code&scope=openid all&redirect_uri=https://portail-repae.com/callback");
+  // Uri url = Uri.parse("https://portail.groupstrategy7.com/api/method/frappe.integrations.oauth2.authorize?client_id=70a1960b52&state=444&response_type=code&scope=openid all&redirect_uri=https://portail.groupstrategy7.com/callback");
+  Uri url = Uri.parse("https://portail-repae.com/api/method/frappe.integrations.oauth2.authorize?client_id=4j10ufn17e&state=444&response_type=code&scope=openid all&redirect_uri=https://portail-repae.com/callback");
 
   bool canCancel = false;
   ValueNotifier<bool> loader = ValueNotifier(false);

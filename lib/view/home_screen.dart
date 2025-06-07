@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/font_helper.dart';
+import 'package:REPAE/model/cadestral_survey_model.dart';
 import 'package:REPAE/view/new_screen.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -86,7 +87,6 @@ class MyMapState extends State<MyMap> {
 
 
 
-  RTree<Marker> spatialTree = RTree(); // R-tree for fast lookup
 
   bool hasInternet = false;
   DraggableScrollableController _controller = DraggableScrollableController();
@@ -241,7 +241,7 @@ class MyMapState extends State<MyMap> {
     showLoader(getCtx()!);
     print(DateTime.now());
     var vm = getCtx()!.read<SurveyCubit>();
-    var status = getSurveyStatus((marker.status ?? ""));
+    var status = getSurveyStatus(marker.status);
 
 
     var cadastralName = marker.cadastralParent; // You'll need to add this to MapMarkerModel
@@ -270,6 +270,10 @@ class MyMapState extends State<MyMap> {
           (item) => item.name == marker.name,
     ) ?? -1;
 
+    if(index==-1){
+      return;
+    }
+
     String? access = getPermission(
         (getCtx()!.read<AuthCubit>().state.userData?.data?.name) ?? "",
         getCtx()!.read<AuthCubit>().state.userData?.data?.roles ?? [],
@@ -287,7 +291,7 @@ class MyMapState extends State<MyMap> {
     } else if (access == 'read') {
       openScreen(cadastralPage, args: LinkedHashMap.from({
         "cadastralData": vm.state.mapCadastralParcel?.data?.firstOrNull,
-        "status": status,
+        "status": marker.status,
         "data": vm.state.enterPriseData?.data?.firstWhere(
                 (item) => item.nameOrBusinessName == vm.state.list?[index].companyName,
             orElse: () => EnterPrise()
@@ -756,7 +760,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                           polygons: [
                                             Polygon(
                                               points: selectedPolygon?.points??[],
-                                              color: Colors.lightBlueAccent.withValues(alpha: 0.5),
+                                              color: Color(0xffabbcec).withValues(alpha: 0.5),
                                               borderColor: Colors.black,
                                               borderStrokeWidth: 1.0,
                                             )
@@ -884,7 +888,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                       ),
                                       Padding(
                                         padding:  EdgeInsets.symmetric(vertical:Responsive.padding(context, DeviceType.isMobile(context)?2:1)),
-                                        child: Text('Parcelle (s) cadastrale(s)', style: FontHelper.bodyStyle(color: Colors.black),),
+                                        child: Text('Parcelle (s) cadastrale (s)', style: FontHelper.bodyStyle(color: Colors.black),),
                                       ),
                                       // Tab bar with fixed height
                                       TabBar(
@@ -892,13 +896,13 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                         labelColor: ColorHelper.buttonBrown,
                                         indicatorColor: ColorHelper.buttonBrown,
                                         unselectedLabelColor: Colors.grey,
-                                        labelStyle: FontHelper.captionStyle(color: ColorHelper.buttonBrown),
-                                        unselectedLabelStyle: FontHelper.captionStyle(color: ColorHelper.buttonBrown),
+                                        labelStyle: FontHelper.smallStyle(color: ColorHelper.buttonBrown,fontWeight: FontWeight.bold),
+                                        unselectedLabelStyle: FontHelper.smallStyle(color: ColorHelper.buttonBrown,fontWeight: FontWeight.bold),
 
                                         tabs: [
-                                          Tab(text:'Toutes(${(context.read<SurveyCubit>().state.allCadastralsCount??0).toString()})'),
-                                          Tab(text:'Visitées(${(context.read<SurveyCubit>().state.seenCadastralsCount??0).toString()})'),
-                                          Tab(text:'À visiter(${(context.read<SurveyCubit>().state.unseenCadastralsCount??0).toString()})'),
+                                          Tab(text:'Toutes (${(context.read<SurveyCubit>().state.reportData?['cp_assigned']??0).toString()})'),
+                                          Tab(text:'Visitées (${(context.read<SurveyCubit>().state.reportData?['cp_visited']??0).toString()})'),
+                                          Tab(text:'À visiter (${((context.read<SurveyCubit>().state.reportData?['cp_assigned']??0)-(context.read<SurveyCubit>().state.reportData?['cp_visited']??0)).toString()})'),
                                         ],
                                       ),
                                       // Tab Views with Expanded
@@ -1151,13 +1155,26 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
 
 
     var vm = getCtx()!.read<SurveyCubit>();
+    var filterParams = {
+      'fields': jsonEncode(['*']),
+      'filters': jsonEncode([]),
+      'limit_start': '0',
+      'limit_page_length':'*',
+      'order_by': 'creation desc',
+      // Add the filters to query parameters
+    };
+    await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(params: filterParams,isMap: true);
+
+
+
     vm.showAllCount(getCtx()?.read<AuthCubit>().state.userData?.data?.name=='Administrator'?getCtx()?.read<AuthCubit>().state.userData?.data?.name:getCtx()?.read<AuthCubit>().state.userData?.data?.email);
+    await getCtx()!.read<SurveyCubit>().showReportMenu(getCtx()?.read<AuthCubit>().state.userData?.data?.email,"",DateFormat('yyyy-MM-dd').format(DateTime.now()));
 
     vm.state.currentFilter = [];
-    getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
     // await vm.getEnterpriseMapData();
     // if (!mounted) return;
     vm.showMarkersLoading(MarkerLoading.loading);
+    _polygonManager?.buildParcelRTree(vm.state.mapCadastralParcel?.data ?? []);
     await vm.getEnterpriseMapData();
     await initializeMarkers(onProgress: (processed, total) {
       final progress = total == 0 ? 0.0 : processed / total;
@@ -1170,66 +1187,67 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
     //   // showAssignedParcels();
     // });
   }
+  // late RTree<SpatialParcel> parcelRTree;
 
-  Future<void> loadAssignedParcels(List<Polygon> polygons) async {
-    var vm = getCtx()!.read<SurveyCubit>();
-
-    print("🚀 loadAssignedParcels started...");
-
-    // Ensure grid is built
-
-      await buildPolygonGrid(polygons);
-
-
-    // Collect valid parcel points
-    final assignedPoints = <LatLng>[];
-    for (final element in vm.state.mapCadastralParcel?.data ?? []) {
-      final lat = double.tryParse(element.latitude ?? "") ?? 0.0;
-      final lon = double.tryParse(element.longitude ?? "") ?? 0.0;
-
-      if (lat != 0.0 && lon != 0.0) {
-        assignedPoints.add(LatLng(lat, lon));
-      }
-    }
-
-    if (assignedPoints.isEmpty) {
-      print("⚠️ No valid assigned parcel coordinates found.");
-      return;
-    }
-
-    const batchSize = 1000;
-    final assignedPolygons = <Polygon>{}; // Use a set for fast de-dupe
-
-    for (var i = 0; i < assignedPoints.length; i += batchSize) {
-      final end = min(i + batchSize, assignedPoints.length);
-
-      for (var j = i; j < end; j++) {
-        final point = assignedPoints[j];
-        final gridX = (point.longitude / 0.1).floor();
-        final gridY = (point.latitude / 0.1).floor();
-        final gridKey = '$gridX,$gridY';
-
-        // Check grid cell
-        if (polygonGrid.containsKey(gridKey)) {
-          for (final polygon in polygonGrid[gridKey]!) {
-            if (isPointInPolygon(point, polygon.points)) {
-              assignedPolygons.add(polygon);
-              // break;
-            }
-          }
-        }
-
-      }
-
-      await Future.delayed(Duration(milliseconds: 5));
-    }
-    print("✅ loadAssignedParcels completed. Total: ${assignedPolygons.length}");
-
-    vm.updateAssignedPolygons(assignedPolygons);
-    print("${vm.state.polygonsWithAssignedParcels?.length}=====vm.state.polygonsWithAssignedParcels");
-
-
-  }
+  // Future<void> loadAssignedParcels(List<Polygon> polygons) async {
+  //   var vm = getCtx()!.read<SurveyCubit>();
+  //
+  //   print("🚀 loadAssignedParcels started...");
+  //
+  //   // Ensure grid is built
+  //
+  //     await buildPolygonGrid(polygons);
+  //
+  //
+  //   // Collect valid parcel points
+  //   final assignedPoints = <LatLng>[];
+  //   for (final element in vm.state.mapCadastralParcel?.data ?? []) {
+  //     final lat = double.tryParse(element.latitude ?? "") ?? 0.0;
+  //     final lon = double.tryParse(element.longitude ?? "") ?? 0.0;
+  //
+  //     if (lat != 0.0 && lon != 0.0) {
+  //       assignedPoints.add(LatLng(lat, lon));
+  //     }
+  //   }
+  //
+  //   if (assignedPoints.isEmpty) {
+  //     print("⚠️ No valid assigned parcel coordinates found.");
+  //     return;
+  //   }
+  //
+  //   const batchSize = 1000;
+  //   final assignedPolygons = <Polygon>{}; // Use a set for fast de-dupe
+  //
+  //   for (var i = 0; i < assignedPoints.length; i += batchSize) {
+  //     final end = min(i + batchSize, assignedPoints.length);
+  //
+  //     for (var j = i; j < end; j++) {
+  //       final point = assignedPoints[j];
+  //       final gridX = (point.longitude / 0.1).floor();
+  //       final gridY = (point.latitude / 0.1).floor();
+  //       final gridKey = '$gridX,$gridY';
+  //
+  //       // Check grid cell
+  //       if (polygonGrid.containsKey(gridKey)) {
+  //         for (final polygon in polygonGrid[gridKey]!) {
+  //           if (isPointInPolygon(point, polygon.points)) {
+  //             assignedPolygons.add(polygon);
+  //             // break;
+  //           }
+  //         }
+  //       }
+  //
+  //     }
+  //
+  //     await Future.delayed(Duration(milliseconds: 5));
+  //   }
+  //   print("✅ loadAssignedParcels completed. Total: ${assignedPolygons.length}");
+  //
+  //   vm.updateAssignedPolygons(assignedPolygons);
+  //   print("${vm.state.polygonsWithAssignedParcels?.length}=====vm.state.polygonsWithAssignedParcels");
+  //
+  //
+  // }
 
 
   void mapMarkersData(BuildContext context) {
@@ -1349,7 +1367,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
         );
 
         // Add the marker to the spatial tree with the bounds and marker
-        spatialTree.add([RTreeDatum<Marker>(bounds, marker)]);
+        // spatialTree.add([RTreeDatum<Marker>(bounds, marker)]);
 
       }
     });

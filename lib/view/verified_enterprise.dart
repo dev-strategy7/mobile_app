@@ -41,210 +41,215 @@ class VerifiedEnterprise extends StatelessWidget {
     List<Polygon> geoPolygons = getCtx()!.read<SurveyCubit>().state.geoPolygons;
     LatLng userLocation =
         (getCtx()!.read<SurveyCubit>().state.currentLocation) ?? const LatLng(0, 0);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(cadastralData.cadastralParcel??"",style:FontHelper.bodyStyle(color: Colors.black)),
-        centerTitle: true,
-      ),
-      body:
-         (enterPrise.toJson().isNotEmpty)? SingleChildScrollView(
-           child: Column(
-                    // IdentificationEnterPrise enterPrise =
-                    //     data.identificationEnterPriseData?.data?[index] ?? IdentificationEnterPrise();
-                   children:[
-                     Padding(
-                       padding:  EdgeInsets.all(Responsive.padding(context, 2)),
-                       child: Text(
-                           enterPrise.nameOrTradeName??"",
-                           style: FontHelper.titleStyle(color: Colors.black)
+    return SafeArea(
+      bottom: true,
+      top:false,
+      minimum: EdgeInsets.only(bottom: Responsive.padding(context, 3)),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(cadastralData.cadastralParcel??"",style:FontHelper.bodyStyle(color: Colors.black)),
+          centerTitle: true,
+        ),
+        body:
+           (enterPrise.toJson().isNotEmpty)? SingleChildScrollView(
+             child: Column(
+                      // IdentificationEnterPrise enterPrise =
+                      //     data.identificationEnterPriseData?.data?[index] ?? IdentificationEnterPrise();
+                     children:[
+                       Padding(
+                         padding:  EdgeInsets.all(Responsive.padding(context, 2)),
+                         child: Text(
+                             enterPrise.nameOrTradeName??"",
+                             style: FontHelper.titleStyle(color: Colors.black)
+                         ),
                        ),
-                     ),
-                     SizedBox(
-                       height: MediaQuery.of(context).size.height * 0.3,
-                       child: StreamBuilder<Position>(
-                           stream: getCtx()!.read<SurveyCubit>().state.currentPosition,
-                           builder: (context, snapshot) {
-                             final Position? position =
-                             snapshot.hasData
-                                 ? snapshot.data
-                                 : null;
-                             if (!snapshot.hasData) {
-                               // toast(context, 'Location not available');
-                             } else {}
-                             return FlutterMap(
-                               options: MapOptions(
-                                 initialCenter: LatLng(
-                                   double.parse((cadastralData
-                                       .latitude ??
-                                       '0')
-                                       .toString()),
-                                   double.parse((cadastralData
-                                       .longitude ??
-                                       '0')
-                                       .toString()),
-                                 ),
-                                 interactionOptions:
-                                 const InteractionOptions(
-                                     flags: InteractiveFlag.none),
-                                 initialZoom: 20,
-                                 keepAlive: true,
-                                 minZoom: 2,
-                               ),
-                               children: [
-                                 TileLayer(
-                                   urlTemplate:
-                                   'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                   userAgentPackageName:
-                                   'com.example.app',
-                                   tileProvider: CachedTileProvider(
-                                     store: HiveCacheStore(
-                                       cacheDirectory,
-                                     ), // Cache duration (optional)
+                       SizedBox(
+                         height: MediaQuery.of(context).size.height * 0.3,
+                         child: StreamBuilder<Position>(
+                             stream: getCtx()!.read<SurveyCubit>().state.currentPosition,
+                             builder: (context, snapshot) {
+                               final Position? position =
+                               snapshot.hasData
+                                   ? snapshot.data
+                                   : null;
+                               if (!snapshot.hasData) {
+                                 // toast(context, 'Location not available');
+                               } else {}
+                               return FlutterMap(
+                                 options: MapOptions(
+                                   initialCenter: LatLng(
+                                     double.parse((cadastralData
+                                         .latitude ??
+                                         '0')
+                                         .toString()),
+                                     double.parse((cadastralData
+                                         .longitude ??
+                                         '0')
+                                         .toString()),
                                    ),
+                                   interactionOptions:
+                                   const InteractionOptions(
+                                       flags: InteractiveFlag.none),
+                                   initialZoom: 20,
+                                   keepAlive: true,
+                                   minZoom: 2,
                                  ),
-                                 PolygonLayer(
-                                   polygons: geoPolygons.map((polygon) {
-                                     if (polygon == selectedPolygon) {
-                                       return Polygon(
-                                         points: polygon.points,
-                                         label: polygon.label,
-                                         color: Colors.blue.withValues(alpha: 0.7),
-                                         borderColor: Colors.black,
-                                         borderStrokeWidth: 2,
-                                       );
-                                     }
-                                     return polygon;
-                                   }).toList(),
-                                 ),
-                                 MarkerLayer(
-                                   markers: [
-                                     ...(getCtx()!.read<SurveyCubit>().state.cadastralMapEnterpriseData?.message ?? []).map((element) {
-                                       var status = getSurveyStatus(
-                                           element.status ?? "");
-                                       Random random = Random();
-
-                                       double baseLat =
-                                           double.tryParse(element
-                                               .cadastralParentDetails?[0]
-                                               .latitude ??
-                                               '0') ??
-                                               0.0;
-                                       double baseLon =
-                                           double.tryParse(element
-                                               .cadastralParentDetails?[0]
-                                               .longitude ??
-                                               '0') ??
-                                               0.0;
-
-                                       double latOffset =
-                                           (random.nextDouble() -
-                                               0.5) *
-                                               0.000180; // ±5 meters
-                                       double lonOffset =
-                                           (random.nextDouble() -
-                                               0.5) *
-                                               0.000180; // ±5 meters
-
-                                       return Marker(
-                                         point: LatLng(
-                                             baseLat + latOffset,
-                                             baseLon + lonOffset),
-                                         child: CircleAvatar(
-                                           backgroundColor: Colors.transparent,
-                                           child: Container(
-                                             decoration: BoxDecoration(
-                                               color:
-                                               getSurveyStatusColor(
-                                                   status),
-                                               borderRadius:
-                                               BorderRadius
-                                                   .circular(10),
-                                               border: Border.all(color: (status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected)?Colors.red:Colors.white, width: 3), // Thin white border
-
-                                             ),
-                                             height: Responsive.padding(context, 4),
-                                             width: Responsive.padding(context, 4),
-                                           ),
-                                         ),
-                                       );
-                                     }),
-                                     Marker(
-                                       point: LatLng(
-                                         double.parse((position
-                                             ?.latitude ??
-                                             userLocation.latitude)
-                                             .toString()),
-                                         double.parse(
-                                             (position?.longitude ??
-                                                 userLocation
-                                                     .longitude)
-                                                 .toString()),
-                                       ),
-                                       child: const Icon(
-                                           Icons.location_pin,
-                                           color: Colors.red),
+                                 children: [
+                                   TileLayer(
+                                     urlTemplate:
+                                     'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                     userAgentPackageName:
+                                     'com.example.app',
+                                     tileProvider: CachedTileProvider(
+                                       store: HiveCacheStore(
+                                         cacheDirectory,
+                                       ), // Cache duration (optional)
                                      ),
-                                   ],
-                                 )
-                               ],
-                             );
-                           }),
-                     ),
-                            _buildKeyValueRow("Adresse de l'entreprise", cadastralData.cadastralParcelAddress),
-                            _buildKeyValueRow("Latitude", cadastralData.latitude),
-                            _buildKeyValueRow("Longitude", cadastralData.longitude),
-                            _buildKeyValueRow("Région", enterPrise.region),
-                            _buildKeyValueRow("Commune", enterPrise.municipality),
-                            _buildKeyValueRow("Section", enterPrise.section),
-                            _buildKeyValueRow("Ilot", enterPrise.ilot),
-                            _buildKeyValueRow("Lot", enterPrise.lot),
-                            _buildKeyValueRow("Numéro de parcelle cadastrale", enterPrise.cadastralParcelNumber),
-                            _buildKeyValueRow("Nom ou raison sociale", enterPrise.nameOrTradeName),
+                                   ),
+                                   PolygonLayer(
+                                     polygons: geoPolygons.map((polygon) {
+                                       if (polygon == selectedPolygon) {
+                                         return Polygon(
+                                           points: polygon.points,
+                                           label: polygon.label,
+                                           color: Colors.blue.withValues(alpha: 0.7),
+                                           borderColor: Colors.black,
+                                           borderStrokeWidth: 2,
+                                         );
+                                       }
+                                       return polygon;
+                                     }).toList(),
+                                   ),
+                                   MarkerLayer(
+                                     markers: [
+                                       ...(getCtx()!.read<SurveyCubit>().state.cadastralMapEnterpriseData?.message ?? []).map((element) {
+                                         var status = getSurveyStatus(
+                                             element.status ?? "");
+                                         Random random = Random();
 
-                            _buildKeyValueRow("Situation géographique", enterPrise.geographicalLocation),
-                            _buildKeyValueRow("Autres information", enterPrise.otherInformation),
-                            _buildKeyValueRow("Nature du terrain", enterPrise.typeOfLand),
-                            _buildKeyValueRow("Numéro PADA", enterPrise.padaNumber),
-                            _buildKeyValueRow("Numéro de porte", enterPrise.doorNumber),
-                            _buildKeyValueRow("Nature du local occupé", enterPrise.typeOfOccupiedPremises),
-                            _buildKeyValueRow("Numéro d'immeuble", enterPrise.buildingNumber?.toString()),
-                            _buildKeyValueRow("Niveau (RDC, R+1, ..., R+10, etc.)", enterPrise.levelGroundFloor1stFloor10thFloorEtc?.toString()),
-                            _buildKeyValueRow("Nom ou raison sociale", enterPrise.nameOrTradeName1),
-                            _buildKeyValueRow("Adresse e-mail", enterPrise.emailAddress),
-                            _buildKeyValueRow("Date et heure du rendez-vous", enterPrise.dateAndTimeOfTheAppointment),
-                            _buildKeyValueRow("Numéro de téléphone du répondant", enterPrise.respondentsPhoneNumber),
-                            _buildKeyValueRow("Numéro de téléphone du dirigeant", enterPrise.managersPhoneNumber),
-                            _buildAttachField("Photos et images", enterPrise.files),
-           
-                          ]),
-         )
+                                         double baseLat =
+                                             double.tryParse(element
+                                                 .cadastralParentDetails?[0]
+                                                 .latitude ??
+                                                 '0') ??
+                                                 0.0;
+                                         double baseLon =
+                                             double.tryParse(element
+                                                 .cadastralParentDetails?[0]
+                                                 .longitude ??
+                                                 '0') ??
+                                                 0.0;
 
-                : SizedBox(
-              height: MediaQuery.of(context)
-                  .size
-                  .height, // Take full available height
-              child: Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  // Center vertically
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  // Center horizontally
-                  children: [
-                    Text(
-                      tr('noEnterpriseData'),
-                      textAlign: TextAlign
-                          .center, // Align text in the center
-                      style: getTextTheme(context)
-                          .bodyMedium
-                          ?.copyWith(
-                          fontSize: Responsive.fontSize(context,
-                              3)), // Customize font size if needed
-                    ),
-                  ],
+                                         double latOffset =
+                                             (random.nextDouble() -
+                                                 0.5) *
+                                                 0.000180; // ±5 meters
+                                         double lonOffset =
+                                             (random.nextDouble() -
+                                                 0.5) *
+                                                 0.000180; // ±5 meters
+
+                                         return Marker(
+                                           point: LatLng(
+                                               baseLat + latOffset,
+                                               baseLon + lonOffset),
+                                           child: CircleAvatar(
+                                             backgroundColor: Colors.transparent,
+                                             child: Container(
+                                               decoration: BoxDecoration(
+                                                 color:
+                                                 getSurveyStatusColor(
+                                                     status),
+                                                 borderRadius:
+                                                 BorderRadius
+                                                     .circular(10),
+                                                 border: Border.all(color: (status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected)?Colors.red:Colors.white, width: 3), // Thin white border
+
+                                               ),
+                                               height: Responsive.padding(context, 4),
+                                               width: Responsive.padding(context, 4),
+                                             ),
+                                           ),
+                                         );
+                                       }),
+                                       Marker(
+                                         point: LatLng(
+                                           double.parse((position
+                                               ?.latitude ??
+                                               userLocation.latitude)
+                                               .toString()),
+                                           double.parse(
+                                               (position?.longitude ??
+                                                   userLocation
+                                                       .longitude)
+                                                   .toString()),
+                                         ),
+                                         child: const Icon(
+                                             Icons.location_pin,
+                                             color: Colors.red),
+                                       ),
+                                     ],
+                                   )
+                                 ],
+                               );
+                             }),
+                       ),
+                              _buildKeyValueRow("Adresse de l'entreprise", cadastralData.cadastralParcelAddress),
+                              _buildKeyValueRow("Latitude", cadastralData.latitude),
+                              _buildKeyValueRow("Longitude", cadastralData.longitude),
+                              _buildKeyValueRow("Région", enterPrise.region),
+                              _buildKeyValueRow("Commune", enterPrise.municipality),
+                              _buildKeyValueRow("Section", enterPrise.section),
+                              _buildKeyValueRow("Ilot", enterPrise.ilot),
+                              _buildKeyValueRow("Lot", enterPrise.lot),
+                              _buildKeyValueRow("Numéro de parcelle cadastrale", enterPrise.cadastralParcelNumber),
+                              _buildKeyValueRow("Nom ou raison sociale", enterPrise.nameOrTradeName),
+
+                              _buildKeyValueRow("Situation géographique", enterPrise.geographicalLocation),
+                              _buildKeyValueRow("Autres information", enterPrise.otherInformation),
+                              _buildKeyValueRow("Nature du terrain", enterPrise.typeOfLand),
+                              _buildKeyValueRow("Numéro PADA", enterPrise.padaNumber),
+                              _buildKeyValueRow("Numéro de porte", enterPrise.doorNumber),
+                              _buildKeyValueRow("Nature du local occupé", enterPrise.typeOfOccupiedPremises),
+                              _buildKeyValueRow("Numéro d'immeuble", enterPrise.buildingNumber?.toString()),
+                              _buildKeyValueRow("Niveau (RDC, R+1, ..., R+10, etc.)", enterPrise.levelGroundFloor1stFloor10thFloorEtc?.toString()),
+                              _buildKeyValueRow("Nom ou raison sociale", enterPrise.nameOrTradeName1),
+                              _buildKeyValueRow("Adresse e-mail", enterPrise.emailAddress),
+                              _buildKeyValueRow("Date et heure du rendez-vous", enterPrise.dateAndTimeOfTheAppointment),
+                              _buildKeyValueRow("Numéro de téléphone du répondant", enterPrise.respondentsPhoneNumber),
+                              _buildKeyValueRow("Numéro de téléphone du dirigeant", enterPrise.managersPhoneNumber),
+                              _buildAttachField("Photos et images", enterPrise.files),
+
+                            ]),
+           )
+
+                  : SizedBox(
+                height: MediaQuery.of(context)
+                    .size
+                    .height, // Take full available height
+                child: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    // Center vertically
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    // Center horizontally
+                    children: [
+                      Text(
+                        tr('noEnterpriseData'),
+                        textAlign: TextAlign
+                            .center, // Align text in the center
+                        style: getTextTheme(context)
+                            .bodyMedium
+                            ?.copyWith(
+                            fontSize: Responsive.fontSize(context,
+                                3)), // Customize font size if needed
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            )
+              )
 
+      ),
     );
   }
 }

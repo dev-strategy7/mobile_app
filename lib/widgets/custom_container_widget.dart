@@ -67,6 +67,11 @@ class CustomContainerWidget extends StatelessWidget {
                                 textAlign: TextAlign.center)
                         ),
                     ):SizedBox.shrink(),
+                    (unSaved==true)?Icon(
+                      Icons.dangerous,
+                      size: Responsive.padding(context, 5),
+                      color: Colors.red,
+                    ):Container(),
                     Text(
                       enterpriseName ?? "[Nom de l'entreprise]",
                       style: FontHelper.subtitleStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold),

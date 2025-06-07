@@ -158,7 +158,7 @@ class _MyAppState extends State<MyApp> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  '${(_progress / _total * 100).toStringAsFixed(1)}% (${_progress} / ${_total})',
+                  '${(_progress / _total * 100).toStringAsFixed(1)}% ($_progress / $_total)',
                   style: TextStyle(fontSize: 14),
                 ),
               ],
