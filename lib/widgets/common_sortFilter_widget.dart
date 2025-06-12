@@ -125,8 +125,8 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                               SizedBox(width: Responsive.boxW(context, 3)),
                               Text(
                                 'Filtre',
-                                style: FontHelper.bodyStyle(
-                                    color: ColorHelper.textTitle),
+                                style: FontHelper.captionStyle(
+                                    color: ColorHelper.textTitle,fontWeight: FontWeight.w400),
                               ),
                               if (selectedFilterCount > 0) ...[
                                 SizedBox(width: Responsive.boxW(context, 2)),
@@ -215,7 +215,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                 Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(Responsive.boxW(context, DeviceType.isMobile(context)?2:1.5)),
                     border: Border.all(color: ColorHelper.chipBorder),
                   ),
                   child: InkWell(
@@ -237,7 +237,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                         children: [
                           Text(
                             'Section',
-                            style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+                            style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.w400),
                           ),
                           SizedBox(width: Responsive.boxW(context, 2)),
                           // Icon(Icons.arrow_right, color: ColorHelper.textTitle),

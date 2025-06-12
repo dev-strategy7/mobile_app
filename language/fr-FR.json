@@ -22,6 +22,7 @@
   "selectDate": "Sélectionner la date",
   "addressCadastral": "Géolocalisation de la parcelle cadastrale",
   "addCompany": "Ajouter une entreprise",
+  "addIdentification": "Ajouter une identification",
   "noFile": "Aucun fichier n'est associé à cette enquête",
   "enterprise": "Entreprise",
   "videos": "Vidéos",
@@ -173,7 +174,7 @@
   "idForm1": "Informations générales",
   "idForm2": "Identification de l'activité",
   "idForm3": "Fixer un rendez-vous",
-  "identityForm": "Identifier et géolocaliser l'entreprise",
+  "identityForm": "Identifier l'entreprise",
   "enterpriseForm": "Contrôler l'activité de l'entreprise",
   "surveyIdentificationSavedSuccessfully": "Identification de l'enquête enregistrée avec succès",
   "pickFutureTime": "Veuillez choisir une heure à partir de maintenant",
@@ -186,7 +187,9 @@
   "Supervisor Rejected": "Rejeté par le superviseur",
   "SAID Cheif Rejected": "Rejeté par le chef SAID",
   "Pending SAID Chief Approval": "En attente de l'approbation du chef SAID",
-  "Submitted": "Soumis"
+  "Submitted": "Soumis",
+  "companyName": "Nom de l'entreprise",
+  "addPhotos": "Ajouter des photos ou vidéos"
 
 
 

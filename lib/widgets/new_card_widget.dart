@@ -1,3 +1,4 @@
+import 'package:REPAE/helper/font_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
@@ -43,19 +44,12 @@ class NewCardWidget extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: Responsive.fontSize(context, 4),
-                          color: ColorHelper.textTitle,
-                        ),
+                        style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold)
                       ),
                       SizedBox(height: 4),
                       Text(
                         subtitle,
-                        style: TextStyle(
-                          fontSize: Responsive.fontSize(context, 3),
-                          color: ColorHelper.text,
-                        ),
+                        style: FontHelper.smallStyle(color: ColorHelper.text,fontWeight: FontWeight.w400)
                       ),
                     ],
                   ),

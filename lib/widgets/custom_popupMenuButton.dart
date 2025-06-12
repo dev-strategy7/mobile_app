@@ -1,4 +1,5 @@
 
+import 'package:REPAE/helper/font_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -76,6 +77,7 @@ class _CustomPopupMenuButtonState<T> extends State<CustomPopupMenuButton<T>> {
           return widget.items.map((item) {
             return PopupMenuItem<T>(
               value: item,
+              textStyle: FontHelper.bodyStyle(color: ColorHelper.text,fontWeight: FontWeight.w400),
               child: Text(_getDisplayText(item)),
             );
           }).toList();
@@ -111,6 +113,7 @@ class _CustomPopupMenuButtonState<T> extends State<CustomPopupMenuButton<T>> {
       return widget.items.map((item) {
         return PopupMenuItem<T>(
           value: item,
+          textStyle: FontHelper.bodyStyle(color: ColorHelper.text,fontWeight: FontWeight.w400),
           child: Text(_getDisplayText(item)),
         );
       }).toList();
@@ -130,11 +133,11 @@ class _CustomPopupMenuButtonState<T> extends State<CustomPopupMenuButton<T>> {
     clipBehavior: widget.clipBehavior,
     offset: widget.offset,
     child: Container(
-      padding: widget.padding ??  EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: widget.padding ??  EdgeInsets.symmetric(horizontal: 8.sp, vertical: 2.sp),
       decoration: BoxDecoration(
         color: widget.selectedItem!=null?widget.buttonColor:Colors.white,
         border: Border.all(color: widget.color??Colors.black),
-        borderRadius: BorderRadius.circular(10.r),
+        borderRadius: BorderRadius.circular(8.r),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.max,
@@ -143,11 +146,9 @@ class _CustomPopupMenuButtonState<T> extends State<CustomPopupMenuButton<T>> {
             widget.selectedItem != null
                 ? _getDisplayText(widget.selectedItem as T)
                 : widget.hint ?? 'Select item',
-            style: TextStyle(
-              color: ColorHelper.textTitle
-            ),
+            style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.w400)
           ),
-          const SizedBox(width: 8),
+           SizedBox(width: 8.w),
           Icon(
             Icons.arrow_drop_down,
             color: widget.iconColor ?? Colors.grey,

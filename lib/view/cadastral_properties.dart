@@ -129,7 +129,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                                             color: ColorHelper.biege.withValues(alpha: 0.8),
                                             label: widget.selectedPolygon?.label,
                                             labelStyle: TextStyle(color: Colors.deepPurple,fontWeight: FontWeight.w800),
-                                            borderColor: ColorHelper.biege,
+                                            borderColor: Colors.deepPurple,
                                             borderStrokeWidth: 2.0,
                                           )
                                         ],

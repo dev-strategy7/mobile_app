@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 class MapCardShimmerWidget extends StatefulWidget {
   final double width;
   final double height;
+  final int? items;
 
-  MapCardShimmerWidget({required this.width, required this.height});
+  MapCardShimmerWidget({required this.width, required this.height, this.items});
 
   @override
   _MapCardShimmerWidgetState createState() => _MapCardShimmerWidgetState();
@@ -45,6 +46,7 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
           builder: (context, child) {
             return Container(
               width: widget.width,
+              height: Responsive.boxH(context, DeviceType.isMobile(context)?39:45),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
                 border: Border.all(color: ColorHelper.containerBorder),
@@ -77,14 +79,14 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
 
                         SizedBox(height: 5),
                         Padding(
-                          padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 3 : 1)),
+                          padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 3 : 2)),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: List.generate(6, (index) {
+                            children: List.generate(widget.items??2, (index) {
                               return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 5),
+                                padding:  EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context)?1:1.5)),
                                 child: Container(
-                                    height: 12,
+                                    height: 10,
                                     width: double.infinity,
                                     decoration: BoxDecoration(
                                       color: Colors.grey.shade300,

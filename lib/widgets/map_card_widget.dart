@@ -35,7 +35,8 @@ class MapCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-
+      width: Responsive.boxW(context, DeviceType.isMobile(context)?52:48),
+      height: Responsive.boxH(context, DeviceType.isMobile(context)?39:45),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
         border: Border.all(color: ColorHelper.containerBorder),
@@ -56,10 +57,10 @@ class MapCardWidget extends StatelessWidget {
                   Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
-                      // border: Border.all(color: ColorHelper.biege,width: 2),
+
                       color: ColorHelper.white,
                     ),
-                    height: Responsive.boxH(context, 17),
+                    height: Responsive.boxH(context, 15),
                     // width: Responsive.boxW(context, 20),
                     child: ClipRRect(
                       borderRadius: BorderRadius.only(topRight: Radius.circular(Responsive.boxH(context, 2)),topLeft: Radius.circular(Responsive.boxH(context, 2)),bottomRight:  Radius.circular(Responsive.boxH(context, 1)),bottomLeft:  Radius.circular(Responsive.boxH(context, 1))), // Adjust radius as needed
@@ -144,7 +145,7 @@ class MapCardWidget extends StatelessWidget {
             // Main title (bold)
 
                 Container(
-                  padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context)?3:1)),
+                  padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context)?3:2)),
 
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,7 +153,7 @@ class MapCardWidget extends StatelessWidget {
                     children: [
                       Text(
                         text,
-                        style: FontHelper.bodyStyle(color: ColorHelper.textTitle).copyWith(fontWeight: FontWeight.bold),
+                        style: FontHelper.captionStyle(color: ColorHelper.textTitle).copyWith(fontWeight: FontWeight.bold),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

@@ -132,7 +132,7 @@ class CadastralPage extends StatelessWidget {
                                             labelStyle: TextStyle(
                                                 color: Colors.deepPurple,
                                                 fontWeight: FontWeight.w800),
-                                            borderColor: ColorHelper.biege,
+                                            borderColor: Colors.deepPurple,
                                             borderStrokeWidth: 2.0,
                                           )
                                         ],

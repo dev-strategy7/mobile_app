@@ -38,9 +38,9 @@ class BottomSheetActionWidget extends StatelessWidget {
                       padding:  EdgeInsets.all(Responsive.fontSize(context, 2)),
                       child: Text(
                         tr("cancel"),
-                        style: getTextTheme(context).bodyLarge?.copyWith(
+                        style: getTextTheme(context).bodySmall?.copyWith(
                             color: ColorHelper.buttonBrown ,
-                            fontSize: Responsive.fontSize(context, 4)),
+                            fontSize: Responsive.fontSize(context, DeviceType.isMobile(context)?4:2.5)),
                       ),
                     )),
               ),
@@ -55,9 +55,9 @@ class BottomSheetActionWidget extends StatelessWidget {
                     padding: EdgeInsets.all(Responsive.fontSize(context, 2)),
                     child: Text(
                       tr("validate"),
-                      style: getTextTheme(context).bodyLarge?.copyWith(
+                      style: getTextTheme(context).bodySmall?.copyWith(
                         color: Colors.white.withValues(alpha:areAllFieldsFilled ? 1 : 0.5), // Reduce opacity when disabled
-                        fontSize: Responsive.fontSize(context, 4),
+                        fontSize: Responsive.fontSize(context, DeviceType.isMobile(context)?4:2.5),
                       ),
                     ),
                   ),

@@ -249,7 +249,7 @@ showEnterpriseMarkers()async{
                                                       color: ColorHelper.biege.withValues(alpha: 0.9),
                                                       label: selectedPolygon?.label,
                                                       labelStyle: TextStyle(color: Colors.deepPurple,fontWeight: FontWeight.w800),
-                                                      borderColor: ColorHelper.biege,
+                                                      borderColor: Colors.deepPurple,
                                                       borderStrokeWidth: 2.0,
                                                     )
                                                   ],
@@ -563,7 +563,7 @@ showEnterpriseMarkers()async{
                             Icon(Icons.add, color: ColorHelper.white,size: Responsive.boxH(context, DeviceType.isMobile(context)?2:3),),
 
                             Flexible(
-                              child: Text(tr("Ajouter une identification"),
+                              child: Text(tr("addIdentification"),
                                   softWrap: true,
                                   maxLines: 2,
                                   textScaler: TextScaler.linear(0.8),

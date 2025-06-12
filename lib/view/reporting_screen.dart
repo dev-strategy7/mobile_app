@@ -109,96 +109,99 @@ class _ReportingScreenState extends State<ReportingScreen> {
               ),
 
               Expanded(
-                child: Container (
-                
-                                child: state.cadState == ProcessState.loading?
-                                ListView.builder(
-                shrinkWrap: true,
-                itemCount: 10,
-                itemBuilder: (_, index) => Padding(
-                  padding: EdgeInsets.symmetric(
-                    vertical: Responsive.padding(context, 4),
-                    horizontal: Responsive.padding(context, 5),
-                  ),
-                  child: MapCardShimmerWidget(
-                    width: Responsive.boxW(context, 95),
-                    height: Responsive.boxW(context, 10),
-                  ),
-                ),
-                                ):
-                state.reportData?.entries.toList()!=null ?
-                                Padding(
-                padding:  EdgeInsets.all(Responsive.padding(context, 3)),
-                child: GridView.builder(
+                child: state.cadState == ProcessState.loading?
+                GridView.builder(
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2, // Number of columns
                     crossAxisSpacing: 10, // Spacing between columns
                     mainAxisSpacing: 10, // Spacing between rows
                     childAspectRatio: 1, // Aspect ratio of each item
                   ),
-                  itemCount: state.reportData?.entries.toList().length, // Total number of items
-                  itemBuilder: (context, index) {
-                    var entry = state.reportData?.entries.elementAt(index); // Get the key-value pair
-                
-                    return Container(
-                
-                      decoration: BoxDecoration(
-                        shape: BoxShape.rectangle,
-                        border: Border.all(color: ColorHelper.containerBorder),
-                        borderRadius: BorderRadius.circular(Responsive.boxW(context, 3)),
-                        color: Colors.white, // Background color
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Padding(
-                            padding:  EdgeInsets.all(Responsive.padding(context, 1)),
-                            child: Text(
-                              tr(entry?.key.toString()??""), // Key as heading
-                              style: TextStyle(
+                                shrinkWrap: true,
+                                itemCount: state.reportData?.entries.toList().length,
+                                itemBuilder: (_, index) => Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: Responsive.padding(context, 1),
+                                    horizontal: Responsive.padding(context, 5),
+                                  ),
+                                  child: MapCardShimmerWidget(
+                                    width: Responsive.boxW(context, 95),
+                                    height: Responsive.boxW(context, 20),
+                                  ),
+                                ),
+                ):
+                                state.reportData?.entries.toList()!=null ?
+                               Padding(
+                                padding:  EdgeInsets.all(Responsive.padding(context, 3)),
+                                child: GridView.builder(
+                                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2, // Number of columns
+                                    crossAxisSpacing: 10, // Spacing between columns
+                                    mainAxisSpacing: 10, // Spacing between rows
+                                    childAspectRatio: 1, // Aspect ratio of each item
+                                  ),
+                                  itemCount: state.reportData?.entries.toList().length, // Total number of items
+                                  itemBuilder: (context, index) {
+                                    var entry = state.reportData?.entries.elementAt(index); // Get the key-value pair
 
-                                color: Colors.black,
-                                fontWeight: FontWeight.bold,
-                                fontSize: Responsive.fontSize(context, 3.5),
-                              ),
-                              textAlign: TextAlign.start,
-                            ),
-                          ),
-                          // Even Spacing
-                          Spacer(),
+                                    return Container(
 
-                          // Divider (Always centered)
-                          SizedBox(
-                            width: double.infinity,
-                            child: Divider(
-                              color: ColorHelper.containerBorder,
-                              thickness: 1,
-                            ),
-                          ),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.rectangle,
+                                        border: Border.all(color: ColorHelper.containerBorder),
+                                        borderRadius: BorderRadius.circular(Responsive.boxW(context, 3)),
+                                        color: Colors.white, // Background color
+                                      ),
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                        children: [
+                                          Padding(
+                                            padding:  EdgeInsets.all(Responsive.padding(context, 1)),
+                                            child: Text(
+                                              tr(entry?.key.toString()??""), // Key as heading
+                                              style: TextStyle(
 
-                          // Even Spacing
-                          Spacer(),
+                color: Colors.black,
+                fontWeight: FontWeight.bold,
+                fontSize: Responsive.fontSize(context, 3.5),
+                                              ),
+                                              textAlign: TextAlign.start,
+                                            ),
+                                          ),
+                                          // Even Spacing
+                                          Spacer(),
+
+                                          // Divider (Always centered)
+                                          SizedBox(
+                                            width: double.infinity,
+                                            child: Divider(
+                                              color: ColorHelper.containerBorder,
+                                              thickness: 1,
+                                            ),
+                                          ),
+
+                                          // Even Spacing
+                                          Spacer(),
 
 
-                          Padding(
-                            padding:  EdgeInsets.all(Responsive.padding(context, 2)),
-                            child: Text(
-                              entry?.value.toString()??"", // Value as body
-                              style: TextStyle(
-                                color: Colors.grey[700],
-                                fontSize: Responsive.fontSize(context, 4),
-                              ),
-                              textAlign: TextAlign.start,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                
-                ),
-                                ):Container(),
-                              ),
+                                          Padding(
+                                            padding:  EdgeInsets.all(Responsive.padding(context, 2)),
+                                            child: Text(
+                                              entry?.value.toString()??"", // Value as body
+                                              style: TextStyle(
+                color: Colors.grey[700],
+                fontSize: Responsive.fontSize(context, 4),
+                                              ),
+                                              textAlign: TextAlign.start,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+
+                                ),
+                ):Container(),
               ),
             ],
           );

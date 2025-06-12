@@ -169,7 +169,9 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
             children: [
               ListTile(
                 leading: Icon(Icons.camera),
-                title: Text(tr("captureMedia")),
+                title: Text(tr("captureMedia"),
+                    style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold)
+                ),
                 onTap: () async {
                   Navigator.pop(context);
                   await openScreen(camera,args:LinkedHashMap.from({
@@ -203,11 +205,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
                 },
                 title: Text(
                   tr("isValidSize"),
-                  style: TextStyle(
-                    fontSize: Responsive.fontSize(
-                        getCtx()!, 4), // Customize the font size
-                    color: Colors.green, // Customize the color
-                  ),
+                  style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold)
                 ),
               ),
 
@@ -240,8 +238,8 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
                 BorderRadius.circular(Responsive.padding(getCtx()!, 10)),
               ),
               title: Text(
-                "Ajouter des photos ou vidéos",
-                style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown)),
+                tr("addPhotos"),
+                style: FontHelper.captionStyle(color: ColorHelper.buttonBrown,fontWeight: FontWeight.w400)),
               leading: GestureDetector(
                   child:
                   const Icon(Icons.attach_file,color: ColorHelper.buttonBrown)
@@ -590,7 +588,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
               title: Text(
 
                 "Ajouter des photos ou vidéos",
-                  style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
+                  style: FontHelper.captionStyle(color: ColorHelper.buttonBrown,fontWeight: FontWeight.w400),
               ),
               leading: GestureDetector(
                   child:
@@ -902,7 +900,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
                                                         color: ColorHelper.biege.withValues(alpha: 0.8),
                                                         label: widget.selectedPolygon?.label,
                                                         labelStyle: TextStyle(color: Colors.deepPurple,fontWeight: FontWeight.w800),
-                                                        borderColor: ColorHelper.biege,
+                                                        borderColor: Colors.deepPurple,
                                                         borderStrokeWidth: 2.0,
                                                       )
                                                     ],
@@ -1066,7 +1064,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
                                     unselectedLabelColor: Colors.grey,
                                     indicatorColor: ColorHelper.buttonBrown,
                                     indicatorWeight: 3,
-                                    labelStyle: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
+                                    labelStyle: FontHelper.smallStyle(color: ColorHelper.buttonBrown,fontWeight: FontWeight.w400),
                                     onTap: (index) {
                                       setState(() {
                                         data.selectedForm = index;
@@ -1094,8 +1092,8 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
                                                 children: [
                                                   Flexible(
                                                     child: Text(
-                                                     "Nom de l'entreprise",
-                                                      style: FontHelper.bodyStyle(color: ColorHelper.editIcon)
+                                                     tr("companyName"),
+                                                      style: FontHelper.captionStyle(color: ColorHelper.editIcon,fontWeight: FontWeight.w400)
                                                     ),
                                                   ),
                                                   Visibility(
@@ -1201,8 +1199,8 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
                                                 children: [
                                                   Flexible(
                                                     child: Text(
-                                                        "Nom de l'entreprise",
-                                                        style: FontHelper.bodyStyle(color: ColorHelper.editIcon)
+                                                        tr("companyName"),
+                                                        style: FontHelper.captionStyle(color: ColorHelper.editIcon,fontWeight: FontWeight.w400)
                                                     ),
                                                   ),
                                                   Visibility(

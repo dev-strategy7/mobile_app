@@ -20,7 +20,8 @@
   "details": "Details",
   "files": "Files",
   "addressCadastral": "Geolocation of the cadastral parcel",
-  "addCompany": "Add a enterprise",
+  "addCompany": "Add a Control",
+  "addIdentification": "Add an Identification",
   "noFile": "No file is associated at this inquiry",
   "enterprise": "Enterprise",
   "videos": "Videos",
@@ -173,7 +174,7 @@
   "idForm1": "General information",
   "idForm2": "Activity identification",
   "idForm3": "Schedule an appointment",
-  "identityForm": "Identify and geolocate the company",
+  "identityForm": "Identify the company",
   "enterpriseForm": "Monitor the company's activity",
   "surveyIdentificationSavedSuccessfully": "Survey Identification Saved Successfully",
    "pickFutureTime": "Please pick a time from now onwards",
@@ -186,6 +187,8 @@
   "Supervisor Rejected": "Supervisor Rejected",
   "SAID Cheif Rejected": "SAID Cheif Rejected",
   "Pending SAID Chief Approval": "Pending SAID Chief Approval",
-  "Submitted": "Submitted"
+  "Submitted": "Submitted",
+  "companyName": "Company Name",
+  "addPhotos": "Add photos or videos"
 
 }

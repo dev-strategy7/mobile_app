@@ -41,20 +41,29 @@ class _NewScreenState extends State<NewScreen> {
   List? regions = [];
 
   bool _loading = false;
-  // int? _expandedIndex; // Track the expanded tile's index
+  int? _expandedIndex; // Track which tile is expanded
+  int _currentTabIndex = 0; // Track current tab
+
+  // Use GlobalKey to force rebuild of ExpansionTiles
+  final GlobalKey _listKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
-    // Automatically close expansions when tab changes
+    _currentTabIndex = widget.tabIndex.value;
     widget.tabIndex.addListener(_onTabChanged);
   }
 
   void _onTabChanged() {
-    if (context.read<SurveyCubit>().state.expandedIndex != null) {
+    // Force close all expansions when tab changes
+    if (mounted && _expandedIndex != null) {
       setState(() {
-        context.read<SurveyCubit>().state.expandedIndex = null;
+        _expandedIndex = null;
+        _loading = false;
+        _currentTabIndex = widget.tabIndex.value;
       });
+      // Clear cubit state as well
+      context.read<SurveyCubit>().setExpandedIndex(null);
     }
   }
 
@@ -77,7 +86,7 @@ class _NewScreenState extends State<NewScreen> {
   Future<void> _fetchMoreData(controller) async {
     if (getCtx()!.read<SurveyCubit>().state.connectionStatus ==
         ConnectivityStatus.offline) {
-      return; // Do nothing if offline
+      return;
     }
 
     setState(() {
@@ -114,9 +123,39 @@ class _NewScreenState extends State<NewScreen> {
     } catch (e) {
       debugPrint("Error fetching data: ${e.toString()}");
     } finally {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  void _toggleExpansion(int index) async {
+    if (_expandedIndex == index) {
+      // Collapse current
       setState(() {
+        _expandedIndex = null;
         _loading = false;
       });
+      context.read<SurveyCubit>().setExpandedIndex(null);
+    } else {
+      // Expand new and collapse others
+      setState(() {
+        _expandedIndex = index;
+        _loading = true;
+      });
+      context.read<SurveyCubit>().setExpandedIndex(index);
+
+      // Fetch data for the expanded region
+      String? region = getCtx()!
+          .read<SurveyCubit>()
+          .state
+          .municipalitiesRegions?[index]['region'];
+
+      if (region != null) {
+        await _fetchData(region);
+      }
     }
   }
 
@@ -169,6 +208,7 @@ class _NewScreenState extends State<NewScreen> {
                                 .isNotEmpty
                             ? Expanded(
                                 child: ListView.builder(
+                                  key: _listKey, // Add key to force rebuild
                                   controller: widget.scrollController,
                                   itemCount: getCtx()!
                                       .read<SurveyCubit>()
@@ -182,7 +222,6 @@ class _NewScreenState extends State<NewScreen> {
                                         _onHorizontalScroll(
                                             localHorizontalController));
 
-                                    // Get current filters
                                     final currentFilters = getCtx()!
                                         .read<SurveyCubit>()
                                         .state
@@ -192,7 +231,7 @@ class _NewScreenState extends State<NewScreen> {
                                             .state
                                             .municipalitiesRegions?[index]
                                         ['region'];
-                                    // Check if this region should be shown based on filters
+
                                     bool shouldShowRegion = true;
                                     if (currentFilters != null) {
                                       for (var filter in currentFilters) {
@@ -228,103 +267,110 @@ class _NewScreenState extends State<NewScreen> {
                                       return SizedBox.shrink();
                                     }
 
+                                    bool isExpanded = _expandedIndex == index;
+
                                     return Column(
                                       children: [
-                                        Theme(
-                                          data: Theme.of(context).copyWith(
-                                              dividerColor: Colors.transparent),
-                                          child: ExpansionTile(
-                                            tilePadding: EdgeInsets.zero,
-                                            childrenPadding: EdgeInsets.zero,
-                                            key: ValueKey(region),
-                                            title: ValueListenableBuilder<int>(
-                                              valueListenable: widget.tabIndex,
-                                              builder: (context, tabIndex, _) {
-                                                final regionCounts = getCtx()
-                                                        ?.read<SurveyCubit>()
-                                                        .state
-                                                        .regionCounts ??
-                                                    {};
-                                                final count =
-                                                    regionCounts[region] ?? {};
-
-                                                String displayCount = '';
-                                                if (tabIndex == 0) {
-                                                  displayCount =
-                                                      '${count['total'] ?? 0}';
-                                                } else if (tabIndex == 1) {
-                                                  displayCount =
-                                                      '${count['visited'] ?? 0}';
-                                                } else if (tabIndex == 2) {
-                                                  displayCount =
-                                                      '${count['not_visited'] ?? 0}';
-                                                }
-
-                                                return Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                  children: [
-                                                    Text(
-                                                      region ?? "",
-                                                      style: FontHelper
-                                                          .heading3Style(
-                                                              color:
-                                                                  Colors.black),
-                                                    ),
-                                                    if (regionCounts.isNotEmpty)
-                                                      Text(
-                                                        displayCount,
-                                                        style: FontHelper
-                                                            .bodyStyle(
-                                                                color: Colors
-                                                                    .black),
-                                                      ),
-                                                  ],
-                                                );
-                                              },
+                                        // Custom header that looks like ExpansionTile
+                                        InkWell(
+                                          onTap: () => _toggleExpansion(index),
+                                          child: Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 16.0,
+                                              vertical: 12.0,
                                             ),
-                                            initiallyExpanded: context
-                                                    .read<SurveyCubit>()
-                                                    .state
-                                                    .expandedIndex ==
-                                                index,
-                                            onExpansionChanged:
-                                                (expanded) async {
-                                              if (expanded) {
-                                                context
-                                                    .read<SurveyCubit>()
-                                                    .setExpandedIndex(
-                                                        index); // You should implement this method properly
-                                              } else if (context
-                                                      .read<SurveyCubit>()
-                                                      .state
-                                                      .expandedIndex ==
-                                                  index) {
-                                                context
-                                                    .read<SurveyCubit>()
-                                                    .setExpandedIndex(
-                                                        null); // Collapse if same tile is tapped again
-                                              }
+                                            child: Row(
+                                              children: [
+                                                Expanded(
+                                                  child: ValueListenableBuilder<
+                                                      int>(
+                                                    valueListenable:
+                                                        widget.tabIndex,
+                                                    builder:
+                                                        (context, tabIndex, _) {
+                                                      final regionCounts = getCtx()
+                                                              ?.read<
+                                                                  SurveyCubit>()
+                                                              .state
+                                                              .regionCounts ??
+                                                          {};
+                                                      final count =
+                                                          regionCounts[
+                                                                  region] ??
+                                                              {};
 
-                                              setState(() {
-                                                _loading = expanded;
-                                              });
+                                                      String displayCount = '';
+                                                      if (tabIndex == 0) {
+                                                        displayCount =
+                                                            '${count['total'] ?? 0}';
+                                                      } else if (tabIndex ==
+                                                          1) {
+                                                        displayCount =
+                                                            '${count['visited'] ?? 0}';
+                                                      } else if (tabIndex ==
+                                                          2) {
+                                                        displayCount =
+                                                            '${count['not_visited'] ?? 0}';
+                                                      }
 
-                                              if (expanded) {
-                                                try {
-                                                  await _fetchData(
-                                                      region ?? "");
-                                                } catch (e) {
-                                                  debugPrint(
-                                                      "Error fetching data: ${e.toString()}");
-                                                }
-                                              }
-                                            },
-                                            children: [
-                                              _loading &&
-                                                      data.expandedIndex ==
-                                                          index
+                                                      return Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
+                                                        children: [
+                                                          Text(
+                                                            region ?? "",
+                                                            style: FontHelper
+                                                                .bodyStyle(
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .bold),
+                                                          ),
+                                                          if (regionCounts
+                                                              .isNotEmpty)
+                                                            Text(
+                                                              displayCount,
+                                                              style: FontHelper.captionStyle(
+                                                                  color: Colors
+                                                                      .black,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w400),
+                                                            ),
+                                                        ],
+                                                      );
+                                                    },
+                                                  ),
+                                                ),
+                                                // Custom expansion arrow
+                                                AnimatedRotation(
+                                                  turns: isExpanded ? 0.5 : 0.0,
+                                                  duration: Duration(
+                                                      milliseconds: 200),
+                                                  child: Icon(
+                                                    Icons.keyboard_arrow_down,
+                                                    color: Colors.black54,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        // Animated expansion content
+                                        AnimatedContainer(
+                                          duration: Duration(milliseconds: 300),
+                                          height: isExpanded
+                                              ? Responsive.boxH(
+                                                  context,
+                                                  DeviceType.isMobile(context)
+                                                      ? 44
+                                                      : 49)
+                                              : 0,
+                                          child: isExpanded
+                                              ? (_loading &&
+                                                      _expandedIndex == index
                                                   ? SizedBox(
                                                       height: Responsive.boxH(
                                                           context,
@@ -357,11 +403,12 @@ class _NewScreenState extends State<NewScreen> {
                                                             width:
                                                                 Responsive.boxW(
                                                                     context,
-                                                                    60),
+                                                                    55),
                                                             height:
-                                                                Responsive.boxW(
+                                                                Responsive.boxH(
                                                                     context,
-                                                                    40),
+                                                                    15),
+                                                            items: 8,
                                                           ),
                                                         ),
                                                       ),
@@ -406,15 +453,17 @@ class _NewScreenState extends State<NewScreen> {
                                                                           child:
                                                                               MapCardShimmerWidget(
                                                                             width:
-                                                                                Responsive.boxW(context, 60),
+                                                                                Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 48),
                                                                             height:
-                                                                                Responsive.boxW(context, 40),
+                                                                                Responsive.boxH(context, 15),
+                                                                            items:
+                                                                                8,
                                                                           ),
                                                                         )
                                                                       : Container(
                                                                           width: Responsive.boxW(
                                                                               context,
-                                                                              65),
+                                                                              55),
                                                                           padding: EdgeInsets.all(Responsive.padding(
                                                                               context,
                                                                               DeviceType.isMobile(context) ? 2 : 1)),
@@ -455,9 +504,9 @@ class _NewScreenState extends State<NewScreen> {
                                                                               lots: 'LOTS : ${cadastralData[index].lots ?? ' -'}',
                                                                               coordinates: LatLng(double.parse((cadastralData[index].latitude ?? '0').toString()), double.parse((cadastralData[index].longitude ?? '0').toString())),
                                                                               ilots: '${tr('Ilots')} : ${(cadastralData[index].ilots?.isNotEmpty ?? false) ? cadastralData[index].ilots : ' -'}',
-                                                                              cadastral: '${cadastralData[index].cadastralParcel ?? ' -'}',
-                                                                              createDate: '${formatDateTime((cadastralData[index].creation != null) ? DateTime.parse(cadastralData[index].creation ?? "") : DateTime.now())}',
-                                                                              modifiedDate: '${formatDateTime((cadastralData[index].modified != null) ? DateTime.parse(cadastralData[index].modified ?? "") : DateTime.now())}',
+                                                                              cadastral: cadastralData[index].cadastralParcel ?? ' -',
+                                                                              createDate: formatDateTime((cadastralData[index].creation != null) ? DateTime.parse(cadastralData[index].creation ?? "") : DateTime.now()),
+                                                                              modifiedDate: formatDateTime((cadastralData[index].modified != null) ? DateTime.parse(cadastralData[index].modified ?? "") : DateTime.now()),
                                                                             ),
                                                                           ),
                                                                         );
@@ -467,9 +516,8 @@ class _NewScreenState extends State<NewScreen> {
                                                           ),
                                                         ],
                                                       ),
-                                                    ),
-                                            ],
-                                          ),
+                                                    ))
+                                              : null,
                                         ),
                                         Divider(
                                           color: ColorHelper.containerBorder,
@@ -494,6 +542,18 @@ class _NewScreenState extends State<NewScreen> {
                               ),
                       ],
                     ),
+                    Visibility(
+                      visible:
+                          data.getTemplateProcessState == ProcessState.loading,
+                      child: Container(
+                        height: MediaQuery.sizeOf(context).height,
+                        width: MediaQuery.sizeOf(context).width,
+                        color: Colors.transparent,
+                        child: const Center(
+                          child: CircularProgressIndicator(color: ColorHelper.editIcon,),
+                        ),
+                      ),
+                    )
                   ],
                 ),
               ),
@@ -503,37 +563,4 @@ class _NewScreenState extends State<NewScreen> {
       },
     );
   }
-
-  // Add helper function to check if a point is inside a polygon
-  bool _isPointInPolygon(List<LatLng> polygon, double lat, double lon) {
-    bool isInside = false;
-    int j = polygon.length - 1;
-
-    for (int i = 0; i < polygon.length; i++) {
-      if (((polygon[i].latitude > lat) != (polygon[j].latitude > lat)) &&
-          (lon <
-              (polygon[j].longitude - polygon[i].longitude) *
-                      (lat - polygon[i].latitude) /
-                      (polygon[j].latitude - polygon[i].latitude) +
-                  polygon[i].longitude)) {
-        isInside = !isInside;
-      }
-      j = i;
-    }
-    return isInside;
-  }
-  //
-  // // Find matching polygon for parcel coordinates
-  // List<Polygon>? _findMatchingPolygons(double lat, double lon) {
-  //   final geopolygons = getCtx()!.read<SurveyCubit>().state.geoPolygons;
-  //   if (geopolygons == null) return null;
-  //
-  //   for (var polygon in geopolygons) {
-  //     if (polygon.points is List<LatLng> &&
-  //         _isPointInPolygon(polygon.points as List<LatLng>, lat, lon)) {
-  //       return [polygon];
-  //     }
-  //   }
-  //   return null;
-  // }
 }
