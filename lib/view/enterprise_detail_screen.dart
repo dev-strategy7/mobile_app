@@ -517,7 +517,9 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
             children: [
               ListTile(
                 leading: Icon(Icons.camera),
-                title: Text(tr("captureMedia")),
+                title: Text(tr("captureMedia"),
+                    style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold)
+                ),
                 onTap: () async {
                   Navigator.pop(context);
                   await openScreen(camera);
@@ -549,12 +551,9 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
                 },
                 title: Text(
                   tr("isValidSize"),
-                  style: TextStyle(
-                    fontSize: Responsive.fontSize(
-                        getCtx()!, 4), // Customize the font size
-                    color: Colors.green, // Customize the color
-                  ),
-                ),
+                  style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold),
+
+        ),
               ),
 
 
@@ -586,8 +585,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
                 BorderRadius.circular(Responsive.padding(getCtx()!, 10)),
               ),
               title: Text(
-
-                "Ajouter des photos ou vidéos",
+                  tr("addPhotos"),
                   style: FontHelper.captionStyle(color: ColorHelper.buttonBrown,fontWeight: FontWeight.w400),
               ),
               leading: GestureDetector(
