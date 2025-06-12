@@ -25,7 +25,7 @@ import 'shared_preference_helper.dart';
 
 enum Method { post, get, put, patch, delete }
 
-Env environment = ProdEnv();
+Env environment = DevEnv();
 
 final baseUrl = environment.hostUrl;
 
@@ -82,10 +82,10 @@ class ApiHelper {
       rethrow;
     }
   }
-  getRegionsCount(params)async{
+  getRegionsCount(user)async{
     try{
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.getCount}",params,
+          "$baseUrl${ApiConstant.getRegionCount}", {"user":user},
           method: Method.get);
       return res['message'];
     }catch(e){
@@ -326,6 +326,19 @@ class ApiHelper {
           method: Method.get);
       return CadestralSurveyData.fromJson(res);
       
+    } catch (e) {
+      rethrow;
+    }
+  }
+  Future<CadastralData>  getCadastral(queryData) async {
+    try {
+      Map<String,dynamic> res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.cadastralParcel}",
+          queryData,
+          method: Method.get);
+      List<dynamic> data=res['data'];
+      return CadastralData.fromJson(data.firstOrNull??{});
+
     } catch (e) {
       rethrow;
     }

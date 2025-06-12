@@ -20,6 +20,7 @@ class ApiConstant {
   static const enterPriseMainActivity='/api/resource/Enterprise Main Activity';
   static const enterPriseActivityType='/api/resource/Enterprise Activity Type';
   static const getCount='/api/method/frappe.desk.reportview.get_count';
+  static const getRegionCount='/api/method/strategy_custom_app.strategy_custom_app.api.custom.get_cadastral_visited_notvisited';
   static const secondaryActivities='/api/resource/DocType/';
   static const singleCreateAndUpload='/api/method/strategy_custom_app.strategy_custom_app.api.custom.doctype';
   static const geoServerLayers='/api/resource/Municipality';

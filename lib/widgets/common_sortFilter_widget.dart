@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
-import 'package:easy_localization/easy_localization.dart';
+import 'package:REPAE/widgets/custom_popupMenuButton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,7 +12,6 @@ import 'dart:collection';
 
 import '../bloc/survey_cubit.dart';
 import '../helper/dependency.dart';
-import 'dropdown_custom.dart';
 import 'filter_widget.dart';
 
 class CommonSortFilterWidget extends StatefulWidget {
@@ -94,7 +93,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: ColorHelper.borderButton),
+                    border: Border.all(color: ColorHelper.chipBorder),
                   ),
                   child: GestureDetector(
                     onTap: () {
@@ -134,7 +133,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                                 Container(
                                   padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
-                                    color: ColorHelper.buttonBrown,
+                                    color: ColorHelper.chipBorder,
                                     shape: BoxShape.circle,
                                   ),
                                   child: Text(
@@ -155,25 +154,21 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                 SizedBox(
                   width: Responsive.boxW(context, DeviceType.isMobile(context)?30:25),
                       height: Responsive.boxH(context, 6),
-                  child: MyDropdown(
-
-                    items: regions!.map((region) {
-                      return DropdownMenuItem<String>(
-                        value: region,
-                        child: Text(region),
-                      );
-                    }).toList(),
-
-                    onChanged: (value) {
+                  child: CustomPopupMenuButton(
+                    color: ColorHelper.chipBorder,
+                    surfaceTintColor: ColorHelper.biege2,
+                    buttonColor: _selectedRegion!=null?ColorHelper.biege2:Colors.white,
+                    items: regions??[],
+                    padding: EdgeInsets.all(10),
+                    onSelected: (value) {
                       setState(() {
-                        _selectedRegion = value ?? '';
+                        _selectedRegion = value ;
                       });
                       final filter = getCtx()!.read<SurveyCubit>().state.currentFilter;
                       filter?.removeWhere((condition) => condition is List && condition.isNotEmpty && condition[0] == 'region');
                       filter?.add(['region', 'in', _selectedRegion]);
                       getCtx()!.read<SurveyCubit>().updateFilter();
-                      getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-                      // getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
+                      // getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
                     },
                     hint: 'Région',
                     selectedItem: (regions != null && regions!.contains(_selectedRegion)) ? _selectedRegion : null,
@@ -181,88 +176,23 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                   ),
                 ),
 
-                // Region Dropdown
-                // Container(
-                //     width: Responsive.boxW(context, DeviceType.isMobile(context)?30:25),
-                //     height: Responsive.boxH(context, 5.5),
-                //     color: Colors.red,
-                //   // padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 1)),
-                //   // decoration: BoxDecoration(
-                //   //   color: Colors.red,
-                //   //   borderRadius: BorderRadius.circular(10),
-                //   //   border: Border.all(color: ColorHelper.borderButton),
-                //   // ),
-                //
-                //
-                //       // Regular handling for non-tablet devices
-                //       child: DropdownButtonFormField<String>(
-                //         value: (regions != null && regions!.contains(_selectedRegion)) ? _selectedRegion : null,
-                //         decoration: InputDecoration(
-                //           filled: true,
-                //           fillColor: Colors.yellow,
-                //           contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: DeviceType.isMobile(context)?8:0),
-                //           // isDense: true,
-                //           enabledBorder: OutlineInputBorder(
-                //             borderRadius: BorderRadius.circular(10),
-                //             borderSide: BorderSide(color: Colors.transparent),
-                //           ),
-                //           focusedBorder: OutlineInputBorder(
-                //             borderRadius: BorderRadius.circular(10),
-                //             borderSide: BorderSide(color: Colors.transparent),
-                //           ),
-                //         ),
-                //         hint: Text(
-                //           'Région',
-                //           style: FontHelper.captionStyle(color: ColorHelper.textTitle),
-                //         ),
-                //         icon: Icon(Icons.arrow_drop_down, color: ColorHelper.textTitle),
-                //         dropdownColor: ColorHelper.biege2,
-                //         isExpanded: true,
-                //         items: regions?.map((region) {
-                //           return DropdownMenuItem<String>(
-                //             value: region,
-                //             child: Text(
-                //               region,
-                //               style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.w500),
-                //             ),
-                //           );
-                //         }).toList(),
-                //         onChanged: (value) {
-                //           setState(() {
-                //             _selectedRegion = value ?? '';
-                //           });
-                //           final filter = getCtx()!.read<SurveyCubit>().state.currentFilter;
-                //           filter?.removeWhere((condition) => condition is List && condition.isNotEmpty && condition[0] == 'region');
-                //           filter?.add(['region', 'in', _selectedRegion]);
-                //           getCtx()!.read<SurveyCubit>().updateFilter();
-                //           getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-                //           getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
-                //         },
-                //       )),
-
-
-
                 SizedBox(width: Responsive.boxW(context, 2)),
 
                 // Municipality Dropdown
                 SizedBox(
-                  width: Responsive.boxW(context, DeviceType.isMobile(context)?30:25),
+                  width: Responsive.boxW(context, DeviceType.isMobile(context)?35:30),
                   height: Responsive.boxH(context, 5.5),
-                  child: MyDropdown(
+                  child: CustomPopupMenuButton(
+                    surfaceTintColor: ColorHelper.biege2,
+                    buttonColor: ColorHelper.biege2,
+                    color: ColorHelper.chipBorder,
                     selectedItem: (municipalities != null && municipalities!.contains(_selectedMunicipality))
                         ? _selectedMunicipality
                         : null,
 
                     hint:
                       'Commune',
-                    items: municipalities!.map((municipality) {
-                      return DropdownMenuItem<String>(
-                        value: municipality,
-                        child: Text(
-                          municipality,
-                        ),
-                      );
-                    }).toList(),
+                    items: municipalities??[],
                     onChanged: (value) {
                       setState(() {
                         _selectedMunicipality = value ?? '';
@@ -274,8 +204,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                           condition[0] == 'municipality');
                       filter?.add(['municipality', 'in', _selectedMunicipality]);
                       getCtx()!.read<SurveyCubit>().updateFilter();
-                      getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-                      // getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
+                      // getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
                     },
                   ),
                 ),
@@ -287,7 +216,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: ColorHelper.borderButton),
+                    border: Border.all(color: ColorHelper.chipBorder),
                   ),
                   child: InkWell(
                     onTap: () {
@@ -302,7 +231,8 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                           horizontal: Responsive.padding(context, 3),
-                          vertical: Responsive.padding(context,DeviceType.isMobile(context)?2.7:1.2)),
+                          vertical: Responsive.padding(context,DeviceType.isMobile(context)?2.1:1.2)
+                      ),
                       child: Row(
                         children: [
                           Text(
@@ -310,7 +240,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                             style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
                           ),
                           SizedBox(width: Responsive.boxW(context, 2)),
-                          Icon(Icons.arrow_right, color: ColorHelper.textTitle),
+                          // Icon(Icons.arrow_right, color: ColorHelper.textTitle),
                         ],
                       ),
                     ),

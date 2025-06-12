@@ -1,10 +1,9 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/helper/font_helper.dart';
-import 'package:REPAE/widgets/elevated_button.dart';
-import 'dart:collection';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
 class MapCardWidget extends StatelessWidget {
   final String text;
@@ -13,10 +12,12 @@ class MapCardWidget extends StatelessWidget {
   final String? ilots;
   final String? cadastral;
   final String? createDate;
+  final String? modifiedDate;
   final bool isCadastral;
+  LatLng? coordinates;
   final Function()? onPropertiesPressed;
 
-  const MapCardWidget({
+   MapCardWidget({
     Key? key,
     required this.text,
     this.section,
@@ -24,6 +25,8 @@ class MapCardWidget extends StatelessWidget {
     this.ilots,
     this.cadastral,
     this.createDate,
+     this.modifiedDate,
+    this.coordinates,
     this.isCadastral = false,
     this.onPropertiesPressed,
   }) : super(key: key);
@@ -33,66 +36,240 @@ class MapCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
 
-      padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context)?3:1)),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Responsive.padding(context, 3)),
+        borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
         border: Border.all(color: ColorHelper.containerBorder),
         color: ColorHelper.white,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          // Main title (bold)
-          Text(
-            text,
-            style: FontHelper.bodyStyle(color: ColorHelper.textTitle).copyWith(fontWeight: FontWeight.bold),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (section != null) ...[
-            SizedBox(height: 2),
-            Text(
-              section??"",
-              style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w500),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          Container(
+            decoration:BoxDecoration(
+                borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
+                color: ColorHelper.biege2
             ),
-          ], if (lots != null) ...[
-            SizedBox(height: 2),
-            Text(
-              lots??"",
-              style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w500),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ], if (ilots != null) ...[
-            SizedBox(height: 2),
-            Text(
-              ilots??"",
-              style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w500),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-          if (cadastral != null) ...[
-            SizedBox(height: 2),
-            Text(
-              cadastral??"",
-              style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w500),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-          if (createDate != null) ...[
-            SizedBox(height: 2),
-            Text(
-              createDate??"",
-              style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w500),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+              Stack(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
+                      // border: Border.all(color: ColorHelper.biege,width: 2),
+                      color: ColorHelper.white,
+                    ),
+                    height: Responsive.boxH(context, 17),
+                    // width: Responsive.boxW(context, 20),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.only(topRight: Radius.circular(Responsive.boxH(context, 2)),topLeft: Radius.circular(Responsive.boxH(context, 2)),bottomRight:  Radius.circular(Responsive.boxH(context, 1)),bottomLeft:  Radius.circular(Responsive.boxH(context, 1))), // Adjust radius as needed
 
+                      child: FlutterMap(
+                      // mapController: _mapController,
+                      options: MapOptions(
+                        // onMapReady: (){
+                        //   if( widget._polygonManager == null) return;
+                        //   WidgetsBinding.instance.addPostFrameCallback((_) {
+                        //     // Give it one more microtask turn to stabilize the camera
+                        //     Future.delayed(Duration(milliseconds: 20), () async {
+                        //       final bounds = _mapController.camera.visibleBounds;
+                        //
+                        //       widget._polygonManager?.updateVisibleRegion(bounds, 20);
+                        //
+                        //
+                        //     });
+                        //   });
+                        // },
+                        initialCenter: coordinates??LatLng(0.0, 0.0),
+                        interactionOptions:
+                        const InteractionOptions(
+                            flags: InteractiveFlag.none),
+                        initialZoom: 16,
+                        keepAlive: true,
+                        minZoom: 2,
+                      ),
+                      children: [
+
+                        TileLayer(
+                          urlTemplate:
+                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                          userAgentPackageName:
+                          'com.example.app',
+                          // tileProvider: CachedTileProvider(
+                          //   store: HiveCacheStore(
+                          //     cacheDirectory,
+                          //   ), // Cache duration (optional)
+                          // ),
+                        ),
+
+
+                      ],
+                            ),
+                    ),
+                  ),
+                  Padding(
+                    padding:  EdgeInsets.all(Responsive.padding(context, 2)),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5)),
+                          decoration: BoxDecoration(
+                            color: ColorHelper.biege, // Replace with your soft pink/biege
+                            borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
+                          ),
+                          child: Text(
+                              'Visitée',
+                              style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                          ),
+                        ),
+                        // SizedBox(width: Responsive.boxW(context, 1)),
+                        // Container(
+                        //   padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5 )),
+                        //   decoration: BoxDecoration(
+                        //     color: Colors.white, // White background for the second tag
+                        //     borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
+                        //   ),
+                        //   // child: Text(
+                        //   //     '${(data.list ?? []).whereType<EnterPriseData>().length.toString()} Enterprises',
+                        //   //     style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                        //
+                        // ),
+                      ],
+                    ),
+                  )
+                ],
+              ),
+                SizedBox(height: 5),
+            // Main title (bold)
+
+                Container(
+                  padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context)?3:1)),
+
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+
+                    children: [
+                      Text(
+                        text,
+                        style: FontHelper.bodyStyle(color: ColorHelper.textTitle).copyWith(fontWeight: FontWeight.bold),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (section != null) ...[
+                        SizedBox(height: 2),
+                        Row(
+                          children: [
+                            Text(
+                              section??"",
+                              style: FontHelper.smallStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w500),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            if (lots != null) ...[
+                              SizedBox(width: 10),
+                              Text(
+                                lots??"",
+                                style: FontHelper.smallStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w500),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+
+                          ],
+                        ),
+                      ],  if (ilots != null) ...[
+                        SizedBox(height: 2),
+                        Text(
+                          ilots??"",
+                          style: FontHelper.smallStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w500),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                      if (cadastral != null) ...[
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'Parcelle cadastrale:\n',
+                                style: FontHelper.smallStyle(
+                                  color: ColorHelper.textTitle,
+                                  fontWeight: FontWeight.bold, // Optional: make value bold
+                                ),
+                              ),
+                              TextSpan(
+                                text: cadastral ?? "",
+                                style: FontHelper.smallStyle(
+                                  fontWeight: FontWeight.w400,
+                                  color: ColorHelper.editIcon, // Or another color/style for value
+
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),],
+
+                       if(createDate !=null)...[
+                         Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'Date de création :\n',
+                                style: FontHelper.smallStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: ColorHelper.textTitle,
+                                ),
+                              ),
+                              TextSpan(
+                                text: createDate,
+                                style: FontHelper.smallStyle(
+                                  fontWeight: FontWeight.w400,
+                                  color: ColorHelper.editIcon, // Different color for the date
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),],
+                        if(modifiedDate!=null)...[
+                          Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'Date de modification :\n',
+                                style: FontHelper.smallStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: ColorHelper.textTitle,
+                                ),
+                              ),
+                              TextSpan(
+                                text: modifiedDate,
+                                style: FontHelper.smallStyle(
+                                  fontWeight: FontWeight.w400,
+                                  color: ColorHelper.editIcon, // Different color for the date
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      // if (createDate != null) ...[
+                      //   SizedBox(height: 2),
+                      //   Text(
+                      //     createDate??"",
+                      //     style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w500),
+                      //     maxLines: 1,
+                      //     overflow: TextOverflow.ellipsis,
+                      //   ),
+                      // ],
+
+                    ],
+                  ),
+                )
+
+              ],
+            ),
+          ),
         ],
       ),
     );

@@ -23,6 +23,7 @@ class ColorHelper{
   static const polygonBorder=Color(0xff0a35d6);
   static const buttonBrown=Color(0xff8A5022);
   static const containerBorder=Color(0xffD7C3B7);
+  static const chipBorder=Color.fromRGBO(202, 196, 208, 1);
   static const rejectedStatus=Color(0xffFFDAD6);
   static const successStatus=Color(0xffB2F1C0);
   static const pendingSupervisorValidation=Color(0xffFFEDE4);

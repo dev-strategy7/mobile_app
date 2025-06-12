@@ -28,17 +28,23 @@ class VerifiedEnterprise extends StatelessWidget {
 
       }if(args.containsKey('cadastralData')){
         cadastralData=args['cadastralData'];
+      }
+      if(args.containsKey('polygons')){
+        polygons=args['polygons'];
+      }
+      if(args.containsKey('selectedPolygon')){
+        selectedPolygon=args['selectedPolygon'];
 
       }
     }
   }
   CadastralData cadastralData=CadastralData();
+   List<Polygon<Object>> polygons=[];
+  Polygon? selectedPolygon;
   IdentificationEnterPrise enterPrise = IdentificationEnterPrise();
   String? cacheDirectory;
-  Polygon? selectedPolygon;
   @override
   Widget build(BuildContext context) {
-    List<Polygon> geoPolygons = getCtx()!.read<SurveyCubit>().state.geoPolygons;
     LatLng userLocation =
         (getCtx()!.read<SurveyCubit>().state.currentLocation) ?? const LatLng(0, 0);
     return SafeArea(
@@ -106,19 +112,25 @@ class VerifiedEnterprise extends StatelessWidget {
                                        ), // Cache duration (optional)
                                      ),
                                    ),
-                                   PolygonLayer(
-                                     polygons: geoPolygons.map((polygon) {
-                                       if (polygon == selectedPolygon) {
-                                         return Polygon(
-                                           points: polygon.points,
-                                           label: polygon.label,
-                                           color: Colors.blue.withValues(alpha: 0.7),
-                                           borderColor: Colors.black,
-                                           borderStrokeWidth: 2,
-                                         );
-                                       }
-                                       return polygon;
-                                     }).toList(),
+                                   Stack(
+                                     children: [
+                                       PolygonLayer(
+                                         polygons: polygons,
+                                       ),
+                                       if (selectedPolygon != null)
+                                         PolygonLayer(
+                                           polygons: [
+                                             Polygon(
+                                               points:selectedPolygon?.points??[],
+                                               color: ColorHelper.biege.withValues(alpha: 0.8),
+                                               label:selectedPolygon?.label,
+                                               labelStyle: TextStyle(color: Colors.deepPurple,fontWeight: FontWeight.w800),
+                                               borderColor: ColorHelper.biege,
+                                               borderStrokeWidth: 2.0,
+                                             )
+                                           ],
+                                         ),
+                                     ],
                                    ),
                                    MarkerLayer(
                                      markers: [

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:REPAE/model/enterprise_identification_data_model.dart';
@@ -363,26 +364,21 @@ showReportMenu(user,startDate,endDate)async{
     emit(state.copyWith(identificationTemplateData: state.identificationTemplateData));
   }
 
-  Future<List> getRegionCount({params,isEmpty=false,region})async{
+  Future<List> getRegionCount(user)async{
     try {
       List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
 
       if (!connectivityStatus.contains(ConnectivityResult.none)) {
-        if(isEmpty){
-          emit(state.copyWith(regionCounts: {}));
-          return [];
-        }
-        int? res = await ApiHelper().getRegionsCount(params);
-        state.regionCounts ??= {};
-        state.regionCounts?.addAll({region: res});
-        print(state.regionCounts);
-        emit(state.copyWith(regionCounts: state.regionCounts));
+
+        Map<String,dynamic> res = await ApiHelper().getRegionsCount(user);
+
+        emit(state.copyWith(regionCounts:res));
       }
     } on ApiFailure catch (e) {
       debugPrint("getRegionCount error ${e.message.toString()}");
       if (e.code == 401) {
         await getCtx()!.read<AuthCubit>().refreshToken();
-        await getRegionCount(params:params);
+        await getRegionCount(user);
         getCtx();
       }
       else if(e.code == 403){
@@ -577,6 +573,7 @@ showReportMenu(user,startDate,endDate)async{
     return null;
   }
 
+
     getAllLayers() async {
     try {
       var res = await ApiHelper().geoServerLayers();
@@ -656,10 +653,8 @@ showReportMenu(user,startDate,endDate)async{
         }
 
  }
-
-  Future<CadestralSurveyData?> getCadastralSurveyData({ bool? isMap,List? filter,String? limitStart,String? sort,String? pageLimit,params}) async {
-    try {
-
+  Future<CadestralSurveyData?> getCadastralParcelsForMapView()async{
+    try{
       emit(state.copyWith(cadState: ProcessState.loading));
       List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
 
@@ -667,13 +662,13 @@ showReportMenu(user,startDate,endDate)async{
         // No internet connection, fetch data from the local database
         CadestralSurveyData? surveyData = await DbHelper().getSurveyList();
 
-        if (surveyData?.data != null) {
-          if (sort == "creation asc") {
-            surveyData?.data!.sort((CadastralData a, CadastralData b) => a.creation!.compareTo(b.creation!)); // Ascending order
-          } else if (sort == "creation desc") {
-            surveyData?.data!.sort((CadastralData a, CadastralData b) => b.creation!.compareTo(a.creation!)); // Descending order
-          }
-        }
+        // if (surveyData?.data != null) {
+        //   if (sort == "creation asc") {
+        //     surveyData?.data!.sort((CadastralData a, CadastralData b) => a.creation!.compareTo(b.creation!)); // Ascending order
+        //   } else if (sort == "creation desc") {
+        //     surveyData?.data!.sort((CadastralData a, CadastralData b) => b.creation!.compareTo(a.creation!)); // Descending order
+        //   }
+        // }
 
         if (surveyData != null) {
           emit(state.copyWith(
@@ -682,67 +677,29 @@ showReportMenu(user,startDate,endDate)async{
           toast(getCtx(getCtx())!, tr("noInternet"), isError: true);
         }
       } else {
-        (limitStart==null)?emit(state.copyWith(cadState: ProcessState.loading)):emit(state.copyWith(cadState: ProcessState.none));
+        emit(state.copyWith(cadState: ProcessState.loading));
         Map<String, String>? queryParameters;
-
 
         queryParameters = {
           'fields': jsonEncode(['*']),
-          'filters': jsonEncode(state.currentFilter),
-          'limit_start': limitStart ?? '0',
-          'limit_page_length': pageLimit ?? '5',
-          'order_by': sort ?? 'creation desc',
-          // Add the filters to query parameters
+          // 'filters': jsonEncode(state.currentFilter),
+          'limit_start':  '0',
+          'limit_page_length': '*',
+          'order_by':  'creation desc',
+
         };
-
-        var mapRes;
-        var res;
-        if(isMap==true){
-           mapRes= await ApiHelper().getSurveyData(params);
-        }
-        else{
-          res = await ApiHelper().getSurveyData((params ==null)?queryParameters:params);
-        }
-        bool? containsFilter = state.currentFilter?.any((filter) =>
-        filter.contains('region') ||
-            filter.contains('municipality') ||
-            filter.contains('created_datetime'));
-
-        if(containsFilter==true){
-        state.filterOn=true;
-        var filterParams = {
-          'fields': jsonEncode(['*']),
-          'filters': jsonEncode(state.currentFilter),
-          'limit_start': limitStart??'0',
-          'limit_page_length':'*',
-          'order_by': sort??'creation desc',
-          // Add the filters to query parameters
-        };
-        mapRes=await ApiHelper().getSurveyData(filterParams);
-        }
-        else{
-          state.filterOn=false;
-        }
-        if(int.parse(limitStart??'0')>0){
-          state.cadastralParcel?.data?.addAll(res.data??[]);
-          print(state.cadastralParcel?.data?.length);
-
-        }
-        else{
-          await getCadastralCount();
-        }
-        if (state.currentFilter?.length==0) {
-          await DbHelper().setSurveyList(res);
-        }
-        emit(state.copyWith(cadState: (limitStart==null)?ProcessState.done:ProcessState.none, cadastralParcel:(limitStart!=null && int.parse(limitStart)>0)?state.cadastralParcel:res,mapCadastralParcel: mapRes ));
+        var res=  await ApiHelper().getSurveyData(queryParameters);
+        emit(state.copyWith(cadState:ProcessState.done, mapCadastralParcel:res ));
       }
-    } on ApiFailure catch (e) {
+
+    }
+    on ApiFailure catch (e) {
       emit(state.copyWith(cadState: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 401) {
 
-          await getCtx()!.read<AuthCubit>().refreshToken();
-          getCtx();
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        getCadastralParcelsForMapView();
 
       }
       else if(e.code == 403){
@@ -758,7 +715,376 @@ showReportMenu(user,startDate,endDate)async{
       emit(state.copyWith(cadState: ProcessState.error));
     }
     return null;
+
   }
+
+  Future<CadastralData?> getMarkerCadastralDetails(cadastralName)async{
+    try{
+      emit(state.copyWith(cadState: ProcessState.loading));
+      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+
+      if (connectivityStatus.contains(ConnectivityResult.none)) {
+        // No internet connection, fetch data from the local database
+        CadestralSurveyData? surveyData = await DbHelper().getSurveyList();
+
+        // if (surveyData?.data != null) {
+        //   if (sort == "creation asc") {
+        //     surveyData?.data!.sort((CadastralData a, CadastralData b) => a.creation!.compareTo(b.creation!)); // Ascending order
+        //   } else if (sort == "creation desc") {
+        //     surveyData?.data!.sort((CadastralData a, CadastralData b) => b.creation!.compareTo(a.creation!)); // Descending order
+        //   }
+        // }
+
+        if (surveyData != null) {
+          emit(state.copyWith(
+              cadState: ProcessState.done, cadastralParcel: surveyData));
+        } else {
+          toast(getCtx(getCtx())!, tr("noInternet"), isError: true);
+        }
+      } else {
+        emit(state.copyWith(cadState: ProcessState.loading));
+        Map<String, String>? queryParameters;
+
+         queryParameters = {
+          'fields': jsonEncode(['*']),
+          'filters': jsonEncode([['name','=', cadastralName]]),
+        };
+        var res=  await ApiHelper().getCadastral(queryParameters);
+        emit(state.copyWith(cadState:ProcessState.done, markerCadastralDetails:res ));
+      }
+
+    }
+    on ApiFailure catch (e) {
+      emit(state.copyWith(cadState: ProcessState.error));
+      debugPrint("cadastralParcel error ${e.message.toString()}");
+      if (e.code == 401) {
+
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        getMarkerCadastralDetails(cadastralName);
+
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
+        getCtx();
+      }
+    } catch (error) {
+      debugPrint("cadastralParcel ${error.toString()}");
+    } finally {
+      emit(state.copyWith(cadState: ProcessState.error));
+    }
+    return null;
+
+  }
+  Future<CadestralSurveyData?> getCadastralParcelsWithFilters({sortType})async{
+    try{
+      emit(state.copyWith(cadState: ProcessState.loading));
+      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+
+      if (connectivityStatus.contains(ConnectivityResult.none)) {
+        // No internet connection, fetch data from the local database
+        CadestralSurveyData? surveyData = await DbHelper().getSurveyList();
+
+        // if (surveyData?.data != null) {
+        //   if (sort == "creation asc") {
+        //     surveyData?.data!.sort((CadastralData a, CadastralData b) => a.creation!.compareTo(b.creation!)); // Ascending order
+        //   } else if (sort == "creation desc") {
+        //     surveyData?.data!.sort((CadastralData a, CadastralData b) => b.creation!.compareTo(a.creation!)); // Descending order
+        //   }
+        // }
+
+        if (surveyData != null) {
+          emit(state.copyWith(
+              cadState: ProcessState.done, cadastralParcel: surveyData));
+        } else {
+          toast(getCtx(getCtx())!, tr("noInternet"), isError: true);
+        }
+      } else {
+        emit(state.copyWith(cadState: ProcessState.loading));
+        // Map<String, String>? queryParameters;
+        // bool? containsFilter = state.currentFilter?.any((filter) =>
+        // filter.contains('region') ||
+        //     filter.contains('municipality') ||
+        //     filter.contains('created_datetime'));
+
+          state.filterOn=true;
+          var filterParams = {
+            'fields': jsonEncode(['*']),
+            'filters': jsonEncode(state.currentFilter),
+            'limit_start': '0',
+            'limit_page_length':'5',
+            'order_by': sortType=="ascending"?'creation asc':'creation desc',
+            // Add the filters to query parameters
+          };
+          var res=await ApiHelper().getSurveyData(filterParams);
+          emit(state.copyWith(cadState: ProcessState.done,cadastralParcel: res));
+
+      }
+
+    }
+    on ApiFailure catch (e) {
+      emit(state.copyWith(cadState: ProcessState.error));
+      debugPrint("cadastralParcel error ${e.message.toString()}");
+      if (e.code == 401) {
+
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        getCadastralParcelsWithFilters(sortType: sortType);
+
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
+        getCtx();
+      }
+    } catch (error) {
+      debugPrint("cadastralParcel ${error.toString()}");
+    } finally {
+      emit(state.copyWith(cadState: ProcessState.error));
+    }
+    return null;
+
+  }
+  Future<CadestralSurveyData?> getCadastralParcels({filters})async{
+    try{
+      emit(state.copyWith(cadState: ProcessState.loading));
+      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+
+      if (connectivityStatus.contains(ConnectivityResult.none)) {
+        // No internet connection, fetch data from the local database
+        CadestralSurveyData? surveyData = await DbHelper().getSurveyList();
+
+        // if (surveyData?.data != null) {
+        //   if (sort == "creation asc") {
+        //     surveyData?.data!.sort((CadastralData a, CadastralData b) => a.creation!.compareTo(b.creation!)); // Ascending order
+        //   } else if (sort == "creation desc") {
+        //     surveyData?.data!.sort((CadastralData a, CadastralData b) => b.creation!.compareTo(a.creation!)); // Descending order
+        //   }
+        // }
+
+        if (surveyData != null) {
+          emit(state.copyWith(
+              cadState: ProcessState.done, cadastralParcel: surveyData));
+        } else {
+          toast(getCtx(getCtx())!, tr("noInternet"), isError: true);
+        }
+      } else {
+        emit(state.copyWith(cadState: ProcessState.loading));
+        Map<String, String>? queryParameters;
+
+        queryParameters = {
+          'fields': jsonEncode(['*']),
+          'filters': jsonEncode(filters??state.currentFilter),
+          'limit_start':  '0',
+          'limit_page_length': '5',
+          'order_by':  'creation desc',
+
+        };
+        var res=  await ApiHelper().getSurveyData(queryParameters);
+        await DbHelper().setSurveyList(res);
+        emit(state.copyWith(cadState:ProcessState.done, cadastralParcel:res ));
+      }
+
+    }
+    on ApiFailure catch (e) {
+      emit(state.copyWith(cadState: ProcessState.error));
+      debugPrint("cadastralParcel error ${e.message.toString()}");
+      if (e.code == 401) {
+
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        getCadastralParcels(filters: filters);
+
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
+        getCtx();
+      }
+    } catch (error) {
+      debugPrint("cadastralParcel ${error.toString()}");
+    } finally {
+      emit(state.copyWith(cadState: ProcessState.error));
+    }
+    return null;
+
+  }
+
+
+  Future<CadestralSurveyData?> getCadastralParcelsWithPagination(limitStart)async{
+    try{
+      emit(state.copyWith(cadState: ProcessState.loading));
+      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+
+      if (connectivityStatus.contains(ConnectivityResult.none)) {
+        // No internet connection, fetch data from the local database
+        CadestralSurveyData? surveyData = await DbHelper().getSurveyList();
+
+        // if (surveyData?.data != null) {
+        //   if (sort == "creation asc") {
+        //     surveyData?.data!.sort((CadastralData a, CadastralData b) => a.creation!.compareTo(b.creation!)); // Ascending order
+        //   } else if (sort == "creation desc") {
+        //     surveyData?.data!.sort((CadastralData a, CadastralData b) => b.creation!.compareTo(a.creation!)); // Descending order
+        //   }
+        // }
+
+        if (surveyData != null) {
+          emit(state.copyWith(
+              cadState: ProcessState.done, cadastralParcel: surveyData));
+        } else {
+          toast(getCtx(getCtx())!, tr("noInternet"), isError: true);
+        }
+      } else {
+        emit(state.copyWith(cadState: ProcessState.loading));
+        Map<String, String>? queryParameters;
+
+        queryParameters = {
+          'fields': jsonEncode(['*']),
+          'filters': jsonEncode(state.currentFilter),
+          'limit_start': limitStart,
+          'limit_page_length': '5',
+          'order_by':  'creation desc',
+
+        };
+       var res=  await ApiHelper().getSurveyData(queryParameters);
+        state.cadastralParcel?.data?.addAll(res.data??[]);
+        print(state.cadastralParcel?.data?.length);
+        emit(state.copyWith(cadState:ProcessState.done, cadastralParcel:state.cadastralParcel ));
+      }
+
+    }
+    on ApiFailure catch (e) {
+      emit(state.copyWith(cadState: ProcessState.error));
+      debugPrint("cadastralParcel error ${e.message.toString()}");
+      if (e.code == 401) {
+
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        getCadastralParcelsWithPagination(limitStart);
+
+      }
+      else if(e.code == 403){
+        toast(getCtx()!,tr("unauthorized"),isError: false);
+        debugPrint("User do not have permission to access this api");
+      }
+      else {
+        getCtx();
+      }
+    } catch (error) {
+      debugPrint("cadastralParcel ${error.toString()}");
+    } finally {
+      emit(state.copyWith(cadState: ProcessState.error));
+    }
+    return null;
+
+    }
+
+
+  // Future<CadestralSurveyData?> getCadastralSurveyData({ bool? isMap,List? filter,String? limitStart,String? sort,String? pageLimit,params}) async {
+  //   try {
+  //
+  //     emit(state.copyWith(cadState: ProcessState.loading));
+  //     List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+  //
+  //     if (connectivityStatus.contains(ConnectivityResult.none)) {
+  //       // No internet connection, fetch data from the local database
+  //       CadestralSurveyData? surveyData = await DbHelper().getSurveyList();
+  //
+  //       if (surveyData?.data != null) {
+  //         if (sort == "creation asc") {
+  //           surveyData?.data!.sort((CadastralData a, CadastralData b) => a.creation!.compareTo(b.creation!)); // Ascending order
+  //         } else if (sort == "creation desc") {
+  //           surveyData?.data!.sort((CadastralData a, CadastralData b) => b.creation!.compareTo(a.creation!)); // Descending order
+  //         }
+  //       }
+  //
+  //       if (surveyData != null) {
+  //         emit(state.copyWith(
+  //             cadState: ProcessState.done, cadastralParcel: surveyData));
+  //       } else {
+  //         toast(getCtx(getCtx())!, tr("noInternet"), isError: true);
+  //       }
+  //     } else {
+  //       (limitStart==null)?emit(state.copyWith(cadState: ProcessState.loading)):emit(state.copyWith(cadState: ProcessState.none));
+  //       Map<String, String>? queryParameters;
+  //
+  //
+  //       queryParameters = {
+  //         'fields': jsonEncode(['*']),
+  //         'filters': jsonEncode(state.currentFilter),
+  //         'limit_start': limitStart ?? '0',
+  //         'limit_page_length': pageLimit ?? '5',
+  //         'order_by': sort ?? 'creation desc',
+  //
+  //       };
+  //
+  //       var mapRes;
+  //       var res;
+  //       if(isMap==true){
+  //          mapRes= await ApiHelper().getSurveyData(params);
+  //       }
+  //       else{
+  //         res = await ApiHelper().getSurveyData((params ==null)?queryParameters:params);
+  //       }
+  //       bool? containsFilter = state.currentFilter?.any((filter) =>
+  //       filter.contains('region') ||
+  //           filter.contains('municipality') ||
+  //           filter.contains('created_datetime'));
+  //
+  //       if(containsFilter==true){
+  //       state.filterOn=true;
+  //       var filterParams = {
+  //         'fields': jsonEncode(['*']),
+  //         'filters': jsonEncode(state.currentFilter),
+  //         'limit_start': limitStart??'0',
+  //         'limit_page_length':'*',
+  //         'order_by': sort??'creation desc',
+  //         // Add the filters to query parameters
+  //       };
+  //       mapRes=await ApiHelper().getSurveyData(filterParams);
+  //       }
+  //       else{
+  //         state.filterOn=false;
+  //       }
+  //       if(int.parse(limitStart??'0')>0){
+  //         state.cadastralParcel?.data?.addAll(res.data??[]);
+  //         print(state.cadastralParcel?.data?.length);
+  //
+  //       }
+  //       else{
+  //         /// await getCadastralCount();
+  //       }
+  //       if (state.currentFilter?.length==0) {
+  //         await DbHelper().setSurveyList(res);
+  //       }
+  //       emit(state.copyWith(cadState: (limitStart==null)?ProcessState.done:ProcessState.none, cadastralParcel:(limitStart!=null && int.parse(limitStart)>0)?state.cadastralParcel:res,mapCadastralParcel: mapRes ));
+  //     }
+  //   } on ApiFailure catch (e) {
+  //     emit(state.copyWith(cadState: ProcessState.error));
+  //     debugPrint("cadastralParcel error ${e.message.toString()}");
+  //     if (e.code == 401) {
+  //
+  //         await getCtx()!.read<AuthCubit>().refreshToken();
+  //         getCtx();
+  //
+  //     }
+  //     else if(e.code == 403){
+  //       toast(getCtx()!,tr("unauthorized"),isError: false);
+  //       debugPrint("User do not have permission to access this api");
+  //     }
+  //     else {
+  //       getCtx();
+  //     }
+  //   } catch (error) {
+  //     debugPrint("cadastralParcel ${error.toString()}");
+  //   } finally {
+  //     emit(state.copyWith(cadState: ProcessState.error));
+  //   }
+  //   return null;
+  // }
  getCadastralCount()async{
 
      var cadBody = {'doctype': 'Cadastral Parcel', 'distinct': 'False','filters':state.currentFilter};
@@ -2073,6 +2399,9 @@ updateData(res){
   changeCurrentLocation(Stream<Position> currentLoc) {
     emit(state.copyWith(currentPosition: currentLoc));
   }
+  void setExpandedIndex(int? index) {
+    emit(state.copyWith(expandedIndex: index));
+  }
 
   // Future<void> createCadPlot({String? cadName, String? status}) async {
   //   final ctx = getCtx();
@@ -2176,6 +2505,7 @@ enum MarkerLoading { loading, done,none }
 class SurveyState {
   final double startupProgress;
   int? conductedCadastralsCount;
+  int? expandedIndex;
   int? cadastralsVisitedCount;
   int? allCadastralsCount;
   int? seenCadastralsCount;
@@ -2183,7 +2513,7 @@ class SurveyState {
   List<LatLng>? enterprisePoints;
   Set<Polygon>? polygonsWithAssignedParcels;
   int? selectedForm;
-  Map<String,int?>? regionCounts;
+  Map<String,dynamic>? regionCounts;
   bool isTokenValid=false;
   bool? filterOn;
   List? municipalitiesRegions;
@@ -2205,6 +2535,7 @@ class SurveyState {
   EnterpriseMapData? mapEnterpriseData;
   EnterpriseMapData? cadastralMapEnterpriseData;
   CadastralData? cadastralData;
+  CadastralData? markerCadastralDetails;
   CadastralCadPlot? cadastralCadPlot;
   CadestralSurveyData? completedCadastralParcel;
   EnterPriseDetailData? enterPriseData;
@@ -2224,6 +2555,8 @@ class SurveyState {
       {this.list,
         this.startupProgress=0.0,
         this.polygonsWithAssignedParcels,
+        this.markerCadastralDetails,
+        this.expandedIndex,
         this.enterprisePoints,
         this.unseenCadastralsCount,
         this.seenCadastralsCount,
@@ -2274,7 +2607,9 @@ class SurveyState {
             Set<Polygon>? polygonsWithAssignedParcels,
             List<LatLng>? enterprisePoints,
             Map? reportData,
+            CadastralData? markerCadastralDetails,
             int? conductedCadastralsCount,
+            int? expandedIndex,
             int? cadastralsVisitedCount,
             int? allCadastralsCount,
             int? seenCadastralsCount,
@@ -2282,7 +2617,7 @@ class SurveyState {
             List<PlatformFile>? userCameraData,
             bool isTokenValid=false,
             List? municipalitiesRegions,
-            Map<String,int?>? regionCounts,
+            Map<String,dynamic>? regionCounts,
             int? selectedForm,
             List<Polygon>? geoPolygons,
             EnterpriseMapData? mapEnterpriseData,
@@ -2317,11 +2652,13 @@ class SurveyState {
       SurveyState(
         list: list ?? this.list,
         seenCadastralsCount: seenCadastralsCount ?? this.seenCadastralsCount,
+        markerCadastralDetails: markerCadastralDetails ?? this.markerCadastralDetails,
         unseenCadastralsCount: unseenCadastralsCount ?? this.unseenCadastralsCount,
         cadastralsVisitedCount: cadastralsVisitedCount ?? this.cadastralsVisitedCount,
         allCadastralsCount: allCadastralsCount ?? this.allCadastralsCount,
         conductedCadastralsCount: conductedCadastralsCount ?? this.conductedCadastralsCount,
         startupProgress: startupProgress ?? this.startupProgress,
+        expandedIndex: expandedIndex ?? this.expandedIndex,
         status: status ?? this.status,
         regionCounts: regionCounts ?? this.regionCounts,
         polygonsWithAssignedParcels: polygonsWithAssignedParcels ?? this.polygonsWithAssignedParcels,

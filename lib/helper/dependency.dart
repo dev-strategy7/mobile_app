@@ -277,6 +277,7 @@ class CurrencyInputFormatter extends TextInputFormatter {
     return newValue;
   }
 }
+
 formatAddress(SurveyState provider) {
   List<String> addressParts = [];
 

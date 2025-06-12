@@ -15,8 +15,7 @@ import '../helper/dependency.dart';
 import '../helper/responsive_helper.dart';
 
 class MultiFilterWidget extends StatefulWidget {
-  // List? data = [];
-  // var sections;
+
   MultiFilterWidget({super.key});
 
   @override
@@ -24,89 +23,25 @@ class MultiFilterWidget extends StatefulWidget {
 }
 
 class _MultiFilterWidgetState extends State<MultiFilterWidget> {
-  // String? regionFilter;
-  // String? municipalityFilter;
-  // String? sectionFilter;
-  // String? parcelNumber;
-  // DateTimeRange? creationDateFilter;
+
   bool isLoading = false;
   var municipalitiesRegions =
       getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
 
   @override
   void initState() {
-    super.initState();
-    // final filters = getCtx()!.read<SurveyCubit>().state.currentFilter;
-    // for (var filter in filters ?? []) {
-    //   if (filter[0] == "region") {
-    //     regionFilter = filter[2];
-    //   } else if (filter[0] == "municipality") {
-    //     municipalityFilter = filter[2];
-    //   } else if (filter[0] == "section") {
-    //     sectionFilter = filter[2];
-    //   } else if (filter[0] == "cadastral_parcel_number") {
-    //     parcelNumber = filter[2];
-    //   }
-    // }
-    // if(sectionFilter==null){
-    //   getCtx()!.read<SurveyCubit>().state.parcelNumbers=[];
-    // }
+
   }
 
   Future<void> applyFilters() async {
     setState(() {
 
-      // if (regionFilter != null) {
-      //   filter.add(["region", "like", regionFilter]);
-      // }
-      //
-      // if (municipalityFilter != null) {
-      //   filter.add(["municipality", "=", municipalityFilter]);
-      // }
-      //
-      // if (sectionFilter != null) {
-      //   filter.add(["section", "=", sectionFilter]);
-      // }
-      // if (parcelNumber != null) {
-      //   filter.add(["cadastral_parcel_number", "like", parcelNumber]);
-      // }
-      //
-      // if (creationDateFilter != null) {
-      //   filter.add([
-      //     "created_datetime",
-      //     "Between",
-      //     [
-      //       formatDate(creationDateFilter!.start).toString(),
-      //       formatDate(creationDateFilter!.end).toString()
-      //     ]
-      //   ]);
-      // }
-      getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+      getCtx()!.read<SurveyCubit>().getCadastralParcelsWithFilters();
       // getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
       Navigator.of(context).pop();
     });
   }
 
-  // String? determineMunicipalityFilter() {
-  //   if (regionFilter != null && regionFilter!.isNotEmpty) {
-  //     final isValid = municipalitiesRegions.any(
-  //       (municipality) =>
-  //           municipality['region'] == regionFilter &&
-  //           municipality['municipality'] == municipalityFilter,
-  //     );
-  //
-  //     if (isValid) {
-  //       return municipalityFilter;
-  //     }
-  //
-  //     final firstValidMunicipality = municipalitiesRegions.firstWhere(
-  //       (municipality) => municipality['region'] == regionFilter,
-  //       orElse: () => null,
-  //     );
-  //     return firstValidMunicipality?['municipality'];
-  //   }
-  //   return null;
-  // }
 
   showParcelNumbers(section) async {
     await getCtx()!.read<SurveyCubit>().getParcelNumbers(section);
@@ -446,7 +381,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                     gradient: LinearGradient(colors: [Colors.transparent,Colors.transparent]),
                     onPressed: (){
                       getCtx()!.read<SurveyCubit>().state.currentFilter=[];
-                      getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+                      getCtx()!.read<SurveyCubit>().getCadastralParcelsWithFilters();
                       Navigator.pop(context);
                     },
                     child:

@@ -614,9 +614,9 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                     onPressed: () {
                       _getSelectedValue();
                       getCtx()!.read<SurveyCubit>().updateFilter();
-                      print(  getCtx()!.read<SurveyCubit>().state.currentFilter);
+                      print(getCtx()!.read<SurveyCubit>().state.currentFilter);
                       if(widget.isFilterApply??false){
-                        getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+                        getCtx()!.read<SurveyCubit>().getCadastralParcelsWithFilters();
                       }
 
                       Navigator.pop(context); // Apply

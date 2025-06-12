@@ -120,7 +120,7 @@ class _ReportingScreenState extends State<ReportingScreen> {
                     vertical: Responsive.padding(context, 4),
                     horizontal: Responsive.padding(context, 5),
                   ),
-                  child: CustomShimmerWidget(
+                  child: MapCardShimmerWidget(
                     width: Responsive.boxW(context, 95),
                     height: Responsive.boxW(context, 10),
                   ),

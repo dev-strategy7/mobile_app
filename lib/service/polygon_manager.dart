@@ -50,6 +50,7 @@ class PolygonManager {
 
   /// Called whenever map viewport or zoom changes.
   void updateVisibleRegion(LatLngBounds bounds, double zoom) {
+    print("updatevisivleregin");
     // Detect fast zoom transitions
     bool isFastZoom = _currentZoom > 0 && (zoom - _currentZoom).abs() > 2;
 
@@ -72,7 +73,7 @@ class PolygonManager {
       });
 
       // Immediately show simplified polygons
-      _showSimplifiedPolygons(bounds, zoom);
+      // _showSimplifiedPolygons(bounds, zoom);
     } else {
       // Normal throttled update for small movements or zoom changes
       _throttleTimer?.cancel();
@@ -175,7 +176,7 @@ class PolygonManager {
 
     // Calculate total tiles
     final totalTiles = (xEnd - xStart + 1) * (yEnd - yStart + 1);
-    int maxTiles = 36; // Default max tiles
+    int maxTiles = 350; // Default max tiles
 
     if (totalTiles <= maxTiles) {
       // Add all tiles if within reasonable bounds
@@ -291,7 +292,7 @@ class PolygonManager {
             parcelsInPolygon.add(data);
           }
         }
-        print(parcelsInPolygon.length);
+
 
         // Step 4: Create polygon with color based on whether it contains parcels
         final polygon = Polygon(
@@ -304,13 +305,6 @@ class PolygonManager {
 
         allPolygons.add(polygon);
 
-        // Optional: Log for debugging
-        if (parcelsInPolygon.isNotEmpty) {
-          print('Polygon ${labeledPolygon.label}: Found ${parcelsInPolygon.length} parcels');
-          for (final parcel in parcelsInPolygon) {
-            print('  - Parcel: ${parcel.name ?? parcel.cadastralParcelNumber ?? "Unknown"}');
-          }
-        }
       }
     }
 

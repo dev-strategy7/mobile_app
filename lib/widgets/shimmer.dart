@@ -1,17 +1,18 @@
+import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class CustomShimmerWidget extends StatefulWidget {
+class MapCardShimmerWidget extends StatefulWidget {
   final double width;
   final double height;
 
-  CustomShimmerWidget({required this.width, required this.height});
+  MapCardShimmerWidget({required this.width, required this.height});
 
   @override
-  _CustomShimmerWidgetState createState() => _CustomShimmerWidgetState();
+  _MapCardShimmerWidgetState createState() => _MapCardShimmerWidgetState();
 }
 
-class _CustomShimmerWidgetState extends State<CustomShimmerWidget>
+class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
@@ -44,19 +45,61 @@ class _CustomShimmerWidgetState extends State<CustomShimmerWidget>
           builder: (context, child) {
             return Container(
               width: widget.width,
-              height: widget.height,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(100.r),
-                gradient: LinearGradient(
-                  begin: Alignment(-1.0 + _animation.value, 0.0),
-                  end: Alignment(1.0 + _animation.value, 0.0),
-                  colors: [
-                    Colors.grey[300]!, // Base color
-                    Colors.grey[100]!, // Highlight color
-                    Colors.grey[300]!, // Base color
-                  ],
-                  stops: const [0.4, 0.5, 0.6],
-                ),
+                borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
+                border: Border.all(color: ColorHelper.containerBorder),
+                color: ColorHelper.white,
+              ),
+              child: Stack(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
+                      color: ColorHelper.biege2,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Map Placeholder
+                       Container(
+                            height: widget.height,
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade300,
+                              borderRadius: BorderRadius.only(
+                                topRight: Radius.circular(Responsive.boxH(context, 2)),
+                                topLeft: Radius.circular(Responsive.boxH(context, 2)),
+                                bottomRight: Radius.circular(Responsive.boxH(context, 1)),
+                                bottomLeft: Radius.circular(Responsive.boxH(context, 1)),
+                              ),
+                            ),
+                          ),
+
+
+                        SizedBox(height: 5),
+                        Padding(
+                          padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 3 : 1)),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: List.generate(6, (index) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 5),
+                                child: Container(
+                                    height: 12,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey.shade300,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+
+                              );
+                            }),
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                ],
               ),
             );
           },

@@ -15,6 +15,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
@@ -38,14 +39,15 @@ class AddSurveyScreen extends StatefulWidget {
       if (args.containsKey("data")) {
         cadastralData = args["data"];
       }
-      if (args.containsKey("selectedPolygon")) {
-        selectedPolygon = args["selectedPolygon"];
+      if (args.containsKey("polygonManager")) {
+        _polygonManager = args["polygonManager"];
       }
 
     }
   }
 
-  Polygon? selectedPolygon;
+
+  PolygonManager? _polygonManager;
 
   CadastralData cadastralData = CadastralData();
 
@@ -61,8 +63,10 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
   final _currentLocation = TextEditingController();
 
   ValueNotifier<String> surveyStatus = ValueNotifier("");
-
+   List<Polygon<Object>> polygons=[];
   int? _expandedIndex;
+  Polygon? selectedPolygon;
+  late final _mapController = MapController();
 
 
   Future<String> getCacheDirectory() async {
@@ -90,12 +94,26 @@ void initState() {
 }
 
 showEnterpriseMarkers()async{
-
   await getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name:widget.cadastralData.name);
-
 }
 
-// Even simpler approach
+  bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
+    int intersectCount = 0;
+    for (int j = 0; j < polygon.length - 1; j++) {
+      LatLng a = polygon[j];
+      LatLng b = polygon[j + 1];
+
+      if ((a.latitude > point.latitude) != (b.latitude > point.latitude)) {
+        double atLng = (b.longitude - a.longitude) *
+            (point.latitude - a.latitude) /
+            (b.latitude - a.latitude) + a.longitude;
+        if (point.longitude < atLng) {
+          intersectCount++;
+        }
+      }
+    }
+    return (intersectCount % 2) == 1;
+  }
 
 
 
@@ -134,12 +152,6 @@ showEnterpriseMarkers()async{
                 LatLng userLocation =
                     (data.currentLocation) ?? const LatLng(0, 0);
 
-// Use polygons in your small map
-//                      polygons =  polygonManager?.fetchPolygonsForCenter(
-//                       LatLng(userLocation.latitude,userLocation.longitude), // Abidjan coordinates
-//                       19, // zoom level
-//                       radiusInKm: 5.0,
-//                     );
 
                 return ListView(
                   padding: EdgeInsets.zero,
@@ -164,7 +176,21 @@ showEnterpriseMarkers()async{
                               }
 
                                   return FlutterMap(
+                                    mapController: _mapController,
                                     options: MapOptions(
+                                      onMapReady: (){
+                                        if( widget._polygonManager == null) return;
+                                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                                          // Give it one more microtask turn to stabilize the camera
+                                          Future.delayed(Duration(milliseconds: 20), () async {
+                                            final bounds = _mapController.camera.visibleBounds;
+
+                                            widget._polygonManager?.updateVisibleRegion(bounds, 20);
+
+
+                                          });
+                                        });
+                                      },
                                       initialCenter: LatLng(
                                         double.parse((widget.cadastralData
                                                     .latitude ??
@@ -178,11 +204,12 @@ showEnterpriseMarkers()async{
                                       interactionOptions:
                                           const InteractionOptions(
                                               flags: InteractiveFlag.none),
-                                      initialZoom: 20,
+                                      initialZoom: 19,
                                       keepAlive: true,
                                       minZoom: 2,
                                     ),
                                     children: [
+
                                       TileLayer(
                                         urlTemplate:
                                             'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -194,7 +221,45 @@ showEnterpriseMarkers()async{
                                           ), // Cache duration (optional)
                                         ),
                                       ),
-                                      // PolygonLayer(polygons: polygons),
+                                      StreamBuilder<List<Polygon>>(
+                                        stream: widget._polygonManager!.polygonsStream,
+                                        builder: (context, snapshot) {
+                                          // Always provide a default empty list
+                                          polygons = snapshot.data ?? [];
+
+                                          for (var polygon in polygons) {
+                                            if(isPointInPolygon(LatLng(double.tryParse(widget.cadastralData.latitude??"")??0.0, double.tryParse(widget.cadastralData.longitude??"")??0.0) ,polygon.points)){
+                                              selectedPolygon=polygon;
+                                            }
+                                            if((polygon.label??"").contains(widget.cadastralData.cadastralParcelNumber??"")){
+
+                                            }
+                                          }
+                                          return Stack(
+                                            children: [
+                                              PolygonLayer(
+                                                polygons: polygons,
+                                                polygonCulling: true,
+                                              ),
+                                              if (selectedPolygon != null)
+                                                PolygonLayer(
+                                                  polygons: [
+                                                    Polygon(
+                                                      points: selectedPolygon?.points??[],
+                                                      color: ColorHelper.biege.withValues(alpha: 0.9),
+                                                      label: selectedPolygon?.label,
+                                                      labelStyle: TextStyle(color: Colors.deepPurple,fontWeight: FontWeight.w800),
+                                                      borderColor: ColorHelper.biege,
+                                                      borderStrokeWidth: 2.0,
+                                                    )
+                                                  ],
+                                                ),
+
+                                            ],
+                                          );
+                                        },
+                                      ),
+
                                       MarkerLayer(
                                         markers: [
                                           ...(data.cadastralMapEnterpriseData?.message ?? []).map((element) {
@@ -204,24 +269,24 @@ showEnterpriseMarkers()async{
 
                                             double baseLat =
                                                 double.tryParse(element
-                                                            .cadastralParentDetails?[0]
-                                                            .latitude ??
-                                                        '0') ??
+                                                    .cadastralParentDetails?[0]
+                                                    .latitude ??
+                                                    '0') ??
                                                     0.0;
                                             double baseLon =
                                                 double.tryParse(element
-                                                            .cadastralParentDetails?[0]
-                                                            .longitude ??
-                                                        '0') ??
+                                                    .cadastralParentDetails?[0]
+                                                    .longitude ??
+                                                    '0') ??
                                                     0.0;
 
                                             double latOffset =
                                                 (random.nextDouble() -
-                                                        0.5) *
+                                                    0.5) *
                                                     0.000180; // ±5 meters
                                             double lonOffset =
                                                 (random.nextDouble() -
-                                                        0.5) *
+                                                    0.5) *
                                                     0.000180; // ±5 meters
 
                                             return Marker(
@@ -233,11 +298,11 @@ showEnterpriseMarkers()async{
                                                 child: Container(
                                                   decoration: BoxDecoration(
                                                     color:
-                                                        getSurveyStatusColor(
-                                                            status),
+                                                    getSurveyStatusColor(
+                                                        status),
                                                     borderRadius:
-                                                        BorderRadius
-                                                            .circular(Responsive.boxH(context, 2)),
+                                                    BorderRadius
+                                                        .circular(Responsive.boxH(context, 2)),
                                                     border: Border.all(color: (status==SurveyStatus.supervisorRejected||status==SurveyStatus.saidCheifRejected)?Colors.red:Colors.white, width: 3), // Thin white border
 
                                                   ),
@@ -250,21 +315,22 @@ showEnterpriseMarkers()async{
                                           Marker(
                                             point: LatLng(
                                               double.parse((position
-                                                          ?.latitude ??
-                                                      userLocation.latitude)
+                                                  ?.latitude ??
+                                                  userLocation.latitude)
                                                   .toString()),
                                               double.parse(
                                                   (position?.longitude ??
-                                                          userLocation
-                                                              .longitude)
+                                                      userLocation
+                                                          .longitude)
                                                       .toString()),
                                             ),
                                             child: const Icon(
                                                 Icons.location_pin,
                                                 color: Colors.red),
                                           ),
+
                                         ],
-                                      )
+                                      ),
                                     ],
                                   );
 
@@ -302,7 +368,6 @@ showEnterpriseMarkers()async{
                             ],
                           ),
                         )
-
                       ]
                     ),
                     Container(
@@ -376,7 +441,7 @@ showEnterpriseMarkers()async{
                                   ),
                                 ),
                                 TextSpan(
-                                  text: formatDate(
+                                  text: formatDateTime(
                                     (widget.cadastralData.creation != null &&
                                         widget.cadastralData.creation!.isNotEmpty)
                                         ? DateTime.parse(widget.cadastralData.creation!)
@@ -390,7 +455,31 @@ showEnterpriseMarkers()async{
                               ],
                             ),
                           ),
-
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: 'Date de modification :\n',
+                                  style: FontHelper.smallStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: ColorHelper.textTitle,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: formatDateTime(
+                                    (widget.cadastralData.modified != null &&
+                                        widget.cadastralData.modified!.isNotEmpty)
+                                        ? DateTime.parse(widget.cadastralData.modified!)
+                                        : DateTime.now(),
+                                  ),
+                                  style: FontHelper.smallStyle(
+                                    fontWeight: FontWeight.w400,
+                                    color: ColorHelper.editIcon, // Different color for the date
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                           Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: MyButton(
@@ -402,7 +491,8 @@ showEnterpriseMarkers()async{
                                     args: LinkedHashMap.from({
                                       "data": widget.cadastralData,
                                       "location": locationParts,
-                                      "selectedPolygon":widget.selectedPolygon
+                                      "selectedPolygon":selectedPolygon,
+                                      "polygons": polygons,
                                     }));
                               },
                               child:  Text(tr("cadastralProperties"),
@@ -460,8 +550,9 @@ showEnterpriseMarkers()async{
                                 "enterPriseData": (data.list ?? []).whereType<EnterPriseData>().toList()[0],
                                 "data": widget.cadastralData,
                                 "index": 0,
+                                "polygons":polygons,
                                 "status": getSurveyStatus('Pending Verification'),
-                                "selectedPolygon":widget.selectedPolygon
+                                "selectedPolygon":selectedPolygon
                               }));
                         },
                         child: Row(
@@ -495,7 +586,8 @@ showEnterpriseMarkers()async{
                                 "data": widget.cadastralData,
                                 "index": 0,
                                 "status": getSurveyStatus('Pending Verification'),
-                                "selectedPolygon":widget.selectedPolygon
+                                "polygons":polygons,
+                                "selectedPolygon":selectedPolygon
                               }));
                         },
                         child: Row(
@@ -550,7 +642,7 @@ showEnterpriseMarkers()async{
                           ),
                           title:  Center(
                             child: Text(
-                              'Entreprise(s) identifiée(s)',
+                              'Entreprise (s) identifiée (s)',
                               style:  FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold)
                             ),
                           ),
@@ -597,7 +689,9 @@ showEnterpriseMarkers()async{
                                                 item.companyName,
                                             orElse: () => IdentificationEnterPrise(),
                                           ),
-                                            "cadastralData": widget.cadastralData
+                                            "cadastralData": widget.cadastralData,
+                                          "selectedPolygon": selectedPolygon,
+                                          "polygons": polygons,
 
                                         }),
                                       );
@@ -669,7 +763,7 @@ showEnterpriseMarkers()async{
                         ),
                         title: Center(
                           child: Text(
-                            'Entreprise(s) contrôlée(s)',
+                            'Entreprise (s) contrôlée (s)',
                             style: FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold)
                           ),
                         ),
@@ -705,7 +799,8 @@ showEnterpriseMarkers()async{
                                             "data": widget.cadastralData,
                                             "index": index,
                                             "status": status,
-                                            "selectedPolygon":widget.selectedPolygon
+                                            "polygons":polygons,
+                                            "selectedPolygon":selectedPolygon
                                           }));
                                     } else if (access == 'read') {
                                       openScreen(cadastralPage,
@@ -715,7 +810,9 @@ showEnterpriseMarkers()async{
                                               orElse: () => EnterPrise(),
                                             ),
                                             "status":detail?['status'],
-                                            "cadastralData": widget.cadastralData
+                                            "cadastralData": widget.cadastralData,
+                                            "polygons":polygons,
+                                            "selectedPolygon":selectedPolygon
                                           }));
                                     } else {
                                       debugPrint("NO ENTERPRISE DATA FOUND");

@@ -8,12 +8,14 @@ import '../helper/font_helper.dart';
 class MyDropdown extends StatefulWidget {
   final String? title;
   final String? hint;
+  final Color?color;
   final String? selectedItem;
   final List<DropdownMenuItem<String>> items;
   final Function(String?) onChanged;
 
   const MyDropdown({
     super.key,
+    this.color,
     this.title,
     required this.items,
     required this.onChanged,
@@ -43,7 +45,7 @@ class MyDropdownState extends State<MyDropdown> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: ColorHelper.editIcon),
+        border: Border.all(color: widget.color??ColorHelper.editIcon),
         borderRadius: BorderRadius.circular(Responsive.padding(context, DeviceType.isMobile(context)?3:1.5)),
       ),
       padding: EdgeInsets.symmetric(

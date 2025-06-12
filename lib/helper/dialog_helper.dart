@@ -1,5 +1,6 @@
 
 import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/widgets/elevated_button.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -64,23 +65,27 @@ void logout(BuildContext context) {
     context: context,
     builder: (BuildContext context) {
       return AlertDialog(
+        backgroundColor: ColorHelper.biege,
         title:  Text(tr("logout")),
         content:Text(tr("logout_confirm")),
         actions: <Widget>[
-          TextButton(
+          MyButton(
+            gradient: LinearGradient(colors:[ ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
+
             onPressed: () {
               Navigator.of(context).pop(); // Close the dialog
             },
-            child: Text(tr("cancel")),
+            child: Text(tr("cancel"),style: getTextTheme(context).bodySmall?.copyWith(color: Colors.white)),
           ),
-          TextButton(
+          MyButton(
+            gradient: LinearGradient(colors:[ ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
             onPressed: () {
               // Add your logout logic here
               context.read<AuthCubit>().logout();
            openScreen(loginScreen,requiresAsInitial: true);
 
             },
-            child: const Text('Logout'),
+            child:  Text('Logout',style: getTextTheme(context).bodySmall?.copyWith(color: Colors.white),),
           ),
         ],
       );

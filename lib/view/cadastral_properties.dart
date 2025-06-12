@@ -29,13 +29,17 @@ class CadastralProperties extends StatefulWidget {
        if (args.containsKey("selectedPolygon")) {
          selectedPolygon = args["selectedPolygon"];
        }
+       if (args.containsKey("polygons")) {
+         polygons = args["polygons"];
+       }
      }
    }
    List<String> locationParts=[];
   CadastralData cadastralData = CadastralData();
    Polygon? selectedPolygon;
+    List<Polygon<Object>> polygons=[];
 
-  @override
+   @override
   State<CadastralProperties> createState() => _CadastralPropertiesState();
 }
 
@@ -46,7 +50,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
   Widget build(BuildContext context) {
     return BlocBuilder<SurveyCubit,SurveyState>(
       builder: (context,data) {
-        List<Polygon> geoPolygons = data.geoPolygons;
+
         LatLng userLocation =
             (data.currentLocation) ?? const LatLng(0, 0);
         return Scaffold(
@@ -112,19 +116,25 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                                     ), // Cache duration (optional)
                                   ),
                                 ),
-                                PolygonLayer(
-                                  polygons: geoPolygons.map((polygon) {
-                                    if (polygon == widget.selectedPolygon) {
-                                      return Polygon(
-                                        points: polygon.points,
-                                        label: polygon.label,
-                                        color: Colors.blue.withValues(alpha: 0.7),
-                                        borderColor: Colors.black,
-                                        borderStrokeWidth: 2,
-                                      );
-                                    }
-                                    return polygon;
-                                  }).toList(),
+                                Stack(
+                                  children: [
+                                    PolygonLayer(
+                                      polygons: widget.polygons,
+                                    ),
+                                    if (widget.selectedPolygon != null)
+                                      PolygonLayer(
+                                        polygons: [
+                                          Polygon(
+                                            points: widget.selectedPolygon?.points??[],
+                                            color: ColorHelper.biege.withValues(alpha: 0.8),
+                                            label: widget.selectedPolygon?.label,
+                                            labelStyle: TextStyle(color: Colors.deepPurple,fontWeight: FontWeight.w800),
+                                            borderColor: ColorHelper.biege,
+                                            borderStrokeWidth: 2.0,
+                                          )
+                                        ],
+                                      ),
+                                  ],
                                 ),
                                 MarkerLayer(
                                   markers: [
