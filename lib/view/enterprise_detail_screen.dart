@@ -826,7 +826,64 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
                               (r) => r.role == "Investigator" || r.role == "Investigator Assessment Agent"
                       ) == true &&
                       widget.status == SurveyStatus.pendingVerification;
-
+              // for (CustomIdentityTemplateData formData in data.identificationTemplateData?.customIdentityTemplateData ?? []) {
+              //   for (IdentityFields field in formData.fields ?? []) {
+              //
+              //     if (field.required == 1 &&
+              //         (data.list![widget.index]
+              //             .identifyFormPostData?['detail'][field.fieldName ?? ""] ==
+              //             null ||
+              //             data
+              //                 .list![widget.index].identifyFormPostData?['detail'][field.fieldName ?? ""]
+              //                 .toString()
+              //                 .isEmpty==true)) {
+              //
+              //       if(formData.fieldName!.contains("general_information")) {
+              //         context.read<SurveyCubit>().updateFormStatus("À compléter"," Informations générales");
+              //       }
+              //       if(formData.fieldName!.contains("activity_identification")){
+              //         context.read<SurveyCubit>().updateFormStatus("À compléter", "Identification de l’activité");
+              //
+              //       }
+              //       if(formData.fieldName!.contains("schedule_an_appointment")){
+              //         context.read<SurveyCubit>().updateFormStatus("À compléter", 'Fixer un rendez-vous');
+              //       }
+              //
+              //     }
+              //   }
+              //   // if (!isValid) {
+              //   //   break; // Exit the outer loop if any validation fails
+              //   // }
+              // }
+              // for (CustomTemplateData formData
+              // in data.templateData?.customTemplateData ?? []) {
+              //   for (Fields field in formData.fields ?? []) {
+              //     if (field.required == 1 &&
+              //         (data.list![widget.index]
+              //             .formPostData?['detail'][field.fieldName ?? ""] ==
+              //             null ||
+              //             data
+              //                 .list![widget.index].formPostData?['detail'][field.fieldName ?? ""]
+              //                 .toString()
+              //                 .isEmpty==true)) {
+              //       if(formData.fieldName!.contains("tax")) {
+              //         context.read<SurveyCubit>().updateFormStatus("À compléter","form1");
+              //       }
+              //       if(formData.fieldName!.contains("head")){
+              //         context.read<SurveyCubit>().updateFormStatus("À compléter", "form2");
+              //
+              //       }
+              //       if(formData.fieldName!.contains("activity")){
+              //         context.read<SurveyCubit>().updateFormStatus("À compléter", 'form3');
+              //       }
+              //       if(formData.fieldName!.contains("details")){
+              //         context.read<SurveyCubit>().updateFormStatus("À compléter", 'form4');
+              //       }
+              //
+              //     }
+              //   }
+              //
+              // }
             return Stack(
                   alignment: Alignment.center,
                   children: [
@@ -1140,42 +1197,51 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
 
                                               NewCardWidget(
                                                 title: "Informations générales",
-                                                onTap: () {
+                                                subtitle: data.subtitle?["Informations générales"] ,
+                                                onTap: () async {
                                                   FocusManager.instance.primaryFocus?.unfocus();
-
                                                   context.read<SurveyCubit>().initFields(widget.index);
-                                                  openScreen(identificationDataFormScreen,
+                                                  final subtitle=await openScreen(identificationDataFormScreen,
                                                       args: LinkedHashMap.from({
                                                         "index": 0,
                                                         "enterPriseIndex": widget.index,
                                                         "parcelCadastral": widget.parcelCadastral,
                                                       }));
+
+                                                  context.read<SurveyCubit>().updateFormStatus(subtitle?['subtext']?? "À compléter", "Informations générales");
                                                 },
                                               ),
                                               NewCardWidget(
                                                 title: 'Identification de l’activité',
-                                                onTap: () {
+                                                subtitle:  data.subtitle?["Identification de l’activité"],
+                                                onTap: () async {
                                                   FocusManager.instance.primaryFocus?.unfocus();
                                                   context.read<SurveyCubit>().initFields(widget.index);
-                                                  openScreen(identificationDataFormScreen,
+                                                  final subtitle=await openScreen(identificationDataFormScreen,
                                                       args: LinkedHashMap.from({
                                                         "index": 1,
                                                         "enterPriseIndex": widget.index,
                                                         "parcelCadastral": widget.parcelCadastral,
                                                       }));
+                                                  context.read<SurveyCubit>().updateFormStatus(subtitle?['subtext']??"À compléter", "Identification de l’activité");
+
+
                                                 },
                                               ),
                                               NewCardWidget(
                                                 title: 'Fixer un rendez-vous',
-                                                onTap: () {
+                                                subtitle: data.subtitle?["Fixer un rendez-vous"],
+                                                onTap: () async {
                                                   FocusManager.instance.primaryFocus?.unfocus();
                                                   context.read<SurveyCubit>().initFields(widget.index);
-                                                  openScreen(identificationDataFormScreen,
+                                                  final subtitle=await openScreen(identificationDataFormScreen,
                                                       args: LinkedHashMap.from({
                                                         "index": 2,
                                                         "enterPriseIndex": widget.index,
                                                         "parcelCadastral": widget.parcelCadastral,
                                                       }));
+                                                  context.read<SurveyCubit>().updateFormStatus(subtitle?['subtext']??"À compléter",'Fixer un rendez-vous');
+
                                                 },
                                               ),
                                             ],
@@ -1250,50 +1316,61 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen>  with W
                                               SizedBox(height: Responsive.boxH(context, 2)),
                                               NewCardWidget(
                                                 title: tr('form1'),
-                                                onTap: () {
+                                                subtitle: data.subtitle?['form1'],
+                                                onTap: () async {
                                                   FocusManager.instance.primaryFocus?.unfocus();
                                                   context.read<SurveyCubit>().initFields(widget.index);
-                                                  openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                  final subtitle=await openScreen(dataFormScreen, args: LinkedHashMap.from({
                                                     "index": 0,
                                                     "enterPriseIndex": widget.index,
                                                     "parcelCadastral": widget.parcelCadastral,
                                                   }));
+                                                  context.read<SurveyCubit>().updateFormStatus(subtitle?['subtext']??"À compléter",'form1');
                                                 },
                                               ),
                                               NewCardWidget(
                                                 title: tr('form2'),
-                                                onTap: () {
+                                                subtitle: data.subtitle?['form2'],
+                                                onTap: () async {
                                                   FocusManager.instance.primaryFocus?.unfocus();
                                                   context.read<SurveyCubit>().initFields(widget.index);
-                                                  openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                 final subtitle=await  openScreen(dataFormScreen, args: LinkedHashMap.from({
                                                     "index": 1,
                                                     "enterPriseIndex": widget.index,
                                                     "parcelCadastral": widget.parcelCadastral,
                                                   }));
+                                                  context.read<SurveyCubit>().updateFormStatus(subtitle?['subtext']??"À compléter",'form2');
+
                                                 },
                                               ),
                                               NewCardWidget(
                                                 title: tr('form3'),
-                                                onTap: () {
+                                                subtitle: data.subtitle?['form3'],
+                                                onTap: () async {
                                                   FocusManager.instance.primaryFocus?.unfocus();
                                                   context.read<SurveyCubit>().initFields(widget.index);
-                                                  openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                  final subtitle=await openScreen(dataFormScreen, args: LinkedHashMap.from({
                                                     "index": 2,
                                                     "enterPriseIndex": widget.index,
                                                     "parcelCadastral": widget.parcelCadastral,
                                                   }));
+                                                  context.read<SurveyCubit>().updateFormStatus(subtitle?['subtext']??"À compléter",'form3');
+
                                                 },
                                               ),
                                               NewCardWidget(
                                                 title: tr('form4'),
-                                                onTap: () {
+                                                subtitle: data.subtitle?['form4'],
+                                                onTap: () async {
                                                   FocusManager.instance.primaryFocus?.unfocus();
                                                   context.read<SurveyCubit>().initFields(widget.index);
-                                                  openScreen(dataFormScreen, args: LinkedHashMap.from({
+                                                  final subtitle=await openScreen(dataFormScreen, args: LinkedHashMap.from({
                                                     "index": 3,
                                                     "enterPriseIndex": widget.index,
                                                     "parcelCadastral": widget.parcelCadastral,
                                                   }));
+                                                  context.read<SurveyCubit>().updateFormStatus(subtitle?['subtext']??"À compléter",'form4');
+
                                                 },
                                               ),
                                               SizedBox(height: 80), // Add bottom space for padding above BottomSheetActionWidget

@@ -27,10 +27,7 @@ buildAddressField(BuildContext context, {
             SizedBox(width: 8),
             Text(
               "Localisation de l’entreprise",
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
+              style: FontHelper.smallStyle(color: Colors.black)
 
             ),
           ],

@@ -87,10 +87,8 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
 
 @override
 void initState() {
-    // TODO: implement initState
     super.initState();
     showEnterpriseMarkers();
-
 }
 
 showEnterpriseMarkers()async{
@@ -342,14 +340,14 @@ showEnterpriseMarkers()async{
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Container(
+                            Container(
                                 padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5)),
                                 decoration: BoxDecoration(
                                   color: ColorHelper.biege, // Replace with your soft pink/biege
                                   borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
                                 ),
                                 child: Text(
-                                  'Visitée',
+                                    ( widget.cadastralData.enterpriseIdentificationCount??0)>0?'Visitée':"À visiter",
                                   style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
                                 ),
                               ),
@@ -497,9 +495,36 @@ showEnterpriseMarkers()async{
                               },
                               child:  Text(tr("cadastralProperties"),
                                 overflow: TextOverflow.ellipsis,
-                                style: FontHelper.titleStyle(color: ColorHelper.buttonBrown),)
+                                style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),)
                             ),
                           ),
+                          // Padding(
+                          //   padding: const EdgeInsets.all(8.0),
+                          //   child: MyButton(
+                          //       height: Responsive.boxH(context, 5),
+                          //       width: Responsive.boxW(context, 90),
+                          //       gradient: LinearGradient(colors: [ColorHelper.biege,ColorHelper.biege]),
+                          //       // borderColor: ColorHelper.borderButton,
+                          //       onPressed: () {
+                          //         // openScreen(,
+                          //         //     args: LinkedHashMap.from({
+                          //         //       "data": widget.cadastralData,
+                          //         //       "location": locationParts,
+                          //         //       "selectedPolygon":selectedPolygon,
+                          //         //       "polygons": polygons,
+                          //         //     }));
+                          //       },
+                          //       child:  Row(
+                          //         children: [
+                          //           Icon(Icons.close_rounded),
+                          //           SizedBox(width: 5,),
+                          //           Text(tr("absentOfActivity"),
+                          //             overflow: TextOverflow.ellipsis,
+                          //             style: FontHelper.titleStyle(color: ColorHelper.buttonBrown),),
+                          //         ],
+                          //       )
+                          //   ),
+                          // ),
                         ],
                       ),
                     ),
@@ -543,6 +568,7 @@ showEnterpriseMarkers()async{
                         borderColor: ColorHelper.borderButton,
                         onPressed: () {
                           context.read<SurveyCubit>().state.selectedForm=0;
+                          data.subtitle?.clear();
 
                           context.read<SurveyCubit>().addEnterPrise();
                           openScreen(enterpriseDetails,
@@ -579,6 +605,8 @@ showEnterpriseMarkers()async{
                         borderColor: ColorHelper.borderButton,
                         onPressed: () {
                           context.read<SurveyCubit>().state.selectedForm=1;
+                          data.subtitle?.clear();
+
                           context.read<SurveyCubit>().addEnterPrise();
                           openScreen(enterpriseDetails,
                               args: LinkedHashMap.from({
@@ -642,7 +670,7 @@ showEnterpriseMarkers()async{
                           ),
                           title:  Center(
                             child: Text(
-                              'Entreprise (s) identifiée (s)',
+                              'Entreprise(s) identifiée(s)',
                               style:  FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold)
                             ),
                           ),
@@ -763,7 +791,7 @@ showEnterpriseMarkers()async{
                         ),
                         title: Center(
                           child: Text(
-                            'Entreprise (s) contrôlée (s)',
+                            'Entreprise(s) contrôlée(s)',
                             style: FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold)
                           ),
                         ),

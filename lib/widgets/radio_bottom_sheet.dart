@@ -74,7 +74,7 @@ class _RadioBottomSheetState extends State<RadioBottomSheet> {
           child: Container(
             padding: EdgeInsets.symmetric(
               horizontal: Responsive.padding(context, 3),
-              vertical: Responsive.padding(context, 4.5),
+              vertical: Responsive.padding(context, 3),
             ),
             decoration: BoxDecoration(
               border: Border.all(color: Colors.black),

@@ -1,4 +1,5 @@
 import 'package:REPAE/helper/dependency.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
@@ -44,8 +45,9 @@ class CustomContainerWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     (status??"").isNotEmpty? Container(
+                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 1)),
                       height: Responsive.boxH(context, 4),
-                      width: Responsive.boxW(context, 35),
+                      width: Responsive.boxW(context, 40),
                       decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(Responsive.padding(context, 1.5)),
                         color: getSurveyStatusColor(getSurveyStatus(status??"")),
@@ -56,7 +58,7 @@ class CustomContainerWidget extends StatelessWidget {
                       ),
                         child: Center(
                             child: Text(
-                                status??"",
+                                tr(status??""),
                                 style: FontHelper.smallStyle(
                                     color: getStatusTextColor(getSurveyStatus(status??"")),
                                     fontWeight: FontWeight.bold),

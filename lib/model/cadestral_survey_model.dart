@@ -10,9 +10,9 @@ class CadestralSurveyData {
   CadestralSurveyData({this.data});
 
   CadestralSurveyData.fromJson( json) {
-    if (json['data'] != null) {
+    if (json['message'] != null) {
       data = <CadastralData>[];
-      json['data'].forEach((v) {
+      json['message'].forEach((v) {
         data!.add(CadastralData.fromJson(v));
       });
     }
@@ -116,6 +116,11 @@ class CadastralData {
 
   String? cadastralParcelNumber;
 
+  int? enterpriseIdentificationCount;
+
+  int? enterpriseCount;
+
+
 
   CadastralData({
     this.name,
@@ -139,6 +144,8 @@ class CadastralData {
     this.region,
     this.municipality,
     this.cadastralParcelNumber,
+    this.enterpriseCount,
+    this.enterpriseIdentificationCount
   });
 
   CadastralData.fromJson(Map<String, dynamic> json) {
@@ -163,6 +170,8 @@ class CadastralData {
     region = json['region'];
     municipality = json['municipality'];
     cadastralParcelNumber = json['cadastral_parcel_number'];
+    enterpriseCount = json['enterprise_count'];
+    enterpriseIdentificationCount = json['enterprise_identification_count'];
   }
 
   Map<String, dynamic> toJson() {
@@ -188,6 +197,8 @@ class CadastralData {
     data['region'] = region;
     data['municipality'] = municipality;
     data['cadastral_parcel_number']=cadastralParcelNumber;
+    data['enterprise_count']=enterpriseCount;
+    data['enterprise_identification_count']=enterpriseIdentificationCount;
     return data;
   }
 }

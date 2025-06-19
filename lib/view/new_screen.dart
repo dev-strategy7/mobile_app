@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'package:REPAE/service/polygon_manager.dart';
+import 'package:REPAE/widgets/logo_wave_loader.dart';
 import 'package:REPAE/widgets/map_card_widget.dart';
 import 'package:REPAE/widgets/shimmer.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -53,6 +54,7 @@ class _NewScreenState extends State<NewScreen> {
     _currentTabIndex = widget.tabIndex.value;
     widget.tabIndex.addListener(_onTabChanged);
   }
+
 
   void _onTabChanged() {
     // Force close all expansions when tab changes
@@ -499,6 +501,8 @@ class _NewScreenState extends State<NewScreen> {
                                                                             },
                                                                             child:
                                                                                 MapCardWidget(
+                                                                              isVisited:(cadastralData[index].enterpriseIdentificationCount ?? 0) > 0,
+                                                                              enterprisesCount:cadastralData[index].enterpriseCount ,
                                                                               text: '${cadastralData[index].name ?? cadastralData[index].cadastralParcel ?? ""} ${cadastralData[index].region != null ? '\n' : ''}${cadastralData[index].region ?? ""} ${(cadastralData[index].municipality != null && cadastralData[index].region != null) ? '-' : ''} ${cadastralData[index].municipality ?? ""} ',
                                                                               section: 'Section : ${cadastralData[index].section ?? ' -'}',
                                                                               lots: 'LOTS : ${cadastralData[index].lots ?? ' -'}',
@@ -542,18 +546,20 @@ class _NewScreenState extends State<NewScreen> {
                               ),
                       ],
                     ),
-                    Visibility(
-                      visible:
-                          data.getTemplateProcessState == ProcessState.loading,
-                      child: Container(
-                        height: MediaQuery.sizeOf(context).height,
-                        width: MediaQuery.sizeOf(context).width,
-                        color: Colors.transparent,
-                        child: const Center(
-                          child: CircularProgressIndicator(color: ColorHelper.editIcon,),
-                        ),
-                      ),
-                    )
+                    // 🔼 Loader overlay (full screen center)
+                    // if (data.getTemplateProcessState == ProcessState.loading)
+                    //   Positioned.fill(
+                    //     child: IgnorePointer(
+                    //       ignoring: true, // So user can still interact with bottom sheet if needed
+                    //       child: Container(
+                    //         alignment: Alignment.center,
+                    //         color: Colors.transparent, // Optional: use Colors.black26 for dim effect
+                    //         child: const LogoWaveFillTransparent(),
+                    //       ),
+                    //     ),
+                    //   ),
+
+
                   ],
                 ),
               ),

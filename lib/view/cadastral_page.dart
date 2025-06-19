@@ -226,8 +226,9 @@ class CadastralPage extends StatelessWidget {
                         children: [
                           (status ?? "").isNotEmpty
                               ? Container(
-                                  height: Responsive.boxH(context, 4),
-                                  width: Responsive.boxW(context, 35),
+                            padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 1)),
+                            height: Responsive.boxH(context, 4),
+                                  width: Responsive.boxW(context, 40),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(
                                         Responsive.padding(context, 1.5)),
@@ -245,7 +246,7 @@ class CadastralPage extends StatelessWidget {
                                     ),
                                   ),
                                   child: Center(
-                                      child: Text(status ?? "",
+                                      child: Text(tr(status ?? ""),
                                           style: FontHelper.smallStyle(
                                               color: getStatusTextColor(
                                                   getSurveyStatus(

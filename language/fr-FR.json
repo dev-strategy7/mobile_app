@@ -21,7 +21,7 @@
   "files": "Fichiers",
   "selectDate": "Sélectionner la date",
   "addressCadastral": "Géolocalisation de la parcelle cadastrale",
-  "addCompany": "Ajouter une entreprise",
+  "addCompany": "Ajouter un contrôle",
   "addIdentification": "Ajouter une identification",
   "noFile": "Aucun fichier n'est associé à cette enquête",
   "enterprise": "Entreprise",
@@ -175,7 +175,7 @@
   "idForm2": "Identification de l'activité",
   "idForm3": "Fixer un rendez-vous",
   "identityForm": "Identifier l'entreprise",
-  "enterpriseForm": "Contrôler l'activité de l'entreprise",
+  "enterpriseForm": "Contrôler l'activité",
   "surveyIdentificationSavedSuccessfully": "Identification de l'enquête enregistrée avec succès",
   "pickFutureTime": "Veuillez choisir une heure à partir de maintenant",
   "cancelWarningMessage": "Êtes-vous sûr de vouloir annuler ? ",
@@ -189,14 +189,8 @@
   "Pending SAID Chief Approval": "En attente de l'approbation du chef SAID",
   "Submitted": "Soumis",
   "companyName": "Nom de l'entreprise",
-  "addPhotos": "Ajouter des photos ou vidéos"
-
-
-
-
-
-
-
+  "addPhotos": "Ajouter des photos ou vidéos",
+  "absentOfActivity": "Absence d'activité économique"
 
 
 

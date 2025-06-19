@@ -12,6 +12,7 @@ class ApiConstant {
   static const createSurvey = '/api/resource/Enterprise';
   static const geoSpatialData='/api/method/strategy_custom_app.strategy_custom_app.api.geoserver_layers.geospatial_data';
   static const cadastralParcel='/api/resource/Cadastral Parcel';
+  static const customCadastralParcelApi='/api/method/strategy_custom_app.strategy_custom_app.api.custom.get_cadastral_parcels';
   // static const enterPrise='/api/resource/Enterprise';
   static const enterPrise='/api/method/strategy_custom_app.strategy_custom_app.api.custom.doctype';
   static const language='/api/resource/User/Administrator';

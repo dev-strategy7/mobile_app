@@ -161,8 +161,8 @@ class DataFormScreen extends StatelessWidget {
                                       child: Text(
                                         '*',
                                         style: TextStyle(
-                                          color: Colors.brown,
-                                          fontSize: Responsive.fontSize(context, 3),
+                                          color: Colors.red,
+                                          fontSize: Responsive.fontSize(context, 5),
                                         ),
                                       ),
                                     ),
@@ -332,7 +332,9 @@ class DataFormScreen extends StatelessWidget {
                 context.read<SurveyCubit>().addInEnterpriseName(enterPriseIndex, false);
 
               }
-              back();
+              LinkedHashMap<String, dynamic> result = LinkedHashMap();
+              result["subtext"] = "compléte";
+              back(result);
             }
           },
           child: const Icon(
@@ -588,329 +590,6 @@ class DataFormScreen extends StatelessWidget {
     );
   }
 
-  // buildAddressField(BuildContext context, {
-  //   required String address,
-  //   required String latitude,
-  //   required String longitude,
-  //   required VoidCallback onLocationTap,
-  // }) {
-  //   return Container(
-  //     padding: EdgeInsets.all(16),
-  //     decoration: BoxDecoration(
-  //       color: const Color(0xFFFFF3EE), // light pinkish background
-  //       borderRadius: BorderRadius.circular(16),
-  //     ),
-  //     child: Column(
-  //       crossAxisAlignment: CrossAxisAlignment.start,
-  //       children: [
-  //
-  //         /// 📍 Title Row
-  //         Row(
-  //           children: [
-  //             Icon(Icons.store, color: Colors.black87),
-  //             SizedBox(width: 8),
-  //             Text(
-  //               "Localisation de l’entreprise",
-  //               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-  //                 fontWeight: FontWeight.bold,
-  //                 fontSize: 16,
-  //               ),
-  //             ),
-  //           ],
-  //         ),
-  //
-  //         SizedBox(height: 16),
-  //
-  //         /// 🏢 Address Label
-  //         Text.rich(
-  //           TextSpan(
-  //             text: "Adresse de l’entreprise ",
-  //             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-  //               fontWeight: FontWeight.bold,
-  //             ),
-  //             children: [
-  //               TextSpan(
-  //                 text: "*",
-  //                 style: TextStyle(color: Colors.red),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //
-  //         SizedBox(height: 8),
-  //
-  //         /// 📬 Address Field (Box)
-  //         Container(
-  //           padding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-  //           decoration: BoxDecoration(
-  //             border: Border.all(color: Colors.black54),
-  //             borderRadius: BorderRadius.circular(8),
-  //           ),
-  //           child: Row(
-  //             crossAxisAlignment: CrossAxisAlignment.start,
-  //             children: [
-  //               Expanded(
-  //                 child: Text(
-  //                   address,
-  //                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-  //                     fontSize: 15,
-  //                     color: Colors.black87,
-  //                   ),
-  //                 ),
-  //               ),
-  //               GestureDetector(
-  //                 onTap: onLocationTap,
-  //                 child: Icon(Icons.my_location, color: Colors.black54),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //
-  //         SizedBox(height: 16),
-  //
-  //         /// 🌐 Lat/Lng Fields
-  //         Row(
-  //           children: [
-  //             Expanded(
-  //               child: Column(
-  //                 crossAxisAlignment: CrossAxisAlignment.start,
-  //                 children: [
-  //                   Text("Latitude", style: Theme.of(context).textTheme.bodySmall),
-  //                   SizedBox(height: 6),
-  //                   Container(
-  //                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-  //                     decoration: BoxDecoration(
-  //                       border: Border.all(color: Colors.black12),
-  //                       borderRadius: BorderRadius.circular(8),
-  //                       color: Colors.white.withOpacity(0.4),
-  //                     ),
-  //                     child: Text(
-  //                       latitude,
-  //                       style: Theme.of(context).textTheme.bodyMedium,
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //             SizedBox(width: 16),
-  //             Expanded(
-  //               child: Column(
-  //                 crossAxisAlignment: CrossAxisAlignment.start,
-  //                 children: [
-  //                   Text("Longitude", style: Theme.of(context).textTheme.bodySmall),
-  //                   SizedBox(height: 6),
-  //                   Container(
-  //                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-  //                     decoration: BoxDecoration(
-  //                       border: Border.all(color: Colors.black12),
-  //                       borderRadius: BorderRadius.circular(8),
-  //                       color: Colors.white.withOpacity(0.4),
-  //                     ),
-  //                     child: Text(
-  //                       longitude,
-  //                       style: Theme.of(context).textTheme.bodyMedium,
-  //                     ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //           ],
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  //
-  // }
-
-  // Widget buildDropdown(Fields field, SurveyState provider) {
-  //   return MyDropdown(
-  //       selectedItem: provider.list![enterPriseIndex].formPostData?['detail']
-  //           [field.fieldName ?? ""],
-  //       hint: field.label,
-  //       items: getItems(field.options ?? []),
-  //       onChanged: (value) async {
-  //         getCtx()?.read<SurveyCubit>().updateSurveyData(
-  //             enterPriseIndex, field.fieldName ?? "", value ?? "");
-  //
-  //         if (field.fieldName == "ncc_taxpayer_account_number") {
-  //           var tanValue = value?.toLowerCase() == "ncc oublié"
-  //               ? "11111111A"
-  //               : value?.toLowerCase() == "ncc inexistant"
-  //                   ? "0000000A"
-  //                   : "";
-  //
-  //           getCtx()?.read<SurveyCubit>().updateSurveyData(
-  //               enterPriseIndex, "ncc_tan", tanValue,
-  //               isUpdateUI: true);
-  //         }
-  //
-  //         if (field.fieldName == "taxpayer_type") {
-  //           var taxValue = value == "Personne physique" ? "10" : null;
-  //           getCtx()?.read<SurveyCubit>().updateFields(value!);
-  //
-  //           await getCtx()?.read<SurveyCubit>().updateSurveyData(
-  //               enterPriseIndex, "legal_form", taxValue,
-  //               isUpdateUI: true);
-  //         }
-  //
-  //         // Check if the field name is "legalperson" and the value is "Yes"
-  //         if (field.fieldName == "legal_person") {
-  //           if (value == "Yes" || value == "Oui") {
-  //             await getCtx()?.read<SurveyCubit>().setMandatoryField(
-  //                 "rccm_trade_and_personal_property_credit_register", true);
-  //           } else {
-  //             await getCtx()?.read<SurveyCubit>().setMandatoryField(
-  //                 "rccm_trade_and_personal_property_credit_register", false);
-  //           }
-  //         }
-  //         if (field.fieldName == "are_you_the_owner") {
-  //           if (value == 'Yes' || value == 'Oui') {
-  //             await getCtx()
-  //                 ?.read<SurveyCubit>()
-  //                 .setMandatoryField("annual_rental_value", false);
-  //           } else {
-  //             await getCtx()
-  //                 ?.read<SurveyCubit>()
-  //                 .setMandatoryField("annual_rental_value", true);
-  //           }
-  //         }
-  //       });
-  // }
-  // Widget buildRadioBottomSheet(Fields field, SurveyState provider) {
-  //   final selectedValue = provider.list![enterPriseIndex].formPostData?['detail']
-  //   [field.fieldName ?? ""];
-  //
-  //   return InkWell(
-  //     onTap: () {
-  //       showModalBottomSheet(
-  //         backgroundColor: Colors.white,
-  //         isScrollControlled: true, // Makes the bottom sheet full height
-  //         context: getCtx()!,
-  //         shape: const RoundedRectangleBorder(
-  //           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-  //         ),
-  //         builder: (context) {
-  //           return Column(
-  //             mainAxisSize: MainAxisSize.min,
-  //             children: [
-  //               Container(
-  //                 padding:  EdgeInsets.all(Responsive.padding(context, 4)),
-  //                 width: double.infinity,
-  //                 child: Text(
-  //                   field.label ?? '',
-  //                   style: Theme.of(context).textTheme.titleMedium,
-  //                   overflow: TextOverflow.ellipsis,
-  //                   maxLines: 1,
-  //                   textAlign: TextAlign.center, // Center align the text
-  //                 ),
-  //               ),
-  //               Flexible(
-  //                 child: SingleChildScrollView(
-  //                   child: Column(
-  //                     children: List.generate(field.options?.length ?? 0, (index) {
-  //                       final option = field.options![index];
-  //                       return RadioListTile<String>(
-  //                         value: option,
-  //                         groupValue: selectedValue,
-  //                         activeColor:ColorHelper.buttonBrown,
-  //                         controlAffinity: ListTileControlAffinity.leading,
-  //                         title: Text(
-  //                           option,
-  //                         ),
-  //                         onChanged: (value) async {
-  //                           Navigator.pop(context); // Close bottom sheet
-  //
-  //                           getCtx()?.read<SurveyCubit>().updateSurveyData(
-  //                               enterPriseIndex, field.fieldName ?? "", value ?? "",isUpdateUI: true);
-  //
-  //                           // Custom logic preserved
-  //                           if (field.fieldName == "ncc_taxpayer_account_number") {
-  //                             var tanValue = value?.toLowerCase() == "ncc oublié"
-  //                                 ? "11111111A"
-  //                                 : value?.toLowerCase() == "ncc inexistant"
-  //                                 ? "0000000A"
-  //                                 : "";
-  //
-  //                             getCtx()?.read<SurveyCubit>().updateSurveyData(
-  //                                 enterPriseIndex, "ncc_tan", tanValue,
-  //                                 isUpdateUI: true);
-  //                           }
-  //
-  //                           if (field.fieldName == "taxpayer_type") {
-  //                             var taxValue = value == "Personne physique" ? "10" : null;
-  //                             getCtx()?.read<SurveyCubit>().updateFields(value!);
-  //
-  //                             await getCtx()?.read<SurveyCubit>().updateSurveyData(
-  //                                 enterPriseIndex, "legal_form", taxValue,
-  //                                 isUpdateUI: true);
-  //                           }
-  //
-  //                           if (field.fieldName == "legal_person") {
-  //                             if (value == "Yes" || value == "Oui") {
-  //                               await getCtx()?.read<SurveyCubit>().setMandatoryField(
-  //                                   "rccm_trade_and_personal_property_credit_register", true);
-  //                             } else {
-  //                               await getCtx()?.read<SurveyCubit>().setMandatoryField(
-  //                                   "rccm_trade_and_personal_property_credit_register", false);
-  //                             }
-  //                           }
-  //
-  //                           if (field.fieldName == "are_you_the_owner") {
-  //                             if (value == 'Yes' || value == 'Oui') {
-  //                               await getCtx()?.read<SurveyCubit>().setMandatoryField(
-  //                                   "annual_rental_value", false);
-  //                             } else {
-  //                               await getCtx()?.read<SurveyCubit>().setMandatoryField(
-  //                                   "annual_rental_value", true);
-  //                             }
-  //                           }
-  //                         },
-  //                       );
-  //                     }),
-  //                   ),
-  //                 ),
-  //               ),
-  //               const SizedBox(height: 16),
-  //               // Add divider after each item except the last one
-  //               if (index < (field.options?.length ?? 0) - 1)
-  //                 Container(
-  //                   height: 1,
-  //                   width: double.infinity,
-  //                   color: ColorHelper.containerBorder,
-  //                   margin: const EdgeInsets.only(left: 70),
-  //                 ),
-  //             ],
-  //           );
-  //         },
-  //       );
-  //     },
-  //     child: Container(
-  //       padding:  EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 5), horizontal: Responsive.padding(getCtx()!, 2)),
-  //       decoration: BoxDecoration(
-  //         border: Border.all(color: Colors.black),
-  //         borderRadius: BorderRadius.circular(Responsive.boxH(getCtx()!, 0.5)),
-  //         color: Colors.white,
-  //       ),
-  //       child: Row(
-  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //         children: [
-  //           Expanded(  // Add Expanded here to handle overflow in the button
-  //             child: Text(
-  //               selectedValue?.toString() ?? field.label ?? '',
-  //               style: TextStyle(
-  //                 color: selectedValue != null ? Colors.black : Colors.grey,
-  //                 fontSize: 16,
-  //               ),
-  //               overflow: TextOverflow.ellipsis,  // Add overflow here
-  //               maxLines: 1,
-  //             ),
-  //           ),
-  //           const Icon(Icons.arrow_drop_down, color: Colors.black),
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
   Widget buildRadioBottomSheet(Fields field, SurveyState provider) {
     final selectedValue = provider.list![enterPriseIndex].formPostData?['detail']
     [field.fieldName ?? ""];
@@ -952,7 +631,7 @@ class DataFormScreen extends StatelessWidget {
                             field.label ?? '',
                             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.bold,
-                              fontSize: 22,
+                              fontSize: 16,
                             ),
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
@@ -1072,7 +751,7 @@ class DataFormScreen extends StatelessWidget {
         );
       },
       child: Container(
-              padding:  EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 5), horizontal: Responsive.padding(getCtx()!, 2)),
+              padding:  EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 3), horizontal: Responsive.padding(getCtx()!, 2)),
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.black),
                 borderRadius: BorderRadius.circular(Responsive.boxH(getCtx()!, 0.5)),
@@ -1084,7 +763,7 @@ class DataFormScreen extends StatelessWidget {
             Expanded(
               child: Text(
                 selectedValue?.toString() ?? field.label ?? '',
-                style:  FontHelper.bodyStyle(color: selectedValue != null ? Colors.black : Colors.grey,),
+                style:  FontHelper.smallStyle(color: selectedValue != null ? Colors.black : Colors.grey,),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
@@ -1136,7 +815,7 @@ class DataFormScreen extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: ListTile(
         selected: true,
         selectedTileColor: ColorHelper.white,

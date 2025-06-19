@@ -3,6 +3,8 @@ import 'package:REPAE/view/reporting_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:provider/provider.dart';
 import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
@@ -55,6 +57,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       }
 
   }
+
+
 
 
   @override
@@ -114,50 +118,68 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         body:_screens[_currentIndex],
 
-            bottomNavigationBar: SizedBox(
-            height: MediaQuery.of(context).size.shortestSide > 600 ? 130 : 70,
-          child: BottomNavigationBar(
-          backgroundColor: ColorHelper.biege,
-          type: BottomNavigationBarType.fixed,
-          selectedItemColor: ColorHelper.editIcon,
-            selectedLabelStyle: TextStyle(
-              fontSize: Responsive.fontSize(context, 3), // Increase selected label size
-              fontWeight: FontWeight.bold, // Optional: Make it bold
-            ),
-            unselectedLabelStyle: TextStyle(
-              fontSize: Responsive.fontSize(context, 3),
-              fontWeight: FontWeight.bold, // Optional: Make it bold
-// Increase unselected label size
-            ),
-          currentIndex: _currentIndex,
-          onTap: _onTabTapped,
-          items:  [
-            BottomNavigationBarItem(
-
-              icon:  Icon(Icons.location_pin,size: Responsive.boxH(context, 3.5),color: ColorHelper.editIcon,),
-              label: tr("surveys"),
-
-            ),
-
-            // if(checkRole())
-            BottomNavigationBarItem(
-                icon:  Icon(Icons.edit_outlined,size: Responsive.boxH(context, 3.5),color: ColorHelper.editIcon,),
-                label: tr("reports"),
+          bottomNavigationBar: SizedBox(
+            height: MediaQuery.of(context).size.shortestSide > 600 ? 130 : 80,
+            child: BottomNavigationBar(
+              backgroundColor: ColorHelper.biege,
+              type: BottomNavigationBarType.fixed,
+              selectedItemColor: ColorHelper.editIcon,
+              currentIndex: _currentIndex,
+              onTap: _onTabTapped,
+              selectedLabelStyle: TextStyle(
+                fontSize: Responsive.fontSize(context, 3),
+                fontWeight: FontWeight.bold,
               ),
-            // BottomNavigationBarItem(
-            //   icon: const Icon(Icons.add_chart_sharp),
-            //   label: tr("surveys"),
-            // ),
-            BottomNavigationBarItem(
-              icon:  Icon(Icons.person_outline_rounded,size: Responsive.boxH(context, 3.5),color: ColorHelper.editIcon,),
-              label: tr("profile"),
+              enableFeedback: false,
+              unselectedLabelStyle: TextStyle(
+                fontSize: Responsive.fontSize(context, 3),
+                fontWeight: FontWeight.bold,
+              ),
+              items: [
+                BottomNavigationBarItem(
+                  activeIcon: Container(
+                      padding:  EdgeInsets.symmetric(horizontal: 25.sp,vertical: 5.sp),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30.r),
+                      color: ColorHelper.biege3
+                    ),
+                      child: Icon(Icons.location_pin,size: Responsive.boxH(context, 3.5),color: ColorHelper.editIcon,)),
+                  icon: Icon(Icons.location_pin,size: Responsive.boxH(context, 3.5),color: ColorHelper.editIcon,),
+
+                  label: tr("surveys"),
+                ),
+                BottomNavigationBarItem(
+                  activeIcon: Container(
+                      padding:  EdgeInsets.symmetric(horizontal: 25.sp,vertical: 5.sp),
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30.r),
+                          color: ColorHelper.biege3
+                      ),
+                      child: Icon(Icons.edit_outlined,size: Responsive.boxH(context, 3.5),color: ColorHelper.editIcon,)),
+                  icon: Icon(Icons.edit_outlined,size: Responsive.boxH(context, 3.5),color: ColorHelper.editIcon,),
+
+                  label: tr("reports"),
+                ),
+                BottomNavigationBarItem(
+                  activeIcon: Container(
+                      padding:  EdgeInsets.symmetric(horizontal: 25.sp,vertical: 5.sp),
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30.r),
+                          color: ColorHelper.biege3
+                      ),
+                      child: Icon(Icons.person_outline_rounded,size: Responsive.boxH(context, 3.5),color: ColorHelper.editIcon,)),
+                  icon:Icon(Icons.person_outline_rounded,size: Responsive.boxH(context, 3.5),color: ColorHelper.editIcon,),
+
+                  label: tr("profile"),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+
 
       // Display the current screen
       ),
     );
   }
 }
+

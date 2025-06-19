@@ -10,6 +10,7 @@ class ColorHelper{
   static const limeGreen=Color(0xffF2F7F4);
   static const paleOrange=Color.fromRGBO(251, 195, 130, 1);
   static const orange=Color.fromRGBO(247, 147, 0, 1);
+  static const biege3=Color.fromRGBO(255, 220, 198, 1);
   static const orangeButton=Color.fromRGBO(255, 60, 0,0.9);
   static const editIcon=Color(0xff52443B);
   static const tableColor=Color.fromRGBO(250,240,230,0.5);

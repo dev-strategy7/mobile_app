@@ -175,7 +175,7 @@
   "idForm2": "Activity identification",
   "idForm3": "Schedule an appointment",
   "identityForm": "Identify the company",
-  "enterpriseForm": "Monitor the company's activity",
+  "enterpriseForm": "Monitor activity",
   "surveyIdentificationSavedSuccessfully": "Survey Identification Saved Successfully",
    "pickFutureTime": "Please pick a time from now onwards",
   "cancelWarningMessage": "Are you sure you want to cancel?",
@@ -189,6 +189,10 @@
   "Pending SAID Chief Approval": "Pending SAID Chief Approval",
   "Submitted": "Submitted",
   "companyName": "Company Name",
-  "addPhotos": "Add photos or videos"
+  "addPhotos": "Add photos or videos",
+  "absentOfActivity": "Absent of Economic Activity"
+
+
+
 
 }

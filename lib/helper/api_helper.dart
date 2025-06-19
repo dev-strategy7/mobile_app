@@ -47,16 +47,7 @@ class ApiHelper {
       rethrow;
     }
   }
-  getCadastralStatus(name)async{
-    try{
-      var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.cadastralParcel}/$name",{},
-          method: Method.get);
-      return res['data']['status'];
-    }catch(e){
-      rethrow;
-    }
-  }
+
 
   checkTokenValidity()async{
     try{
@@ -321,7 +312,7 @@ class ApiHelper {
   Future<CadestralSurveyData>  getSurveyData(queryData) async {
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.cadastralParcel}",
+          "$baseUrl${ApiConstant.customCadastralParcelApi}",
           queryData,
           method: Method.get);
       return CadestralSurveyData.fromJson(res);
@@ -405,11 +396,11 @@ class ApiHelper {
       rethrow;
     }
   }
-  getIdentificationEnterPrise(queryString) async {
+  getIdentificationEnterPrise(body) async {
     try {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.enterPrise}",
-          queryString,
+          body,
           method: Method.get);
       if(res!=null) {
         return EnterPriseIdentificationDetailData.fromJson(res);
@@ -482,6 +473,8 @@ class ApiHelper {
         debugPrint(
             "API : ${method.toString()} url : $url \nrequest : ${body
                 .toString()}");
+
+        debugPrint("Headers:${headers}");
 
         if (isMultipart && files != null && files.isNotEmpty) {
           // Handling multipart request

@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -614,7 +615,7 @@ showReportMenu(user,startDate,endDate)async{
                [["Cadastral Parcel","name", '=', name]]) : jsonEncode(
                filters),
          };
-         var res = await ApiHelper().getEnterpriseMapData(queryParameters);
+         var res = await  ApiHelper().getEnterpriseMapData(queryParameters);
          if (name == null) {
            emit(state.copyWith(getTemplateProcessState: ProcessState.done,
                mapEnterpriseData: res));
@@ -686,7 +687,6 @@ showReportMenu(user,startDate,endDate)async{
           'limit_start':  '0',
           'limit_page_length': '*',
           'order_by':  'creation desc',
-
         };
         var res=  await ApiHelper().getSurveyData(queryParameters);
         emit(state.copyWith(cadState:ProcessState.done, mapCadastralParcel:res ));
@@ -1160,10 +1160,10 @@ showReportMenu(user,startDate,endDate)async{
       if (filter != null) {
         // Filters and Fields
         queryParameters = {
-          'fields': jsonEncode(['*']), // Request all fields
-          'doctype':docType??"Enterprise Identification", // Request all fields
-          'filters': jsonEncode([
-            ['cadastral_parent', '=', filter]
+          "fields": jsonEncode(["*"]), // Request all fields
+          "doctype":docType??"Enterprise Identification", // Request all fields
+          "filters": jsonEncode([
+            ["cadastral_parent", '=', filter]
           ])
         };
       }
@@ -1996,7 +1996,11 @@ updateData(res){
     emit(state.copyWith(polygonsWithAssignedParcels: updatedSet));
   }
 
-
+  updateFormStatus(String?text,key){
+    final updatedSubtitle = LinkedHashMap<String, String>.from(state.subtitle ?? {});
+    updatedSubtitle[key] = text??"";
+    emit(state.copyWith(subtitle: updatedSubtitle));
+  }
 
   Future downloadImageAsBytes(String imageUrl) async {
     final response = await http.get(Uri.parse('$baseUrl$imageUrl'));
@@ -2513,6 +2517,7 @@ class SurveyState {
   List<LatLng>? enterprisePoints;
   Set<Polygon>? polygonsWithAssignedParcels;
   int? selectedForm;
+  LinkedHashMap<String, dynamic>? subtitle;
   Map<String,dynamic>? regionCounts;
   bool isTokenValid=false;
   bool? filterOn;
@@ -2564,6 +2569,7 @@ class SurveyState {
         this.cadastralsVisitedCount,
         this.allCadastralsCount,
         this.selectedForm,
+        this.subtitle,
         this.reportData,
         this.regionCounts,
         this.mapEnterpriseData,
@@ -2627,6 +2633,7 @@ class SurveyState {
           int? cadCount,
             List<PlatformFile>? identityUserCameraData,
           LatLng? currentLocation,
+            LinkedHashMap<String,dynamic>? subtitle,
           ProcessState? cadState,
             IdentityTemplate? identificationTemplateData,
           Template? templateData,
@@ -2660,6 +2667,7 @@ class SurveyState {
         startupProgress: startupProgress ?? this.startupProgress,
         expandedIndex: expandedIndex ?? this.expandedIndex,
         status: status ?? this.status,
+        subtitle: subtitle ?? this.subtitle,
         regionCounts: regionCounts ?? this.regionCounts,
         polygonsWithAssignedParcels: polygonsWithAssignedParcels ?? this.polygonsWithAssignedParcels,
         mapEnterpriseData: mapEnterpriseData?? this.mapEnterpriseData,

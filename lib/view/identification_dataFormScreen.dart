@@ -165,8 +165,8 @@ class IdentificationDataformscreen extends StatelessWidget {
                                       child: Text(
                                         '*',
                                         style: TextStyle(
-                                          color: Colors.brown,
-                                          fontSize: Responsive.fontSize(context, 4),
+                                          color: Colors.red,
+                                          fontSize: Responsive.fontSize(context, 5),
                                         ),
                                       ),
                                     ),
@@ -260,7 +260,9 @@ class IdentificationDataformscreen extends StatelessWidget {
               toast(context, errorMessage, isError: true);
             } else {
               // If form is valid, proceed with saving
-              back();
+              LinkedHashMap<String, dynamic> result = LinkedHashMap();
+              result["subtext"] = "compléte";
+              back(result);
             }
           },
           child: const Icon(
@@ -684,12 +686,7 @@ class IdentificationDataformscreen extends StatelessWidget {
                       isError: true);
                 }
               } else {
-                // if (field.fieldName=='name_or_trade_name'){
-                //   getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,'name_or_trade_name_1' , value.trim());
-                // }
-                // if(field.fieldName =='name_or_trade_name_1'){
-                //   getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(enterPriseIndex,'name_or_trade_name' , value.trim());
-                // }
+
                 getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(
                   enterPriseIndex,
                   field.fieldName ?? "",

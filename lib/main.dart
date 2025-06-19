@@ -135,32 +135,62 @@ class _MyAppState extends State<MyApp> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Downloading Maps...', style: TextStyle(fontSize: 18)),
-                const SizedBox(height: 20),
+                Text('Just a moment, getting your data...', style: TextStyle(fontSize: 18)),
+                 SizedBox(height: 20),
                 TweenAnimationBuilder<double>(
                   tween: Tween<double>(begin: 0, end: progressPercent),
-                  duration: const Duration(milliseconds: 500),
+                  duration: const Duration(milliseconds: 600),
                   curve: Curves.easeInOut,
-                  builder: (context, value, _) => SizedBox(
-                    width: 220,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: LinearProgressIndicator(
-                        value: value,
-                        minHeight: 10,
-                        backgroundColor: ColorHelper.white,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          ColorHelper.buttonBrown,
+                  builder: (context, value, _) => Column(
+                    children: [
+                      Container(
+                        width: 220,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: ColorHelper.white,
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: LinearProgressIndicator(
+                            value: value,
+                            backgroundColor: Colors.grey.shade200,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              ColorHelper.buttonBrown,
+                            ),
+                            minHeight: 12,
+                          ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 12),
+
+                      // Animated text for smoother % transition (optional)
+                      TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0, end: _progress.toDouble()),
+                        duration: const Duration(milliseconds: 500),
+                        builder: (context, animValue, _) {
+                          final percent = (animValue / _total * 100).clamp(0, 100);
+                          return Text(
+                            '${percent.toStringAsFixed(1)}% (${animValue.toInt()} / $_total)',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black87,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  '${(_progress / _total * 100).toStringAsFixed(1)}% ($_progress / $_total)',
-                  style: TextStyle(fontSize: 14),
-                ),
+
               ],
             ),
           ),
@@ -183,12 +213,6 @@ class _MyAppState extends State<MyApp> {
         initialRoute: landingScreen,
         onGenerateRoute: generateRoute,
         theme: lightTheme,
-
-        // theme: ColorHelper.paleOrange,
-        // Light theme
-        // darkTheme: darkTheme,
-        // Dark theme
-        // themeMode: _themeMode,
         navigatorKey: NavObserver.navKey,
         debugShowCheckedModeBanner: false,
         localizationsDelegates: context.localizationDelegates,

@@ -34,6 +34,7 @@ import '../model/enterprise_data_model.dart';
 import '../model/marker_model.dart';
 import '../service/markers_manager.dart';
 import '../service/polygon_manager.dart';
+import '../widgets/logo_wave_loader.dart';
 import '../widgets/marker_widget.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -839,7 +840,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                       ),
                                       Padding(
                                         padding:  EdgeInsets.symmetric(vertical:Responsive.padding(context, DeviceType.isMobile(context)?2:1)),
-                                        child: Text('Parcelle (s) cadastrale (s)', style: FontHelper.bodyStyle(color: Colors.black),),
+                                        child: Text('Parcelle(s) cadastrale(s)', style: FontHelper.bodyStyle(color: Colors.black),),
                                       ),
                                       // Tab bar with fixed height
                                       TabBar(
@@ -882,8 +883,6 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                                           ),
                                         ),
                                       ),
-
-
 
                                     ],
                                   );
@@ -1001,13 +1000,25 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                   child: Container(
                       height: MediaQuery.sizeOf(context).height,
                       width: MediaQuery.sizeOf(context).width,
-                      color: Colors.transparent,
+                      color: ColorHelper.biege2.withValues(alpha:0.3),
                       child: const Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          CircularProgressIndicator(color: ColorHelper.buttonBrown),
+                          LogoWaveFillTransparent(),
                         ],
                       ))),
+              // 🔼 Loader overlay (full screen center)
+              if (state.getTemplateProcessState == ProcessState.loading)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    ignoring: false, // So user can still interact with bottom sheet if needed
+                    child: Container(
+                      alignment: Alignment.center,
+                      color: ColorHelper.biege2.withValues(alpha: 0.3), // Optional: use Colors.black26 for dim effect
+                      child: const LogoWaveFillTransparent(),
+                    ),
+                  ),
+                ),
               BlocBuilder<SurveyCubit, SurveyState>(
                 builder: (context, state) {
                   if (state.status == MarkerLoading.loading) {
@@ -1015,7 +1026,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                       child: Card(
                         elevation: 6,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        color: Colors.white.withOpacity(0.95),
+                        color: Colors.white.withValues(alpha: 0.95),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
                           child: Column(
@@ -1023,11 +1034,11 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
                             children: [
                               Row(
                                 mainAxisSize: MainAxisSize.min,
-                                children: const [
+                                children:  [
                                   Icon(Icons.map, color: Colors.green, size: 28),
                                   SizedBox(width: 8),
                                   Text(
-                                    "Loading map data...",
+                                    "Loading...",
                                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                                   ),
                                 ],

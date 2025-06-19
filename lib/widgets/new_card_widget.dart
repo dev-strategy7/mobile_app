@@ -5,14 +5,14 @@ import 'package:REPAE/helper/responsive_helper.dart';
 
 class NewCardWidget extends StatelessWidget {
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final VoidCallback? onTap;
   final bool showEditIcon;
 
   const NewCardWidget({
     Key? key,
     required this.title,
-    this.subtitle = 'À compléter',
+    this.subtitle,
     this.onTap,
     this.showEditIcon = true,
   }) : super(key: key);
@@ -48,7 +48,7 @@ class NewCardWidget extends StatelessWidget {
                       ),
                       SizedBox(height: 4),
                       Text(
-                        subtitle,
+                        subtitle??'À compléter',
                         style: FontHelper.smallStyle(color: ColorHelper.text,fontWeight: FontWeight.w400)
                       ),
                     ],

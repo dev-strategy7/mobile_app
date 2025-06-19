@@ -120,7 +120,7 @@ class TextFieldWidget extends StatelessWidget {
       autofillHints: autofillHints,
       textAlign: textAlign ?? TextAlign.start,
       inputFormatters: inputFormat,
-      style: getTextTheme(context).bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 4)),
+      style: getTextTheme(context).bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 3)),
 
       decoration: InputDecoration(
 
@@ -129,12 +129,12 @@ class TextFieldWidget extends StatelessWidget {
         suffixIcon: suffix,
         suffixIconColor: isValid ? Theme.of(context).primaryColor :  Colors.red,
         contentPadding: contentPadding ??  EdgeInsets.symmetric(
-          vertical: Responsive.fontSize(context, 5),
+          vertical: Responsive.fontSize(context, 2),
           horizontal: Responsive.boxW(context, 2),
         ),
         fillColor: fillColor,
         filled: fill,
-        errorStyle: errorStyle ??  TextStyle(color: Colors.red,fontSize: Responsive.fontSize(context, 3)),
+        errorStyle: errorStyle ??  TextStyle(color: Colors.red,fontSize: Responsive.fontSize(context, 2)),
         errorBorder: OutlineInputBorder(
           borderSide:  BorderSide(color: Colors.red),
           borderRadius: BorderRadius.circular(borderRadius ?? 3),
@@ -159,7 +159,7 @@ class TextFieldWidget extends StatelessWidget {
           letterSpacing: letterSpace,
           fontFamily: labelFontFamily ?? "Roboto",
           color: color ?? Colors.grey,
-          fontSize: fontSize ?? Responsive.fontSize(context, 4),
+          fontSize: fontSize ?? Responsive.fontSize(context, 3),
           fontWeight: fontWeight ?? FontWeight.w400,
         ),
         hintText: hintText,
@@ -167,7 +167,7 @@ class TextFieldWidget extends StatelessWidget {
         hintStyle: TextStyle(
           fontFamily: textFontFamily ?? "Roboto",
           color: color ?? Colors.grey,
-          fontSize: fontSize ?? Responsive.fontSize(context, 4),
+          fontSize: fontSize ?? Responsive.fontSize(context, 3),
           fontWeight: fontWeight ?? FontWeight.w400,
         ),
         enabledBorder: OutlineInputBorder(

@@ -14,6 +14,8 @@ class MapCardWidget extends StatelessWidget {
   final String? createDate;
   final String? modifiedDate;
   final bool isCadastral;
+  final bool? isVisited;
+  final int? enterprisesCount;
   LatLng? coordinates;
   final Function()? onPropertiesPressed;
 
@@ -25,6 +27,8 @@ class MapCardWidget extends StatelessWidget {
     this.ilots,
     this.cadastral,
     this.createDate,
+     this.isVisited,
+     this.enterprisesCount,
      this.modifiedDate,
     this.coordinates,
     this.isCadastral = false,
@@ -113,29 +117,29 @@ class MapCardWidget extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
+                       Container(
                           padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5)),
                           decoration: BoxDecoration(
                             color: ColorHelper.biege, // Replace with your soft pink/biege
                             borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
                           ),
                           child: Text(
-                              'Visitée',
+                              isVisited==true?'Visitée':"À visiter",
                               style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
                           ),
                         ),
-                        // SizedBox(width: Responsive.boxW(context, 1)),
-                        // Container(
-                        //   padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5 )),
-                        //   decoration: BoxDecoration(
-                        //     color: Colors.white, // White background for the second tag
-                        //     borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
-                        //   ),
-                        //   // child: Text(
-                        //   //     '${(data.list ?? []).whereType<EnterPriseData>().length.toString()} Enterprises',
-                        //   //     style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
-                        //
-                        // ),
+                        SizedBox(width: Responsive.boxW(context, 1)),
+                        enterprisesCount!=0?Container(
+                          padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5 )),
+                          decoration: BoxDecoration(
+                            color: Colors.white, // White background for the second tag
+                            borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
+                          ),
+                          child: Text(
+                              "${enterprisesCount.toString()} Enterprises",
+                              style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                          )
+                        ):SizedBox.shrink(),
                       ],
                     ),
                   )
