@@ -9,7 +9,6 @@ import 'package:REPAE/helper/db_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/helper/dialog_helper.dart';
 
-
 bool isSyncInProgress = false;
 
 class ConnectivityService {
@@ -39,21 +38,24 @@ class ConnectivityService {
           .add(result); // Emit the current connectivity result
     });
   }
-  void _updateConnectivity(List<ConnectivityResult> result)async {
+  void _updateConnectivity(List<ConnectivityResult> result) async {
     if (result.contains(ConnectivityResult.none)) {
-      await getCtx()!.read<SurveyCubit>().connectionChanged(ConnectivityStatus.offline);
+      await getCtx()!
+          .read<SurveyCubit>()
+          .connectionChanged(ConnectivityStatus.offline);
     } else {
-      await getCtx()!.read<SurveyCubit>().connectionChanged(ConnectivityStatus.online);
+      await getCtx()!
+          .read<SurveyCubit>()
+          .connectionChanged(ConnectivityStatus.online);
     }
   }
+
   // Get the initial connectivity status
   Future<void> _initConnectivity() async {
-
     List<ConnectivityResult> result;
     try {
       result = await _connectivity.checkConnectivity();
       _updateConnectivity(result);
-
     } catch (e) {
       result = [ConnectivityResult.none]; // Default to no connectivity
     }
@@ -71,13 +73,14 @@ class ConnectivityService {
       return; // Prevent multiple syncs if one is already in progress
     }
     isSyncInProgress = true;
-      await getCtx()!.read<SurveyCubit>().disableScreen(ProcessState.loading);
+    await getCtx()!.read<SurveyCubit>().disableScreen(ProcessState.loading);
     // Set sync flag to true to indicate sync is in progress
     try {
-      Map<dynamic,dynamic> enterpriseData =
+      Map<dynamic, dynamic> enterpriseData =
           await DbHelper().getEnterpriseList();
 
-      Map<dynamic,dynamic> identityEnterpriseData=await DbHelper().getIdentityEnterprise();
+      Map<dynamic, dynamic> identityEnterpriseData =
+          await DbHelper().getIdentityEnterprise();
       if (identityEnterpriseData.isNotEmpty) {
         for (var key in identityEnterpriseData.keys) {
           var enterprises = identityEnterpriseData[key];
@@ -85,21 +88,20 @@ class ConnectivityService {
             var enterprise = enterprises[index];
 
             if (enterprise['detail']['name'] == null) {
-               await getCtx()
+              await getCtx()
                   ?.read<SurveyCubit>()
-                  .saveIdentityEnterpriseToServer(key,index,enterprise);
-
+                  .saveIdentityEnterpriseToServer(key, index, enterprise);
             }
           }
         }
-
       }
       if (enterpriseData.isNotEmpty) {
         for (var key in enterpriseData.keys) {
           var enterprises = enterpriseData[key];
           for (var index = 0; index < enterprises.length; index++) {
             var enterprise = enterprises[index];
-            print("Key: $key, Index: $index, EnterPrise: $enterprise, cadname: ${enterprise['cadastral_parent']}");
+            print(
+                "Key: $key, Index: $index, EnterPrise: $enterprise, cadname: ${enterprise['cadastral_parent']}");
 
             if (enterprise['detail']['name'] == null) {
               await getCtx()
@@ -107,22 +109,19 @@ class ConnectivityService {
                   .saveEnterpriseToServer(key, index, enterprise);
             } else {
               if (enterprise['detail']['isModified'] == true) {
-                var res=await getCtx()
-                    ?.read<SurveyCubit>()
-                    .updateEnterprise(
-                  enterprise,
-                  enterprise['detail']['name'],
-                  cadName: enterprise['detail']['cadastral_parent'],
-
-                );
-                if(res==null){
-                  toast(getCtx()!, "${enterprise['detail']['name_or_business_name']} ${tr("failedToUpdate")}");
+                var res = await getCtx()?.read<SurveyCubit>().updateEnterprise(
+                      enterprise,
+                      enterprise['detail']['name'],
+                      cadName: enterprise['detail']['cadastral_parent'],
+                    );
+                if (res == null) {
+                  toast(getCtx()!,
+                      "${enterprise['detail']['name_or_business_name']} ${tr("failedToUpdate")}");
                 }
               }
             }
           }
         }
-
       }
       // var data = await DbHelper().getSurveyData();
 

@@ -19,7 +19,8 @@ class MyButton extends StatelessWidget {
     this.borderRadius,
     this.width,
     this.height,
-     this.gradient , this.borderColor,
+    this.gradient,
+    this.borderColor,
   });
 
   @override
@@ -29,10 +30,9 @@ class MyButton extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        gradient: gradient,
-        borderRadius: borderRadius,
-        border: Border.all(color: borderColor??Colors.transparent)
-      ),
+          gradient: gradient,
+          borderRadius: borderRadius,
+          border: Border.all(color: borderColor ?? Colors.transparent)),
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(

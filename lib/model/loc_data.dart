@@ -6,8 +6,7 @@ class LocData {
   factory LocData.fromJson(Map<String, dynamic> json) {
     return LocData(
       data: List<LocationData>.from(
-          json['data'].map((item) => LocationData.fromJson(item))
-      ),
+          json['data'].map((item) => LocationData.fromJson(item))),
     );
   }
 
@@ -17,8 +16,6 @@ class LocData {
     };
   }
 }
-
-
 
 class LocationData {
   final double latitude;

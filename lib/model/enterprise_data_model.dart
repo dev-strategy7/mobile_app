@@ -7,7 +7,7 @@ class EnterPriseDetailData {
 
   EnterPriseDetailData({this.data});
 
-  EnterPriseDetailData.fromJson( json) {
+  EnterPriseDetailData.fromJson(json) {
     if (json['data'] != null) {
       data = <EnterPrise>[];
       json['data'].forEach((v) {
@@ -31,9 +31,8 @@ class EnterPriseDetailData {
   }
 }
 
-
 @HiveType(typeId: 14)
-class EnterPrise  {
+class EnterPrise {
   @HiveField(0)
   String? name;
 
@@ -192,65 +191,62 @@ class EnterPrise  {
 
   String? status;
 
-
-
   EnterPrise(
       {this.name,
-        this.owner,
-        this.creation,
-        this.modified,
-        this.modifiedBy,
-        this.docstatus,
-        this.idx,
-        this.nameOrBusinessName,
-        this.acronym,
-        this.enterpriseCreationTime,
-        this.legalPerson,
-        this.legalEntity,
-        this.legalForm,
-        this.rccmTradeAndPersonalPropertyCreditRegister,
-        this.telephone,
-        this.email,
-        this.postalAddress,
-        this.nccTaxpayerAccountNumber,
-        this.managerTelephone,
-        this.nccTan,
-        this.uniqueLandIdentifierOfIvoryCoast,
-        this.pada,
-        this.natureOfPremises,
-        this.annualRentalValue,
-        this.occupationType,
-        this.shareholderOrPartner,
-        this.ownerNameAndSurname,
-        this.ncc,
-        this.shareholderOwner,
-        this.telephoneOfTheOwner,
-        this.ownerEmail,
-        this.shareCapital,
-        this.startOfActivity,
-        this.activityType,
-        this.mainActivity,
-        this.detailsOfTheMainActivity,
-        this.secondaryActivities,
-        this.detailsOfSecondaryActivities,
-        this.numberOfEstablishments,
-        this.numberOfEmployees,
-        this.turnover,
-        this.taxRegime,
-        this.observations,
-        this.photosAndDocuments,
-        this.secondaryEstablishments,
-        this.cadastralParent,
-        this.noOfSecondaryActivities,
-        this.isModified,
-        this.taxpayerType,
-        this.files,
-        this.status
-      });
+      this.owner,
+      this.creation,
+      this.modified,
+      this.modifiedBy,
+      this.docstatus,
+      this.idx,
+      this.nameOrBusinessName,
+      this.acronym,
+      this.enterpriseCreationTime,
+      this.legalPerson,
+      this.legalEntity,
+      this.legalForm,
+      this.rccmTradeAndPersonalPropertyCreditRegister,
+      this.telephone,
+      this.email,
+      this.postalAddress,
+      this.nccTaxpayerAccountNumber,
+      this.managerTelephone,
+      this.nccTan,
+      this.uniqueLandIdentifierOfIvoryCoast,
+      this.pada,
+      this.natureOfPremises,
+      this.annualRentalValue,
+      this.occupationType,
+      this.shareholderOrPartner,
+      this.ownerNameAndSurname,
+      this.ncc,
+      this.shareholderOwner,
+      this.telephoneOfTheOwner,
+      this.ownerEmail,
+      this.shareCapital,
+      this.startOfActivity,
+      this.activityType,
+      this.mainActivity,
+      this.detailsOfTheMainActivity,
+      this.secondaryActivities,
+      this.detailsOfSecondaryActivities,
+      this.numberOfEstablishments,
+      this.numberOfEmployees,
+      this.turnover,
+      this.taxRegime,
+      this.observations,
+      this.photosAndDocuments,
+      this.secondaryEstablishments,
+      this.cadastralParent,
+      this.noOfSecondaryActivities,
+      this.isModified,
+      this.taxpayerType,
+      this.files,
+      this.status});
 
   EnterPrise.fromJson(Map<String, dynamic> json) {
     name = json['name'];
-    status=json['status'];
+    status = json['status'];
     owner = json['owner'];
     creation = json['creation'];
     modified = json['modified'];
@@ -264,7 +260,7 @@ class EnterPrise  {
     legalEntity = json['legal_entity'];
     legalForm = json['legal_form'];
     rccmTradeAndPersonalPropertyCreditRegister =
-    json['rccm_trade_and_personal_property_credit_register'];
+        json['rccm_trade_and_personal_property_credit_register'];
     telephone = json['telephone'];
     email = json['email'];
     postalAddress = json['postal_address'];
@@ -272,7 +268,7 @@ class EnterPrise  {
     managerTelephone = json['manager_telephone'];
     nccTan = json['ncc_tan'];
     uniqueLandIdentifierOfIvoryCoast =
-    json['unique_land_identifier_of_ivory_coast'];
+        json['unique_land_identifier_of_ivory_coast'];
     pada = json['pada'];
     natureOfPremises = json['nature_of_premises'];
     annualRentalValue = json['annual_rental_value'].toString();
@@ -299,9 +295,9 @@ class EnterPrise  {
     secondaryEstablishments = json['secondary_establishments'];
     cadastralParent = json['cadastral_parent'];
     isModified = json['isModified'];
-    noOfSecondaryActivities="${json['number_of_secondary_activities']}";
+    noOfSecondaryActivities = "${json['number_of_secondary_activities']}";
     taxpayerType = json['taxpayer_type'];
-    files=json['files'];
+    files = json['files'];
     if (json['enterprise_secondary_activities'] != null) {
       enterpriseSecondaryActivities = <EnterpriseSecondaryActivities>[];
       json['enterprise_secondary_activities'].forEach((v) {
@@ -315,14 +311,13 @@ class EnterPrise  {
         establishments!.add(Establishments.fromJson(v));
       });
     }
-
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['name'] = name;
     data['owner'] = owner;
-    data['status']=status;
+    data['status'] = status;
     data['creation'] = creation;
     data['modified'] = modified;
     data['modified_by'] = modifiedBy;
@@ -369,22 +364,22 @@ class EnterPrise  {
     data['photos_and_documents'] = photosAndDocuments;
     data['secondary_establishments'] = secondaryEstablishments;
     data['cadastral_parent'] = cadastralParent;
-    data['number_of_secondary_activities']=noOfSecondaryActivities;
-    data['isModified']=isModified;
+    data['number_of_secondary_activities'] = noOfSecondaryActivities;
+    data['isModified'] = isModified;
     data['taxpayer_type'] = taxpayerType;
-    data['files']=files;
+    data['files'] = files;
     if (enterpriseSecondaryActivities != null) {
       data['enterprise_secondary_activities'] =
           enterpriseSecondaryActivities!.map((v) => v.toJson()).toList();
     }
     if (establishments != null) {
-      data['establishments'] =
-          establishments!.map((v) => v.toJson()).toList();
+      data['establishments'] = establishments!.map((v) => v.toJson()).toList();
     }
 
     return data;
   }
 }
+
 class EnterpriseSecondaryActivities {
   String? name;
   String? owner;
@@ -403,19 +398,19 @@ class EnterpriseSecondaryActivities {
 
   EnterpriseSecondaryActivities(
       {this.name,
-        this.owner,
-        this.creation,
-        this.modified,
-        this.modifiedBy,
-        this.docstatus,
-        this.idx,
-        this.nameOfSecondaryActivities,
-        this.detailsOfSecondaryActivities,
-        this.isDataAdded,
-        this.parent,
-        this.parentfield,
-        this.parenttype,
-        this.doctype});
+      this.owner,
+      this.creation,
+      this.modified,
+      this.modifiedBy,
+      this.docstatus,
+      this.idx,
+      this.nameOfSecondaryActivities,
+      this.detailsOfSecondaryActivities,
+      this.isDataAdded,
+      this.parent,
+      this.parentfield,
+      this.parenttype,
+      this.doctype});
 
   EnterpriseSecondaryActivities.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -472,19 +467,19 @@ class Establishments {
 
   Establishments(
       {this.name,
-        this.owner,
-        this.creation,
-        this.modified,
-        this.modifiedBy,
-        this.docstatus,
-        this.idx,
-        this.nameOfEstablishment,
-        this.locationOfEstablishment,
-        this.isDataAdded,
-        this.parent,
-        this.parentfield,
-        this.parenttype,
-        this.doctype});
+      this.owner,
+      this.creation,
+      this.modified,
+      this.modifiedBy,
+      this.docstatus,
+      this.idx,
+      this.nameOfEstablishment,
+      this.locationOfEstablishment,
+      this.isDataAdded,
+      this.parent,
+      this.parentfield,
+      this.parenttype,
+      this.doctype});
 
   Establishments.fromJson(Map<String, dynamic> json) {
     name = json['name'];

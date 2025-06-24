@@ -14,28 +14,29 @@ class LinkDropdown extends StatefulWidget {
   final Fields field;
   final SurveyState provider;
   final int enterPriseIndex;
-  const LinkDropdown({required this.field, required this.provider,required this.enterPriseIndex,  super.key});
+  const LinkDropdown(
+      {required this.field,
+      required this.provider,
+      required this.enterPriseIndex,
+      super.key});
 
   @override
   State<LinkDropdown> createState() => _LinkDropdownState();
 }
-
 
 class _LinkDropdownState extends State<LinkDropdown> {
   Future<EnterPriseLegalForm>? surveyData;
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<SurveyCubit, SurveyState>(
-        builder: (context, data) {
-          // Simply return the RadioBottomSheet for all cases
-          return RadioBottomSheet(
-            field: widget.field,
-            provider: widget.provider,
-            enterPriseIndex: widget.enterPriseIndex,
-          );
-        }
-    );
+    return BlocBuilder<SurveyCubit, SurveyState>(builder: (context, data) {
+      // Simply return the RadioBottomSheet for all cases
+      return RadioBottomSheet(
+        field: widget.field,
+        provider: widget.provider,
+        enterPriseIndex: widget.enterPriseIndex,
+      );
+    });
   }
 }
 
@@ -43,19 +44,21 @@ getFormItems(List<EnterPriseLegalFormData>? item) {
   if (item == null || item.isEmpty) return null;
   // Sort the items alphabetically by the `name` property
   item.sort((a, b) => a.libel?.compareTo(b.libel ?? "") ?? 0);
-  return item.map((data) => DropdownMenuItem(
-    value: data.name,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: SizedBox(
-        width: MediaQuery.sizeOf(getCtx()!).width*0.8,
-        child: Text(
-          overflow: TextOverflow.visible,
-          data.libel ?? "",
-        ),
-      ),
-    ),
-  )).toList();
+  return item
+      .map((data) => DropdownMenuItem(
+            value: data.name,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: SizedBox(
+                width: MediaQuery.sizeOf(getCtx()!).width * 0.8,
+                child: Text(
+                  overflow: TextOverflow.visible,
+                  data.libel ?? "",
+                ),
+              ),
+            ),
+          ))
+      .toList();
 }
 // List<String>? getSearchFormItems(List<EnterPriseLegalFormData>? item) {
 //   if (item == null || item.isEmpty) return null;

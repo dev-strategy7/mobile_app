@@ -7,7 +7,7 @@ class GeoSpatialData {
   GeoSpatialData.fromJson(Map<String, dynamic> json) {
     sessionExpired = json['session_expired'];
     message =
-    json['message'] != null ?  Message.fromJson(json['message']) : null;
+        json['message'] != null ? Message.fromJson(json['message']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -32,13 +32,13 @@ class Message {
 
   Message(
       {this.address,
-        this.region,
-        this.municipality,
-        this.cadastralParcel,
-        this.lots,
-        this.number,
-        this.ilots,
-        this.section});
+      this.region,
+      this.municipality,
+      this.cadastralParcel,
+      this.lots,
+      this.number,
+      this.ilots,
+      this.section});
 
   Message.fromJson(Map<String, dynamic> json) {
     address = json['address'];
@@ -48,7 +48,7 @@ class Message {
     lots = json['lots'];
     ilots = json['ilots'];
     section = json['section'];
-    number=json['cadastral_parcel_number'];
+    number = json['cadastral_parcel_number'];
   }
 
   Map<String, dynamic> toJson() {
@@ -60,7 +60,7 @@ class Message {
     data['lots'] = lots;
     data['ilots'] = ilots;
     data['section'] = section;
-    data['cadastral_parcel_number']=number;
+    data['cadastral_parcel_number'] = number;
     return data;
   }
 }

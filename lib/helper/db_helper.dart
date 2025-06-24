@@ -9,16 +9,13 @@ import 'package:REPAE/model/user_model.dart';
 
 import '../model/template_model.dart';
 
-class
-DbHelper {
+class DbHelper {
   static const String _template = "template";
   static const String _surveyList = "surveyList";
   static const String _userData = "userData";
   static const String _saveSurveyData = "saveSurveyData";
   static const String _listOfCad = "listOfCad";
   static const String _listOfIdCad = "listOfIdCad";
-
-
 
   // Set Template data to the local database
   setTemplateDataToLocal(data) async {
@@ -30,9 +27,7 @@ DbHelper {
   // Retrieve Template data from local database
   getTemplateDataLocal() {
     var box = Hive.box("surveyAppData");
-    final templates = box.get(_template );
-
-
+    final templates = box.get(_template);
 
     return templates ?? Template();
   }
@@ -78,21 +73,22 @@ DbHelper {
   //   await box.put(_saveSurveyData, existingData);
   // }
 
-
-  Future<void> saveEnterprise(String cadName, Map<dynamic, dynamic> data) async {
+  Future<void> saveEnterprise(
+      String cadName, Map<dynamic, dynamic> data) async {
     try {
       var box = Hive.box("saveSurveyData");
 
       // Retrieve the existing data or initialize an empty map if not present
-      Map<dynamic,dynamic> existingData =
-      await box.get(_listOfCad, defaultValue: <dynamic,dynamic>{});
+      Map<dynamic, dynamic> existingData =
+          await box.get(_listOfCad, defaultValue: <dynamic, dynamic>{});
 
       // Access or initialize the list for the provided cadName
       List<dynamic> enterprises = existingData.putIfAbsent(cadName, () => []);
 
       // Check if `data` is already present in the list to avoid duplicates
       bool exists = enterprises.any((e) =>
-      e['detail']['name_or_business_name']?.toLowerCase() == data['detail']["name_or_business_name"]?.toLowerCase());
+          e['detail']['name_or_business_name']?.toLowerCase() ==
+          data['detail']["name_or_business_name"]?.toLowerCase());
 
       // Add `data` only if it does not already exist
       if (!exists) {
@@ -102,28 +98,29 @@ DbHelper {
       // Save the updated data back to Hive
       await box.put(_listOfCad, existingData);
       print("${data['detail']['email']} is saved in db");
-
-
     } catch (e) {
       print("Error saving enterprise data: $e");
       rethrow;
       // Log error to handle potential issues
     }
   }
-  Future<void> saveIdentityEnterprise(String cadName, Map<dynamic, dynamic> data) async {
+
+  Future<void> saveIdentityEnterprise(
+      String cadName, Map<dynamic, dynamic> data) async {
     try {
       var box = Hive.box("saveIdentitySurveyData");
 
       // Retrieve the existing data or initialize an empty map if not present
-      Map<dynamic,dynamic> existingData =
-      await box.get(_listOfIdCad, defaultValue: <dynamic,dynamic>{});
+      Map<dynamic, dynamic> existingData =
+          await box.get(_listOfIdCad, defaultValue: <dynamic, dynamic>{});
 
       // Access or initialize the list for the provided cadName
       List<dynamic> enterprises = existingData.putIfAbsent(cadName, () => []);
 
       // Check if `data` is already present in the list to avoid duplicates
       bool exists = enterprises.any((e) =>
-      e['detail']['name_or_trade_name']?.toLowerCase() == data['detail']["name_or_trade_name"]?.toLowerCase());
+          e['detail']['name_or_trade_name']?.toLowerCase() ==
+          data['detail']["name_or_trade_name"]?.toLowerCase());
 
       // Add `data` only if it does not already exist
       if (!exists) {
@@ -132,8 +129,6 @@ DbHelper {
 
       // Save the updated data back to Hive
       await box.put(_listOfIdCad, existingData);
-
-
     } catch (e) {
       print("Error saving identity enterprise data: $e");
       rethrow;
@@ -141,23 +136,24 @@ DbHelper {
     }
   }
 
-
   Future<void> updateEnterprise(String key, Map<dynamic, dynamic> data) async {
     var box = Hive.box("saveSurveyData");
 
     // Retrieve the existing data or initialize an empty map
     Map<dynamic, dynamic> existingData =
-    await box.get(_listOfCad, defaultValue: <dynamic, dynamic>{});
+        await box.get(_listOfCad, defaultValue: <dynamic, dynamic>{});
 
     // Access or initialize the list
     List<dynamic> enterprises = existingData.putIfAbsent(key, () => []);
 
     // Extract name to search
-    var targetName = data['detail']?['name_or_business_name']?.toString().toLowerCase();
+    var targetName =
+        data['detail']?['name_or_business_name']?.toString().toLowerCase();
 
     // Find index if exists
     int existingIndex = enterprises.indexWhere((e) =>
-    e['detail']?['name_or_business_name']?.toString().toLowerCase() == targetName);
+        e['detail']?['name_or_business_name']?.toString().toLowerCase() ==
+        targetName);
 
     if (existingIndex != -1) {
       // Update existing
@@ -173,22 +169,23 @@ DbHelper {
     await box.put(_listOfCad, existingData);
   }
 
-
   updateIdentityEnterprise(String key, Map<dynamic, dynamic> data) async {
     var box = Hive.box("saveIdentitySurveyData");
 
     // Retrieve the existing data or initialize an empty map if not present
-    Map<dynamic,dynamic> existingData =
-    await box.get(_listOfIdCad, defaultValue: <dynamic,dynamic>{});
+    Map<dynamic, dynamic> existingData =
+        await box.get(_listOfIdCad, defaultValue: <dynamic, dynamic>{});
 
     // Access or initialize the list for the provided key
     List<dynamic> enterprises = existingData.putIfAbsent(key, () => []);
     // Extract name to search
-    var targetName = data['detail']?['name_or_trade_name']?.toString().toLowerCase();
+    var targetName =
+        data['detail']?['name_or_trade_name']?.toString().toLowerCase();
 
     // Find index if exists
     int existingIndex = enterprises.indexWhere((e) =>
-    e['detail']?['name_or_trade_name']?.toString().toLowerCase() == targetName);
+        e['detail']?['name_or_trade_name']?.toString().toLowerCase() ==
+        targetName);
 
     if (existingIndex != -1) {
       // Update the enterprise data at the specified index
@@ -201,14 +198,12 @@ DbHelper {
     await box.put(_listOfIdCad, existingData);
   }
 
-
   getEnterprise(String cadName) async {
     try {
       var box = Hive.box("saveSurveyData");
 
       // Retrieve the data with a default value if it doesn't exist
-    var data =
-      await box.get(_listOfCad, defaultValue: <dynamic,dynamic>{});
+      var data = await box.get(_listOfCad, defaultValue: <dynamic, dynamic>{});
 
       // Return the list for `cadName` if it exists, otherwise an empty list
       return data[cadName] ?? [];
@@ -218,21 +213,24 @@ DbHelper {
       return [];
     }
   }
+
   getIdentityEnterprise({String? cadName}) async {
-   var box = Hive.box("saveIdentitySurveyData");
-    var data =
-    await box.get(_listOfIdCad, defaultValue: <dynamic,dynamic>{});
-    return (cadName!=null?data[cadName]:data )??[];
+    var box = Hive.box("saveIdentitySurveyData");
+    var data = await box.get(_listOfIdCad, defaultValue: <dynamic, dynamic>{});
+    return (cadName != null ? data[cadName] : data) ?? [];
   }
+
   deleteIdentityEnterprise(String cadName, String? name) async {
     var box = Hive.box("saveIdentitySurveyData");
-    Map<dynamic, dynamic> data = await box.get(_listOfIdCad, defaultValue: <dynamic, dynamic>{});
+    Map<dynamic, dynamic> data =
+        await box.get(_listOfIdCad, defaultValue: <dynamic, dynamic>{});
 
     if (data.containsKey(cadName)) {
       var cadList = data[cadName];
 
       if (cadList is List && cadList.isNotEmpty) {
-        cadList.removeWhere((e) => e is Map && e['detail']['name_or_trade_name'] == name);
+        cadList.removeWhere(
+            (e) => e is Map && e['detail']['name_or_trade_name'] == name);
 
         // If cadList is empty, remove the cadName key from data
         if (cadList.isEmpty) {
@@ -245,8 +243,7 @@ DbHelper {
 
   getEnterpriseList() async {
     var box = Hive.box("saveSurveyData");
-    var data =
-        await box.get(_listOfCad, defaultValue: <dynamic,dynamic>{});
+    var data = await box.get(_listOfCad, defaultValue: <dynamic, dynamic>{});
     return data;
   }
 
@@ -256,23 +253,23 @@ DbHelper {
   //   return surveyData ?? <SurveyEntryModel>[];
   // }
 
-
   // deleteSurveyData(index) async {
   //   var box = Hive.box("saveSurveyData");
   //   await box.deleteAt(index);
   // }
- deleteEnterprise(String cadName) async {
-   var box = Hive.box("saveSurveyData");
-   Map<dynamic,dynamic> data = await box.get(_listOfCad, defaultValue: <dynamic,dynamic>{});
-   if(data.containsKey(cadName)){
-     data.remove(cadName);
-   }
-   }
+  deleteEnterprise(String cadName) async {
+    var box = Hive.box("saveSurveyData");
+    Map<dynamic, dynamic> data =
+        await box.get(_listOfCad, defaultValue: <dynamic, dynamic>{});
+    if (data.containsKey(cadName)) {
+      data.remove(cadName);
+    }
+  }
 
-   getMapPolygons(key)async{
-    var box= Hive.box("mapCadastral");
-    var data=await box.get(key,defaultValue:[]);
-    if(data.length>0) {
+  getMapPolygons(key) async {
+    var box = Hive.box("mapCadastral");
+    var data = await box.get(key, defaultValue: []);
+    if (data.length > 0) {
       List<dynamic> polygonsData = jsonDecode(data);
       return polygonsData.map<Polygon>((data) {
         return Polygon(
@@ -285,101 +282,101 @@ DbHelper {
           borderStrokeWidth: data['borderStrokeWidth'],
         );
       }).toList();
-    }
-    else{
+    } else {
       return <Polygon<Object>>[];
     }
-   }
+  }
 
-   setMapPolygons(key,polygons)async{
-    var box=Hive.box("mapCadastral");
+  setMapPolygons(key, polygons) async {
+    var box = Hive.box("mapCadastral");
     String polygonsJson = jsonEncode(polygons.map((polygon) {
       return {
-        'points': polygon.points.map((p) => {'lat': p.latitude, 'lng': p.longitude}).toList(),
+        'points': polygon.points
+            .map((p) => {'lat': p.latitude, 'lng': p.longitude})
+            .toList(),
         'label': polygon.label,
         'color': polygon.color.value,
         'borderColor': polygon.borderColor.value,
         'borderStrokeWidth': polygon.borderStrokeWidth,
       };
     }).toList());
-    await box.put(key,polygonsJson);
+    await box.put(key, polygonsJson);
     print('Polygons saved as JSON.');
+  }
 
-   }
-
-   storeUnsavedEnterprises(String unsaved,cadName,Map<dynamic, dynamic> data)async{
-     var box = Hive.box("unsavedSurvey");
+  storeUnsavedEnterprises(
+      String unsaved, cadName, Map<dynamic, dynamic> data) async {
+    var box = Hive.box("unsavedSurvey");
 
 // Retrieve the existing data or initialize an empty map if not present
-     Map<dynamic, dynamic> existingData =
-     await box.get(unsaved, defaultValue: <dynamic, dynamic>{});
+    Map<dynamic, dynamic> existingData =
+        await box.get(unsaved, defaultValue: <dynamic, dynamic>{});
 
 // Ensure `cadName` exists as a list in the map
-     if (!existingData.containsKey(cadName)) {
-       existingData[cadName] = []; // Initialize if not present
-     }
+    if (!existingData.containsKey(cadName)) {
+      existingData[cadName] = []; // Initialize if not present
+    }
 
-     List<dynamic> enterprises = existingData[cadName];
+    List<dynamic> enterprises = existingData[cadName];
     int existingIndex;
-     if(unsaved=="unsaved"){
-       existingIndex = enterprises.indexWhere((e) =>
-       e['detail']['name_or_business_name']?.toLowerCase() ==
-           data['detail']["name_or_business_name"]?.toLowerCase());
-     }
-     else{
-       existingIndex = enterprises.indexWhere((e) =>
-       e['detail']['name_or_trade_name']?.toLowerCase() ==
-           data['detail']["name_or_trade_name"]?.toLowerCase());
-     }
+    if (unsaved == "unsaved") {
+      existingIndex = enterprises.indexWhere((e) =>
+          e['detail']['name_or_business_name']?.toLowerCase() ==
+          data['detail']["name_or_business_name"]?.toLowerCase());
+    } else {
+      existingIndex = enterprises.indexWhere((e) =>
+          e['detail']['name_or_trade_name']?.toLowerCase() ==
+          data['detail']["name_or_trade_name"]?.toLowerCase());
+    }
 // Find the index of the existing entry (if any)
 
-
-     if (existingIndex != -1) {
-       // If found, update the existing entry
-       enterprises[existingIndex] = data;
-     } else {
-       // If not found, add the new entry
-       enterprises.add(data);
-     }
+    if (existingIndex != -1) {
+      // If found, update the existing entry
+      enterprises[existingIndex] = data;
+    } else {
+      // If not found, add the new entry
+      enterprises.add(data);
+    }
 
 // Save the updated data back to Hive
-     existingData[cadName] = enterprises; // Ensure the modified list is stored
-     await box.put(unsaved, existingData);
+    existingData[cadName] = enterprises; // Ensure the modified list is stored
+    await box.put(unsaved, existingData);
+  }
 
-   }
-   getUnsavedEnterprises(unsaved,cadName)async{
+  getUnsavedEnterprises(unsaved, cadName) async {
     var box = Hive.box("unsavedSurvey");
-    var data =
-    await box.get(unsaved, defaultValue: <dynamic,dynamic>{});
+    var data = await box.get(unsaved, defaultValue: <dynamic, dynamic>{});
 
     // Return the list for `cadName` if it exists, otherwise an empty list
     return data[cadName] ?? [];
-   }
+  }
 
-  Future<void> deleteUnsavedEnterprise(unsaved,String cadName, String name) async {
+  Future<void> deleteUnsavedEnterprise(
+      unsaved, String cadName, String name) async {
     var box = Hive.box("unsavedSurvey");
-    Map<dynamic, dynamic> data = await box.get(unsaved, defaultValue: <dynamic, dynamic>{});
+    Map<dynamic, dynamic> data =
+        await box.get(unsaved, defaultValue: <dynamic, dynamic>{});
 
     if (data.containsKey(cadName)) {
       List<dynamic> enterprises = data[cadName];
 
       // Remove enterprise only if 'detail' does not contain 'unsaved'
 
-      if(unsaved=="unsaved"){
+      if (unsaved == "unsaved") {
         enterprises.removeWhere((e) =>
-        e is Map &&
+            e is Map &&
             e.containsKey('detail') &&
             e['detail'].containsKey('name_or_business_name') &&
-            e['detail']['name_or_business_name'].toLowerCase() == name.toLowerCase() );
-      }
-      else{
+            e['detail']['name_or_business_name'].toLowerCase() ==
+                name.toLowerCase());
+      } else {
         enterprises.removeWhere((e) =>
-        e is Map &&
+            e is Map &&
             e.containsKey('detail') &&
             e['detail'].containsKey('name_or_trade_name') &&
-            e['detail']['name_or_trade_name'].toLowerCase() == name.toLowerCase() );
+            e['detail']['name_or_trade_name'].toLowerCase() ==
+                name.toLowerCase());
       }
-
 
       // If the list becomes empty after deletion, remove the cadName entry
       if (enterprises.isEmpty) {
@@ -392,5 +389,4 @@ DbHelper {
       await box.put(unsaved, data);
     }
   }
-
 }

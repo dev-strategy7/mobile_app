@@ -15,7 +15,6 @@ import '../helper/dependency.dart';
 import '../helper/responsive_helper.dart';
 
 class MultiFilterWidget extends StatefulWidget {
-
   MultiFilterWidget({super.key});
 
   @override
@@ -23,25 +22,20 @@ class MultiFilterWidget extends StatefulWidget {
 }
 
 class _MultiFilterWidgetState extends State<MultiFilterWidget> {
-
   bool isLoading = false;
   var municipalitiesRegions =
       getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
 
   @override
-  void initState() {
-
-  }
+  void initState() {}
 
   Future<void> applyFilters() async {
     setState(() {
-
       getCtx()!.read<SurveyCubit>().getCadastralParcelsWithFilters();
       // getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
       Navigator.of(context).pop();
     });
   }
-
 
   showParcelNumbers(section) async {
     await getCtx()!.read<SurveyCubit>().getParcelNumbers(section);
@@ -49,356 +43,392 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<SurveyCubit,SurveyState>(
-      builder: (data,state) {
-        return SafeArea(
-          bottom: true,
-          top:false,
-          minimum: EdgeInsets.only(bottom: Responsive.padding(context, 3)),
-          child: Container(
-            padding: EdgeInsets.all(Responsive.padding(context, 2)),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Header
-                Stack(
+    return BlocBuilder<SurveyCubit, SurveyState>(builder: (data, state) {
+      return SafeArea(
+        bottom: true,
+        top: false,
+        minimum: EdgeInsets.only(bottom: Responsive.padding(context, 3)),
+        child: Container(
+          padding: EdgeInsets.all(Responsive.padding(context, 2)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header
+              Stack(
+                children: [
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text(tr('Filtrer et trier'),
+                          style: FontHelper.titleStyle(color: Colors.black)),
+                    ),
+                  ),
+                  Positioned(
+                    right: 0,
+                    bottom: 10,
+                    top: 0,
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.close,
+                        size: 30,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                ],
+              ),
+              Divider(color: ColorHelper.containerBorder),
+
+              SizedBox(height: Responsive.padding(context, 2)),
+
+              // Filter Options
+              Expanded(
+                child: ListView(
                   children: [
-                    Center(
+                    // Sort Filter
+                    Padding(
+                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text("Trier les résultats",
+                              style: FontHelper.bodyStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.bold)),
+                          SizedBox(height: Responsive.padding(context, 1)),
+                          GestureDetector(
+                            onTap: () {
+                              openScreen(
+                                commonSelectedFilter,
+                                args: LinkedHashMap.from({
+                                  "data": FilterType.sort,
+                                }),
+                              );
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text("Sort By",
+                                    style: FontHelper.bodyStyle(
+                                        color: ColorHelper.textTitle)),
+                                Icon(Icons.arrow_forward_ios_outlined)
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(
+                                top: Responsive.padding(context, 2)),
+                            // child: Text(
+                            //   // getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
+                            //   style: TextStyle(
+                            //     fontSize: MediaQuery.of(context).size.width * 0.03,
+                            //     color: ColorHelper.text,
+                            //   ),
+                            // ),
+                          ),
+                          Divider(color: ColorHelper.containerBorder),
+                        ],
+                      ),
+                    ),
+
+                    // Region Filter
+                    Padding(
+                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text("Filtrer les résultats",
+                              style: FontHelper.bodyStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.bold)),
+                          SizedBox(height: Responsive.padding(context, 1)),
+                          GestureDetector(
+                            onTap: () {
+                              openScreen(
+                                commonSelectedFilter,
+                                args: LinkedHashMap.from({
+                                  "data": FilterType.regions,
+                                  "initialSelection": getCtx()!
+                                      .read<SurveyCubit>()
+                                      .showSelectedRegionFilter(),
+                                }),
+                              );
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text("Region",
+                                    style: FontHelper.bodyStyle(
+                                        color: ColorHelper.textTitle)),
+                                Icon(Icons.arrow_forward_ios_outlined)
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(
+                                top: Responsive.padding(context, 2)),
+                            child: Text(
+                              getCtx()!
+                                  .read<SurveyCubit>()
+                                  .showSelectedRegionFilter(),
+                              style: TextStyle(
+                                fontSize:
+                                    MediaQuery.of(context).size.width * 0.03,
+                                color: ColorHelper.text,
+                              ),
+                            ),
+                          ),
+                          Divider(color: ColorHelper.containerBorder),
+                        ],
+                      ),
+                    ),
+
+                    // Municipality Filter
+                    GestureDetector(
+                      onTap: () {
+                        openScreen(
+                          commonSelectedFilter,
+                          args: LinkedHashMap.from({
+                            "data": FilterType.municipalities,
+                            "initialSelection": getCtx()!
+                                .read<SurveyCubit>()
+                                .showSelectedMunicipalityFilter(),
+                          }),
+                        );
+                      },
                       child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Text(
-                          tr('Filtrer et trier'),
-                          style: FontHelper.titleStyle(color: Colors.black)
+                        padding:
+                            EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text("Municipality",
+                                    style: FontHelper.bodyStyle(
+                                        color: ColorHelper.textTitle)),
+                                Icon(Icons.arrow_forward_ios_outlined),
+                              ],
+                            ),
+                            Padding(
+                              padding: EdgeInsets.only(
+                                  top: Responsive.padding(context, 2)),
+                              child: Text(
+                                getCtx()!
+                                    .read<SurveyCubit>()
+                                    .showSelectedMunicipalityFilter(),
+                                style: TextStyle(
+                                  fontSize:
+                                      MediaQuery.of(context).size.width * 0.03,
+                                  color: ColorHelper.text,
+                                ),
+                              ),
+                            ),
+                            Divider(color: ColorHelper.containerBorder),
+                          ],
                         ),
                       ),
                     ),
-                    Positioned(
-                      right: 0,
-                      bottom: 10,
-                      top: 0,
-                      child: IconButton(
-                        icon: Icon(Icons.close,size: 30,),
-                        onPressed: () => Navigator.of(context).pop(),
+                    // Section Filter
+                    Padding(
+                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              openScreen(
+                                commonSelectedFilter,
+                                args: LinkedHashMap.from({
+                                  "data": FilterType.sections,
+                                  "initialSelection": getCtx()!
+                                      .read<SurveyCubit>()
+                                      .showSelectedSectionFilter(),
+                                }),
+                              );
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text("Section",
+                                    style: FontHelper.bodyStyle(
+                                        color: ColorHelper.textTitle)),
+                                Icon(Icons.arrow_forward_ios_outlined)
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.only(
+                                top: Responsive.padding(context, 2)),
+                            child: Text(
+                              getCtx()!
+                                  .read<SurveyCubit>()
+                                  .showSelectedSectionFilter()
+                                  .join(', '),
+                              style: TextStyle(
+                                fontSize:
+                                    MediaQuery.of(context).size.width * 0.03,
+                                color: ColorHelper.text,
+                              ),
+                            ),
+                          ),
+                          Divider(color: ColorHelper.containerBorder),
+                        ],
+                      ),
+                    ),
+
+                    // Parcel Number Filter
+                    // Padding(
+                    //   padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                    //   child: BlocBuilder<SurveyCubit, SurveyState>(
+                    //     builder: (context, state) {
+                    //       return Column(
+                    //         crossAxisAlignment: CrossAxisAlignment.start,
+                    //         children: [
+                    //           GestureDetector(
+                    //             onTap:(){
+                    //               openScreen(commonSelectedFilter,
+                    //               args: LinkedHashMap.from({
+                    //               "data": FilterType.parcelNumbers,
+                    //               }),
+                    //               );
+                    //             },
+                    //             child: Row(
+                    //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //               children: [
+                    //                 Text("Parcel Number",style: FontHelper.titleStyle(color: ColorHelper.textTitle)),
+                    //                 Icon(Icons.arrow_forward_ios_outlined)
+                    //               ],
+                    //             ),
+                    //           ),
+                    //           Padding(
+                    //             padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
+                    //             child: Text(
+                    //               parcelNumber ?? "",
+                    //               style: TextStyle(
+                    //                 fontSize: MediaQuery.of(context).size.width * 0.03,
+                    //                 color: ColorHelper.text,
+                    //               ),
+                    //             ),
+                    //           ),
+                    //           Divider(),
+                    //         ],
+                    //       );
+                    //     },
+                    //   ),
+                    // ),
+
+                    // Date Range Filter
+                    Padding(
+                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 2)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(height: Responsive.padding(context, 1)),
+                          GestureDetector(
+                            onTap: () {
+                              openScreen(
+                                commonSelectedFilter,
+                                args: LinkedHashMap.from({
+                                  "data": FilterType.dateRange,
+                                  "initialSelection": getCtx()!
+                                      .read<SurveyCubit>()
+                                      .showSelectedDateFilter(),
+                                }),
+                              );
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text("Date Range",
+                                    style: FontHelper.bodyStyle(
+                                        color: ColorHelper.textTitle)),
+                                Icon(Icons.arrow_forward_ios_outlined)
+                              ],
+                            ),
+                          ),
+                          // if (creationDateFilter != null)
+                          //   Padding(
+                          //     padding: EdgeInsets.all(Responsive.padding(context, 3)),
+                          //     child: Text(
+                          //         ' ${formatDate(creationDateFilter!.start)} ${tr("to")} ${formatDate(creationDateFilter!.end)}',
+                          //         style: TextStyle(
+                          //             fontSize: MediaQuery.of(context).size.width * 0.03,
+                          //             fontWeight: FontWeight.normal,
+                          //             color: ColorHelper.text)),
+                          //   ),
+                          Padding(
+                            padding: EdgeInsets.only(
+                                top: Responsive.padding(context, 2)),
+                            child: Text(
+                              getCtx()!
+                                  .read<SurveyCubit>()
+                                  .showSelectedDateFilter(),
+                              style: TextStyle(
+                                fontSize:
+                                    MediaQuery.of(context).size.width * 0.03,
+                                color: ColorHelper.text,
+                              ),
+                            ),
+                          ),
+                          Divider(color: ColorHelper.containerBorder),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                Divider(color:ColorHelper.containerBorder),
+              ),
 
-                SizedBox(height: Responsive.padding(context, 2)),
-
-                // Filter Options
-                Expanded(
-                  child: ListView(
-                    children: [
-                      // Sort Filter
-                      Padding(
-                        padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "Trier les résultats",
-                              style: FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold)
-                            ),
-                            SizedBox(height: Responsive.padding(context, 1)),
-                            GestureDetector(
-                              onTap: (){
-                                openScreen(commonSelectedFilter,
-                                args: LinkedHashMap.from({
-                                  "data": FilterType.sort,
-                                }),
-                                );
-                              },
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text("Sort By",style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
-                                  Icon(Icons.arrow_forward_ios_outlined)
-                                ],
-                              ),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
-                              // child: Text(
-                              //   // getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
-                              //   style: TextStyle(
-                              //     fontSize: MediaQuery.of(context).size.width * 0.03,
-                              //     color: ColorHelper.text,
-                              //   ),
-                              // ),
-                            ),
-                            Divider(color:ColorHelper.containerBorder),
-
-                          ],
-                        ),
-                      ),
-
-                      // Region Filter
-                      Padding(
-                        padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-
-                            Text(
-                              "Filtrer les résultats",
-                              style: FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold)
-                            ),
-                            SizedBox(height: Responsive.padding(context, 1)),
-                            GestureDetector(
-                              onTap:(){
-                                openScreen(commonSelectedFilter,
-                                args: LinkedHashMap.from({
-                                "data": FilterType.regions,
-                                  "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
-
-                                }),
-                                );
-                              },
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text("Region",style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
-                                  Icon(Icons.arrow_forward_ios_outlined)
-                                ],
-                              ),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
-                              child: Text(
-                                getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
-                                style: TextStyle(
-                                  fontSize: MediaQuery.of(context).size.width * 0.03,
-                                  color: ColorHelper.text,
-                                ),
-                              ),
-                            ),
-                            Divider(color:ColorHelper.containerBorder),
-
-                          ],
-                        ),
-                      ),
-
-                      // Municipality Filter
-                      GestureDetector(
-                        onTap: () {
-                          openScreen(
-                            commonSelectedFilter,
-                            args: LinkedHashMap.from({
-                              "data": FilterType.municipalities,
-                              "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedMunicipalityFilter(),
-                            }),
-                          );
-                        },
-                        child: Padding(
-                          padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text("Municipality", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
-                                  Icon(Icons.arrow_forward_ios_outlined),
-                                ],
-                              ),
-                              Padding(
-                                padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
-                                child: Text(
-                                  getCtx()!.read<SurveyCubit>().showSelectedMunicipalityFilter(),
-
-                                  style: TextStyle(
-                                    fontSize: MediaQuery.of(context).size.width * 0.03,
-                                    color: ColorHelper.text,
-                                  ),
-                                ),
-                              ),
-                              Divider(color:ColorHelper.containerBorder),
-
-                            ],
-                          ),
-                        ),
-                      ),
-                      // Section Filter
-                      Padding(
-                        padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            GestureDetector(
-                              onTap:(){
-                                openScreen(commonSelectedFilter,
-                                args: LinkedHashMap.from({
-                                "data": FilterType.sections,
-                                  "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedSectionFilter(),
-                                }),
-                                );
-                              },
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text("Section",style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
-                                  Icon(Icons.arrow_forward_ios_outlined)
-                                ],
-                              ),
-                            ),
-                            Padding(
-                              padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
-                              child: Text(
-                                getCtx()!.read<SurveyCubit>().showSelectedSectionFilter().join(', '),
-                                style: TextStyle(
-                                  fontSize: MediaQuery.of(context).size.width * 0.03,
-                                  color: ColorHelper.text,
-                                ),
-                              ),
-                            ),
-
-                            Divider(color:ColorHelper.containerBorder),
-
-                          ],
-                        ),
-                      ),
-
-                      // Parcel Number Filter
-                      // Padding(
-                      //   padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
-                      //   child: BlocBuilder<SurveyCubit, SurveyState>(
-                      //     builder: (context, state) {
-                      //       return Column(
-                      //         crossAxisAlignment: CrossAxisAlignment.start,
-                      //         children: [
-                      //           GestureDetector(
-                      //             onTap:(){
-                      //               openScreen(commonSelectedFilter,
-                      //               args: LinkedHashMap.from({
-                      //               "data": FilterType.parcelNumbers,
-                      //               }),
-                      //               );
-                      //             },
-                      //             child: Row(
-                      //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //               children: [
-                      //                 Text("Parcel Number",style: FontHelper.titleStyle(color: ColorHelper.textTitle)),
-                      //                 Icon(Icons.arrow_forward_ios_outlined)
-                      //               ],
-                      //             ),
-                      //           ),
-                      //           Padding(
-                      //             padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
-                      //             child: Text(
-                      //               parcelNumber ?? "",
-                      //               style: TextStyle(
-                      //                 fontSize: MediaQuery.of(context).size.width * 0.03,
-                      //                 color: ColorHelper.text,
-                      //               ),
-                      //             ),
-                      //           ),
-                      //           Divider(),
-                      //         ],
-                      //       );
-                      //     },
-                      //   ),
-                      // ),
-
-
-                      // Date Range Filter
-                      Padding(
-                        padding: EdgeInsets.all(Responsive.padding(getCtx()!, 2)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-
-                            SizedBox(height: Responsive.padding(context, 1)),
-                            GestureDetector(
-                              onTap:(){
-                                openScreen(commonSelectedFilter,
-                                  args: LinkedHashMap.from({
-                                    "data": FilterType.dateRange,
-                                    "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedDateFilter(),
-                                  }),
-                                );
-                              },
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text("Date Range",style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
-                                  Icon(Icons.arrow_forward_ios_outlined)
-                                ],
-                              ),
-                            ),
-                            // if (creationDateFilter != null)
-                            //   Padding(
-                            //     padding: EdgeInsets.all(Responsive.padding(context, 3)),
-                            //     child: Text(
-                            //         ' ${formatDate(creationDateFilter!.start)} ${tr("to")} ${formatDate(creationDateFilter!.end)}',
-                            //         style: TextStyle(
-                            //             fontSize: MediaQuery.of(context).size.width * 0.03,
-                            //             fontWeight: FontWeight.normal,
-                            //             color: ColorHelper.text)),
-                            //   ),
-                            Padding(
-                              padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
-                              child: Text(
-                                getCtx()!.read<SurveyCubit>().showSelectedDateFilter(),
-                                style: TextStyle(
-                                  fontSize: MediaQuery.of(context).size.width * 0.03,
-                                  color: ColorHelper.text,
-                                ),
-                              ),
-                            ),
-                            Divider(color:ColorHelper.containerBorder),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+              // Apply Button
+              Padding(
+                padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                child: MyButton(
+                  width: Responsive.boxW(context, 90),
+                  height: Responsive.boxH(context, 5),
+                  gradient: LinearGradient(colors: [
+                    ColorHelper.buttonBrown,
+                    ColorHelper.buttonBrown
+                  ]),
+                  onPressed: applyFilters,
+                  child:
+                      // isLoading
+                      //     ? const CircularProgressIndicator(
+                      //         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      //       )
+                      Text('Afficher +{xxx} résultats',
+                          style:
+                              FontHelper.titleStyle(color: ColorHelper.white)),
                 ),
+              ),
 
-                // Apply Button
-                Padding(
-                  padding: EdgeInsets.all(Responsive.padding(context, 2)),
-                  child: MyButton(
+              Padding(
+                padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                child: MyButton(
                     width: Responsive.boxW(context, 90),
                     height: Responsive.boxH(context, 5),
-           gradient: LinearGradient(colors: [ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
-                    onPressed:    applyFilters,
-                    child:
-                    // isLoading
-                    //     ? const CircularProgressIndicator(
-                    //         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    //       )
-                    Text('Afficher +{xxx} résultats',
-                            style: FontHelper.titleStyle(color: ColorHelper.white)),
-                  ),
-                ),
-
-                Padding(
-                  padding: EdgeInsets.all(Responsive.padding(context, 2)),
-                  child: MyButton(
-                    width: Responsive.boxW(context, 90),
-                    height: Responsive.boxH(context, 5),
-                    gradient: LinearGradient(colors: [Colors.transparent,Colors.transparent]),
-                    onPressed: (){
-                      getCtx()!.read<SurveyCubit>().state.currentFilter=[];
-                      getCtx()!.read<SurveyCubit>().getCadastralParcelsWithFilters();
+                    gradient: LinearGradient(
+                        colors: [Colors.transparent, Colors.transparent]),
+                    onPressed: () {
+                      getCtx()!.read<SurveyCubit>().state.currentFilter = [];
+                      getCtx()!
+                          .read<SurveyCubit>()
+                          .getCadastralParcelsWithFilters();
                       Navigator.pop(context);
                     },
                     child:
-                    // isLoading
-                    //     ? const CircularProgressIndicator(
-                    //         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                    //       )
-                    Text('Réinitialiser',
-                        style: FontHelper.titleStyle(color: ColorHelper.buttonBrown))
-                  ),
-                ),
-
-              ],
-            ),
+                        // isLoading
+                        //     ? const CircularProgressIndicator(
+                        //         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        //       )
+                        Text('Réinitialiser',
+                            style: FontHelper.titleStyle(
+                                color: ColorHelper.buttonBrown))),
+              ),
+            ],
           ),
-        );
-      }
-    );
+        ),
+      );
+    });
   }
 }

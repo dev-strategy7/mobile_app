@@ -10,10 +10,8 @@ import 'package:REPAE/helper/shared_preference_helper.dart';
 import 'package:REPAE/model/user_model.dart';
 import 'package:REPAE/service/connectivity_service.dart';
 
-
-
-class AuthCubit extends Cubit<AuthState>{
-  AuthCubit():super(AuthState());
+class AuthCubit extends Cubit<AuthState> {
+  AuthCubit() : super(AuthState());
   login(body) async {
     try {
       emit(state.copyWith(authState: Auth.loading));
@@ -36,20 +34,17 @@ class AuthCubit extends Cubit<AuthState>{
     }
   }
 
-  changeLanguage(body)async{
-    var data={
-      "language":body
-    };
+  changeLanguage(body) async {
+    var data = {"language": body};
     try {
-      var res= await ApiHelper().updateUser(data);
+      var res = await ApiHelper().updateUser(data);
       return res;
     } on ApiFailure catch (e) {
-      if(e.code==401){
+      if (e.code == 401) {
         await refreshToken();
         changeLanguage(body);
-      }
-      else if (e.code==403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
       }
       debugPrint("Language Api error ${e.message.toString()}");
@@ -61,12 +56,10 @@ class AuthCubit extends Cubit<AuthState>{
   }
 
   signUp(body) async {
-
     try {
       emit(state.copyWith(authState: Auth.loading));
-      var res=await ApiHelper().signup(body);
-      toast(getCtx()!, res["message"][1],
-          isError: false);
+      var res = await ApiHelper().signup(body);
+      toast(getCtx()!, res["message"][1], isError: false);
       emit(state.copyWith(authState: Auth.authenticated));
       return true;
     } on ApiFailure catch (e) {
@@ -81,9 +74,11 @@ class AuthCubit extends Cubit<AuthState>{
       return false;
     }
   }
+
   getUserData() async {
     try {
-      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+      List<ConnectivityResult> connectivityStatus =
+          await ConnectivityService().getConnectivityStatus();
 
       if (connectivityStatus.contains(ConnectivityResult.none)) {
         // No internet connection, fetch data from the local database
@@ -96,20 +91,18 @@ class AuthCubit extends Cubit<AuthState>{
           toast(getCtx()!, tr("noInternet"), isError: true);
           return false;
         }
-      }
-      else{
+      } else {
         emit(state.copyWith(authState: Auth.loading));
-        var res=await ApiHelper().getUserDetail();
-        emit(state.copyWith(authState: Auth.authenticated,userData: res));
+        var res = await ApiHelper().getUserDetail();
+        emit(state.copyWith(authState: Auth.authenticated, userData: res));
 
-        if(state.userData!=null){
+        if (state.userData != null) {
           DbHelper().setUserData(state.userData);
         }
       }
-
     } on ApiFailure catch (e) {
       // toast(getCtx()!, e.toString(), isError: true);
-      if (e.code == 403||e.code == 401) {
+      if (e.code == 403 || e.code == 401) {
         await refreshToken();
         getUserData();
       }
@@ -120,6 +113,7 @@ class AuthCubit extends Cubit<AuthState>{
       debugPrint("getUserData error ${e.toString()}");
     }
   }
+
   refreshToken() async {
     try {
       var refreshToken = SharedPreferenceHelper().getRefreshToken();
@@ -140,13 +134,11 @@ class AuthCubit extends Cubit<AuthState>{
       debugPrint("refreshToken error ${e.toString()}");
     }
   }
-  logout(){
+
+  logout() {
     SharedPreferenceHelper().logout();
   }
 }
-
-
-
 
 enum Auth { none, loading, authenticated, error }
 

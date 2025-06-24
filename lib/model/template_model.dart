@@ -12,7 +12,6 @@ class EnterPriseData {
   // @HiveField(2)
   Map<dynamic, dynamic>? identifyFormPostData;
 
-
   EnterPriseData({
     this.formPostData = const {},
     this.identifyFormPostData = const {},
@@ -23,8 +22,10 @@ class EnterPriseData {
   factory EnterPriseData.fromJson(Map<dynamic, dynamic> json) {
     return EnterPriseData(
       companyName: json['companyName'], // Map from JSON to class fields
-      formPostData: json['formPostData'] ?? {}, // If formPostData is null, use an empty map
-      identifyFormPostData: json['identifyFormPostData'] ?? {}, // If formPostData is null, use an empty map
+      formPostData: json['formPostData'] ??
+          {}, // If formPostData is null, use an empty map
+      identifyFormPostData: json['identifyFormPostData'] ??
+          {}, // If formPostData is null, use an empty map
     );
   }
 
@@ -114,7 +115,8 @@ class Template {
     }
 
     if (customTemplateData != null) {
-      json['customTemplateData'] = customTemplateData?.map((e) => e.toJson()).toList();
+      json['customTemplateData'] =
+          customTemplateData?.map((e) => e.toJson()).toList();
     }
     return json;
   }
@@ -254,7 +256,8 @@ class Fields {
         : labelKey;
 
     fieldName = json['fieldname'] ?? 'defaultFieldName';
-    fieldType = json['fieldname'] == "cadastral_parent" ? "data" : json['fieldtype'];
+    fieldType =
+        json['fieldname'] == "cadastral_parent" ? "data" : json['fieldtype'];
     hidden = json['hidden'];
     dependsOn = json['depends_on'];
     required = json['reqd'];
@@ -266,7 +269,8 @@ class Fields {
     }
     if (json["data"] != null) {
       enterPriseLegalForm = EnterPriseLegalForm.fromJson(json["data"]);
-    }  if (json["docs"] != null) {
+    }
+    if (json["docs"] != null) {
       templateTableData = TemplateDocs.fromJson(json["docs"]);
     }
   }
@@ -282,11 +286,10 @@ class Fields {
       'options': options,
       'description': description,
       "data": enterPriseLegalForm,
-      "docs":templateTableData
+      "docs": templateTableData
     };
   }
 }
-
 
 class Messages {
   String? activities;
@@ -299,14 +302,14 @@ class Messages {
   String? systemManager;
   String? yes;
   String?
-  residentialSingleFamilyHomeApartmentMultiFamilyBuildingSecondaryResidenceTownhouse;
+      residentialSingleFamilyHomeApartmentMultiFamilyBuildingSecondaryResidenceTownhouse;
   String?
-  publicAdministrativeBuildingTrainStationAirportSportsCenterConcertHall;
+      publicAdministrativeBuildingTrainStationAirportSportsCenterConcertHall;
   String? mixedResidentialAndCommercialBuildingResidentialComplexWithShops;
   String? institutionalSchoolHospitalTownHallUniversityLibraryMedicalCenter;
   String? industrialFactoryHangarLogisticsBuildingProductionSite;
   String?
-  commercialStoreOfficeShoppingCenterHotelRestaurantWarehouseCoworkingSpace;
+      commercialStoreOfficeShoppingCenterHotelRestaurantWarehouseCoworkingSpace;
   String? agriculturalFarmAgriculturalBuildingBarnGreenhouse;
   String? singleMemberSimplifiedJointStockCompany;
   String? singlePersonPublicLimitedCompany;
@@ -346,36 +349,36 @@ class Messages {
   String? maintenanceOfComputerHardwareOfficeEquipmentAndOtherAppliances;
   String? waterCatchmentTreatmentAndDistributionDistributedDrinkingWater;
   String?
-  manufactureOfAudiovisualAndCommunicationsEquipmentTelevisionRadioCamerasVideoFixedAndMobileTelephonesEtc;
+      manufactureOfAudiovisualAndCommunicationsEquipmentTelevisionRadioCamerasVideoFixedAndMobileTelephonesEtc;
   String? manufactureOfSpecialPurposeMachinery;
   String?
-  cementWorksConcreteOrStoneStructuresAsphaltProductsBituminousProductsEtc;
+      cementWorksConcreteOrStoneStructuresAsphaltProductsBituminousProductsEtc;
   String? smallMaquisGarbaAllocoKioskBraisedMeatBraisedFishEtc;
   String? fishSeaFishFreshwaterFishFreshOrChilledFishFryAndFarmedFish;
   String? poultryFarmingFarmingOfChickensGuineaFowlTurkeysQuailEtc;
   String? oilseedCropsPalmCoconutCopraSheaSoy;
   String?
-  activitiesAncillaryToBreedingArtificialInseminationEtcAndAllServicesRenderedToBreedersExcludingVeterinaryServices;
+      activitiesAncillaryToBreedingArtificialInseminationEtcAndAllServicesRenderedToBreedersExcludingVeterinaryServices;
   String? otherPersonalServicesFuneralServicesOtherThanBodyTransportEtc;
   String?
-  employerProfessionalReligiousPoliticalTradeUnionSportsAndRecreationalOrganizationsNGOsSportsClubsEtc;
+      employerProfessionalReligiousPoliticalTradeUnionSportsAndRecreationalOrganizationsNGOsSportsClubsEtc;
   String? streetCleaningAndWasteManagement;
   String? manufactureOfPhytosanitaryAndInsecticideProducts;
   String?
-  manufactureOfAssembledWoodenArticlesPackagingAndMiscellaneousWoodenObjects;
+      manufactureOfAssembledWoodenArticlesPackagingAndMiscellaneousWoodenObjects;
   String? weavingJerseyManufacturingAndTextileFinishingDyeingPrinting;
   String? manufactureOfFruitAndVegetableProductsJuicesAndPreserves;
   String? productionOfRefinedOilsMargarinesAndFats;
   String? saleOfGeneralMerchandiseOtherGeneralTrade;
   String? tradeInOtherElectricalAndElectronicEquipment;
   String?
-  tradeInHouseholdAppliancesRadioTelevisionOtherDomesticEquipmentAndSpareParts;
+      tradeInHouseholdAppliancesRadioTelevisionOtherDomesticEquipmentAndSpareParts;
   String? tradeInNewAndSecondHandClothingThriftShop;
   String? salesOfUsedAutomotivePartsAndAccessoriesAndOtherEngines;
   String? tradeInAgriculturalForestryAndIndustrialEquipment;
   String? buyerOfAgriculturalAndProcessingProducts;
   String?
-  finishingWorkTilingAndOtherFloorAndWallCoveringsJoineryGlazingPaintingEtc;
+      finishingWorkTilingAndOtherFloorAndWallCoveringsJoineryGlazingPaintingEtc;
   String? funeralServicesMortuaryActivitiesOtherThanMortuaryTransportHearse;
   String? washingCarsCarpetsAndMiscellaneous;
   String? railTransport;
@@ -397,7 +400,7 @@ class Messages {
   String? crudeOilAndOilcakeProduction;
   String? stationeryAndOfficeSuppliesBookstore;
   String?
-  tradeInTelecommunicationsEquipmentAndAccessoriesFixedAndMobileTelephonesFaxMachinesEtc;
+      tradeInTelecommunicationsEquipmentAndAccessoriesFixedAndMobileTelephonesFaxMachinesEtc;
   String? hardwareDrugstorePaintThinnerColorantsEtc;
   String? salesOfCrockeryKitchenUtensilsAndContainers;
   String? tradeInNewAndSecondHandShoesAndFootwear;
@@ -418,7 +421,7 @@ class Messages {
   String? buildingWaterproofing;
   String? machineOperator;
   String?
-  otherFisheriesAndAquacultureFishFarmingTurtlesCrocodilesShellfishAndOtherMarineProductsSeaweedNaturalSpongesEtc;
+      otherFisheriesAndAquacultureFishFarmingTurtlesCrocodilesShellfishAndOtherMarineProductsSeaweedNaturalSpongesEtc;
   String? activitiesRelatedToFishingFishFarmingAndAquaculture;
   String? animalProductsEggsHoneyFreshMilkHuntingProductsEtc;
   String? horticulturePlantsAndSeedsFlowersCuttingsEtc;
@@ -430,7 +433,7 @@ class Messages {
   String? soyAndSheaCultivationAndProcessing;
   String? publicEducationUniversitiesGrandesColes;
   String?
-  recreationalCulturalAndSportingActivitiesSportsCentersGymnasiumsSportFishingYachtClubsEtc;
+      recreationalCulturalAndSportingActivitiesSportsCentersGymnasiumsSportFishingYachtClubsEtc;
   String? cyberCafWordProcessingAndPhotocopyingPhoneBoothsCallCenters;
   String? textileWashingAndCleaningDryCleaning;
   String? agriculturalCooperatives;
@@ -445,7 +448,7 @@ class Messages {
   String? iTConsultingAndSoftwareDevelopment;
   String? otherRentals;
   String?
-  rentalOfPersonalAndHouseholdGoodsNECVideotapesCassettesFurnitureHouseholdEquipment;
+      rentalOfPersonalAndHouseholdGoodsNECVideotapesCassettesFurnitureHouseholdEquipment;
   String? laborRental;
   String? constructionEquipmentRental;
   String? rentalOfCivilEngineeringEquipment;
@@ -473,7 +476,7 @@ class Messages {
   String? airportActivitiesAirportFacilitiesAirConsignorsAirspaceControlEtc;
   String? portActivitiesPilotagePortTowageMaritimeConsignment;
   String?
-  operationOfTransportInfrastructuresPortsAirportsBusStationsTemporaryParkingFacilitiesTollRoadsEtc;
+      operationOfTransportInfrastructuresPortsAirportsBusStationsTemporaryParkingFacilitiesTollRoadsEtc;
   String? transit;
   String? pipelineTransport;
   String? roadHaulageIncludingMortuaryTransport;
@@ -495,7 +498,7 @@ class Messages {
   String? productionAndDistributionOfGaseousFuels;
   String? variousIndustries;
   String?
-  joineryUpholsteryManufactureOfWoodenArticlesOtherThanFurnitureDoorsWindowsWoodenPanels;
+      joineryUpholsteryManufactureOfWoodenArticlesOtherThanFurnitureDoorsWindowsWoodenPanels;
   String? furnitureManufacturing;
   String? manufactureOfVehicleAccessoriesBodyworkSeatsTiresEtc;
   String? shipbuildingAndRepair;
@@ -549,7 +552,7 @@ class Messages {
   String? extractionOfOtherProducts;
   String? rawSaltExtraction;
   String?
-  extractionOfPreciousMetalsGoldSilverEtcPreciousStonesDiamondsEmeraldsRubiesEtc;
+      extractionOfPreciousMetalsGoldSilverEtcPreciousStonesDiamondsEmeraldsRubiesEtc;
   String? explorationAndExtractionOfHydrocarbonsAndNaturalGas;
   String? fruitAndCerealProcessing;
   String? cottonProcessing;
@@ -634,7 +637,7 @@ class Messages {
   String? watchmaker;
   String? refrigerationSpecialist;
   String?
-  manufacturerAndRepairerOfPlasticObjectsFlowerPotsMannequinsTarpaulinsSailsEtc;
+      manufacturerAndRepairerOfPlasticObjectsFlowerPotsMannequinsTarpaulinsSailsEtc;
   String? manufacturerOfTextileArticlesWeaversEtc;
   String? electricalTechnician;
   String? boilermaker;
@@ -682,9 +685,9 @@ class Messages {
   String? delicatessen;
   String? boucherChevillardButcher;
   String?
-  activitiesAncillaryToAgricultureCropTreatmentAndProtectionLandPreparationEtc;
+      activitiesAncillaryToAgricultureCropTreatmentAndProtectionLandPreparationEtc;
   String?
-  breedingOfEquinesAndOtherAnimalsHorsesDogsSnailsOstrichesAndOtherLandAnimalsNotClassifiedElsewhere;
+      breedingOfEquinesAndOtherAnimalsHorsesDogsSnailsOstrichesAndOtherLandAnimalsNotClassifiedElsewhere;
   String? pigFarming;
   String? sheepAndGoatFarming;
   String? cattleBreeding;
@@ -730,9 +733,9 @@ class Messages {
   String? socialActionCNPSEtc;
   String? veterinaryServices;
   String?
-  humanHealthClinicsMedicalOrDentalPracticesLocalInfirmariesBiologicalAnalysisLaboratoriesEtc;
+      humanHealthClinicsMedicalOrDentalPracticesLocalInfirmariesBiologicalAnalysisLaboratoriesEtc;
   String?
-  continuingEducationAndOtherTeachingActivitiesDrivingSchoolSewingSchoolMusicDanceEtc;
+      continuingEducationAndOtherTeachingActivitiesDrivingSchoolSewingSchoolMusicDanceEtc;
   String? generalAndVocationalHigherEducation;
   String? generalAndVocationalSecondaryEducation;
   String? preSchoolAndPrimaryEducation;
@@ -803,494 +806,494 @@ class Messages {
 
   Messages(
       {this.activities,
-        this.additionalInformation,
-        this.industry,
-        this.location,
-        this.no,
-        this.owner,
-        this.property,
-        this.systemManager,
-        this.yes,
-        this.residentialSingleFamilyHomeApartmentMultiFamilyBuildingSecondaryResidenceTownhouse,
-        this.publicAdministrativeBuildingTrainStationAirportSportsCenterConcertHall,
-        this.mixedResidentialAndCommercialBuildingResidentialComplexWithShops,
-        this.institutionalSchoolHospitalTownHallUniversityLibraryMedicalCenter,
-        this.industrialFactoryHangarLogisticsBuildingProductionSite,
-        this.commercialStoreOfficeShoppingCenterHotelRestaurantWarehouseCoworkingSpace,
-        this.agriculturalFarmAgriculturalBuildingBarnGreenhouse,
-        this.singleMemberSimplifiedJointStockCompany,
-        this.singlePersonPublicLimitedCompany,
-        this.realEstateRentalCivilCompany,
-        this.jointVenture,
-        this.specialCivilCompany,
-        this.singlePersonLimitedLiabilityCompany,
-        this.opcvmMutualFunds,
-        this.miscellaneous,
-        this.internationalOrganizations,
-        this.economicInterestGrouping,
-        this.cooperative,
-        this.liaisonOffice,
-        this.deFactoCompany,
-        this.generalPartnership,
-        this.realEstateAllocationCivilCompany,
-        this.realEstateConstructionAndSaleCivilCompany,
-        this.jointOwnership,
-        this.realEstateManagementCivilCompany,
-        this.civilSociety,
-        this.association,
-        this.limitedPartnershipWithShares,
-        this.branches,
-        this.limitedPartnership,
-        this.civilCompanyOfMeans,
-        this.professionalPartnership,
-        this.decentralizedPublicAuthorities,
-        this.nationalPublicAuthorities,
-        this.publicIndustrialAndCommercialEstablishment,
-        this.semiPublicCompany,
-        this.nonGovernmentalOrganizations,
-        this.publicAdministrativeEstablishment,
-        this.stateOwnedCompany,
-        this.limitedLiabilityCompany,
-        this.naturalPerson,
-        this.other,
-        this.maintenanceOfComputerHardwareOfficeEquipmentAndOtherAppliances,
-        this.waterCatchmentTreatmentAndDistributionDistributedDrinkingWater,
-        this.manufactureOfAudiovisualAndCommunicationsEquipmentTelevisionRadioCamerasVideoFixedAndMobileTelephonesEtc,
-        this.manufactureOfSpecialPurposeMachinery,
-        this.cementWorksConcreteOrStoneStructuresAsphaltProductsBituminousProductsEtc,
-        this.smallMaquisGarbaAllocoKioskBraisedMeatBraisedFishEtc,
-        this.fishSeaFishFreshwaterFishFreshOrChilledFishFryAndFarmedFish,
-        this.poultryFarmingFarmingOfChickensGuineaFowlTurkeysQuailEtc,
-        this.oilseedCropsPalmCoconutCopraSheaSoy,
-        this.activitiesAncillaryToBreedingArtificialInseminationEtcAndAllServicesRenderedToBreedersExcludingVeterinaryServices,
-        this.otherPersonalServicesFuneralServicesOtherThanBodyTransportEtc,
-        this.employerProfessionalReligiousPoliticalTradeUnionSportsAndRecreationalOrganizationsNGOsSportsClubsEtc,
-        this.streetCleaningAndWasteManagement,
-        this.manufactureOfPhytosanitaryAndInsecticideProducts,
-        this.manufactureOfAssembledWoodenArticlesPackagingAndMiscellaneousWoodenObjects,
-        this.weavingJerseyManufacturingAndTextileFinishingDyeingPrinting,
-        this.manufactureOfFruitAndVegetableProductsJuicesAndPreserves,
-        this.productionOfRefinedOilsMargarinesAndFats,
-        this.saleOfGeneralMerchandiseOtherGeneralTrade,
-        this.tradeInOtherElectricalAndElectronicEquipment,
-        this.tradeInHouseholdAppliancesRadioTelevisionOtherDomesticEquipmentAndSpareParts,
-        this.tradeInNewAndSecondHandClothingThriftShop,
-        this.salesOfUsedAutomotivePartsAndAccessoriesAndOtherEngines,
-        this.tradeInAgriculturalForestryAndIndustrialEquipment,
-        this.buyerOfAgriculturalAndProcessingProducts,
-        this.finishingWorkTilingAndOtherFloorAndWallCoveringsJoineryGlazingPaintingEtc,
-        this.funeralServicesMortuaryActivitiesOtherThanMortuaryTransportHearse,
-        this.washingCarsCarpetsAndMiscellaneous,
-        this.railTransport,
-        this.maintenanceOfNetworksTelephoneElectricalITEtc,
-        this.machineMaintenanceAndRepair,
-        this.electricityGenerationCollectionTransmissionAndDistribution,
-        this.manufactureOfOtherTransportEquipmentTrailersEtc,
-        this.manufactureOfMedicalInstrumentsOpticsGlassesLensesAndWatchesEtc,
-        this.manufactureOfGeneralPurposeMachineryAndMechanicalAppliances,
-        this.manufactureOfOtherNonMetallicMineralProductsCeramicsFiredBricksEtc,
-        this.manufactureOfPaintsVarnishesAdditivesAndPrintingInks,
-        this.manufactureOfPharmaceuticalProducts,
-        this.printingReproductionScreenPrintingCalligraphy,
-        this.sawingSawmillsEtcSlicingPeelingVeneeringPlaningWoodImpregnation,
-        this.clothingIndustry,
-        this.nonAlcoholicBeverageProductionIncludingMineralWater,
-        this.manufactureOfOtherNonDairyFoodProducts,
-        this.productionOfPackagedMilkLiquidPowder,
-        this.crudeOilAndOilcakeProduction,
-        this.stationeryAndOfficeSuppliesBookstore,
-        this.tradeInTelecommunicationsEquipmentAndAccessoriesFixedAndMobileTelephonesFaxMachinesEtc,
-        this.hardwareDrugstorePaintThinnerColorantsEtc,
-        this.salesOfCrockeryKitchenUtensilsAndContainers,
-        this.tradeInNewAndSecondHandShoesAndFootwear,
-        this.tradeInSanitaryMaterialsAndEquipment,
-        this.oilCompaniesDistributingFuelsAndLubricants,
-        this.salesOfAutomotivePartsAndAccessoriesAndOtherEngines,
-        this.tradeInFishAndOtherSeawaterAndInlandSpecies,
-        this.otherExportsSheaMahoganyCashewEtc,
-        this.pineappleExports,
-        this.generalTradeInImportedProducts,
-        this.generalBuildingMaintenanceElectricityPaintingWaterproofing,
-        this.civilEngineeringRoadConstructionEngineeringStructuresAndNetworksEtc,
-        this.sitePreparationEarthworksEtc,
-        this.manufacturerOfSoapsAndCosmetics,
-        this.couturierModelMakerStylist,
-        this.blacksmith,
-        this.plasterer,
-        this.buildingWaterproofing,
-        this.machineOperator,
-        this.otherFisheriesAndAquacultureFishFarmingTurtlesCrocodilesShellfishAndOtherMarineProductsSeaweedNaturalSpongesEtc,
-        this.activitiesRelatedToFishingFishFarmingAndAquaculture,
-        this.animalProductsEggsHoneyFreshMilkHuntingProductsEtc,
-        this.horticulturePlantsAndSeedsFlowersCuttingsEtc,
-        this.pineappleCultivation,
-        this.cultivationOfOtherFoodCrops,
-        this.cerealCropsIncludingWheat,
-        this.tuberCultivationAndProcessing,
-        this.growingAndProcessingOranges,
-        this.soyAndSheaCultivationAndProcessing,
-        this.publicEducationUniversitiesGrandesColes,
-        this.recreationalCulturalAndSportingActivitiesSportsCentersGymnasiumsSportFishingYachtClubsEtc,
-        this.cyberCafWordProcessingAndPhotocopyingPhoneBoothsCallCenters,
-        this.textileWashingAndCleaningDryCleaning,
-        this.agriculturalCooperatives,
-        this.unknownActivity,
-        this.miningContractors,
-        this.researchAndDevelopmentInAgronomy,
-        this.medicalAndPharmaceuticalRD,
-        this.oilSuppliers,
-        this.otherActivitiesITDataProcessingBankingRecruitmentAgenciesEtc,
-        this.architectureEngineeringAndOtherTechnicalActivitiesTechnicalConsulting,
-        this.legalAccountingTaxManagementConsultingAndDebtCollectionServices,
-        this.iTConsultingAndSoftwareDevelopment,
-        this.otherRentals,
-        this.rentalOfPersonalAndHouseholdGoodsNECVideotapesCassettesFurnitureHouseholdEquipment,
-        this.laborRental,
-        this.constructionEquipmentRental,
-        this.rentalOfCivilEngineeringEquipment,
-        this.rentalOfOfficeMachinesAndComputerEquipment,
-        this.rentalOfMachineryAndEquipmentNCAAgriculturalEquipment,
-        this.rentalOfTransportEquipment,
-        this.homeownersIndividuals,
-        this.servicesProvidedByNonTradingPropertyCompanies,
-        this.rentalOfRealEstateAndProductionOfHousingServicesRealEstateAgencies,
-        this.moneyTransferCompanies,
-        this.leasingCompanies,
-        this.exchangeOffices,
-        this.shareholdingCompanies,
-        this.microfinanceInstitutionsFinancialCooperatives,
-        this.financialAndInsuranceAuxiliaryActivitiesBrokerageEtc,
-        this.insuranceAndReinsuranceExceptSocialSecurity,
-        this.banks,
-        this.financialAndStockMarketIntermediation,
-        this.telecommunicationsInternetServiceProviders,
-        this.postalAndCourierActivities,
-        this.otherAuxiliaryTransportActivitiesBunkeringEtc,
-        this.cashAndParcelTransport,
-        this.freightTransportOrganizations,
-        this.travelAgenciesMarketingOfAirAndSeaTicketsTouristGuidesEtc,
-        this.airportActivitiesAirportFacilitiesAirConsignorsAirspaceControlEtc,
-        this.portActivitiesPilotagePortTowageMaritimeConsignment,
-        this.operationOfTransportInfrastructuresPortsAirportsBusStationsTemporaryParkingFacilitiesTollRoadsEtc,
-        this.transit,
-        this.pipelineTransport,
-        this.roadHaulageIncludingMortuaryTransport,
-        this.intercityPassengerRoadTransport,
-        this.activitiesAuxiliaryToTransportHandlingAndStorage,
-        this.airTransport,
-        this.maritimeAndLagoonTransport,
-        this.urbanRoadPassengerTransportCabsTransportCompaniesAndOthers,
-        this.tourismAndLeisure,
-        this.nightclubsAndCasinos,
-        this.otherRestaurantsStructuredMaquisSnackBarsShawarmaEtc,
-        this.restaurantsAndBars,
-        this.motelsGuestRooms,
-        this.hotels,
-        this.repairsToPersonalAndHouseholdGoods,
-        this.maintenanceAndRepairOfBicyclesAndMotorcycles,
-        this.vehicleMaintenanceAndRepairGaragesMechanicsSheetMetalWorkPainting,
-        this.iceCreamProduction,
-        this.productionAndDistributionOfGaseousFuels,
-        this.variousIndustries,
-        this.joineryUpholsteryManufactureOfWoodenArticlesOtherThanFurnitureDoorsWindowsWoodenPanels,
-        this.furnitureManufacturing,
-        this.manufactureOfVehicleAccessoriesBodyworkSeatsTiresEtc,
-        this.shipbuildingAndRepair,
-        this.automotiveAssembly,
-        this.roadVehicleManufacturing,
-        this.manufactureOfElectricalMachineryAndEquipmentNEC,
-        this.manufactureOfOfficeMachineryAndComputerEquipment,
-        this.homeApplianceManufacturing,
-        this.manufactureOfPolesAndTowers,
-        this.weldingBoilermakingMetalworkingAndMetalCoating,
-        this.metalFabrication,
-        this.metallurgyPrimarySteelProcessing,
-        this.manufactureOfBuildingMaterials,
-        this.glassesAndGlassware,
-        this.plasticShoeManufacturing,
-        this.manufactureOfRubberProducts,
-        this.manufactureOfPlasticArticles,
-        this.manufactureOfDriedRubber,
-        this.otherChemicalProducts,
-        this.manufactureOfSoapsDetergentsAndCosmetics,
-        this.manufactureOfFertilizersAndNitrogenProducts,
-        this.basicChemicalIndustry,
-        this.publishingReproductionAndDistributionOfMusicalWorks,
-        this.publishingOfBooksBrochuresNewspapers,
-        this.paperAndCardboardIndustryInclPackaging,
-        this.manufactureOfFootwearExceptPlasticFootwear,
-        this.manufactureOfLeatherAndLeatherProducts,
-        this.manufactureOfOtherTextileProducts,
-        this.textileFiberAndYarnManufacturing,
-        this.tobaccoIndustryManufactureOfTobaccoProducts,
-        this.productionOfOtherAlcoholicBeveragesWineChampagneGinEtc,
-        this.brewingAndMalting,
-        this.otherDairyIndustries,
-        this.butterAndCheeseProduction,
-        this.confectionerySweetsEtc,
-        this.sugarProductionRawOrRefinedCaneSugarSugarSyrup,
-        this.cookies,
-        this.pastries,
-        this.pastaManufacturing,
-        this.bakery,
-        this.coffeeProcessing,
-        this.cocoaProcessingAndChocolateFactories,
-        this.otherCerealBasedProducts,
-        this.cattleFeedProduction,
-        this.wheatFlourProduction,
-        this.fishAndFishProductsIndustry,
-        this.meatAndMeatProductsIndustryRawHidesAndSkinsEtc,
-        this.manufactureOfLubricantsAndOtherPetroleumProducts,
-        this.bitumenProduction,
-        this.oilRefining,
-        this.extractionOfOtherProducts,
-        this.rawSaltExtraction,
-        this.extractionOfPreciousMetalsGoldSilverEtcPreciousStonesDiamondsEmeraldsRubiesEtc,
-        this.explorationAndExtractionOfHydrocarbonsAndNaturalGas,
-        this.fruitAndCerealProcessing,
-        this.cottonProcessing,
-        this.riceMilling,
-        this.coffeeAndCocoaProcessing,
-        this.tradeInPackagingAndOtherPlastics,
-        this.tradeInBeveragesWinesAndSpiritsCellarsDepotsSubDepot,
-        this.layoutDecoration,
-        this.toyTrade,
-        this.jewelryWatchesGiftsLuxuryGoods,
-        this.tradeInNaturalAndArtificialFlowers,
-        this.otherSpecialtyStores,
-        this.departmentStoresAndChainStores,
-        this.officeFurnitureAndEquipment,
-        this.tradeInMusicalInstrumentsAndConsumablesRecordsAudioCassettesEtc,
-        this.tradeInComputerHardwareAndConsumables,
-        this.saleOfPhotographicAndCinematographicEquipmentAndVideoCassettes,
-        this.opticalEyewear,
-        this.tradeInRechargeCardsTelecomsElectronicBankingEtc,
-        this.tradeInElectricalSanitaryAndPlumbingMaterials,
-        this.tradeInMetalsBuildingMaterialsAndBricksIronSheetMetalEtc,
-        this.tradeInCoalAndFirewood,
-        this.tradeInFlatPackFurnitureAndAssembledWoodProducts,
-        this.timberTradeOtherThanExportsLogsLumberPlywood,
-        this.leatherGoodsTravelGoods,
-        this.clothingAccessories,
-        this.tradeInFabricsAndLoincloths,
-        this.pharmaciesTradeInPharmaceuticalAndVeterinaryProducts,
-        this.tradeInFertilizersInsecticidesAndOtherChemicalProducts,
-        this.perfumeryAndSalesOfBeautyAndCosmeticProducts,
-        this.serviceStations,
-        this.domesticGasTrade,
-        this.tradeInIndustrialEquipmentAndSupplies,
-        this.usedVehicleSales,
-        this.saleOfCyclesMotorcyclesAndAccessories,
-        this.tradeInNewMotorVehicles,
-        this.livestockTradeBeefMuttonGoatsEtc,
-        this.poultryAndPoultryProductsEggs,
-        this.butcherSAndDelicatessen,
-        this.latexExport,
-        this.exportsOfPalmOilPeanutsSoybeansCottonCoconutEtc,
-        this.cottonExports,
-        this.bananaExports,
-        this.timberExports,
-        this.coffeeAndCocoaExports,
-        this.petFoodTrade,
-        this.livestockFeedTrade,
-        this.groceryAndBreadDistribution,
-        this.riceAndSugarTrade,
-        this.generalFoodAndConvenienceProductsBoutiqueSupermarketEtc,
-        this.foodAndTobacco,
-        this.otherBuildingWork,
-        this.installationWorkElectricityPlumbingTelephonyEtc,
-        this.buildingConstructionMasonryStructuralWorkRepairs,
-        this.realEstatePromotions,
-        this.otherPublicWorks,
-        this.drillingAndSounding,
-        this.shoeShine,
-        this.petGroomer,
-        this.dyerLaunderer,
-        this.traditionalPharmacopoeia,
-        this.naturotherapist,
-        this.masseur,
-        this.esthetician,
-        this.hairdresser,
-        this.hatter,
-        this.bonnetier,
-        this.upholsterer,
-        this.flooring,
-        this.potter,
-        this.artistPainter,
-        this.decorativePainter,
-        this.florist,
-        this.pictureFramer,
-        this.decorator,
-        this.ceramist,
-        this.latheMill,
-        this.applianceAndElectronicsRepairer,
-        this.cycleAndMotorcycleRepairer,
-        this.vulcanizer,
-        this.carRepairersSmallGaragesEtc,
-        this.watchmaker,
-        this.refrigerationSpecialist,
-        this.manufacturerAndRepairerOfPlasticObjectsFlowerPotsMannequinsTarpaulinsSailsEtc,
-        this.manufacturerOfTextileArticlesWeaversEtc,
-        this.electricalTechnician,
-        this.boilermaker,
-        this.newspaperDispenser,
-        this.screenPrinter,
-        this.reporterPhotographerCameraman,
-        this.graphicDesigner,
-        this.charcoalProducer,
-        this.tanner,
-        this.woodturner,
-        this.sculptor,
-        this.jeweller,
-        this.canoeBuilderAndRepairer,
-        this.manufacturerOfCratesAndPackaging,
-        this.carpenterCoffinMaker,
-        this.leatherGoods,
-        this.marbleMason,
-        this.stoneEngraver,
-        this.foundry,
-        this.locksmith,
-        this.ironmonger,
-        this.cabinetmaker,
-        this.shoemaker,
-        this.plumber,
-        this.housePainter,
-        this.tileAndBrickManufacturer,
-        this.mason,
-        this.refrigerationTechnician,
-        this.electronicElectrician,
-        this.rooferSheetMetalTiles,
-        this.carpenter,
-        this.tilesetter,
-        this.glazier,
-        this.staffer,
-        this.pipefitter,
-        this.waterBaggingAndIceMaker,
-        this.manufacturerOfBeveragesAlcoholicAndNonAlcoholic,
-        this.oilProducer,
-        this.fishSmoker,
-        this.manufacturerOfAttiK,
-        this.cerealVegetableAndTuberGrindersCoffeeAndCocoaDecorticatorsEtc,
-        this.iceCreamMakerCurdManufacturer,
-        this.pastryCook,
-        this.baker,
-        this.delicatessen,
-        this.boucherChevillardButcher,
-        this.activitiesAncillaryToAgricultureCropTreatmentAndProtectionLandPreparationEtc,
-        this.breedingOfEquinesAndOtherAnimalsHorsesDogsSnailsOstrichesAndOtherLandAnimalsNotClassifiedElsewhere,
-        this.pigFarming,
-        this.sheepAndGoatFarming,
-        this.cattleBreeding,
-        this.forestryLogsTimberFirewoodIndustrialWood,
-        this.forestry,
-        this.otherExportCrops,
-        this.sweetBananaCultivation,
-        this.cottonGrowing,
-        this.growingCoffee,
-        this.growingCocoa,
-        this.fishingAndFishFarming,
-        this.fruitGrowing,
-        this.growingVegetablesAndCondiments,
-        this.tuberAndPlantainCultivation,
-        this.otherCropsAndProcessingOfAgriculturalProducts,
-        this.rubberTreeCultivationAndProcessing,
-        this.cottonGrowingAndProcessing,
-        this.growingAndProcessingSugarCane,
-        this.growingAndProcessingCereals,
-        this.growingAndProcessingOtherFruitsAndVegetables,
-        this.mangoGrowingAndProcessing,
-        this.pineappleGrowingAndProcessing,
-        this.otherOilseedCropsAndProcessing,
-        this.coconutAndCopraGrowingAndProcessing,
-        this.growingAndProcessingPalmNuts,
-        this.compulsorySocialSecurityCGRAE,
-        this.otherPublicPrerogativeServices,
-        this.publicHealthUniversityHospitalsHospitalsHealthCentersOthers,
-        this.economicAdministrationEPICEPAResearchInstitutes,
-        this.generalAdministrationInstitutionsEtc,
-        this.domesticServices,
-        this.gamblingCasinoPMULOTOEtc,
-        this.activitiesOfMediaLibrariesMuseumsNatureReservesZooNationalParksEtc,
-        this.photoLab,
-        this.showPromotion,
-        this.radioAndTelevisionIncludingLocal,
-        this.filmActivities,
-        this.pressAgencies,
-        this.coutureAndHauteCouture,
-        this.hairdressingBeautyCare,
-        this.pruning,
-        this.sewageTreatmentSewageCompaniesGarbageCollectorsCivilEngineeringEtc,
-        this.socialActionCNPSEtc,
-        this.veterinaryServices,
-        this.humanHealthClinicsMedicalOrDentalPracticesLocalInfirmariesBiologicalAnalysisLaboratoriesEtc,
-        this.continuingEducationAndOtherTeachingActivitiesDrivingSchoolSewingSchoolMusicDanceEtc,
-        this.generalAndVocationalHigherEducation,
-        this.generalAndVocationalSecondaryEducation,
-        this.preSchoolAndPrimaryEducation,
-        this.holdings,
-        this.liaisonOffices,
-        this.otherServicesAerialPhotographyEtc,
-        this.privateDetectives,
-        this.surveillanceSecurityAndGuarding,
-        this.cleaningOfPremisesAndAreas,
-        this.hostessAndModel,
-        this.advertisingProductPromotion,
-        this.carInspection,
-        this.qualityControl,
-        this.designOffice,
-        this.socialScienceResearchAndDevelopmentEtc,
-        this.services,
-        this.trade,
-        this.microenterpriseRegime,
-        this.entrepreneurshipRegime,
-        this.flatRateTaxForSmallTradersAndCraftsmen,
-        this.transportersRegime,
-        this.withoutAPlan,
-        this.employersScheme,
-        this.nonCommercialProfitsRegime,
-        this.lumpSumTaxRegime,
-        this.simplifiedRealTaxRegime,
-        this.standardRealTaxRegime,
-        this.createEnterprise,
-        this.createdDateTime,
-        this.cadastralParcelAddress,
-        this.cadastralParcel,
-        this.secondaryEstablishments,
-        this.photosAndDocuments,
-        this.taxRegime,
-        this.turnover,
-        this.numberOfEmployees,
-        this.numberOfEstablishments,
-        this.detailsOfSecondaryActivities,
-        this.secondaryActivities,
-        this.detailsOfTheMainActivity,
-        this.activityType,
-        this.startOfActivity,
-        this.shareCapital,
-        this.shareholderEmail,
-        this.shareholderTelephone,
-        this.nCC,
-        this.lastNameAndFirstName,
-        this.shareholderOrAssociate,
-        this.occupationType,
-        this.annualRentalValue,
-        this.natureOfPremises,
-        this.pADAAddressingProjectForRoadsAndPublicPlacesInTheDistrictOfAbidjan,
-        this.uniqueLandIdentifierOfIvoryCoast,
-        this.headOfficeOwner,
-        this.nCCTAN,
-        this.managerTelephone,
-        this.nCCTaxpayerAccountNumber,
-        this.postalAddress,
-        this.email,
-        this.telephone,
-        this.rCCMTradeAndPersonalPropertyCreditRegister,
-        this.legalForm,
-        this.legalEntity,
-        this.enterpriseCreationTime,
-        this.acronym,
-        this.nameOrBusinessName,
-        this.taxpayerIdentification});
+      this.additionalInformation,
+      this.industry,
+      this.location,
+      this.no,
+      this.owner,
+      this.property,
+      this.systemManager,
+      this.yes,
+      this.residentialSingleFamilyHomeApartmentMultiFamilyBuildingSecondaryResidenceTownhouse,
+      this.publicAdministrativeBuildingTrainStationAirportSportsCenterConcertHall,
+      this.mixedResidentialAndCommercialBuildingResidentialComplexWithShops,
+      this.institutionalSchoolHospitalTownHallUniversityLibraryMedicalCenter,
+      this.industrialFactoryHangarLogisticsBuildingProductionSite,
+      this.commercialStoreOfficeShoppingCenterHotelRestaurantWarehouseCoworkingSpace,
+      this.agriculturalFarmAgriculturalBuildingBarnGreenhouse,
+      this.singleMemberSimplifiedJointStockCompany,
+      this.singlePersonPublicLimitedCompany,
+      this.realEstateRentalCivilCompany,
+      this.jointVenture,
+      this.specialCivilCompany,
+      this.singlePersonLimitedLiabilityCompany,
+      this.opcvmMutualFunds,
+      this.miscellaneous,
+      this.internationalOrganizations,
+      this.economicInterestGrouping,
+      this.cooperative,
+      this.liaisonOffice,
+      this.deFactoCompany,
+      this.generalPartnership,
+      this.realEstateAllocationCivilCompany,
+      this.realEstateConstructionAndSaleCivilCompany,
+      this.jointOwnership,
+      this.realEstateManagementCivilCompany,
+      this.civilSociety,
+      this.association,
+      this.limitedPartnershipWithShares,
+      this.branches,
+      this.limitedPartnership,
+      this.civilCompanyOfMeans,
+      this.professionalPartnership,
+      this.decentralizedPublicAuthorities,
+      this.nationalPublicAuthorities,
+      this.publicIndustrialAndCommercialEstablishment,
+      this.semiPublicCompany,
+      this.nonGovernmentalOrganizations,
+      this.publicAdministrativeEstablishment,
+      this.stateOwnedCompany,
+      this.limitedLiabilityCompany,
+      this.naturalPerson,
+      this.other,
+      this.maintenanceOfComputerHardwareOfficeEquipmentAndOtherAppliances,
+      this.waterCatchmentTreatmentAndDistributionDistributedDrinkingWater,
+      this.manufactureOfAudiovisualAndCommunicationsEquipmentTelevisionRadioCamerasVideoFixedAndMobileTelephonesEtc,
+      this.manufactureOfSpecialPurposeMachinery,
+      this.cementWorksConcreteOrStoneStructuresAsphaltProductsBituminousProductsEtc,
+      this.smallMaquisGarbaAllocoKioskBraisedMeatBraisedFishEtc,
+      this.fishSeaFishFreshwaterFishFreshOrChilledFishFryAndFarmedFish,
+      this.poultryFarmingFarmingOfChickensGuineaFowlTurkeysQuailEtc,
+      this.oilseedCropsPalmCoconutCopraSheaSoy,
+      this.activitiesAncillaryToBreedingArtificialInseminationEtcAndAllServicesRenderedToBreedersExcludingVeterinaryServices,
+      this.otherPersonalServicesFuneralServicesOtherThanBodyTransportEtc,
+      this.employerProfessionalReligiousPoliticalTradeUnionSportsAndRecreationalOrganizationsNGOsSportsClubsEtc,
+      this.streetCleaningAndWasteManagement,
+      this.manufactureOfPhytosanitaryAndInsecticideProducts,
+      this.manufactureOfAssembledWoodenArticlesPackagingAndMiscellaneousWoodenObjects,
+      this.weavingJerseyManufacturingAndTextileFinishingDyeingPrinting,
+      this.manufactureOfFruitAndVegetableProductsJuicesAndPreserves,
+      this.productionOfRefinedOilsMargarinesAndFats,
+      this.saleOfGeneralMerchandiseOtherGeneralTrade,
+      this.tradeInOtherElectricalAndElectronicEquipment,
+      this.tradeInHouseholdAppliancesRadioTelevisionOtherDomesticEquipmentAndSpareParts,
+      this.tradeInNewAndSecondHandClothingThriftShop,
+      this.salesOfUsedAutomotivePartsAndAccessoriesAndOtherEngines,
+      this.tradeInAgriculturalForestryAndIndustrialEquipment,
+      this.buyerOfAgriculturalAndProcessingProducts,
+      this.finishingWorkTilingAndOtherFloorAndWallCoveringsJoineryGlazingPaintingEtc,
+      this.funeralServicesMortuaryActivitiesOtherThanMortuaryTransportHearse,
+      this.washingCarsCarpetsAndMiscellaneous,
+      this.railTransport,
+      this.maintenanceOfNetworksTelephoneElectricalITEtc,
+      this.machineMaintenanceAndRepair,
+      this.electricityGenerationCollectionTransmissionAndDistribution,
+      this.manufactureOfOtherTransportEquipmentTrailersEtc,
+      this.manufactureOfMedicalInstrumentsOpticsGlassesLensesAndWatchesEtc,
+      this.manufactureOfGeneralPurposeMachineryAndMechanicalAppliances,
+      this.manufactureOfOtherNonMetallicMineralProductsCeramicsFiredBricksEtc,
+      this.manufactureOfPaintsVarnishesAdditivesAndPrintingInks,
+      this.manufactureOfPharmaceuticalProducts,
+      this.printingReproductionScreenPrintingCalligraphy,
+      this.sawingSawmillsEtcSlicingPeelingVeneeringPlaningWoodImpregnation,
+      this.clothingIndustry,
+      this.nonAlcoholicBeverageProductionIncludingMineralWater,
+      this.manufactureOfOtherNonDairyFoodProducts,
+      this.productionOfPackagedMilkLiquidPowder,
+      this.crudeOilAndOilcakeProduction,
+      this.stationeryAndOfficeSuppliesBookstore,
+      this.tradeInTelecommunicationsEquipmentAndAccessoriesFixedAndMobileTelephonesFaxMachinesEtc,
+      this.hardwareDrugstorePaintThinnerColorantsEtc,
+      this.salesOfCrockeryKitchenUtensilsAndContainers,
+      this.tradeInNewAndSecondHandShoesAndFootwear,
+      this.tradeInSanitaryMaterialsAndEquipment,
+      this.oilCompaniesDistributingFuelsAndLubricants,
+      this.salesOfAutomotivePartsAndAccessoriesAndOtherEngines,
+      this.tradeInFishAndOtherSeawaterAndInlandSpecies,
+      this.otherExportsSheaMahoganyCashewEtc,
+      this.pineappleExports,
+      this.generalTradeInImportedProducts,
+      this.generalBuildingMaintenanceElectricityPaintingWaterproofing,
+      this.civilEngineeringRoadConstructionEngineeringStructuresAndNetworksEtc,
+      this.sitePreparationEarthworksEtc,
+      this.manufacturerOfSoapsAndCosmetics,
+      this.couturierModelMakerStylist,
+      this.blacksmith,
+      this.plasterer,
+      this.buildingWaterproofing,
+      this.machineOperator,
+      this.otherFisheriesAndAquacultureFishFarmingTurtlesCrocodilesShellfishAndOtherMarineProductsSeaweedNaturalSpongesEtc,
+      this.activitiesRelatedToFishingFishFarmingAndAquaculture,
+      this.animalProductsEggsHoneyFreshMilkHuntingProductsEtc,
+      this.horticulturePlantsAndSeedsFlowersCuttingsEtc,
+      this.pineappleCultivation,
+      this.cultivationOfOtherFoodCrops,
+      this.cerealCropsIncludingWheat,
+      this.tuberCultivationAndProcessing,
+      this.growingAndProcessingOranges,
+      this.soyAndSheaCultivationAndProcessing,
+      this.publicEducationUniversitiesGrandesColes,
+      this.recreationalCulturalAndSportingActivitiesSportsCentersGymnasiumsSportFishingYachtClubsEtc,
+      this.cyberCafWordProcessingAndPhotocopyingPhoneBoothsCallCenters,
+      this.textileWashingAndCleaningDryCleaning,
+      this.agriculturalCooperatives,
+      this.unknownActivity,
+      this.miningContractors,
+      this.researchAndDevelopmentInAgronomy,
+      this.medicalAndPharmaceuticalRD,
+      this.oilSuppliers,
+      this.otherActivitiesITDataProcessingBankingRecruitmentAgenciesEtc,
+      this.architectureEngineeringAndOtherTechnicalActivitiesTechnicalConsulting,
+      this.legalAccountingTaxManagementConsultingAndDebtCollectionServices,
+      this.iTConsultingAndSoftwareDevelopment,
+      this.otherRentals,
+      this.rentalOfPersonalAndHouseholdGoodsNECVideotapesCassettesFurnitureHouseholdEquipment,
+      this.laborRental,
+      this.constructionEquipmentRental,
+      this.rentalOfCivilEngineeringEquipment,
+      this.rentalOfOfficeMachinesAndComputerEquipment,
+      this.rentalOfMachineryAndEquipmentNCAAgriculturalEquipment,
+      this.rentalOfTransportEquipment,
+      this.homeownersIndividuals,
+      this.servicesProvidedByNonTradingPropertyCompanies,
+      this.rentalOfRealEstateAndProductionOfHousingServicesRealEstateAgencies,
+      this.moneyTransferCompanies,
+      this.leasingCompanies,
+      this.exchangeOffices,
+      this.shareholdingCompanies,
+      this.microfinanceInstitutionsFinancialCooperatives,
+      this.financialAndInsuranceAuxiliaryActivitiesBrokerageEtc,
+      this.insuranceAndReinsuranceExceptSocialSecurity,
+      this.banks,
+      this.financialAndStockMarketIntermediation,
+      this.telecommunicationsInternetServiceProviders,
+      this.postalAndCourierActivities,
+      this.otherAuxiliaryTransportActivitiesBunkeringEtc,
+      this.cashAndParcelTransport,
+      this.freightTransportOrganizations,
+      this.travelAgenciesMarketingOfAirAndSeaTicketsTouristGuidesEtc,
+      this.airportActivitiesAirportFacilitiesAirConsignorsAirspaceControlEtc,
+      this.portActivitiesPilotagePortTowageMaritimeConsignment,
+      this.operationOfTransportInfrastructuresPortsAirportsBusStationsTemporaryParkingFacilitiesTollRoadsEtc,
+      this.transit,
+      this.pipelineTransport,
+      this.roadHaulageIncludingMortuaryTransport,
+      this.intercityPassengerRoadTransport,
+      this.activitiesAuxiliaryToTransportHandlingAndStorage,
+      this.airTransport,
+      this.maritimeAndLagoonTransport,
+      this.urbanRoadPassengerTransportCabsTransportCompaniesAndOthers,
+      this.tourismAndLeisure,
+      this.nightclubsAndCasinos,
+      this.otherRestaurantsStructuredMaquisSnackBarsShawarmaEtc,
+      this.restaurantsAndBars,
+      this.motelsGuestRooms,
+      this.hotels,
+      this.repairsToPersonalAndHouseholdGoods,
+      this.maintenanceAndRepairOfBicyclesAndMotorcycles,
+      this.vehicleMaintenanceAndRepairGaragesMechanicsSheetMetalWorkPainting,
+      this.iceCreamProduction,
+      this.productionAndDistributionOfGaseousFuels,
+      this.variousIndustries,
+      this.joineryUpholsteryManufactureOfWoodenArticlesOtherThanFurnitureDoorsWindowsWoodenPanels,
+      this.furnitureManufacturing,
+      this.manufactureOfVehicleAccessoriesBodyworkSeatsTiresEtc,
+      this.shipbuildingAndRepair,
+      this.automotiveAssembly,
+      this.roadVehicleManufacturing,
+      this.manufactureOfElectricalMachineryAndEquipmentNEC,
+      this.manufactureOfOfficeMachineryAndComputerEquipment,
+      this.homeApplianceManufacturing,
+      this.manufactureOfPolesAndTowers,
+      this.weldingBoilermakingMetalworkingAndMetalCoating,
+      this.metalFabrication,
+      this.metallurgyPrimarySteelProcessing,
+      this.manufactureOfBuildingMaterials,
+      this.glassesAndGlassware,
+      this.plasticShoeManufacturing,
+      this.manufactureOfRubberProducts,
+      this.manufactureOfPlasticArticles,
+      this.manufactureOfDriedRubber,
+      this.otherChemicalProducts,
+      this.manufactureOfSoapsDetergentsAndCosmetics,
+      this.manufactureOfFertilizersAndNitrogenProducts,
+      this.basicChemicalIndustry,
+      this.publishingReproductionAndDistributionOfMusicalWorks,
+      this.publishingOfBooksBrochuresNewspapers,
+      this.paperAndCardboardIndustryInclPackaging,
+      this.manufactureOfFootwearExceptPlasticFootwear,
+      this.manufactureOfLeatherAndLeatherProducts,
+      this.manufactureOfOtherTextileProducts,
+      this.textileFiberAndYarnManufacturing,
+      this.tobaccoIndustryManufactureOfTobaccoProducts,
+      this.productionOfOtherAlcoholicBeveragesWineChampagneGinEtc,
+      this.brewingAndMalting,
+      this.otherDairyIndustries,
+      this.butterAndCheeseProduction,
+      this.confectionerySweetsEtc,
+      this.sugarProductionRawOrRefinedCaneSugarSugarSyrup,
+      this.cookies,
+      this.pastries,
+      this.pastaManufacturing,
+      this.bakery,
+      this.coffeeProcessing,
+      this.cocoaProcessingAndChocolateFactories,
+      this.otherCerealBasedProducts,
+      this.cattleFeedProduction,
+      this.wheatFlourProduction,
+      this.fishAndFishProductsIndustry,
+      this.meatAndMeatProductsIndustryRawHidesAndSkinsEtc,
+      this.manufactureOfLubricantsAndOtherPetroleumProducts,
+      this.bitumenProduction,
+      this.oilRefining,
+      this.extractionOfOtherProducts,
+      this.rawSaltExtraction,
+      this.extractionOfPreciousMetalsGoldSilverEtcPreciousStonesDiamondsEmeraldsRubiesEtc,
+      this.explorationAndExtractionOfHydrocarbonsAndNaturalGas,
+      this.fruitAndCerealProcessing,
+      this.cottonProcessing,
+      this.riceMilling,
+      this.coffeeAndCocoaProcessing,
+      this.tradeInPackagingAndOtherPlastics,
+      this.tradeInBeveragesWinesAndSpiritsCellarsDepotsSubDepot,
+      this.layoutDecoration,
+      this.toyTrade,
+      this.jewelryWatchesGiftsLuxuryGoods,
+      this.tradeInNaturalAndArtificialFlowers,
+      this.otherSpecialtyStores,
+      this.departmentStoresAndChainStores,
+      this.officeFurnitureAndEquipment,
+      this.tradeInMusicalInstrumentsAndConsumablesRecordsAudioCassettesEtc,
+      this.tradeInComputerHardwareAndConsumables,
+      this.saleOfPhotographicAndCinematographicEquipmentAndVideoCassettes,
+      this.opticalEyewear,
+      this.tradeInRechargeCardsTelecomsElectronicBankingEtc,
+      this.tradeInElectricalSanitaryAndPlumbingMaterials,
+      this.tradeInMetalsBuildingMaterialsAndBricksIronSheetMetalEtc,
+      this.tradeInCoalAndFirewood,
+      this.tradeInFlatPackFurnitureAndAssembledWoodProducts,
+      this.timberTradeOtherThanExportsLogsLumberPlywood,
+      this.leatherGoodsTravelGoods,
+      this.clothingAccessories,
+      this.tradeInFabricsAndLoincloths,
+      this.pharmaciesTradeInPharmaceuticalAndVeterinaryProducts,
+      this.tradeInFertilizersInsecticidesAndOtherChemicalProducts,
+      this.perfumeryAndSalesOfBeautyAndCosmeticProducts,
+      this.serviceStations,
+      this.domesticGasTrade,
+      this.tradeInIndustrialEquipmentAndSupplies,
+      this.usedVehicleSales,
+      this.saleOfCyclesMotorcyclesAndAccessories,
+      this.tradeInNewMotorVehicles,
+      this.livestockTradeBeefMuttonGoatsEtc,
+      this.poultryAndPoultryProductsEggs,
+      this.butcherSAndDelicatessen,
+      this.latexExport,
+      this.exportsOfPalmOilPeanutsSoybeansCottonCoconutEtc,
+      this.cottonExports,
+      this.bananaExports,
+      this.timberExports,
+      this.coffeeAndCocoaExports,
+      this.petFoodTrade,
+      this.livestockFeedTrade,
+      this.groceryAndBreadDistribution,
+      this.riceAndSugarTrade,
+      this.generalFoodAndConvenienceProductsBoutiqueSupermarketEtc,
+      this.foodAndTobacco,
+      this.otherBuildingWork,
+      this.installationWorkElectricityPlumbingTelephonyEtc,
+      this.buildingConstructionMasonryStructuralWorkRepairs,
+      this.realEstatePromotions,
+      this.otherPublicWorks,
+      this.drillingAndSounding,
+      this.shoeShine,
+      this.petGroomer,
+      this.dyerLaunderer,
+      this.traditionalPharmacopoeia,
+      this.naturotherapist,
+      this.masseur,
+      this.esthetician,
+      this.hairdresser,
+      this.hatter,
+      this.bonnetier,
+      this.upholsterer,
+      this.flooring,
+      this.potter,
+      this.artistPainter,
+      this.decorativePainter,
+      this.florist,
+      this.pictureFramer,
+      this.decorator,
+      this.ceramist,
+      this.latheMill,
+      this.applianceAndElectronicsRepairer,
+      this.cycleAndMotorcycleRepairer,
+      this.vulcanizer,
+      this.carRepairersSmallGaragesEtc,
+      this.watchmaker,
+      this.refrigerationSpecialist,
+      this.manufacturerAndRepairerOfPlasticObjectsFlowerPotsMannequinsTarpaulinsSailsEtc,
+      this.manufacturerOfTextileArticlesWeaversEtc,
+      this.electricalTechnician,
+      this.boilermaker,
+      this.newspaperDispenser,
+      this.screenPrinter,
+      this.reporterPhotographerCameraman,
+      this.graphicDesigner,
+      this.charcoalProducer,
+      this.tanner,
+      this.woodturner,
+      this.sculptor,
+      this.jeweller,
+      this.canoeBuilderAndRepairer,
+      this.manufacturerOfCratesAndPackaging,
+      this.carpenterCoffinMaker,
+      this.leatherGoods,
+      this.marbleMason,
+      this.stoneEngraver,
+      this.foundry,
+      this.locksmith,
+      this.ironmonger,
+      this.cabinetmaker,
+      this.shoemaker,
+      this.plumber,
+      this.housePainter,
+      this.tileAndBrickManufacturer,
+      this.mason,
+      this.refrigerationTechnician,
+      this.electronicElectrician,
+      this.rooferSheetMetalTiles,
+      this.carpenter,
+      this.tilesetter,
+      this.glazier,
+      this.staffer,
+      this.pipefitter,
+      this.waterBaggingAndIceMaker,
+      this.manufacturerOfBeveragesAlcoholicAndNonAlcoholic,
+      this.oilProducer,
+      this.fishSmoker,
+      this.manufacturerOfAttiK,
+      this.cerealVegetableAndTuberGrindersCoffeeAndCocoaDecorticatorsEtc,
+      this.iceCreamMakerCurdManufacturer,
+      this.pastryCook,
+      this.baker,
+      this.delicatessen,
+      this.boucherChevillardButcher,
+      this.activitiesAncillaryToAgricultureCropTreatmentAndProtectionLandPreparationEtc,
+      this.breedingOfEquinesAndOtherAnimalsHorsesDogsSnailsOstrichesAndOtherLandAnimalsNotClassifiedElsewhere,
+      this.pigFarming,
+      this.sheepAndGoatFarming,
+      this.cattleBreeding,
+      this.forestryLogsTimberFirewoodIndustrialWood,
+      this.forestry,
+      this.otherExportCrops,
+      this.sweetBananaCultivation,
+      this.cottonGrowing,
+      this.growingCoffee,
+      this.growingCocoa,
+      this.fishingAndFishFarming,
+      this.fruitGrowing,
+      this.growingVegetablesAndCondiments,
+      this.tuberAndPlantainCultivation,
+      this.otherCropsAndProcessingOfAgriculturalProducts,
+      this.rubberTreeCultivationAndProcessing,
+      this.cottonGrowingAndProcessing,
+      this.growingAndProcessingSugarCane,
+      this.growingAndProcessingCereals,
+      this.growingAndProcessingOtherFruitsAndVegetables,
+      this.mangoGrowingAndProcessing,
+      this.pineappleGrowingAndProcessing,
+      this.otherOilseedCropsAndProcessing,
+      this.coconutAndCopraGrowingAndProcessing,
+      this.growingAndProcessingPalmNuts,
+      this.compulsorySocialSecurityCGRAE,
+      this.otherPublicPrerogativeServices,
+      this.publicHealthUniversityHospitalsHospitalsHealthCentersOthers,
+      this.economicAdministrationEPICEPAResearchInstitutes,
+      this.generalAdministrationInstitutionsEtc,
+      this.domesticServices,
+      this.gamblingCasinoPMULOTOEtc,
+      this.activitiesOfMediaLibrariesMuseumsNatureReservesZooNationalParksEtc,
+      this.photoLab,
+      this.showPromotion,
+      this.radioAndTelevisionIncludingLocal,
+      this.filmActivities,
+      this.pressAgencies,
+      this.coutureAndHauteCouture,
+      this.hairdressingBeautyCare,
+      this.pruning,
+      this.sewageTreatmentSewageCompaniesGarbageCollectorsCivilEngineeringEtc,
+      this.socialActionCNPSEtc,
+      this.veterinaryServices,
+      this.humanHealthClinicsMedicalOrDentalPracticesLocalInfirmariesBiologicalAnalysisLaboratoriesEtc,
+      this.continuingEducationAndOtherTeachingActivitiesDrivingSchoolSewingSchoolMusicDanceEtc,
+      this.generalAndVocationalHigherEducation,
+      this.generalAndVocationalSecondaryEducation,
+      this.preSchoolAndPrimaryEducation,
+      this.holdings,
+      this.liaisonOffices,
+      this.otherServicesAerialPhotographyEtc,
+      this.privateDetectives,
+      this.surveillanceSecurityAndGuarding,
+      this.cleaningOfPremisesAndAreas,
+      this.hostessAndModel,
+      this.advertisingProductPromotion,
+      this.carInspection,
+      this.qualityControl,
+      this.designOffice,
+      this.socialScienceResearchAndDevelopmentEtc,
+      this.services,
+      this.trade,
+      this.microenterpriseRegime,
+      this.entrepreneurshipRegime,
+      this.flatRateTaxForSmallTradersAndCraftsmen,
+      this.transportersRegime,
+      this.withoutAPlan,
+      this.employersScheme,
+      this.nonCommercialProfitsRegime,
+      this.lumpSumTaxRegime,
+      this.simplifiedRealTaxRegime,
+      this.standardRealTaxRegime,
+      this.createEnterprise,
+      this.createdDateTime,
+      this.cadastralParcelAddress,
+      this.cadastralParcel,
+      this.secondaryEstablishments,
+      this.photosAndDocuments,
+      this.taxRegime,
+      this.turnover,
+      this.numberOfEmployees,
+      this.numberOfEstablishments,
+      this.detailsOfSecondaryActivities,
+      this.secondaryActivities,
+      this.detailsOfTheMainActivity,
+      this.activityType,
+      this.startOfActivity,
+      this.shareCapital,
+      this.shareholderEmail,
+      this.shareholderTelephone,
+      this.nCC,
+      this.lastNameAndFirstName,
+      this.shareholderOrAssociate,
+      this.occupationType,
+      this.annualRentalValue,
+      this.natureOfPremises,
+      this.pADAAddressingProjectForRoadsAndPublicPlacesInTheDistrictOfAbidjan,
+      this.uniqueLandIdentifierOfIvoryCoast,
+      this.headOfficeOwner,
+      this.nCCTAN,
+      this.managerTelephone,
+      this.nCCTaxpayerAccountNumber,
+      this.postalAddress,
+      this.email,
+      this.telephone,
+      this.rCCMTradeAndPersonalPropertyCreditRegister,
+      this.legalForm,
+      this.legalEntity,
+      this.enterpriseCreationTime,
+      this.acronym,
+      this.nameOrBusinessName,
+      this.taxpayerIdentification});
 
   Messages.fromJson(Map<String, dynamic> json) {
     activities = json['Activities'];
@@ -1303,30 +1306,30 @@ class Messages {
     systemManager = json['System Manager'];
     yes = json['Yes'];
     residentialSingleFamilyHomeApartmentMultiFamilyBuildingSecondaryResidenceTownhouse =
-    json[
-    'Residential: Single-family home, Apartment, Multi-family building, Secondary residence, Townhouse'];
+        json[
+            'Residential: Single-family home, Apartment, Multi-family building, Secondary residence, Townhouse'];
     publicAdministrativeBuildingTrainStationAirportSportsCenterConcertHall = json[
-    'Public: Administrative building, Train station, Airport, Sports center, Concert hall'];
+        'Public: Administrative building, Train station, Airport, Sports center, Concert hall'];
     mixedResidentialAndCommercialBuildingResidentialComplexWithShops = json[
-    'Mixed: Residential and commercial building, Residential complex with shops'];
+        'Mixed: Residential and commercial building, Residential complex with shops'];
     institutionalSchoolHospitalTownHallUniversityLibraryMedicalCenter = json[
-    'Institutional: School, Hospital, Town hall, University, Library, Medical center'];
+        'Institutional: School, Hospital, Town hall, University, Library, Medical center'];
     industrialFactoryHangarLogisticsBuildingProductionSite = json[
-    'Industrial: Factory, Hangar, Logistics building, Production site'];
+        'Industrial: Factory, Hangar, Logistics building, Production site'];
     commercialStoreOfficeShoppingCenterHotelRestaurantWarehouseCoworkingSpace =
-    json[
-    'Commercial: Store, Office, Shopping center, Hotel, Restaurant, Warehouse, Coworking space'];
+        json[
+            'Commercial: Store, Office, Shopping center, Hotel, Restaurant, Warehouse, Coworking space'];
     agriculturalFarmAgriculturalBuildingBarnGreenhouse =
-    json['Agricultural: Farm, Agricultural building, Barn, Greenhouse'];
+        json['Agricultural: Farm, Agricultural building, Barn, Greenhouse'];
     singleMemberSimplifiedJointStockCompany =
-    json['Single-member simplified joint stock company'];
+        json['Single-member simplified joint stock company'];
     singlePersonPublicLimitedCompany =
-    json['Single-person public limited company'];
+        json['Single-person public limited company'];
     realEstateRentalCivilCompany = json['Real estate rental civil company'];
     jointVenture = json['Joint venture'];
     specialCivilCompany = json['Special civil company'];
     singlePersonLimitedLiabilityCompany =
-    json['Single-person limited liability company'];
+        json['Single-person limited liability company'];
     opcvmMutualFunds = json['Opcvm - mutual funds'];
     miscellaneous = json['Miscellaneous'];
     internationalOrganizations = json['International organizations'];
@@ -1336,12 +1339,12 @@ class Messages {
     deFactoCompany = json['De facto company'];
     generalPartnership = json['General partnership'];
     realEstateAllocationCivilCompany =
-    json['Real estate allocation civil company'];
+        json['Real estate allocation civil company'];
     realEstateConstructionAndSaleCivilCompany =
-    json['Real estate construction and sale civil company'];
+        json['Real estate construction and sale civil company'];
     jointOwnership = json['Joint ownership'];
     realEstateManagementCivilCompany =
-    json['Real estate management civil company'];
+        json['Real estate management civil company'];
     civilSociety = json['Civil society'];
     association = json['Association'];
     limitedPartnershipWithShares = json['Limited partnership with shares'];
@@ -1352,278 +1355,278 @@ class Messages {
     decentralizedPublicAuthorities = json['Decentralized public authorities'];
     nationalPublicAuthorities = json['National public authorities'];
     publicIndustrialAndCommercialEstablishment =
-    json['Public industrial and commercial establishment'];
+        json['Public industrial and commercial establishment'];
     semiPublicCompany = json['Semi-public company'];
     nonGovernmentalOrganizations = json['Non-governmental organizations'];
     publicAdministrativeEstablishment =
-    json['Public administrative establishment'];
+        json['Public administrative establishment'];
     stateOwnedCompany = json['State-owned company'];
     limitedLiabilityCompany = json['Limited liability company'];
     naturalPerson = json['Natural person'];
     other = json['Other'];
     maintenanceOfComputerHardwareOfficeEquipmentAndOtherAppliances = json[
-    'Maintenance of computer hardware, office equipment, and other appliances'];
+        'Maintenance of computer hardware, office equipment, and other appliances'];
     waterCatchmentTreatmentAndDistributionDistributedDrinkingWater = json[
-    'Water catchment, treatment, and distribution (distributed drinking water)'];
+        'Water catchment, treatment, and distribution (distributed drinking water)'];
     manufactureOfAudiovisualAndCommunicationsEquipmentTelevisionRadioCamerasVideoFixedAndMobileTelephonesEtc =
-    json[
-    'Manufacture of audiovisual and communications equipment (television, radio, cameras, video, fixed and mobile telephones, etc.)'];
+        json[
+            'Manufacture of audiovisual and communications equipment (television, radio, cameras, video, fixed and mobile telephones, etc.)'];
     manufactureOfSpecialPurposeMachinery =
-    json['Manufacture of special-purpose machinery'];
+        json['Manufacture of special-purpose machinery'];
     cementWorksConcreteOrStoneStructuresAsphaltProductsBituminousProductsEtc = json[
-    'Cement works, concrete or stone structures, asphalt products, bituminous products, etc.'];
+        'Cement works, concrete or stone structures, asphalt products, bituminous products, etc.'];
     smallMaquisGarbaAllocoKioskBraisedMeatBraisedFishEtc = json[
-    'Small maquis (Garba, alloco, kiosk, braised meat, braised fish, etc.)'];
+        'Small maquis (Garba, alloco, kiosk, braised meat, braised fish, etc.)'];
     fishSeaFishFreshwaterFishFreshOrChilledFishFryAndFarmedFish = json[
-    'Fish (sea fish, freshwater fish, fresh or chilled fish, fry, and farmed fish)'];
+        'Fish (sea fish, freshwater fish, fresh or chilled fish, fry, and farmed fish)'];
     poultryFarmingFarmingOfChickensGuineaFowlTurkeysQuailEtc = json[
-    'Poultry farming (farming of chickens, guinea fowl, turkeys, quail, etc.)'];
+        'Poultry farming (farming of chickens, guinea fowl, turkeys, quail, etc.)'];
     oilseedCropsPalmCoconutCopraSheaSoy =
-    json['Oilseed crops (palm, coconut, copra, shea, soy)'];
+        json['Oilseed crops (palm, coconut, copra, shea, soy)'];
     activitiesAncillaryToBreedingArtificialInseminationEtcAndAllServicesRenderedToBreedersExcludingVeterinaryServices =
-    json[
-    'Activities ancillary to breeding (artificial insemination, etc.) and all services rendered to breeders, excluding veterinary services.'];
+        json[
+            'Activities ancillary to breeding (artificial insemination, etc.) and all services rendered to breeders, excluding veterinary services.'];
     otherPersonalServicesFuneralServicesOtherThanBodyTransportEtc = json[
-    'Other personal services (funeral services other than body transport, etc.)'];
+        'Other personal services (funeral services other than body transport, etc.)'];
     employerProfessionalReligiousPoliticalTradeUnionSportsAndRecreationalOrganizationsNGOsSportsClubsEtc =
-    json[
-    'Employer, professional, religious, political, trade union, sports, and recreational organizations (NGOs, sports clubs, etc.)'];
+        json[
+            'Employer, professional, religious, political, trade union, sports, and recreational organizations (NGOs, sports clubs, etc.)'];
     streetCleaningAndWasteManagement =
-    json['Street cleaning and waste management'];
+        json['Street cleaning and waste management'];
     manufactureOfPhytosanitaryAndInsecticideProducts =
-    json['Manufacture of phytosanitary and insecticide products'];
+        json['Manufacture of phytosanitary and insecticide products'];
     manufactureOfAssembledWoodenArticlesPackagingAndMiscellaneousWoodenObjects =
-    json[
-    'Manufacture of assembled wooden articles, packaging, and miscellaneous wooden objects'];
+        json[
+            'Manufacture of assembled wooden articles, packaging, and miscellaneous wooden objects'];
     weavingJerseyManufacturingAndTextileFinishingDyeingPrinting = json[
-    'Weaving, jersey manufacturing, and textile finishing (dyeing, printing)'];
+        'Weaving, jersey manufacturing, and textile finishing (dyeing, printing)'];
     manufactureOfFruitAndVegetableProductsJuicesAndPreserves = json[
-    'Manufacture of fruit and vegetable products (juices and preserves)'];
+        'Manufacture of fruit and vegetable products (juices and preserves)'];
     productionOfRefinedOilsMargarinesAndFats =
-    json['Production of refined oils, margarines, and fats'];
+        json['Production of refined oils, margarines, and fats'];
     saleOfGeneralMerchandiseOtherGeneralTrade =
-    json['Sale of general merchandise (other general trade)'];
+        json['Sale of general merchandise (other general trade)'];
     tradeInOtherElectricalAndElectronicEquipment =
-    json['Trade in other electrical and electronic equipment'];
+        json['Trade in other electrical and electronic equipment'];
     tradeInHouseholdAppliancesRadioTelevisionOtherDomesticEquipmentAndSpareParts =
-    json[
-    'Trade in household appliances, radio-television, other domestic equipment, and spare parts'];
+        json[
+            'Trade in household appliances, radio-television, other domestic equipment, and spare parts'];
     tradeInNewAndSecondHandClothingThriftShop =
-    json['Trade in new and second-hand clothing (thrift shop)'];
+        json['Trade in new and second-hand clothing (thrift shop)'];
     salesOfUsedAutomotivePartsAndAccessoriesAndOtherEngines = json[
-    'Sales of used automotive parts and accessories and other engines'];
+        'Sales of used automotive parts and accessories and other engines'];
     tradeInAgriculturalForestryAndIndustrialEquipment =
-    json['Trade in agricultural, forestry, and industrial equipment'];
+        json['Trade in agricultural, forestry, and industrial equipment'];
     buyerOfAgriculturalAndProcessingProducts =
-    json['Buyer of agricultural and processing products'];
+        json['Buyer of agricultural and processing products'];
     finishingWorkTilingAndOtherFloorAndWallCoveringsJoineryGlazingPaintingEtc =
-    json[
-    'Finishing work (tiling and other floor and wall coverings, joinery, glazing, painting, etc.)'];
+        json[
+            'Finishing work (tiling and other floor and wall coverings, joinery, glazing, painting, etc.)'];
     funeralServicesMortuaryActivitiesOtherThanMortuaryTransportHearse = json[
-    'Funeral services (mortuary activities other than mortuary transport (hearse))'];
+        'Funeral services (mortuary activities other than mortuary transport (hearse))'];
     washingCarsCarpetsAndMiscellaneous =
-    json['Washing (cars, carpets, and miscellaneous)'];
+        json['Washing (cars, carpets, and miscellaneous)'];
     railTransport = json['Rail transport'];
     maintenanceOfNetworksTelephoneElectricalITEtc =
-    json['Maintenance of networks (telephone, electrical, IT, etc.)'];
+        json['Maintenance of networks (telephone, electrical, IT, etc.)'];
     machineMaintenanceAndRepair = json['Machine maintenance and repair'];
     electricityGenerationCollectionTransmissionAndDistribution = json[
-    'Electricity generation, collection, transmission, and distribution'];
+        'Electricity generation, collection, transmission, and distribution'];
     manufactureOfOtherTransportEquipmentTrailersEtc =
-    json['Manufacture of other transport equipment (trailers, etc.)'];
+        json['Manufacture of other transport equipment (trailers, etc.)'];
     manufactureOfMedicalInstrumentsOpticsGlassesLensesAndWatchesEtc = json[
-    'Manufacture of medical instruments, optics (glasses, lenses), and watches, etc.'];
+        'Manufacture of medical instruments, optics (glasses, lenses), and watches, etc.'];
     manufactureOfGeneralPurposeMachineryAndMechanicalAppliances = json[
-    'Manufacture of general-purpose machinery and mechanical appliances'];
+        'Manufacture of general-purpose machinery and mechanical appliances'];
     manufactureOfOtherNonMetallicMineralProductsCeramicsFiredBricksEtc = json[
-    'Manufacture of other non-metallic mineral products (ceramics, fired bricks, etc.)'];
+        'Manufacture of other non-metallic mineral products (ceramics, fired bricks, etc.)'];
     manufactureOfPaintsVarnishesAdditivesAndPrintingInks =
-    json['Manufacture of paints, varnishes, additives, and printing inks'];
+        json['Manufacture of paints, varnishes, additives, and printing inks'];
     manufactureOfPharmaceuticalProducts =
-    json['Manufacture of pharmaceutical products'];
+        json['Manufacture of pharmaceutical products'];
     printingReproductionScreenPrintingCalligraphy =
-    json['Printing, reproduction, screen printing, calligraphy'];
+        json['Printing, reproduction, screen printing, calligraphy'];
     sawingSawmillsEtcSlicingPeelingVeneeringPlaningWoodImpregnation = json[
-    'Sawing (sawmills, etc.), slicing, peeling, veneering, planing, wood impregnation'];
+        'Sawing (sawmills, etc.), slicing, peeling, veneering, planing, wood impregnation'];
     clothingIndustry = json['Clothing industry'];
     nonAlcoholicBeverageProductionIncludingMineralWater =
-    json['Non-alcoholic beverage production (including mineral water)'];
+        json['Non-alcoholic beverage production (including mineral water)'];
     manufactureOfOtherNonDairyFoodProducts =
-    json['Manufacture of other non-dairy food products'];
+        json['Manufacture of other non-dairy food products'];
     productionOfPackagedMilkLiquidPowder =
-    json['Production of packaged milk (liquid, powder)'];
+        json['Production of packaged milk (liquid, powder)'];
     crudeOilAndOilcakeProduction = json['Crude oil and oilcake production'];
     stationeryAndOfficeSuppliesBookstore =
-    json['Stationery and office supplies bookstore'];
+        json['Stationery and office supplies bookstore'];
     tradeInTelecommunicationsEquipmentAndAccessoriesFixedAndMobileTelephonesFaxMachinesEtc =
-    json[
-    'Trade in telecommunications equipment and accessories (fixed and mobile telephones, fax machines, etc.)'];
+        json[
+            'Trade in telecommunications equipment and accessories (fixed and mobile telephones, fax machines, etc.)'];
     hardwareDrugstorePaintThinnerColorantsEtc =
-    json['Hardware, drugstore (paint, thinner, colorants, etc.)'];
+        json['Hardware, drugstore (paint, thinner, colorants, etc.)'];
     salesOfCrockeryKitchenUtensilsAndContainers =
-    json['Sales of crockery, kitchen utensils, and containers'];
+        json['Sales of crockery, kitchen utensils, and containers'];
     tradeInNewAndSecondHandShoesAndFootwear =
-    json['Trade in new and second-hand shoes and footwear'];
+        json['Trade in new and second-hand shoes and footwear'];
     tradeInSanitaryMaterialsAndEquipment =
-    json['Trade in sanitary materials and equipment'];
+        json['Trade in sanitary materials and equipment'];
     oilCompaniesDistributingFuelsAndLubricants =
-    json['Oil companies distributing fuels and lubricants'];
+        json['Oil companies distributing fuels and lubricants'];
     salesOfAutomotivePartsAndAccessoriesAndOtherEngines =
-    json['Sales of automotive parts and accessories and other engines'];
+        json['Sales of automotive parts and accessories and other engines'];
     tradeInFishAndOtherSeawaterAndInlandSpecies =
-    json['Trade in fish and other seawater and inland species'];
+        json['Trade in fish and other seawater and inland species'];
     otherExportsSheaMahoganyCashewEtc =
-    json['Other exports (shea, mahogany, cashew, etc.)'];
+        json['Other exports (shea, mahogany, cashew, etc.)'];
     pineappleExports = json['Pineapple exports'];
     generalTradeInImportedProducts = json['General trade in imported products'];
     generalBuildingMaintenanceElectricityPaintingWaterproofing = json[
-    'General building maintenance (electricity, painting, waterproofing)'];
+        'General building maintenance (electricity, painting, waterproofing)'];
     civilEngineeringRoadConstructionEngineeringStructuresAndNetworksEtc = json[
-    'Civil engineering (road construction, engineering structures, and networks, etc.)'];
+        'Civil engineering (road construction, engineering structures, and networks, etc.)'];
     sitePreparationEarthworksEtc = json['Site preparation (earthworks, etc.)'];
     manufacturerOfSoapsAndCosmetics =
-    json['Manufacturer of soaps and cosmetics'];
+        json['Manufacturer of soaps and cosmetics'];
     couturierModelMakerStylist = json['Couturier, model maker, stylist'];
     blacksmith = json['Blacksmith'];
     plasterer = json['Plasterer'];
     buildingWaterproofing = json['Building waterproofing'];
     machineOperator = json['Machine operator'];
     otherFisheriesAndAquacultureFishFarmingTurtlesCrocodilesShellfishAndOtherMarineProductsSeaweedNaturalSpongesEtc =
-    json[
-    'Other fisheries and aquaculture (fish farming, turtles, crocodiles, shellfish, and other marine products: seaweed, natural sponges, etc.)'];
+        json[
+            'Other fisheries and aquaculture (fish farming, turtles, crocodiles, shellfish, and other marine products: seaweed, natural sponges, etc.)'];
     activitiesRelatedToFishingFishFarmingAndAquaculture =
-    json['Activities related to fishing, fish farming, and aquaculture'];
+        json['Activities related to fishing, fish farming, and aquaculture'];
     animalProductsEggsHoneyFreshMilkHuntingProductsEtc = json[
-    'Animal products (eggs, honey, fresh milk, hunting products, etc.)'];
+        'Animal products (eggs, honey, fresh milk, hunting products, etc.)'];
     horticulturePlantsAndSeedsFlowersCuttingsEtc =
-    json['Horticulture, plants, and seeds (flowers, cuttings, etc.)'];
+        json['Horticulture, plants, and seeds (flowers, cuttings, etc.)'];
     pineappleCultivation = json['Pineapple cultivation'];
     cultivationOfOtherFoodCrops = json['Cultivation of other food crops'];
     cerealCropsIncludingWheat = json['Cereal crops (including wheat)'];
     tuberCultivationAndProcessing = json['Tuber cultivation and processing'];
     growingAndProcessingOranges = json['Growing and processing oranges'];
     soyAndSheaCultivationAndProcessing =
-    json['Soy and shea cultivation and processing'];
+        json['Soy and shea cultivation and processing'];
     publicEducationUniversitiesGrandesColes =
-    json['Public education (Universities, Grandes Écoles)'];
+        json['Public education (Universities, Grandes Écoles)'];
     recreationalCulturalAndSportingActivitiesSportsCentersGymnasiumsSportFishingYachtClubsEtc =
-    json[
-    'Recreational, cultural, and sporting activities (sports centers, gymnasiums, sport fishing, yacht clubs, etc.)'];
+        json[
+            'Recreational, cultural, and sporting activities (sports centers, gymnasiums, sport fishing, yacht clubs, etc.)'];
     cyberCafWordProcessingAndPhotocopyingPhoneBoothsCallCenters = json[
-    'Cyber Café, word processing and photocopying, phone booths, call centers'];
+        'Cyber Café, word processing and photocopying, phone booths, call centers'];
     textileWashingAndCleaningDryCleaning =
-    json['Textile washing and cleaning (dry cleaning)'];
+        json['Textile washing and cleaning (dry cleaning)'];
     agriculturalCooperatives = json['Agricultural cooperatives'];
     unknownActivity = json['Unknown activity'];
     miningContractors = json['Mining contractors'];
     researchAndDevelopmentInAgronomy =
-    json['Research and development in agronomy'];
+        json['Research and development in agronomy'];
     medicalAndPharmaceuticalRD = json['Medical and pharmaceutical R&D'];
     oilSuppliers = json['Oil suppliers'];
     otherActivitiesITDataProcessingBankingRecruitmentAgenciesEtc = json[
-    'Other activities (IT, data processing, banking, recruitment agencies, etc.)'];
+        'Other activities (IT, data processing, banking, recruitment agencies, etc.)'];
     architectureEngineeringAndOtherTechnicalActivitiesTechnicalConsulting = json[
-    'Architecture, engineering, and other technical activities (technical consulting)'];
+        'Architecture, engineering, and other technical activities (technical consulting)'];
     legalAccountingTaxManagementConsultingAndDebtCollectionServices = json[
-    'Legal, accounting, tax, management consulting, and debt collection services'];
+        'Legal, accounting, tax, management consulting, and debt collection services'];
     iTConsultingAndSoftwareDevelopment =
-    json['IT consulting and software development'];
+        json['IT consulting and software development'];
     otherRentals = json['Other rentals'];
     rentalOfPersonalAndHouseholdGoodsNECVideotapesCassettesFurnitureHouseholdEquipment =
-    json[
-    'Rental of personal and household goods n.e.c. (videotapes, cassettes, furniture, household equipment)'];
+        json[
+            'Rental of personal and household goods n.e.c. (videotapes, cassettes, furniture, household equipment)'];
     laborRental = json['Labor rental'];
     constructionEquipmentRental = json['Construction equipment rental'];
     rentalOfCivilEngineeringEquipment =
-    json['Rental of civil engineering equipment'];
+        json['Rental of civil engineering equipment'];
     rentalOfOfficeMachinesAndComputerEquipment =
-    json['Rental of office machines and computer equipment'];
+        json['Rental of office machines and computer equipment'];
     rentalOfMachineryAndEquipmentNCAAgriculturalEquipment = json[
-    'Rental of machinery and equipment n.c.a. (agricultural equipment)'];
+        'Rental of machinery and equipment n.c.a. (agricultural equipment)'];
     rentalOfTransportEquipment = json['Rental of transport equipment'];
     homeownersIndividuals = json['Homeowners (Individuals)'];
     servicesProvidedByNonTradingPropertyCompanies =
-    json['Services provided by non-trading property companies'];
+        json['Services provided by non-trading property companies'];
     rentalOfRealEstateAndProductionOfHousingServicesRealEstateAgencies = json[
-    'Rental of real estate and production of housing services (real estate agencies)'];
+        'Rental of real estate and production of housing services (real estate agencies)'];
     moneyTransferCompanies = json['Money transfer companies'];
     leasingCompanies = json['Leasing companies'];
     exchangeOffices = json['Exchange offices'];
     shareholdingCompanies = json['Shareholding companies'];
     microfinanceInstitutionsFinancialCooperatives =
-    json['Microfinance institutions (financial cooperatives)'];
+        json['Microfinance institutions (financial cooperatives)'];
     financialAndInsuranceAuxiliaryActivitiesBrokerageEtc =
-    json['Financial and insurance auxiliary activities (brokerage, etc.)'];
+        json['Financial and insurance auxiliary activities (brokerage, etc.)'];
     insuranceAndReinsuranceExceptSocialSecurity =
-    json['Insurance and reinsurance (except social security)'];
+        json['Insurance and reinsurance (except social security)'];
     banks = json['Banks'];
     financialAndStockMarketIntermediation =
-    json['Financial and stock market intermediation'];
+        json['Financial and stock market intermediation'];
     telecommunicationsInternetServiceProviders =
-    json['Telecommunications, Internet service providers'];
+        json['Telecommunications, Internet service providers'];
     postalAndCourierActivities = json['Postal and courier activities'];
     otherAuxiliaryTransportActivitiesBunkeringEtc =
-    json['Other auxiliary transport activities (bunkering, etc.)'];
+        json['Other auxiliary transport activities (bunkering, etc.)'];
     cashAndParcelTransport = json['Cash and parcel transport'];
     freightTransportOrganizations = json['Freight transport organizations'];
     travelAgenciesMarketingOfAirAndSeaTicketsTouristGuidesEtc = json[
-    'Travel agencies (marketing of air and sea tickets, tourist guides, etc.)'];
+        'Travel agencies (marketing of air and sea tickets, tourist guides, etc.)'];
     airportActivitiesAirportFacilitiesAirConsignorsAirspaceControlEtc = json[
-    'Airport activities (airport facilities, air consignors, airspace control, etc.)'];
+        'Airport activities (airport facilities, air consignors, airspace control, etc.)'];
     portActivitiesPilotagePortTowageMaritimeConsignment =
-    json['Port activities (pilotage, port towage, maritime consignment)'];
+        json['Port activities (pilotage, port towage, maritime consignment)'];
     operationOfTransportInfrastructuresPortsAirportsBusStationsTemporaryParkingFacilitiesTollRoadsEtc =
-    json[
-    'Operation of transport infrastructures (ports, airports, bus stations, temporary parking facilities, toll roads, etc.)'];
+        json[
+            'Operation of transport infrastructures (ports, airports, bus stations, temporary parking facilities, toll roads, etc.)'];
     transit = json['Transit'];
     pipelineTransport = json['Pipeline transport'];
     roadHaulageIncludingMortuaryTransport =
-    json['Road haulage (including mortuary transport)'];
+        json['Road haulage (including mortuary transport)'];
     intercityPassengerRoadTransport =
-    json['Intercity passenger road transport'];
+        json['Intercity passenger road transport'];
     activitiesAuxiliaryToTransportHandlingAndStorage =
-    json['Activities auxiliary to transport: handling and storage'];
+        json['Activities auxiliary to transport: handling and storage'];
     airTransport = json['Air transport'];
     maritimeAndLagoonTransport = json['Maritime and lagoon transport'];
     urbanRoadPassengerTransportCabsTransportCompaniesAndOthers = json[
-    'Urban road passenger transport (cabs, transport companies, and others)'];
+        'Urban road passenger transport (cabs, transport companies, and others)'];
     tourismAndLeisure = json['Tourism and leisure'];
     nightclubsAndCasinos = json['Nightclubs and casinos'];
     otherRestaurantsStructuredMaquisSnackBarsShawarmaEtc = json[
-    'Other restaurants (structured maquis, snack bars, shawarma, etc.)'];
+        'Other restaurants (structured maquis, snack bars, shawarma, etc.)'];
     restaurantsAndBars = json['Restaurants and bars'];
     motelsGuestRooms = json['Motels (guest rooms)'];
     hotels = json['Hotels'];
     repairsToPersonalAndHouseholdGoods =
-    json['Repairs to personal and household goods'];
+        json['Repairs to personal and household goods'];
     maintenanceAndRepairOfBicyclesAndMotorcycles =
-    json['Maintenance and repair of bicycles and motorcycles'];
+        json['Maintenance and repair of bicycles and motorcycles'];
     vehicleMaintenanceAndRepairGaragesMechanicsSheetMetalWorkPainting = json[
-    'Vehicle maintenance and repair (garages, mechanics, sheet metal work, painting)'];
+        'Vehicle maintenance and repair (garages, mechanics, sheet metal work, painting)'];
     iceCreamProduction = json['Ice cream production'];
     productionAndDistributionOfGaseousFuels =
-    json['Production and distribution of gaseous fuels'];
+        json['Production and distribution of gaseous fuels'];
     variousIndustries = json['Various industries'];
     joineryUpholsteryManufactureOfWoodenArticlesOtherThanFurnitureDoorsWindowsWoodenPanels =
-    json[
-    'Joinery, upholstery, manufacture of wooden articles other than furniture (doors, windows, wooden panels)'];
+        json[
+            'Joinery, upholstery, manufacture of wooden articles other than furniture (doors, windows, wooden panels)'];
     furnitureManufacturing = json['Furniture manufacturing'];
     manufactureOfVehicleAccessoriesBodyworkSeatsTiresEtc = json[
-    'Manufacture of vehicle accessories (bodywork, seats, tires, etc.)'];
+        'Manufacture of vehicle accessories (bodywork, seats, tires, etc.)'];
     shipbuildingAndRepair = json['Shipbuilding and repair'];
     automotiveAssembly = json['Automotive assembly'];
     roadVehicleManufacturing = json['Road vehicle manufacturing'];
     manufactureOfElectricalMachineryAndEquipmentNEC =
-    json['Manufacture of electrical machinery and equipment n.e.c.'];
+        json['Manufacture of electrical machinery and equipment n.e.c.'];
     manufactureOfOfficeMachineryAndComputerEquipment =
-    json['Manufacture of office machinery and computer equipment'];
+        json['Manufacture of office machinery and computer equipment'];
     homeApplianceManufacturing = json['Home appliance manufacturing'];
     manufactureOfPolesAndTowers = json['Manufacture of poles and towers'];
     weldingBoilermakingMetalworkingAndMetalCoating =
-    json['Welding, boilermaking, metalworking, and metal coating'];
+        json['Welding, boilermaking, metalworking, and metal coating'];
     metalFabrication = json['Metal fabrication'];
     metallurgyPrimarySteelProcessing =
-    json['Metallurgy: Primary steel processing'];
+        json['Metallurgy: Primary steel processing'];
     manufactureOfBuildingMaterials = json['Manufacture of building materials'];
     glassesAndGlassware = json['Glasses and glassware'];
     plasticShoeManufacturing = json['Plastic shoe manufacturing'];
@@ -1632,117 +1635,117 @@ class Messages {
     manufactureOfDriedRubber = json['Manufacture of dried rubber'];
     otherChemicalProducts = json['Other chemical products'];
     manufactureOfSoapsDetergentsAndCosmetics =
-    json['Manufacture of soaps, detergents, and cosmetics'];
+        json['Manufacture of soaps, detergents, and cosmetics'];
     manufactureOfFertilizersAndNitrogenProducts =
-    json['Manufacture of fertilizers and nitrogen products'];
+        json['Manufacture of fertilizers and nitrogen products'];
     basicChemicalIndustry = json['Basic chemical industry'];
     publishingReproductionAndDistributionOfMusicalWorks =
-    json['Publishing, reproduction, and distribution of musical works'];
+        json['Publishing, reproduction, and distribution of musical works'];
     publishingOfBooksBrochuresNewspapers =
-    json['Publishing of books, brochures, newspapers'];
+        json['Publishing of books, brochures, newspapers'];
     paperAndCardboardIndustryInclPackaging =
-    json['Paper and cardboard industry (incl. packaging)'];
+        json['Paper and cardboard industry (incl. packaging)'];
     manufactureOfFootwearExceptPlasticFootwear =
-    json['Manufacture of footwear, except plastic footwear'];
+        json['Manufacture of footwear, except plastic footwear'];
     manufactureOfLeatherAndLeatherProducts =
-    json['Manufacture of leather and leather products'];
+        json['Manufacture of leather and leather products'];
     manufactureOfOtherTextileProducts =
-    json['Manufacture of other textile products'];
+        json['Manufacture of other textile products'];
     textileFiberAndYarnManufacturing =
-    json['Textile fiber and yarn manufacturing'];
+        json['Textile fiber and yarn manufacturing'];
     tobaccoIndustryManufactureOfTobaccoProducts =
-    json['Tobacco industry, manufacture of tobacco products'];
+        json['Tobacco industry, manufacture of tobacco products'];
     productionOfOtherAlcoholicBeveragesWineChampagneGinEtc = json[
-    'Production of other alcoholic beverages (wine, champagne, gin, etc.)'];
+        'Production of other alcoholic beverages (wine, champagne, gin, etc.)'];
     brewingAndMalting = json['Brewing and malting'];
     otherDairyIndustries = json['Other dairy industries'];
     butterAndCheeseProduction = json['Butter and cheese production'];
     confectionerySweetsEtc = json['Confectionery (sweets, etc.)'];
     sugarProductionRawOrRefinedCaneSugarSugarSyrup =
-    json['Sugar production (raw or refined cane sugar, sugar syrup)'];
+        json['Sugar production (raw or refined cane sugar, sugar syrup)'];
     cookies = json['Cookies'];
     pastries = json['Pastries'];
     pastaManufacturing = json['Pasta manufacturing'];
     bakery = json['Bakery'];
     coffeeProcessing = json['Coffee processing'];
     cocoaProcessingAndChocolateFactories =
-    json['Cocoa processing and chocolate factories'];
+        json['Cocoa processing and chocolate factories'];
     otherCerealBasedProducts = json['Other cereal-based products'];
     cattleFeedProduction = json['Cattle feed production'];
     wheatFlourProduction = json['Wheat flour production'];
     fishAndFishProductsIndustry = json['Fish and fish products industry'];
     meatAndMeatProductsIndustryRawHidesAndSkinsEtc =
-    json['Meat and meat products industry (raw hides and skins, etc.)'];
+        json['Meat and meat products industry (raw hides and skins, etc.)'];
     manufactureOfLubricantsAndOtherPetroleumProducts =
-    json['Manufacture of lubricants and other petroleum products'];
+        json['Manufacture of lubricants and other petroleum products'];
     bitumenProduction = json['Bitumen production'];
     oilRefining = json['Oil refining'];
     extractionOfOtherProducts = json['Extraction of other products'];
     rawSaltExtraction = json['Raw salt extraction'];
     extractionOfPreciousMetalsGoldSilverEtcPreciousStonesDiamondsEmeraldsRubiesEtc =
-    json[
-    'Extraction of precious metals (gold, silver, etc.), precious stones (diamonds, emeralds, rubies, etc.)'];
+        json[
+            'Extraction of precious metals (gold, silver, etc.), precious stones (diamonds, emeralds, rubies, etc.)'];
     explorationAndExtractionOfHydrocarbonsAndNaturalGas =
-    json['Exploration and extraction of hydrocarbons and natural gas'];
+        json['Exploration and extraction of hydrocarbons and natural gas'];
     fruitAndCerealProcessing = json['Fruit and cereal processing'];
     cottonProcessing = json['Cotton processing'];
     riceMilling = json['Rice milling'];
     coffeeAndCocoaProcessing = json['Coffee and cocoa processing'];
     tradeInPackagingAndOtherPlastics =
-    json['Trade in packaging and other plastics'];
+        json['Trade in packaging and other plastics'];
     tradeInBeveragesWinesAndSpiritsCellarsDepotsSubDepot = json[
-    'Trade in beverages, wines, and spirits (cellars, depots, sub-depot)'];
+        'Trade in beverages, wines, and spirits (cellars, depots, sub-depot)'];
     layoutDecoration = json['Layout, decoration'];
     toyTrade = json['Toy trade'];
     jewelryWatchesGiftsLuxuryGoods =
-    json['Jewelry, watches, gifts, luxury goods'];
+        json['Jewelry, watches, gifts, luxury goods'];
     tradeInNaturalAndArtificialFlowers =
-    json['Trade in natural and artificial flowers'];
+        json['Trade in natural and artificial flowers'];
     otherSpecialtyStores = json['Other specialty stores'];
     departmentStoresAndChainStores = json['Department stores and chain stores'];
     officeFurnitureAndEquipment = json['Office furniture and equipment'];
     tradeInMusicalInstrumentsAndConsumablesRecordsAudioCassettesEtc = json[
-    'Trade in musical instruments and consumables (records, audio cassettes, etc.)'];
+        'Trade in musical instruments and consumables (records, audio cassettes, etc.)'];
     tradeInComputerHardwareAndConsumables =
-    json['Trade in computer hardware and consumables'];
+        json['Trade in computer hardware and consumables'];
     saleOfPhotographicAndCinematographicEquipmentAndVideoCassettes = json[
-    'Sale of photographic and cinematographic equipment and video cassettes'];
+        'Sale of photographic and cinematographic equipment and video cassettes'];
     opticalEyewear = json['Optical eyewear'];
     tradeInRechargeCardsTelecomsElectronicBankingEtc =
-    json['Trade in recharge cards (telecoms, electronic banking, etc.)'];
+        json['Trade in recharge cards (telecoms, electronic banking, etc.)'];
     tradeInElectricalSanitaryAndPlumbingMaterials =
-    json['Trade in electrical, sanitary, and plumbing materials'];
+        json['Trade in electrical, sanitary, and plumbing materials'];
     tradeInMetalsBuildingMaterialsAndBricksIronSheetMetalEtc = json[
-    'Trade in metals, building materials, and bricks (iron, sheet metal, etc.)'];
+        'Trade in metals, building materials, and bricks (iron, sheet metal, etc.)'];
     tradeInCoalAndFirewood = json['Trade in coal and firewood'];
     tradeInFlatPackFurnitureAndAssembledWoodProducts =
-    json['Trade in flat-pack furniture and assembled wood products'];
+        json['Trade in flat-pack furniture and assembled wood products'];
     timberTradeOtherThanExportsLogsLumberPlywood =
-    json['Timber trade other than exports (logs, lumber, plywood)'];
+        json['Timber trade other than exports (logs, lumber, plywood)'];
     leatherGoodsTravelGoods = json['Leather goods - travel goods'];
     clothingAccessories = json['Clothing accessories'];
     tradeInFabricsAndLoincloths = json['Trade in fabrics and loincloths'];
     pharmaciesTradeInPharmaceuticalAndVeterinaryProducts =
-    json['Pharmacies, trade in pharmaceutical and veterinary products'];
+        json['Pharmacies, trade in pharmaceutical and veterinary products'];
     tradeInFertilizersInsecticidesAndOtherChemicalProducts =
-    json['Trade in fertilizers, insecticides, and other chemical products'];
+        json['Trade in fertilizers, insecticides, and other chemical products'];
     perfumeryAndSalesOfBeautyAndCosmeticProducts =
-    json['Perfumery and sales of beauty and cosmetic products'];
+        json['Perfumery and sales of beauty and cosmetic products'];
     serviceStations = json['Service stations'];
     domesticGasTrade = json['Domestic gas trade'];
     tradeInIndustrialEquipmentAndSupplies =
-    json['Trade in industrial equipment and supplies'];
+        json['Trade in industrial equipment and supplies'];
     usedVehicleSales = json['Used vehicle sales'];
     saleOfCyclesMotorcyclesAndAccessories =
-    json['Sale of cycles, motorcycles, and accessories'];
+        json['Sale of cycles, motorcycles, and accessories'];
     tradeInNewMotorVehicles = json['Trade in new motor vehicles'];
     livestockTradeBeefMuttonGoatsEtc =
-    json['Livestock trade (beef, mutton, goats, etc.)'];
+        json['Livestock trade (beef, mutton, goats, etc.)'];
     poultryAndPoultryProductsEggs = json['Poultry and poultry products (eggs)'];
     butcherSAndDelicatessen = json["Butcher's and delicatessen"];
     latexExport = json['Latex export'];
     exportsOfPalmOilPeanutsSoybeansCottonCoconutEtc =
-    json['Exports of palm oil, peanuts, soybeans, cotton, coconut, etc.'];
+        json['Exports of palm oil, peanuts, soybeans, cotton, coconut, etc.'];
     cottonExports = json['Cotton exports'];
     bananaExports = json['Banana exports'];
     timberExports = json['Timber exports'];
@@ -1752,13 +1755,13 @@ class Messages {
     groceryAndBreadDistribution = json['Grocery and bread distribution'];
     riceAndSugarTrade = json['Rice and sugar trade'];
     generalFoodAndConvenienceProductsBoutiqueSupermarketEtc = json[
-    'General food and convenience products (boutique, supermarket, etc.)'];
+        'General food and convenience products (boutique, supermarket, etc.)'];
     foodAndTobacco = json['Food and tobacco'];
     otherBuildingWork = json['Other building work'];
     installationWorkElectricityPlumbingTelephonyEtc =
-    json['Installation work (electricity, plumbing, telephony, etc.)'];
+        json['Installation work (electricity, plumbing, telephony, etc.)'];
     buildingConstructionMasonryStructuralWorkRepairs =
-    json['Building construction (masonry, structural work, repairs)'];
+        json['Building construction (masonry, structural work, repairs)'];
     realEstatePromotions = json['Real estate promotions'];
     otherPublicWorks = json['Other public works'];
     drillingAndSounding = json['Drilling and sounding'];
@@ -1783,17 +1786,17 @@ class Messages {
     ceramist = json['Ceramist'];
     latheMill = json['Lathe-mill'];
     applianceAndElectronicsRepairer =
-    json['Appliance and electronics repairer'];
+        json['Appliance and electronics repairer'];
     cycleAndMotorcycleRepairer = json['Cycle and motorcycle repairer'];
     vulcanizer = json['Vulcanizer'];
     carRepairersSmallGaragesEtc = json['Car repairers (small garages, etc.)'];
     watchmaker = json['Watchmaker'];
     refrigerationSpecialist = json['Refrigeration specialist'];
     manufacturerAndRepairerOfPlasticObjectsFlowerPotsMannequinsTarpaulinsSailsEtc =
-    json[
-    'Manufacturer and repairer of plastic objects (flower pots, mannequins, tarpaulins, sails, etc.)'];
+        json[
+            'Manufacturer and repairer of plastic objects (flower pots, mannequins, tarpaulins, sails, etc.)'];
     manufacturerOfTextileArticlesWeaversEtc =
-    json['Manufacturer of textile articles (weavers, etc.)'];
+        json['Manufacturer of textile articles (weavers, etc.)'];
     electricalTechnician = json['Electrical technician'];
     boilermaker = json['Boilermaker'];
     newspaperDispenser = json['Newspaper dispenser'];
@@ -1807,7 +1810,7 @@ class Messages {
     jeweller = json['Jeweller'];
     canoeBuilderAndRepairer = json['Canoe builder and repairer'];
     manufacturerOfCratesAndPackaging =
-    json['Manufacturer of crates and packaging'];
+        json['Manufacturer of crates and packaging'];
     carpenterCoffinMaker = json['Carpenter, coffin maker'];
     leatherGoods = json['Leather goods'];
     marbleMason = json['Marble mason'];
@@ -1831,28 +1834,28 @@ class Messages {
     pipefitter = json['Pipefitter'];
     waterBaggingAndIceMaker = json['Water bagging and ice maker'];
     manufacturerOfBeveragesAlcoholicAndNonAlcoholic =
-    json['Manufacturer of beverages (alcoholic and non-alcoholic)'];
+        json['Manufacturer of beverages (alcoholic and non-alcoholic)'];
     oilProducer = json['Oil producer'];
     fishSmoker = json['Fish smoker'];
     manufacturerOfAttiK = json['Manufacturer of attiéké'];
     cerealVegetableAndTuberGrindersCoffeeAndCocoaDecorticatorsEtc = json[
-    'Cereal, vegetable, and tuber grinders, coffee and cocoa decorticators, etc.'];
+        'Cereal, vegetable, and tuber grinders, coffee and cocoa decorticators, etc.'];
     iceCreamMakerCurdManufacturer = json['Ice cream maker, curd manufacturer'];
     pastryCook = json['Pastry cook'];
     baker = json['Baker'];
     delicatessen = json['Delicatessen'];
     boucherChevillardButcher = json['Boucher chevillard, butcher'];
     activitiesAncillaryToAgricultureCropTreatmentAndProtectionLandPreparationEtc =
-    json[
-    'Activities ancillary to agriculture (crop treatment and protection, land preparation, etc.)'];
+        json[
+            'Activities ancillary to agriculture (crop treatment and protection, land preparation, etc.)'];
     breedingOfEquinesAndOtherAnimalsHorsesDogsSnailsOstrichesAndOtherLandAnimalsNotClassifiedElsewhere =
-    json[
-    'Breeding of equines and other animals (horses, dogs, snails, ostriches, and other land animals not classified elsewhere)'];
+        json[
+            'Breeding of equines and other animals (horses, dogs, snails, ostriches, and other land animals not classified elsewhere)'];
     pigFarming = json['Pig farming'];
     sheepAndGoatFarming = json['Sheep and goat farming'];
     cattleBreeding = json['Cattle breeding'];
     forestryLogsTimberFirewoodIndustrialWood =
-    json['Forestry (logs, timber, firewood, industrial wood)'];
+        json['Forestry (logs, timber, firewood, industrial wood)'];
     forestry = json['Forestry'];
     otherExportCrops = json['Other export crops'];
     sweetBananaCultivation = json['Sweet banana cultivation'];
@@ -1864,63 +1867,63 @@ class Messages {
     growingVegetablesAndCondiments = json['Growing vegetables and condiments'];
     tuberAndPlantainCultivation = json['Tuber and plantain cultivation'];
     otherCropsAndProcessingOfAgriculturalProducts =
-    json['Other crops and processing of agricultural products'];
+        json['Other crops and processing of agricultural products'];
     rubberTreeCultivationAndProcessing =
-    json['Rubber tree cultivation and processing'];
+        json['Rubber tree cultivation and processing'];
     cottonGrowingAndProcessing = json['Cotton growing and processing'];
     growingAndProcessingSugarCane = json['Growing and processing sugar cane'];
     growingAndProcessingCereals = json['Growing and processing cereals'];
     growingAndProcessingOtherFruitsAndVegetables =
-    json['Growing and processing other fruits and vegetables'];
+        json['Growing and processing other fruits and vegetables'];
     mangoGrowingAndProcessing = json['Mango growing and processing'];
     pineappleGrowingAndProcessing = json['Pineapple growing and processing'];
     otherOilseedCropsAndProcessing = json['Other oilseed crops and processing'];
     coconutAndCopraGrowingAndProcessing =
-    json['Coconut and copra growing and processing'];
+        json['Coconut and copra growing and processing'];
     growingAndProcessingPalmNuts = json['Growing and processing palm nuts'];
     compulsorySocialSecurityCGRAE = json['Compulsory social security (CGRAE)'];
     otherPublicPrerogativeServices = json['Other public prerogative services'];
     publicHealthUniversityHospitalsHospitalsHealthCentersOthers = json[
-    'Public health (university hospitals, hospitals, health centers, others)'];
+        'Public health (university hospitals, hospitals, health centers, others)'];
     economicAdministrationEPICEPAResearchInstitutes =
-    json['Economic administration (EPIC, EPA Research institutes)'];
+        json['Economic administration (EPIC, EPA Research institutes)'];
     generalAdministrationInstitutionsEtc =
-    json['General administration (Institutions, etc.)'];
+        json['General administration (Institutions, etc.)'];
     domesticServices = json['Domestic services'];
     gamblingCasinoPMULOTOEtc = json['Gambling (casino, PMU, LOTO, etc.)'];
     activitiesOfMediaLibrariesMuseumsNatureReservesZooNationalParksEtc = json[
-    'Activities of media libraries, museums, nature reserves (zoo, national parks, etc.)'];
+        'Activities of media libraries, museums, nature reserves (zoo, national parks, etc.)'];
     photoLab = json['Photo lab'];
     showPromotion = json['Show promotion'];
     radioAndTelevisionIncludingLocal =
-    json['Radio and television (including local)'];
+        json['Radio and television (including local)'];
     filmActivities = json['Film activities'];
     pressAgencies = json['Press agencies'];
     coutureAndHauteCouture = json['Couture and haute couture'];
     hairdressingBeautyCare = json['Hairdressing, beauty care'];
     pruning = json['Pruning'];
     sewageTreatmentSewageCompaniesGarbageCollectorsCivilEngineeringEtc = json[
-    'Sewage treatment (sewage companies, garbage collectors, civil engineering, etc.)'];
+        'Sewage treatment (sewage companies, garbage collectors, civil engineering, etc.)'];
     socialActionCNPSEtc = json['Social action (CNPS, etc.)'];
     veterinaryServices = json['Veterinary services'];
     humanHealthClinicsMedicalOrDentalPracticesLocalInfirmariesBiologicalAnalysisLaboratoriesEtc =
-    json[
-    'Human health (clinics, medical or dental practices, local infirmaries, biological analysis laboratories, etc.)'];
+        json[
+            'Human health (clinics, medical or dental practices, local infirmaries, biological analysis laboratories, etc.)'];
     continuingEducationAndOtherTeachingActivitiesDrivingSchoolSewingSchoolMusicDanceEtc =
-    json[
-    'Continuing education and other teaching activities (driving school, sewing school, music, dance, etc.)'];
+        json[
+            'Continuing education and other teaching activities (driving school, sewing school, music, dance, etc.)'];
     generalAndVocationalHigherEducation =
-    json['General and vocational higher education'];
+        json['General and vocational higher education'];
     generalAndVocationalSecondaryEducation =
-    json['General and vocational secondary education'];
+        json['General and vocational secondary education'];
     preSchoolAndPrimaryEducation = json['Pre-school and primary education'];
     holdings = json['Holdings'];
     liaisonOffices = json['Liaison offices'];
     otherServicesAerialPhotographyEtc =
-    json['Other services (aerial photography, etc.)'];
+        json['Other services (aerial photography, etc.)'];
     privateDetectives = json['Private detectives'];
     surveillanceSecurityAndGuarding =
-    json['Surveillance, security, and guarding'];
+        json['Surveillance, security, and guarding'];
     cleaningOfPremisesAndAreas = json['Cleaning of premises and areas'];
     hostessAndModel = json['Hostess and model'];
     advertisingProductPromotion = json['Advertising, product promotion'];
@@ -1928,13 +1931,13 @@ class Messages {
     qualityControl = json['Quality control'];
     designOffice = json['Design office'];
     socialScienceResearchAndDevelopmentEtc =
-    json['Social science research and development, etc.'];
+        json['Social science research and development, etc.'];
     services = json['Services'];
     trade = json['Trade'];
     microenterpriseRegime = json['Microenterprise regime'];
     entrepreneurshipRegime = json['Entrepreneurship regime'];
     flatRateTaxForSmallTradersAndCraftsmen =
-    json['Flat-rate tax for small traders and craftsmen'];
+        json['Flat-rate tax for small traders and craftsmen'];
     transportersRegime = json["Transporters' regime"];
     withoutAPlan = json['Without a plan'];
     employersScheme = json["Employers' scheme"];
@@ -1967,9 +1970,9 @@ class Messages {
     annualRentalValue = json['Annual Rental Value'];
     natureOfPremises = json['Nature Of Premises'];
     pADAAddressingProjectForRoadsAndPublicPlacesInTheDistrictOfAbidjan = json[
-    'PADA (Addressing Project for Roads and Public Places in the District of Abidjan)'];
+        'PADA (Addressing Project for Roads and Public Places in the District of Abidjan)'];
     uniqueLandIdentifierOfIvoryCoast =
-    json['Unique Land Identifier of Ivory Coast'];
+        json['Unique Land Identifier of Ivory Coast'];
     headOfficeOwner = json['Head Office / Owner'];
     nCCTAN = json['NCC TAN'];
     managerTelephone = json['Manager Telephone'];
@@ -1978,7 +1981,7 @@ class Messages {
     email = json['Email'];
     telephone = json['Telephone'];
     rCCMTradeAndPersonalPropertyCreditRegister =
-    json['RCCM (Trade and Personal Property Credit Register)'];
+        json['RCCM (Trade and Personal Property Credit Register)'];
     legalForm = json['Legal Form'];
     legalEntity = json['Legal Entity'];
     naturalPerson = json['Natural Person'];

@@ -72,52 +72,52 @@ class GetAllSurveyData {
 
   GetAllSurveyData(
       {this.name,
-        this.owner,
-        this.creation,
-        this.modified,
-        this.modifiedBy,
-        this.docstatus,
-        this.idx,
-        this.nameOrBusinessName,
-        this.acronym,
-        this.status,
-        this.naturalPerson,
-        this.legalEntity,
-        this.legalForm,
-        this.latitude,
-        this.longitude,
-        this.rccmTradeAndPersonalPropertyCreditRegister,
-        this.telephone,
-        this.email,
-        this.postalAddress,
-        this.nccTaxpayerAccountNumber,
-        this.nonExistentNcc,
-        this.managerTelephone,
-        this.existingNcc,
-        this.nccForgotten,
-        this.uniqueLandIdentifierOfIvoryCoast,
-        this.pada,
-        this.natureOfPremises,
-        this.annualRentalValue,
-        this.occupationType,
-        this.lastNameAndFirstName,
-        this.ncc,
-        this.shareholderTelephone,
-        this.shareholderEmail,
-        this.shareCapital,
-        this.startOfActivity,
-        this.mainActivity,
-        this.detailsOfTheMainActivity,
-        this.secondaryActivities,
-        this.detailsOfSecondaryActivities,
-        this.numberOfEstablishments,
-        this.numberOfEmployees,
-        this.turnover,
-        this.taxRegime,
-        this.observations,
-        this.photosAndDocuments,
-        this.secondaryEstablishments,
-        this.serviceMap});
+      this.owner,
+      this.creation,
+      this.modified,
+      this.modifiedBy,
+      this.docstatus,
+      this.idx,
+      this.nameOrBusinessName,
+      this.acronym,
+      this.status,
+      this.naturalPerson,
+      this.legalEntity,
+      this.legalForm,
+      this.latitude,
+      this.longitude,
+      this.rccmTradeAndPersonalPropertyCreditRegister,
+      this.telephone,
+      this.email,
+      this.postalAddress,
+      this.nccTaxpayerAccountNumber,
+      this.nonExistentNcc,
+      this.managerTelephone,
+      this.existingNcc,
+      this.nccForgotten,
+      this.uniqueLandIdentifierOfIvoryCoast,
+      this.pada,
+      this.natureOfPremises,
+      this.annualRentalValue,
+      this.occupationType,
+      this.lastNameAndFirstName,
+      this.ncc,
+      this.shareholderTelephone,
+      this.shareholderEmail,
+      this.shareCapital,
+      this.startOfActivity,
+      this.mainActivity,
+      this.detailsOfTheMainActivity,
+      this.secondaryActivities,
+      this.detailsOfSecondaryActivities,
+      this.numberOfEstablishments,
+      this.numberOfEmployees,
+      this.turnover,
+      this.taxRegime,
+      this.observations,
+      this.photosAndDocuments,
+      this.secondaryEstablishments,
+      this.serviceMap});
 
   GetAllSurveyData.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -136,7 +136,7 @@ class GetAllSurveyData {
     latitude = json['latitude'];
     longitude = json['longitude'];
     rccmTradeAndPersonalPropertyCreditRegister =
-    json['rccm_trade_and_personal_property_credit_register'];
+        json['rccm_trade_and_personal_property_credit_register'];
     telephone = json['telephone'];
     email = json['email'];
     postalAddress = json['postal_address'];
@@ -146,7 +146,7 @@ class GetAllSurveyData {
     existingNcc = json['existing_ncc'];
     nccForgotten = json['ncc_forgotten'];
     uniqueLandIdentifierOfIvoryCoast =
-    json['unique_land_identifier_of_ivory_coast'];
+        json['unique_land_identifier_of_ivory_coast'];
     pada = json['pada'];
     natureOfPremises = json['nature_of_premises'];
     annualRentalValue = json['annual_rental_value'].toString();

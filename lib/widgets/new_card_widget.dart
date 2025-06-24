@@ -42,15 +42,15 @@ class NewCardWidget extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold)
-                      ),
+                      Text(title,
+                          style: FontHelper.captionStyle(
+                              color: ColorHelper.textTitle,
+                              fontWeight: FontWeight.bold)),
                       SizedBox(height: 4),
-                      Text(
-                        subtitle??'À compléter',
-                        style: FontHelper.smallStyle(color: ColorHelper.text,fontWeight: FontWeight.w400)
-                      ),
+                      Text(subtitle ?? 'À compléter',
+                          style: FontHelper.smallStyle(
+                              color: ColorHelper.text,
+                              fontWeight: FontWeight.w400)),
                     ],
                   ),
                 ),
@@ -73,4 +73,4 @@ class NewCardWidget extends StatelessWidget {
       ),
     );
   }
-} 
+}

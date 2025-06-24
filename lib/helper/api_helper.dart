@@ -34,7 +34,7 @@ class ApiHelper {
     // Encode the body manually
     String encodedBody = body.keys
         .map((key) =>
-    '${Uri.encodeComponent(key)}=${Uri.encodeComponent(body[key]!)}')
+            '${Uri.encodeComponent(key)}=${Uri.encodeComponent(body[key]!)}')
         .join('&');
     try {
       var res = await ApiHelper.makeReq(
@@ -48,72 +48,73 @@ class ApiHelper {
     }
   }
 
-
-  checkTokenValidity()async{
-    try{
-      var token=await SharedPreferenceHelper().getToken();
+  checkTokenValidity() async {
+    try {
+      var token = await SharedPreferenceHelper().getToken();
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.checkTokenValid}",{
-            "token": token,
-           "token_type_hint":"access_token"
-      },
+          "$baseUrl${ApiConstant.checkTokenValid}",
+          {"token": token, "token_type_hint": "access_token"},
           method: Method.post);
       return res['active'];
-    }catch(e){
+    } catch (e) {
       rethrow;
     }
   }
-   municipalityList()async{
-    try{
+
+  municipalityList() async {
+    try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.geoServerLayers}${'?fields=["municipality","region"]'}",{},
+          "$baseUrl${ApiConstant.geoServerLayers}${'?fields=["municipality","region"]'}",
+          {},
           method: Method.get);
       return res['data'];
-    }catch(e){
+    } catch (e) {
       rethrow;
     }
   }
-  getRegionsCount(user)async{
-    try{
+
+  getRegionsCount(user) async {
+    try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.getRegionCount}", {"user":user},
+          "$baseUrl${ApiConstant.getRegionCount}", {"user": user},
           method: Method.get);
       return res['message'];
-    }catch(e){
+    } catch (e) {
       rethrow;
     }
   }
-  parcelNumbersList(section)async{
-    try{
-     var  queryParameters = {
+
+  parcelNumbersList(section) async {
+    try {
+      var queryParameters = {
         'fields': jsonEncode(['cadastral_parcel_number']),
-        'filters': jsonEncode([["section", "=", "$section"]]),
+        'filters': jsonEncode([
+          ["section", "=", "$section"]
+        ]),
         'limit_start': '0',
-        'limit_page_length':'*',
+        'limit_page_length': '*',
         'order_by': 'cadastral_parcel_number asc',
         // Add the filters to query parameters
       };
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.parcelNumbersList}",
-           queryParameters,
+          "$baseUrl${ApiConstant.parcelNumbersList}", queryParameters,
           method: Method.get);
       return res['data'];
-    }catch(e){
+    } catch (e) {
       rethrow;
     }
   }
 
-  regionsList()async{
-    try{
+  regionsList() async {
+    try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.regions}${'?fields=["name"]'}",{},
+          "$baseUrl${ApiConstant.regions}${'?fields=["name"]'}", {},
           method: Method.get);
       return res['data'];
-    }catch(e){
+    } catch (e) {
       rethrow;
     }
   }
-
 
   createSurvey(Map body) async {
     // Encode the body manual
@@ -122,21 +123,16 @@ class ApiHelper {
           "$baseUrl${ApiConstant.singleCreateAndUpload}", body,
           method: Method.post);
 
-      return res?['message']??[];
-
-    }
-    on ApiFailure catch (e) {
+      return res?['message'] ?? [];
+    } on ApiFailure catch (e) {
       if (e.code == 401) {
-          await getCtx()!.read<AuthCubit>().refreshToken();
-          var res= await createSurvey(body);
-          return res?['message']??[];
-
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        var res = await createSurvey(body);
+        return res?['message'] ?? [];
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         var cleanMsg = cleanErrorMessage(e.message.toString());
         toast(getCtx()!, cleanMsg, isError: true);
       }
@@ -145,11 +141,10 @@ class ApiHelper {
     }
   }
 
-  getReportMenuData(Map body)async{
+  getReportMenuData(Map body) async {
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.reportMenuData}",
-          body,
+          "$baseUrl${ApiConstant.reportMenuData}", body,
           method: Method.get);
       return res['message'];
     } catch (e) {
@@ -164,26 +159,23 @@ class ApiHelper {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.singleCreateAndUpload}", modifiedBody,
           method: Method.put);
-      return res?['message']??[];
+      return res?['message'] ?? [];
       // return LoginResponse.fromJson(res);
     } on ApiFailure catch (e) {
       if (e.code == 401) {
-          await getCtx()!.read<AuthCubit>().refreshToken();
-          var res=await updateSurvey(body);
-          return res?['message']??[];
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        var res = await updateSurvey(body);
+        return res?['message'] ?? [];
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         const errorIndicator = "InvalidPhoneNumberError:";
         // Check if the error contains the indicator phrase
         if (e.message.contains(errorIndicator)) {
           var cleanMsg = cleanErrorMessage(e.message.toString(), isPhone: true);
           toast(getCtx()!, cleanMsg, isError: true);
-        }
-        else {
+        } else {
           var cleanMsg = cleanErrorMessage(e.message.toString());
           toast(getCtx()!, cleanMsg, isError: true);
         }
@@ -275,8 +267,7 @@ class ApiHelper {
   Future<GeoSpatialData?> geoMapSpatialData(body) async {
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.geoSpatialData}",
-          body,
+          "$baseUrl${ApiConstant.geoSpatialData}", body,
           method: Method.get);
       if (res == null) return null;
       return GeoSpatialData.fromJson(res);
@@ -284,7 +275,8 @@ class ApiHelper {
       rethrow;
     }
   }
-   geoServerLayers() async {
+
+  geoServerLayers() async {
     try {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.geoServerLayers}${'?fields=["geoserver_layer_name", "municipality", "initial_geoserver_layer_name"]'}",
@@ -299,9 +291,7 @@ class ApiHelper {
 
   updateUser(body) async {
     try {
-      var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.language}",
-          body,
+      var res = await ApiHelper.makeReq("$baseUrl${ApiConstant.language}", body,
           method: Method.put);
       return res;
     } catch (e) {
@@ -309,39 +299,46 @@ class ApiHelper {
     }
   }
 
-  Future<CadestralSurveyData>  getSurveyData(queryData) async {
+  Future<CadestralSurveyData> getSurveyData(queryData) async {
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.customCadastralParcelApi}",
-          queryData,
+          "$baseUrl${ApiConstant.customCadastralParcelApi}", queryData,
           method: Method.get);
       return CadestralSurveyData.fromJson(res);
-      
     } catch (e) {
       rethrow;
     }
   }
-  Future<CadastralData>  getCadastral(queryData) async {
-    try {
-      Map<String,dynamic> res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.cadastralParcel}",
-          queryData,
-          method: Method.get);
-      List<dynamic> data=res['data'];
-      return CadastralData.fromJson(data.firstOrNull??{});
 
-    } catch (e) {
-      rethrow;
-    }
-  }
-  Future<EnterpriseMapData>  getEnterpriseMapData(queryData) async {
+  Future<CadestralSurveyData> getSurveyDataForMap(queryData) async {
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.mapEnterpriseStatus}",
-          queryData,
+          "$baseUrl${ApiConstant.cadastralParcel}", queryData,
+          method: Method.get);
+      return CadestralSurveyData.fromJson(res);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<CadastralData> getCadastral(queryData) async {
+    try {
+      Map<String, dynamic> res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.cadastralParcel}", queryData,
+          method: Method.get);
+      List<dynamic> data = res['data'];
+      return CadastralData.fromJson(data.firstOrNull ?? {});
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  Future<EnterpriseMapData> getEnterpriseMapData(queryData) async {
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.mapEnterpriseStatus}", queryData,
           method: Method.get);
       return EnterpriseMapData.fromJson(res);
-
     } catch (e) {
       rethrow;
     }
@@ -349,31 +346,29 @@ class ApiHelper {
 
   getCount(body) async {
     try {
-      var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.getCount}",
-          body,
+      var res = await ApiHelper.makeReq("$baseUrl${ApiConstant.getCount}", body,
           method: Method.post);
       return res['message'];
     } catch (e) {
       rethrow;
     }
   }
+
   cadastralConductedVisitedCount(body) async {
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.cadastralConductedVisited}",
-          body,
+          "$baseUrl${ApiConstant.cadastralConductedVisited}", body,
           method: Method.get);
       return res['message'];
     } catch (e) {
       rethrow;
     }
   }
+
   cadastralUserSeenCount(body) async {
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.cadastralUserSeen}",
-          body,
+          "$baseUrl${ApiConstant.cadastralUserSeen}", body,
           method: Method.get);
       return res['message'];
     } catch (e) {
@@ -384,10 +379,9 @@ class ApiHelper {
   getEnterPrise(queryString) async {
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.enterPrise}",
-          queryString,
+          "$baseUrl${ApiConstant.enterPrise}", queryString,
           method: Method.get);
-      if(res!=null) {
+      if (res != null) {
         return EnterPriseDetailData.fromJson(res);
       } else {
         return EnterPriseDetailData();
@@ -396,13 +390,13 @@ class ApiHelper {
       rethrow;
     }
   }
+
   getIdentificationEnterPrise(body) async {
     try {
       var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.enterPrise}",
-          body,
+          "$baseUrl${ApiConstant.enterPrise}", body,
           method: Method.get);
-      if(res!=null) {
+      if (res != null) {
         return EnterPriseIdentificationDetailData.fromJson(res);
       } else {
         return EnterPriseIdentificationDetailData();
@@ -442,11 +436,11 @@ class ApiHelper {
 
   static Future makeReqWithoutSSLChecking(String uRl, dynamic body,
       {Method method = Method.post,
-        bool retrying = false,
-        bool isForm = false,
-        bool isMultipart = false, // Added flag for multipart
-        List<File>? files, // Added for file uploads
-        bool showError = true}) async {
+      bool retrying = false,
+      bool isForm = false,
+      bool isMultipart = false, // Added flag for multipart
+      List<File>? files, // Added for file uploads
+      bool showError = true}) async {
     final ioc = HttpClient();
     ioc.badCertificateCallback =
         (X509Certificate cert, String host, int port) => true;
@@ -461,29 +455,24 @@ class ApiHelper {
       // Common headers
       var headers = isForm
           ? {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Accept': "application/json",
-      }
+              'Content-Type': 'application/x-www-form-urlencoded',
+              'Accept': "application/json",
+            }
           : {
-        'Content-Type': 'application/json',
-        'authorization': "Bearer $token",
-      };
+              'Content-Type': 'application/json',
+              'authorization': "Bearer $token",
+            };
 
       try {
         debugPrint(
-            "API : ${method.toString()} url : $url \nrequest : ${body
-                .toString()}");
+            "API : ${method.toString()} url : $url \nrequest : ${body.toString()}");
 
         debugPrint("Headers:${headers}");
 
         if (isMultipart && files != null && files.isNotEmpty) {
           // Handling multipart request
           var request = http.MultipartRequest(
-              method
-                  .toString()
-                  .split('.')
-                  .last
-                  .toUpperCase(), url);
+              method.toString().split('.').last.toUpperCase(), url);
           request.headers.addAll(headers);
 
           // Adding files to the request
@@ -491,9 +480,7 @@ class ApiHelper {
             request.files.add(await http.MultipartFile.fromPath(
               'file', // Field name
               file.path,
-              filename: file.path
-                  .split("/")
-                  .last,
+              filename: file.path.split("/").last,
             ));
           }
 
@@ -562,10 +549,10 @@ class ApiHelper {
         }
       } catch (e) {
         debugPrint(e.toString());
-        if(e.toString().contains("SocketException")||e.toString().contains("Software caused connection")){
+        if (e.toString().contains("SocketException") ||
+            e.toString().contains("Software caused connection")) {
           throw ApiFailure(400, tr("checkInternet"));
-        }
-        else{
+        } else {
           throw ApiFailure(400, e.toString());
         }
       }
@@ -592,8 +579,7 @@ class ApiHelper {
         }
         if (body is Map && body.containsKey('error')) {
           throw ApiFailure(statusCode, (body["error"] ?? "").toString());
-        }
-        else if (body is Map && body.containsKey('exception')) {
+        } else if (body is Map && body.containsKey('exception')) {
           throw ApiFailure(statusCode, (body["exception"] ?? "").toString());
         } else {
           throw ApiFailure(statusCode, (body?["error"] ?? "").toString());
@@ -611,9 +597,7 @@ class ApiHelper {
           } else {
             throw ApiFailure(statusCode, (body["message"] ?? "").toString());
           }
-        }
-
-        else {
+        } else {
           throw ApiFailure(statusCode, tr("somethingWrong"));
         }
       }
@@ -624,24 +608,21 @@ class ApiHelper {
 
   static Future makeReq(String uRl, dynamic body,
       {Method method = Method.post,
-        bool retrying = false,
-        bool isForm = false,
-        bool isToken = false,
-        bool showError = false}) async {
-  //   if (!kIsWeb && Platform.isAndroid) {
+      bool retrying = false,
+      bool isForm = false,
+      bool isToken = false,
+      bool showError = false}) async {
+    //   if (!kIsWeb && Platform.isAndroid) {
     List<ConnectivityResult> connectivityStatus =
-    await ConnectivityService().getConnectivityStatus();
+        await ConnectivityService().getConnectivityStatus();
     bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
         connectivityStatus.contains(ConnectivityResult.mobile);
-    if(hasInternet){
+    if (hasInternet) {
       return await makeReqWithoutSSLChecking(uRl, body,
           method: method, isForm: isForm);
+    } else {
+      toast(getCtx()!, tr("checkInternet"), isError: true);
     }
-    else{
-      toast(getCtx()!, tr("checkInternet"),isError: true);
-    }
-
-
   }
 }
 

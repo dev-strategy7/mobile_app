@@ -4,5 +4,4 @@ class Assets {
 
   static const String imagesProfileImage = 'assets/images/profile_image.png';
   static const String languageEnUS = 'language/en-US.json';
-
 }

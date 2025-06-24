@@ -18,34 +18,30 @@ class MapMarkerModel extends HiveObject {
   @HiveField(4)
   final String? cadastralParent; // Add this field for the tap functionality
 
-  MapMarkerModel({
-    required this.name,
-    required this.latitude,
-    required this.longitude,
-    required this.status,
-    required this.cadastralParent
-
-  });
+  MapMarkerModel(
+      {required this.name,
+      required this.latitude,
+      required this.longitude,
+      required this.status,
+      required this.cadastralParent});
 
   Map<String, dynamic> toJson() => {
-    'name': name,
-    'latitude': latitude,
-    'longitude': longitude,
-    'status': status,
-    'cadastralParent':cadastralParent
-  };
+        'name': name,
+        'latitude': latitude,
+        'longitude': longitude,
+        'status': status,
+        'cadastralParent': cadastralParent
+      };
 
   factory MapMarkerModel.fromJson(Map<String, dynamic> json) => MapMarkerModel(
-    name: json['name'],
-    latitude: json['latitude'],
-    longitude: json['longitude'],
-    status: json['status'],
-    cadastralParent: json['cadastralParent']
-  );
+      name: json['name'],
+      latitude: json['latitude'],
+      longitude: json['longitude'],
+      status: json['status'],
+      cadastralParent: json['cadastralParent']);
 }
 
 @HiveType(typeId: 19)
-
 class MarkerTile {
   @HiveField(0)
   final int z;

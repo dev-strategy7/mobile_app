@@ -20,7 +20,6 @@ class SearchableDropdown extends StatefulWidget {
     this.selectedItem,
   });
 
-
   @override
   _SearchableDropdownState createState() => _SearchableDropdownState();
 }
@@ -30,7 +29,8 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
   List<DropdownMenuItem<String>> menuList = [];
   final TextEditingController _controller = TextEditingController();
   bool _isDropdownOpen = false;
-  List<Map<String, String>> _filteredItems = []; // Store both 'value' and 'displayText'
+  List<Map<String, String>> _filteredItems =
+      []; // Store both 'value' and 'displayText'
 
   @override
   void initState() {
@@ -42,10 +42,10 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
       return {
         "value": item.value ?? "", // Store the original value
         "displayText": (item.child as Padding).child is SizedBox &&
-            ((item.child as Padding).child as SizedBox).child is Text
+                ((item.child as Padding).child as SizedBox).child is Text
             ? (((item.child as Padding).child as SizedBox).child as Text)
-            .data ??
-            ""
+                    .data ??
+                ""
             : "", // Extracted text for display
       };
     }).toList();
@@ -58,10 +58,10 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
         return {
           "value": item.value ?? "",
           "displayText": (item.child as Padding).child is SizedBox &&
-              ((item.child as Padding).child as SizedBox).child is Text
+                  ((item.child as Padding).child as SizedBox).child is Text
               ? (((item.child as Padding).child as SizedBox).child as Text)
-              .data ??
-              ""
+                      .data ??
+                  ""
               : "",
         };
       }).toList();
@@ -85,7 +85,8 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
             decoration: BoxDecoration(
               color: Colors.white,
               border: Border.all(color: Colors.black),
-              borderRadius: BorderRadius.circular(Responsive.padding(context, 1.5)),
+              borderRadius:
+                  BorderRadius.circular(Responsive.padding(context, 1.5)),
             ),
             padding: EdgeInsets.symmetric(
               horizontal: Responsive.padding(context, 2),
@@ -98,12 +99,12 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                   child: selectedItem != null
                       ? _buildSelectedItem(context)
                       : Text(
-                    widget.hint ?? 'Select an item',
-                    style: getTextTheme(context).bodyLarge?.copyWith(
-                      fontSize: Responsive.fontSize(context, 3),
-                      color: Colors.grey,
-                    ),
-                  ),
+                          widget.hint ?? 'Select an item',
+                          style: getTextTheme(context).bodyLarge?.copyWith(
+                                fontSize: Responsive.fontSize(context, 3),
+                                color: Colors.grey,
+                              ),
+                        ),
                 ),
                 Icon(
                   Icons.arrow_drop_down,
@@ -126,8 +127,7 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                     controller: _controller,
                     onChanged: (search) {
                       setState(() {
-                        _filteredItems = widget.items
-                            .where((item) {
+                        _filteredItems = widget.items.where((item) {
                           if (item.child is Padding) {
                             Padding padding = item.child as Padding;
                             if (padding.child is SizedBox) {
@@ -141,19 +141,20 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                             }
                           }
                           return false;
-                        })
-                            .map((item) {
+                        }).map((item) {
                           return {
                             "value": item.value ?? "",
-                            "displayText": (item.child as Padding).child is SizedBox &&
-                                ((item.child as Padding).child as SizedBox).child is Text
-                                ? (((item.child as Padding).child as SizedBox).child as Text)
-                                .data ??
-                                ""
+                            "displayText": (item.child as Padding).child
+                                        is SizedBox &&
+                                    ((item.child as Padding).child as SizedBox)
+                                        .child is Text
+                                ? (((item.child as Padding).child as SizedBox)
+                                            .child as Text)
+                                        .data ??
+                                    ""
                                 : "",
                           };
-                        })
-                            .toList();
+                        }).toList();
                       });
                     },
                     decoration: InputDecoration(
@@ -161,9 +162,9 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                       border: OutlineInputBorder(),
                       suffixIcon: _controller.text.isNotEmpty
                           ? IconButton(
-                        icon: Icon(Icons.clear),
-                        onPressed: _clearTextField,
-                      )
+                              icon: Icon(Icons.clear),
+                              onPressed: _clearTextField,
+                            )
                           : null,
                     ),
                   ),
@@ -176,11 +177,13 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                         title: Text(_filteredItems[index]["displayText"] ?? ""),
                         onTap: () {
                           setState(() {
-                            selectedItem = _filteredItems[index]["value"]; // Pass only item.value on selection
+                            selectedItem = _filteredItems[index]
+                                ["value"]; // Pass only item.value on selection
                             // _controller.text = selectedItem ?? "";
                             _isDropdownOpen = false;
                           });
-                          widget.onChanged(selectedItem); // Send the original value
+                          widget.onChanged(
+                              selectedItem); // Send the original value
                         },
                       );
                     },
@@ -196,7 +199,7 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
   /// **Displays the selected item just like in `MyDropdown`**
   Widget _buildSelectedItem(BuildContext context) {
     DropdownMenuItem<String>? selectedMenuItem = menuList.firstWhere(
-          (item) => item.value == selectedItem,
+      (item) => item.value == selectedItem,
       orElse: () => DropdownMenuItem(value: "", child: Text("")),
     );
 
@@ -212,9 +215,9 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
             softWrap: true,
             maxLines: 1,
             style: getTextTheme(context).bodyLarge?.copyWith(
-              fontSize: Responsive.fontSize(context, 3),
-              color: Colors.black,
-            ),
+                  fontSize: Responsive.fontSize(context, 3),
+                  color: Colors.black,
+                ),
           );
         }
       }
@@ -226,9 +229,9 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
       softWrap: true,
       maxLines: 1,
       style: getTextTheme(context).bodyLarge?.copyWith(
-        fontSize: Responsive.fontSize(context, 3),
-        color: Colors.black,
-      ),
+            fontSize: Responsive.fontSize(context, 3),
+            color: Colors.black,
+          ),
     );
   }
 }

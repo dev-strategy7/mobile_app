@@ -18,6 +18,7 @@ import '../bloc/survey_cubit.dart';
 import '../model/enterprise_map_model.dart';
 import '../model/polygon_tile.dart';
 import 'nav_observer.dart';
+
 class TileCoordinate {
   final int x;
   final int y;
@@ -41,12 +42,14 @@ List<TileCoordinate> getCoveringTiles(LatLngBounds bounds, int zoom) {
   }
   return tiles;
 }
+
 TileCoordinate latLngToTile(double lat, double lon, int zoom) {
   final latRad = lat * pi / 180.0;
   final n = pow(2.0, zoom);
 
   final x = ((lon + 180.0) / 360.0 * n).floor();
-  final y = ((1.0 - log(tan(latRad) + 1.0 / cos(latRad)) / pi) / 2.0 * n).floor();
+  final y =
+      ((1.0 - log(tan(latRad) + 1.0 / cos(latRad)) / pi) / 2.0 * n).floor();
 
   return TileCoordinate(x, y);
 }
@@ -64,11 +67,14 @@ void hideKeyboard(BuildContext buildContext) {
   }
 }
 
-Future<void> loadPolygonZipToHive(Box tileBox, {void Function(int, int)? onProgress}) async {
+Future<void> loadPolygonZipToHive(Box tileBox,
+    {void Function(int, int)? onProgress}) async {
   final byteData = await rootBundle.load('assets/polygons.zip');
   final archive = ZipDecoder().decodeBytes(byteData.buffer.asUint8List());
 
-  final jsonFiles = archive.where((file) => file.isFile && file.name.endsWith('.json')).toList();
+  final jsonFiles = archive
+      .where((file) => file.isFile && file.name.endsWith('.json'))
+      .toList();
   int totalFiles = jsonFiles.length;
   int processedFiles = 0;
 
@@ -109,7 +115,9 @@ Future<void> loadPolygonZipToHive(Box tileBox, {void Function(int, int)? onProgr
               color: color,
             );
           }).toList(),
-          (jsonData['metadata']['bounds'] as List).map((b) => (b as num).toDouble()).toList(),
+          (jsonData['metadata']['bounds'] as List)
+              .map((b) => (b as num).toDouble())
+              .toList(),
         );
 
         await tileBox.put(key, tile);
@@ -131,7 +139,9 @@ Future<void> loadPolygonZipToHive(Box tileBox, {void Function(int, int)? onProgr
   print("Failed/skipped: $failureCount");
   print('✅ Loaded $totalFiles polygons from zip into Hive');
 }
-Future<void> initializeTileDatabase({void Function(int, int)? onProgress}) async {
+
+Future<void> initializeTileDatabase(
+    {void Function(int, int)? onProgress}) async {
   try {
     print('Opening Hive box for polygon tiles...');
     final tileBox = await Hive.openBox('polygon_tiles');
@@ -149,6 +159,7 @@ Future<void> initializeTileDatabase({void Function(int, int)? onProgress}) async
     print('Error initializing tile database: $e');
   }
 }
+
 class Tile {
   final int x;
   final int y;
@@ -169,19 +180,14 @@ extension MessageToMarker on Message {
           name: name ?? 'Unnamed',
           latitude: double.parse(detail.latitude!),
           longitude: double.parse(detail.longitude!),
-          status: status ?? 'unknown', cadastralParent: cadastralParent,
+          status: status ?? 'unknown',
+          cadastralParent: cadastralParent,
         );
       }
     }
     return null;
   }
 }
-
-
-
-
-
-
 
 bool isEmailValid(String email) {
   String pattern =
@@ -212,11 +218,9 @@ FieldType getFieldType(String type) {
     return FieldType.phone;
   } else if (type == "select" || type == "autocomplete") {
     return FieldType.dropdown;
-  }
-  else if(type =='radio'){
+  } else if (type == 'radio') {
     return FieldType.radio;
-  }
-  else if (type == "check" || type=="Select") {
+  } else if (type == "check" || type == "Select") {
     return FieldType.check;
   } else if (type == "date") {
     return FieldType.date;
@@ -228,11 +232,9 @@ FieldType getFieldType(String type) {
     return FieldType.currency;
   } else if (type == "int") {
     return FieldType.int;
-  }
-  else if(type=="link"){
+  } else if (type == "link") {
     return FieldType.link;
-  }
-  else if(type=="table"){
+  } else if (type == "table") {
     return FieldType.table;
   }
 
@@ -255,7 +257,8 @@ class CurrencyInputFormatter extends TextInputFormatter {
   final NumberFormat currencyFormatter;
   final double maxValue; // Maximum allowed value
 
-  CurrencyInputFormatter(this.currencyFormatter, {this.maxValue = 1000000000000});
+  CurrencyInputFormatter(this.currencyFormatter,
+      {this.maxValue = 1000000000000});
 
   @override
   TextEditingValue formatEditUpdate(
@@ -300,8 +303,15 @@ formatAddress(SurveyState provider) {
   return addressParts.join(", ");
 }
 
-
-enum SurveyStatus { pendingVerification, pendingSupervisorValidation, supervisorRejected, saidCheifRejected ,pendingSaidChiefApproval, submitted,issue}
+enum SurveyStatus {
+  pendingVerification,
+  pendingSupervisorValidation,
+  supervisorRejected,
+  saidCheifRejected,
+  pendingSaidChiefApproval,
+  submitted,
+  issue
+}
 
 SurveyStatus getSurveyStatus(String status) {
   switch (status) {
@@ -324,12 +334,12 @@ SurveyStatus getSurveyStatus(String status) {
       return SurveyStatus.submitted;
 
     default:
-      return SurveyStatus.pendingVerification;// Optional: handle unknown statuses
+      return SurveyStatus
+          .pendingVerification; // Optional: handle unknown statuses
   }
 }
 
-
-getStatusTextColor(SurveyStatus status){
+getStatusTextColor(SurveyStatus status) {
   switch (status) {
     case SurveyStatus.pendingSaidChiefApproval:
       return Colors.redAccent[100];
@@ -356,19 +366,20 @@ getSurveyStatusColor(SurveyStatus status) {
       return ColorHelper.rejectedStatus;
     case SurveyStatus.supervisorRejected:
       return ColorHelper.rejectedStatus;
-      case SurveyStatus.pendingSupervisorValidation:
+    case SurveyStatus.pendingSupervisorValidation:
       return ColorHelper.pendingSupervisorValidation;
-      case SurveyStatus.pendingVerification:
+    case SurveyStatus.pendingVerification:
       return ColorHelper.pendingVerification;
-      case SurveyStatus.submitted:
+    case SurveyStatus.submitted:
       return ColorHelper.successStatus;
 
     case SurveyStatus.issue:
       return ColorHelper.white;
   }
-
 }
-String? getPermission(String name,List role, SurveyStatus status, String? enterpriseName) {
+
+String? getPermission(
+    String name, List role, SurveyStatus status, String? enterpriseName) {
   if (name == "Administrator") {
     return "write"; // Admin has full write access
   }
@@ -376,29 +387,40 @@ String? getPermission(String name,List role, SurveyStatus status, String? enterp
   //   return 'read';
   // }
 
-
-
-  if(status!=SurveyStatus.pendingVerification && status!=SurveyStatus.submitted && role.any((r)=>r.role=="Investigator"|| r.role=="Investigator Assessment Agent")){
+  if (status != SurveyStatus.pendingVerification &&
+      status != SurveyStatus.submitted &&
+      role.any((r) =>
+          r.role == "Investigator" ||
+          r.role == "Investigator Assessment Agent")) {
     return null;
   }
   switch (status) {
     case SurveyStatus.pendingSaidChiefApproval:
-      return role.any((r) => r.role == "Saidchief" || r.role ==  "SurveyAdmin") ? "write" : "read";
+      return role.any((r) => r.role == "Saidchief" || r.role == "SurveyAdmin")
+          ? "write"
+          : "read";
 
     case SurveyStatus.saidCheifRejected:
       return role.any((r) => r.role == "Supervisor") ? "write" : "read";
 
     case SurveyStatus.supervisorRejected:
-      return role.any((r) => r.role == "Investigator Assessment Agent") ? "write" : "read";
+      return role.any((r) => r.role == "Investigator Assessment Agent")
+          ? "write"
+          : "read";
 
     case SurveyStatus.pendingSupervisorValidation:
-      return role.any((r) => r.role == "Supervisor" ) ? "write" : "read";
+      return role.any((r) => r.role == "Supervisor") ? "write" : "read";
 
     case SurveyStatus.pendingVerification:
-      return( role.any((r) => r.role == "Investigator" || r.role == "Investigator Assessment Agent") && enterpriseName==null )? "write" : "read";
+      return (role.any((r) =>
+                  r.role == "Investigator" ||
+                  r.role == "Investigator Assessment Agent") &&
+              enterpriseName == null)
+          ? "write"
+          : "read";
 
     case SurveyStatus.submitted:
-      return role.any((r) => r.role == "SurveyAdmin" ) ? "write" : "read";
+      return role.any((r) => r.role == "SurveyAdmin") ? "write" : "read";
 
     case SurveyStatus.issue:
       return null;
@@ -407,7 +429,6 @@ String? getPermission(String name,List role, SurveyStatus status, String? enterp
       return "read"; // Default to read if no condition matches
   }
 }
-
 
 /// Function to format a DateTime object into a string representing just the date.
 String formatDate(DateTime dateTime) {
@@ -423,13 +444,14 @@ String formatTime(DateTime dateTime) {
 String formatDateTime(DateTime dateTime) {
   return '${formatDate(dateTime)} ${formatTime(dateTime)}'; // Combine date and time formats
 }
-String cleanErrorMessage(String errorMessage, {isPhone=false}) {
+
+String cleanErrorMessage(String errorMessage, {isPhone = false}) {
   // Remove the "rappe.exceptions.InvalidPhoneNumberError:" part
-  String cleanedMessage='';
-  if(isPhone){
-     cleanedMessage = errorMessage.replaceAll(RegExp(r"rappe\.exceptions\.InvalidPhoneNumberError:\s*"), "");
-  }
-  else{
+  String cleanedMessage = '';
+  if (isPhone) {
+    cleanedMessage = errorMessage.replaceAll(
+        RegExp(r"rappe\.exceptions\.InvalidPhoneNumberError:\s*"), "");
+  } else {
     cleanedMessage = errorMessage.replaceAll(RegExp(r"^.*?:\s*"), "");
   }
 
@@ -438,7 +460,9 @@ String cleanErrorMessage(String errorMessage, {isPhone=false}) {
 
   return cleanedMessage;
 }
-Map<dynamic, dynamic> removeSpecificKeys(Map<dynamic, dynamic> inputMap, List<String> keysToRemove) {
+
+Map<dynamic, dynamic> removeSpecificKeys(
+    Map<dynamic, dynamic> inputMap, List<String> keysToRemove) {
   for (var key in keysToRemove) {
     inputMap.remove(key);
   }

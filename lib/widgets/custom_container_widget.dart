@@ -7,7 +7,7 @@ import '../helper/font_helper.dart';
 
 class CustomContainerWidget extends StatelessWidget {
   final String? enterpriseID;
-  final Widget?child;
+  final Widget? child;
   final Color? color;
   final String? section;
   final String? lots;
@@ -26,98 +26,136 @@ class CustomContainerWidget extends StatelessWidget {
   final lat;
   final lon;
   final geoPolygons;
-   CustomContainerWidget({super.key,  this.enterpriseID, this.child,this.color, this.lots,this.ilots, this.cadastral, this.section,this.isEnterprise=false,this.isCadastral=false,this.unSaved=false, this.validated=false, this.enterpriseName, this.status, this.enterpriseCreateDate, this.enterpriseModifyDate,  this.isMap, this.geoPolygons, this.lat, this.lon });
+  CustomContainerWidget(
+      {super.key,
+      this.enterpriseID,
+      this.child,
+      this.color,
+      this.lots,
+      this.ilots,
+      this.cadastral,
+      this.section,
+      this.isEnterprise = false,
+      this.isCadastral = false,
+      this.unSaved = false,
+      this.validated = false,
+      this.enterpriseName,
+      this.status,
+      this.enterpriseCreateDate,
+      this.enterpriseModifyDate,
+      this.isMap,
+      this.geoPolygons,
+      this.lat,
+      this.lon});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-
         Container(
-          padding: EdgeInsets.all(Responsive.padding(context, 3)),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Responsive.padding(context, 3)),
-            border: Border.all(color: ColorHelper.containerBorder),
-            color: color ?? ColorHelper.white,
-          ),
-
-              child:  Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    (status??"").isNotEmpty? Container(
-                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 1)),
-                      height: Responsive.boxH(context, 4),
-                      width: Responsive.boxW(context, 40),
-                      decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Responsive.padding(context, 1.5)),
-                        color: getSurveyStatusColor(getSurveyStatus(status??"")),
-                        border:Border.all(
-                          color:getSurveyStatusColor(getSurveyStatus(status??""))==ColorHelper.rejectedStatus?Color(0xffBA1A1A):Colors.transparent, // 🔹 Set your desired border color here
-                          width: 1.0,         // Optional: border width
+            padding: EdgeInsets.all(Responsive.padding(context, 3)),
+            decoration: BoxDecoration(
+              borderRadius:
+                  BorderRadius.circular(Responsive.padding(context, 3)),
+              border: Border.all(color: ColorHelper.containerBorder),
+              color: color ?? ColorHelper.white,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                (status ?? "").isNotEmpty
+                    ? Container(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: Responsive.padding(context, 1)),
+                        height: Responsive.boxH(context, 4),
+                        width: Responsive.boxW(context, 40),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(
+                              Responsive.padding(context, 1.5)),
+                          color: getSurveyStatusColor(
+                              getSurveyStatus(status ?? "")),
+                          border: Border.all(
+                            color: getSurveyStatusColor(
+                                        getSurveyStatus(status ?? "")) ==
+                                    ColorHelper.rejectedStatus
+                                ? Color(0xffBA1A1A)
+                                : Colors
+                                    .transparent, // 🔹 Set your desired border color here
+                            width: 1.0, // Optional: border width
+                          ),
                         ),
-                      ),
                         child: Center(
-                            child: Text(
-                                tr(status??""),
+                            child: Text(tr(status ?? ""),
                                 style: FontHelper.smallStyle(
-                                    color: getStatusTextColor(getSurveyStatus(status??"")),
+                                    color: getStatusTextColor(
+                                        getSurveyStatus(status ?? "")),
                                     fontWeight: FontWeight.bold),
-                                textAlign: TextAlign.center)
-                        ),
-                    ):SizedBox.shrink(),
-                    (unSaved==true)?Icon(
-                      Icons.dangerous,
-                      size: Responsive.padding(context, 5),
-                      color: Colors.red,
-                    ):Container(),
-                    Text(
-                      enterpriseName ?? "[Nom de l'entreprise]",
-                      style: FontHelper.subtitleStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      enterpriseID??"",
-                      style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.w500)
-                    ),
-                    SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "Date de création :",
-                                style: FontHelper.smallStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold),
-                              ),
-                              Text(
-                              enterpriseCreateDate ?? "",
-                              style: FontHelper.smallStyle(color: Color(0xFF4A3C32),fontWeight: FontWeight.w400),
-                              ),
-                            ],
+                                textAlign: TextAlign.center)),
+                      )
+                    : SizedBox.shrink(),
+                (unSaved == true)
+                    ? Icon(
+                        Icons.dangerous,
+                        size: Responsive.padding(context, 5),
+                        color: Colors.red,
+                      )
+                    : Container(),
+                Text(
+                  enterpriseName ?? "[Nom de l'entreprise]",
+                  style: FontHelper.subtitleStyle(
+                      color: ColorHelper.textTitle,
+                      fontWeight: FontWeight.bold),
+                ),
+                SizedBox(height: 4),
+                Text(enterpriseID ?? "",
+                    style: FontHelper.captionStyle(
+                        color: ColorHelper.textTitle,
+                        fontWeight: FontWeight.w500)),
+                SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Date de création :",
+                            style: FontHelper.smallStyle(
+                                color: ColorHelper.textTitle,
+                                fontWeight: FontWeight.bold),
                           ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "Date de modification :",
-                              style: FontHelper.smallStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.bold),
-                              ),
-                              Text(
-                                enterpriseModifyDate ?? "",
-                                style: FontHelper.smallStyle(color: Color(0xFF4A3C32),fontWeight: FontWeight.w400),
-                              ),
-                            ],
+                          Text(
+                            enterpriseCreateDate ?? "",
+                            style: FontHelper.smallStyle(
+                                color: Color(0xFF4A3C32),
+                                fontWeight: FontWeight.w400),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Date de modification :",
+                            style: FontHelper.smallStyle(
+                                color: ColorHelper.textTitle,
+                                fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            enterpriseModifyDate ?? "",
+                            style: FontHelper.smallStyle(
+                                color: Color(0xFF4A3C32),
+                                fontWeight: FontWeight.w400),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
-                )
-
-        ),
+                ),
+              ],
+            )),
       ],
     );
   }

@@ -31,9 +31,10 @@ import 'package:REPAE/model/get_all_form_data.dart';
 import 'package:REPAE/model/template_model.dart';
 import 'package:REPAE/service/connectivity_service.dart';
 import 'package:http/http.dart' as http;
+import 'package:r_tree/r_tree.dart';
 
 class SurveyCubit extends Cubit<SurveyState> {
-  SurveyCubit() : super(SurveyState());
+  SurveyCubit() : super(SurveyState(spatialTree: RTree<CadastralData>()));
   List<EnterPriseLegalFormData>? dataRes;
   int? dropDownCount;
   List<EnterPriseLegalFormData>? mainActivityRes;
@@ -42,55 +43,79 @@ class SurveyCubit extends Cubit<SurveyState> {
 
   addEnterPrise() {
     try {
-      state.list?.insert(0,EnterPriseData(
-          companyName: "${tr("enterprise")} ${(state.list?.length ?? 0) + 1}",
-          formPostData: {  "doctype": "Enterprise",
-            "detail":{}
-          },
-        identifyFormPostData: {"doctype": "Enterprise Identification", "detail": {}},
-      ));
+      state.list?.insert(
+          0,
+          EnterPriseData(
+            companyName: "${tr("enterprise")} ${(state.list?.length ?? 0) + 1}",
+            formPostData: {"doctype": "Enterprise", "detail": {}},
+            identifyFormPostData: {
+              "doctype": "Enterprise Identification",
+              "detail": {}
+            },
+          ));
       emit(state.copyWith(list: state.list));
     } catch (e) {
       toast(getCtx()!, e.toString(), isError: true);
     }
   }
 
-  disableScreen(processState){
+  disableScreen(processState) {
     emit(state.copyWith(getTemplateProcessState: processState));
   }
 
-  connectionChanged(internet){
+  connectionChanged(internet) {
     emit(state.copyWith(connectionStatus: internet));
   }
-  updateFilter({filter}){
-    emit(state.copyWith(currentFilter:state.currentFilter));
+
+  updateFilter({filter}) {
+    emit(state.copyWith(currentFilter: state.currentFilter));
   }
 
-  showSelectedRegionFilter(){
-    String selectedRegion = state.currentFilter
-        ?.firstWhere((filter) => filter.contains('region'), orElse: () => null)?[2] ?? "";
-    return selectedRegion!=""?'${tr('selectedRegion')}: $selectedRegion':'';
+  showSelectedRegionFilter() {
+    String selectedRegion = state.currentFilter?.firstWhere(
+            (filter) => filter.contains('region'),
+            orElse: () => null)?[2] ??
+        "";
+    return selectedRegion != ""
+        ? '${tr('selectedRegion')}: $selectedRegion'
+        : '';
+  }
 
+  showSelectedMunicipalityFilter() {
+    String selectedMunicipality = state.currentFilter?.firstWhere(
+            (filter) => filter.contains('municipality'),
+            orElse: () => null)?[2] ??
+        "";
+    return selectedMunicipality != ""
+        ? '${tr('selectedMunicipality')}: $selectedMunicipality'
+        : '';
   }
-  showSelectedMunicipalityFilter(){
-    String selectedMunicipality = state.currentFilter
-        ?.firstWhere((filter) => filter.contains('municipality'), orElse: () => null)?[2] ?? "";
-    return selectedMunicipality!=""?'${tr('selectedMunicipality')}: $selectedMunicipality':'';
-  }
-  showSelectedDateFilter(){
+
+  showSelectedDateFilter() {
     String selectedDateRange = state.currentFilter
-        ?.firstWhere((filter) => filter.contains('created_datetime'), orElse: () => null)?[2]?.join(" ${tr("to")} ") ?? "";
-    return   selectedDateRange!=""?'${tr('selectedDate')}: $selectedDateRange':"";
+            ?.firstWhere((filter) => filter.contains('created_datetime'),
+                orElse: () => null)?[2]
+            ?.join(" ${tr("to")} ") ??
+        "";
+    return selectedDateRange != ""
+        ? '${tr('selectedDate')}: $selectedDateRange'
+        : "";
   }
-  showSelectedSectionFilter(){
-    List<String> selectedSection = state.currentFilter
-        ?.firstWhere((filter) => filter.contains('section'), orElse: () => null)?[2] ?? [];
+
+  showSelectedSectionFilter() {
+    List<String> selectedSection = state.currentFilter?.firstWhere(
+            (filter) => filter.contains('section'),
+            orElse: () => null)?[2] ??
+        [];
     return selectedSection;
   }
-  showSelectedParcelNumberFilter(){
-    String selectedParcelNumber = state.currentFilter
-        ?.firstWhere((filter) => filter.contains('cadastral_parcel_number'), orElse: () => null)?[2] ?? "";
-    return  selectedParcelNumber;
+
+  showSelectedParcelNumberFilter() {
+    String selectedParcelNumber = state.currentFilter?.firstWhere(
+            (filter) => filter.contains('cadastral_parcel_number'),
+            orElse: () => null)?[2] ??
+        "";
+    return selectedParcelNumber;
   }
 
   addInEnterpriseName(index, bool isModified) {
@@ -100,7 +125,8 @@ class SurveyCubit extends Cubit<SurveyState> {
     if (keys != null) {
       for (var key in keys) {
         if (key.contains("name_or_business_name")) {
-          state.list![index].companyName = state.list![index].formPostData?['detail']["name_or_business_name"];
+          state.list![index].companyName = state
+              .list![index].formPostData?['detail']["name_or_business_name"];
         }
         if (isModified) {
           state.list![index].formPostData?['detail']["isModified"] = isModified;
@@ -109,14 +135,17 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
     emit(state.copyWith(list: state.list));
   }
+
   addInIdentityEnterpriseName(index) {
     // Extract keys to safely iterate without modifying the map during iteration
-    var keys = state.list![index].identifyFormPostData?['detail']?.keys.toList();
+    var keys =
+        state.list![index].identifyFormPostData?['detail']?.keys.toList();
 
     if (keys != null) {
       for (var key in keys) {
         if (key.contains("name_or_trade_name")) {
-          state.list![index].companyName = state.list![index].identifyFormPostData?['detail']["name_or_trade_name"];
+          state.list![index].companyName = state.list![index]
+              .identifyFormPostData?['detail']["name_or_trade_name"];
         }
       }
     }
@@ -127,29 +156,28 @@ class SurveyCubit extends Cubit<SurveyState> {
     List<ConnectivityResult> connectivityStatus =
         await ConnectivityService().getConnectivityStatus();
     if (!connectivityStatus.contains(ConnectivityResult.none)) {
-      try{
+      try {
         var currentPosition = await MapHelper().getCurrentLocation();
         state.currentLocation = currentPosition;
         state.getCurrentAddress = (await MapHelper().getAddressFromLatLng(
             state.currentLocation?.latitude ?? 0,
             state.currentLocation?.longitude ?? 0));
 
-
         emit(state.copyWith(
             currentLocation: state.currentLocation,
             getCurrentAddress: state.getCurrentAddress));
         print(state.getCurrentAddress);
-      }
-      catch(error){
+      } catch (error) {
         print(error.toString());
       }
-
     }
   }
-    getGeoPolygons()async{
-      state.geoPolygons=await DbHelper().getMapPolygons("_totalPolygons");
+
+  getGeoPolygons() async {
+    state.geoPolygons = await DbHelper().getMapPolygons("_totalPolygons");
     emit(state.copyWith(geoPolygons: state.geoPolygons));
-    }
+  }
+
   // Method to update the data of a specific ent object
   void initializeTableData(int index, String parentName, List<Fields> field) {
     // Initialize `formPostData[parentName]` as an empty list
@@ -164,8 +192,6 @@ class SurveyCubit extends Cubit<SurveyState> {
     if (state.list![index].formPostData?['detail'][parentName] == []) {
       state.list![index].formPostData?['detail'][parentName]!.add(row);
     }
-
-
   }
 
   void addTableData(int index, String parentName, List<Fields> field) {
@@ -206,8 +232,8 @@ class SurveyCubit extends Cubit<SurveyState> {
 
       // Update the corresponding field in formPostData
       state.list![index].formPostData?['detail']![key] = value;
-      state.list![index].formPostData?['detail']["enterprise_secondary_activities"] =
-          newActivities;
+      state.list![index].formPostData?['detail']
+          ["enterprise_secondary_activities"] = newActivities;
       isUpdateUI = true;
       // Check if the key is for establishments
     } else if (key == "number_of_establishments") {
@@ -223,13 +249,14 @@ class SurveyCubit extends Cubit<SurveyState> {
 
       // Update the corresponding field in formPostData
       state.list![index].formPostData?['detail'][key] = value;
-      state.list![index].formPostData?['detail']["establishments"] = newActivities;
+      state.list![index].formPostData?['detail']["establishments"] =
+          newActivities;
     } else {
-      if(key=="name_or_business_name"){
-        value=replaceWithFrenchApostrophe(value);
+      if (key == "name_or_business_name") {
+        value = replaceWithFrenchApostrophe(value);
       }
 
-        state.list![index].formPostData?['detail'][key] = value;
+      state.list![index].formPostData?['detail'][key] = value;
     }
 
     // Emit the updated state if required
@@ -237,19 +264,16 @@ class SurveyCubit extends Cubit<SurveyState> {
       emit(state.copyWith(list: state.list));
     }
   }
-
 
   updateIdentitySurveyData(int index, String key, dynamic value,
       {bool? isUpdateUI = false,
-        bool isFileModified = false,
-        bool isFile = false}) {
-
-    if(key=="name_or_trade_name"){
-      value=replaceWithFrenchApostrophe(value);
+      bool isFileModified = false,
+      bool isFile = false}) {
+    if (key == "name_or_trade_name") {
+      value = replaceWithFrenchApostrophe(value);
     }
 
-
-      state.list![index].identifyFormPostData?['detail'][key] = value;
+    state.list![index].identifyFormPostData?['detail'][key] = value;
 
     // Emit the updated state if required
     if (isUpdateUI == true) {
@@ -257,88 +281,81 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
+  showReportMenu(user, startDate, endDate) async {
+    try {
+      emit(state.copyWith(cadState: ProcessState.loading));
 
-showReportMenu(user,startDate,endDate)async{
+      List<ConnectivityResult> connectivityStatus =
+          await ConnectivityService().getConnectivityStatus();
 
-  try {
-    emit(state.copyWith(cadState: ProcessState.loading));
-
-    List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
-
-    if (connectivityStatus.contains(ConnectivityResult.none)) {
-      emit(state.copyWith(reportData: {},cadState: ProcessState.done));
+      if (connectivityStatus.contains(ConnectivityResult.none)) {
+        emit(state.copyWith(reportData: {}, cadState: ProcessState.done));
+      } else {
+        var body = {"user": user, "start_date": startDate, "end_date": endDate};
+        var res = await ApiHelper().getReportMenuData(body);
+        emit(state.copyWith(reportData: res, cadState: ProcessState.done));
+      }
+    } on ApiFailure catch (e) {
+      debugPrint("showReportMenu error ${e.message.toString()}");
+      if (e.code == 401) {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        await showReportMenu(user, startDate, endDate);
+        getCtx();
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
+        debugPrint("User do not have permission to access this api");
+      } else {
+        debugPrint("showReportMenu ${e.message.toString()}");
+        getCtx();
+      }
+    } catch (error) {
+      debugPrint("showReportMenu ${error.toString()}");
     }
-    else{
-      var body={
-        "user": user,
-        "start_date": startDate,
-        "end_date": endDate
-      };
-      var res = await ApiHelper().getReportMenuData(body);
-      emit(state.copyWith(reportData: res,cadState: ProcessState.done));
-    }
-  } on ApiFailure catch (e) {
-    debugPrint("showReportMenu error ${e.message.toString()}");
-    if (e.code == 401) {
-      await getCtx()!.read<AuthCubit>().refreshToken();
-      await showReportMenu(user, startDate,endDate);
-      getCtx();
-    }
-    else if(e.code == 403){
-      toast(getCtx()!,tr("unauthorized"),isError: false);
-      debugPrint("User do not have permission to access this api");
-    }
-    else {
-      debugPrint("showReportMenu ${e.message.toString()}");
-      getCtx();
-    }
-  } catch (error) {
-    debugPrint("showReportMenu ${error.toString()}");
+    return [];
   }
-  return [];
-}
-  removeFiles(int index,value){
+
+  removeFiles(int index, value) {
     state.list![index].formPostData?['files'].remove(value);
     emit(state.copyWith(list: state.list));
   }
-  removeIdFiles(int index,value){
+
+  removeIdFiles(int index, value) {
     state.list![index].identifyFormPostData?['files'].remove(value);
     emit(state.copyWith(list: state.list));
   }
+
   String getFileName(String filePath) {
     return filePath.split('/').last;
   }
 
-  updateFiles(int index,  dynamic value,
+  updateFiles(int index, dynamic value,
       {String? key,
-        bool? isIdFormFile=false,
-        bool? isUpdateUI = false,
-        bool isFileModified = false,
-        bool isFile = false}) {
+      bool? isIdFormFile = false,
+      bool? isUpdateUI = false,
+      bool isFileModified = false,
+      bool isFile = false}) {
     if (isFile) {
-      if(isIdFormFile==true){
+      if (isIdFormFile == true) {
         state.list![index].identifyFormPostData?['files'] ??= [];
         state.list![index].identifyFormPostData?['files'].add(value);
-      }
-      else{
+      } else {
         state.list![index].formPostData?['files'] ??= [];
         state.list![index].formPostData?['files'].add(value);
       }
-
-  }
+    }
 
     if (isUpdateUI == true) {
       emit(state.copyWith(list: state.list));
     }
   }
-
 
   void updateEstablishments(int index, String parentKey, int tableCountIndex,
       String key, dynamic value,
       {bool? isUpdateUI = false}) {
     // Check if the key is for secondary activities or establishments
     if ((state.list ?? []).isNotEmpty) {
-      state.list![index].formPostData?['detail'][parentKey][tableCountIndex][key] = value;
+      state.list![index].formPostData?['detail'][parentKey][tableCountIndex]
+          [key] = value;
     }
 
     // Emit updated state if required
@@ -362,18 +379,19 @@ showReportMenu(user,startDate,endDate)async{
         element.disable = isDisabled ? 1 : 0;
       }
     });
-    emit(state.copyWith(identificationTemplateData: state.identificationTemplateData));
+    emit(state.copyWith(
+        identificationTemplateData: state.identificationTemplateData));
   }
 
-  Future<List> getRegionCount(user)async{
+  Future<List> getRegionCount(user) async {
     try {
-      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+      List<ConnectivityResult> connectivityStatus =
+          await ConnectivityService().getConnectivityStatus();
 
       if (!connectivityStatus.contains(ConnectivityResult.none)) {
+        Map<String, dynamic> res = await ApiHelper().getRegionsCount(user);
 
-        Map<String,dynamic> res = await ApiHelper().getRegionsCount(user);
-
-        emit(state.copyWith(regionCounts:res));
+        emit(state.copyWith(regionCounts: res));
       }
     } on ApiFailure catch (e) {
       debugPrint("getRegionCount error ${e.message.toString()}");
@@ -381,12 +399,10 @@ showReportMenu(user,startDate,endDate)async{
         await getCtx()!.read<AuthCubit>().refreshToken();
         await getRegionCount(user);
         getCtx();
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         debugPrint("getRegionCount ${e.message.toString()}");
         getCtx();
       }
@@ -396,29 +412,27 @@ showReportMenu(user,startDate,endDate)async{
     return [];
   }
 
-  Future<List> getMunicipalitiesRegion()async{
+  Future<List> getMunicipalitiesRegion() async {
     try {
-      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+      List<ConnectivityResult> connectivityStatus =
+          await ConnectivityService().getConnectivityStatus();
 
       if (connectivityStatus.contains(ConnectivityResult.none)) {
-       state.municipalitiesRegions=[];
-      }
-      else{
+        state.municipalitiesRegions = [];
+      } else {
         var res = await ApiHelper().municipalityList();
         emit(state.copyWith(municipalitiesRegions: res));
       }
     } on ApiFailure catch (e) {
       debugPrint("getMunicipalityList error ${e.message.toString()}");
       if (e.code == 401) {
-          await getCtx()!.read<AuthCubit>().refreshToken();
-          await getMunicipalitiesRegion();
-          getCtx();
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
-          debugPrint("User do not have permission to access this api");
-      }
-      else {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        await getMunicipalitiesRegion();
+        getCtx();
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
+        debugPrint("User do not have permission to access this api");
+      } else {
         debugPrint("getMunicipalityList ${e.message.toString()}");
         getCtx();
       }
@@ -428,53 +442,52 @@ showReportMenu(user,startDate,endDate)async{
     return [];
   }
 
-  Future<List<String>>getParcelNumbers(section)async{
-  try {
-    List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+  Future<List<String>> getParcelNumbers(section) async {
+    try {
+      List<ConnectivityResult> connectivityStatus =
+          await ConnectivityService().getConnectivityStatus();
 
-    if (connectivityStatus.contains(ConnectivityResult.none)) {
-      state.parcelNumbers=[];
-      emit(state.copyWith(parcelNumbers: state.parcelNumbers));
+      if (connectivityStatus.contains(ConnectivityResult.none)) {
+        state.parcelNumbers = [];
+        emit(state.copyWith(parcelNumbers: state.parcelNumbers));
+      } else {
+        getCtx()!.read<SurveyCubit>().state.parcelNumbers = [];
+        emit(state.copyWith(parcelNumbers: state.parcelNumbers));
 
-    }
-    else{
-      getCtx()!.read<SurveyCubit>().state.parcelNumbers = [];
-      emit(state.copyWith(parcelNumbers: state.parcelNumbers));
+        List<dynamic> res = await ApiHelper().parcelNumbersList(section);
+        List<String?> result = res
+            .map((e) =>
+                e['cadastral_parcel_number']?.toString()) // Convert to String
+            .where((cadastralParcelNumber) =>
+                cadastralParcelNumber != null &&
+                cadastralParcelNumber
+                    .isNotEmpty) // Remove null, empty, and invalid numbers
+            .toSet() // Remove duplicates
+            .toList()
+          ..sort((a, b) => int.parse(a ?? '')
+              .compareTo(int.parse(b ?? ''))); // Sort numerically
 
-      List<dynamic> res = await ApiHelper().parcelNumbersList(section);
-      List<String?> result = res
-          .map((e) => e['cadastral_parcel_number']?.toString()) // Convert to String
-          .where((cadastralParcelNumber) =>
-      cadastralParcelNumber != null &&
-          cadastralParcelNumber.isNotEmpty
-         ) // Remove null, empty, and invalid numbers
-          .toSet() // Remove duplicates
-          .toList()
-        ..sort((a, b) => int.parse(a??'').compareTo(int.parse(b??''))); // Sort numerically
-
-      state.parcelNumbers= result;
-      emit(state.copyWith(parcelNumbers: state.parcelNumbers));
+        state.parcelNumbers = result;
+        emit(state.copyWith(parcelNumbers: state.parcelNumbers));
+      }
+    } on ApiFailure catch (e) {
+      debugPrint("getParcelNumbers error ${e.message.toString()}");
+      if (e.code == 401) {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        await getParcelNumbers(section);
+        getCtx();
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
+        debugPrint("User do not have permission to access this api");
+      } else {
+        debugPrint("getParcelNumbers ${e.message.toString()}");
+        getCtx();
+      }
+    } catch (error) {
+      debugPrint("getParcelNumbers ${error.toString()}");
     }
-  } on ApiFailure catch (e) {
-    debugPrint("getParcelNumbers error ${e.message.toString()}");
-    if (e.code == 401) {
-      await getCtx()!.read<AuthCubit>().refreshToken();
-      await getParcelNumbers(section);
-      getCtx();
-    }
-    else if(e.code == 403){
-      toast(getCtx()!,tr("unauthorized"),isError: false);
-      debugPrint("User do not have permission to access this api");
-    }
-    else {
-      debugPrint("getParcelNumbers ${e.message.toString()}");
-      getCtx();
-    }
-  } catch (error) {
-    debugPrint("getParcelNumbers ${error.toString()}");
+    return [];
   }
-  return [];
-}
 
   emptyData() {
     state.list = [];
@@ -497,19 +510,16 @@ showReportMenu(user,startDate,endDate)async{
     } on ApiFailure catch (e) {
       debugPrint("getGeoSpatialData error ${e.message.toString()}");
       if (e.code == 401) {
-          await getCtx()!.read<AuthCubit>().refreshToken();
-          await getGeoSpatialData(body);
-          getCtx();
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        await getGeoSpatialData(body);
+        getCtx();
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
-        if(e.message.contains('GeocoderUnavailable')){
+      } else {
+        if (e.message.contains('GeocoderUnavailable')) {
           return null;
-        }
-        else{
+        } else {
           toast(getCtx()!, e.message, isError: true);
         }
         getCtx();
@@ -522,28 +532,38 @@ showReportMenu(user,startDate,endDate)async{
 
   Future<GeoSpatialData?> getTouchCadastralData(body) async {
     try {
-
       var res = await ApiHelper().geoMapSpatialData(body);
 
       if (res != null) {
-        Map<String, String> queryParameters;
+        var queryParameters;
         if (res.message?.cadastralParcel?.isNotEmpty ?? false) {
-          if((res.message?.number??"").isEmpty){
-             queryParameters = {
-              'fields': jsonEncode(['*']),
-              'filters': jsonEncode([['cadastral_parcel','like','%${res.message?.cadastralParcel}%']]),
-              // Add the filters to query parameters
-            };
-          }
-          else{
+          if ((res.message?.number ?? "").isEmpty) {
             queryParameters = {
               'fields': jsonEncode(['*']),
-              'filters': jsonEncode([['cadastral_parcel','=',res.message?.cadastralParcel]]),
+              'filters': jsonEncode([
+                [
+                  'cadastral_parcel',
+                  'like',
+                  '%${res.message?.cadastralParcel}%'
+                ]
+              ]),
+              'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email,
+
+              // Add the filters to query parameters
+            };
+          } else {
+            queryParameters = {
+              'fields': jsonEncode(['*']),
+              'filters': jsonEncode([
+                ['cadastral_parcel', 'like', res.message?.cadastralParcel]
+              ]),
+              'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email,
+
               // Add the filters to query parameters
             };
           }
 
-          var response=await ApiHelper().getSurveyData(queryParameters);
+          var response = await ApiHelper().getSurveyData(queryParameters);
           emit(state.copyWith(mapCadastralParcel: response));
         }
       }
@@ -551,19 +571,16 @@ showReportMenu(user,startDate,endDate)async{
     } on ApiFailure catch (e) {
       debugPrint("getGeoSpatialData error ${e.message.toString()}");
       if (e.code == 401) {
-          await getCtx()!.read<AuthCubit>().refreshToken();
-          await getTouchCadastralData(body);
-          getCtx();
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        await getTouchCadastralData(body);
+        getCtx();
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
-        if(e.message.contains('GeocoderUnavailable')){
+      } else {
+        if (e.message.contains('GeocoderUnavailable')) {
           return null;
-        }
-        else{
+        } else {
           toast(getCtx()!, e.message, isError: true);
         }
         getCtx();
@@ -574,8 +591,7 @@ showReportMenu(user,startDate,endDate)async{
     return null;
   }
 
-
-    getAllLayers() async {
+  getAllLayers() async {
     try {
       var res = await ApiHelper().geoServerLayers();
       return res['data'];
@@ -586,7 +602,7 @@ showReportMenu(user,startDate,endDate)async{
         await getAllLayers();
         getCtx();
       } else {
-          toast(getCtx()!, e.message, isError: true);
+        toast(getCtx()!, e.message, isError: true);
         getCtx();
       }
     } catch (error) {
@@ -594,70 +610,72 @@ showReportMenu(user,startDate,endDate)async{
     }
     return null;
   }
-   getEnterpriseMapData({String? name})async{
-     emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
-     try {
-       if (state.connectionStatus == ConnectivityStatus.online) {
-         List<List<dynamic>> filters = List.from(state.currentFilter ?? [])
-             .map((item) => List.from(item))
-             .toList();
-         for(var item in filters){
-           item.insert(0,"Cadastral Parcel");
-         }
 
-         print(state.currentFilter);
-         print(filters);
-         var queryParameters = {
-           'doctype': "Enterprise",
-           'fields': jsonEncode(
-               ["status", "name", "section", "latitude", "longitude","cadastral_parent"]),
-           'filters': name != null ? jsonEncode(
-               [["Cadastral Parcel","name", '=', name]]) : jsonEncode(
-               filters),
-         };
-         var res = await  ApiHelper().getEnterpriseMapData(queryParameters);
-         if (name == null) {
-           emit(state.copyWith(getTemplateProcessState: ProcessState.done,
-               mapEnterpriseData: res));
-         }
-         else {
-           emit(state.copyWith(getTemplateProcessState: ProcessState.done,
-               cadastralMapEnterpriseData: res));
-         }
-       }
-     }
-        on ApiFailure catch (e){
-          emit(state.copyWith(cadState: ProcessState.error));
-          if (e.code == 401) {
-
-            await getCtx()!.read<AuthCubit>().refreshToken();
-            getEnterpriseMapData(name: name);
-
-          }
-          else if(e.code == 403){
-            toast(getCtx()!,tr("unauthorized"),isError: false);
-            debugPrint("User do not have permission to access this api");
-          }
-          else {
-            getCtx();
-          }
-        }
-        catch(e){
-          emit(state.copyWith(cadState: ProcessState.error));
-
-          print(e.toString());
-
-        }
-        finally{
-          emit(state.copyWith(getTemplateProcessState: ProcessState.none));
-
+  getEnterpriseMapData({String? name}) async {
+    emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
+    try {
+      if (state.connectionStatus == ConnectivityStatus.online) {
+        List<List<dynamic>> filters = List.from(state.currentFilter ?? [])
+            .map((item) => List.from(item))
+            .toList();
+        for (var item in filters) {
+          item.insert(0, "Cadastral Parcel");
         }
 
- }
-  Future<CadestralSurveyData?> getCadastralParcelsForMapView()async{
-    try{
+        print(state.currentFilter);
+        print(filters);
+        var queryParameters = {
+          'doctype': "Enterprise",
+          'fields': jsonEncode([
+            "status",
+            "name",
+            "section",
+            "latitude",
+            "longitude",
+            "cadastral_parent"
+          ]),
+          'filters': name != null
+              ? jsonEncode([
+                  ["Cadastral Parcel", "name", '=', name]
+                ])
+              : jsonEncode(filters),
+        };
+        var res = await ApiHelper().getEnterpriseMapData(queryParameters);
+        if (name == null) {
+          emit(state.copyWith(
+              getTemplateProcessState: ProcessState.done,
+              mapEnterpriseData: res));
+        } else {
+          emit(state.copyWith(
+              getTemplateProcessState: ProcessState.done,
+              cadastralMapEnterpriseData: res));
+        }
+      }
+    } on ApiFailure catch (e) {
+      emit(state.copyWith(cadState: ProcessState.error));
+      if (e.code == 401) {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        getEnterpriseMapData(name: name);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
+        debugPrint("User do not have permission to access this api");
+      } else {
+        getCtx();
+      }
+    } catch (e) {
+      emit(state.copyWith(cadState: ProcessState.error));
+
+      print(e.toString());
+    } finally {
+      emit(state.copyWith(getTemplateProcessState: ProcessState.none));
+    }
+  }
+
+  Future<CadestralSurveyData?> getCadastralParcelsForMapView() async {
+    try {
       emit(state.copyWith(cadState: ProcessState.loading));
-      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+      List<ConnectivityResult> connectivityStatus =
+          await ConnectivityService().getConnectivityStatus();
 
       if (connectivityStatus.contains(ConnectivityResult.none)) {
         // No internet connection, fetch data from the local database
@@ -682,31 +700,26 @@ showReportMenu(user,startDate,endDate)async{
         Map<String, String>? queryParameters;
 
         queryParameters = {
-          'fields': jsonEncode(['*']),
+          'fields': jsonEncode(['latitude', 'longitude']),
           // 'filters': jsonEncode(state.currentFilter),
-          'limit_start':  '0',
+          'limit_start': '0',
           'limit_page_length': '*',
-          'order_by':  'creation desc',
+          'order_by': 'creation desc',
         };
-        var res=  await ApiHelper().getSurveyData(queryParameters);
-        emit(state.copyWith(cadState:ProcessState.done, mapCadastralParcel:res ));
+        var res = await ApiHelper().getSurveyDataForMap(queryParameters);
+        emit(state.copyWith(
+            cadState: ProcessState.done, mapCadastralParcel: res));
       }
-
-    }
-    on ApiFailure catch (e) {
+    } on ApiFailure catch (e) {
       emit(state.copyWith(cadState: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 401) {
-
         await getCtx()!.read<AuthCubit>().refreshToken();
         getCadastralParcelsForMapView();
-
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         getCtx();
       }
     } catch (error) {
@@ -715,13 +728,13 @@ showReportMenu(user,startDate,endDate)async{
       emit(state.copyWith(cadState: ProcessState.error));
     }
     return null;
-
   }
 
-  Future<CadastralData?> getMarkerCadastralDetails(cadastralName)async{
-    try{
+  Future<CadastralData?> getMarkerCadastralDetails(cadastralName) async {
+    try {
       emit(state.copyWith(cadState: ProcessState.loading));
-      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+      List<ConnectivityResult> connectivityStatus =
+          await ConnectivityService().getConnectivityStatus();
 
       if (connectivityStatus.contains(ConnectivityResult.none)) {
         // No internet connection, fetch data from the local database
@@ -743,31 +756,29 @@ showReportMenu(user,startDate,endDate)async{
         }
       } else {
         emit(state.copyWith(cadState: ProcessState.loading));
-        Map<String, String>? queryParameters;
+        var queryParameters;
 
-         queryParameters = {
+        queryParameters = {
           'fields': jsonEncode(['*']),
-          'filters': jsonEncode([['name','=', cadastralName]]),
+          'filters': jsonEncode([
+            ['name', '=', cadastralName]
+          ]),
+          // 'user':  getCtx()!.read<AuthCubit>().state.userData?.data?.email,
         };
-        var res=  await ApiHelper().getCadastral(queryParameters);
-        emit(state.copyWith(cadState:ProcessState.done, markerCadastralDetails:res ));
+        var res = await ApiHelper().getCadastral(queryParameters);
+        emit(state.copyWith(
+            cadState: ProcessState.done, markerCadastralDetails: res));
       }
-
-    }
-    on ApiFailure catch (e) {
+    } on ApiFailure catch (e) {
       emit(state.copyWith(cadState: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 401) {
-
         await getCtx()!.read<AuthCubit>().refreshToken();
         getMarkerCadastralDetails(cadastralName);
-
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         getCtx();
       }
     } catch (error) {
@@ -776,12 +787,14 @@ showReportMenu(user,startDate,endDate)async{
       emit(state.copyWith(cadState: ProcessState.error));
     }
     return null;
-
   }
-  Future<CadestralSurveyData?> getCadastralParcelsWithFilters({sortType})async{
-    try{
+
+  Future<CadestralSurveyData?> getCadastralParcelsWithFilters(
+      {sortType}) async {
+    try {
       emit(state.copyWith(cadState: ProcessState.loading));
-      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+      List<ConnectivityResult> connectivityStatus =
+          await ConnectivityService().getConnectivityStatus();
 
       if (connectivityStatus.contains(ConnectivityResult.none)) {
         // No internet connection, fetch data from the local database
@@ -809,35 +822,34 @@ showReportMenu(user,startDate,endDate)async{
         //     filter.contains('municipality') ||
         //     filter.contains('created_datetime'));
 
-          state.filterOn=true;
-          var filterParams = {
-            'fields': jsonEncode(['*']),
-            'filters': jsonEncode(state.currentFilter),
-            'limit_start': '0',
-            'limit_page_length':'5',
-            'order_by': sortType=="ascending"?'creation asc':'creation desc',
-            // Add the filters to query parameters
-          };
-          var res=await ApiHelper().getSurveyData(filterParams);
-          emit(state.copyWith(cadState: ProcessState.done,cadastralParcel: res));
-
+        state.filterOn = true;
+        var queryParams;
+        queryParams = {
+          'fields': jsonEncode(['*']),
+          'filters': jsonEncode(state.currentFilter),
+          'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email,
+          'limit_start': '0',
+          'limit_page_length': '100',
+          'order_by':
+              sortType == "ascending" ? 'creation asc' : 'creation desc',
+          // Add the filters to query parameters
+        };
+        if (state.isVisited != null) {
+          queryParams['visited'] = state.isVisited.toString();
+        }
+        var res = await ApiHelper().getSurveyData(queryParams);
+        emit(state.copyWith(cadState: ProcessState.done, cadastralParcel: res));
       }
-
-    }
-    on ApiFailure catch (e) {
+    } on ApiFailure catch (e) {
       emit(state.copyWith(cadState: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 401) {
-
         await getCtx()!.read<AuthCubit>().refreshToken();
         getCadastralParcelsWithFilters(sortType: sortType);
-
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         getCtx();
       }
     } catch (error) {
@@ -846,12 +858,13 @@ showReportMenu(user,startDate,endDate)async{
       emit(state.copyWith(cadState: ProcessState.error));
     }
     return null;
-
   }
-  Future<CadestralSurveyData?> getCadastralParcels({filters})async{
-    try{
+
+  Future<CadestralSurveyData?> getCadastralParcels({filters}) async {
+    try {
       emit(state.copyWith(cadState: ProcessState.loading));
-      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+      List<ConnectivityResult> connectivityStatus =
+          await ConnectivityService().getConnectivityStatus();
 
       if (connectivityStatus.contains(ConnectivityResult.none)) {
         // No internet connection, fetch data from the local database
@@ -873,36 +886,33 @@ showReportMenu(user,startDate,endDate)async{
         }
       } else {
         emit(state.copyWith(cadState: ProcessState.loading));
-        Map<String, String>? queryParameters;
+        Map<String, dynamic> queryParameters;
 
         queryParameters = {
           'fields': jsonEncode(['*']),
-          'filters': jsonEncode(filters??state.currentFilter),
-          'limit_start':  '0',
-          'limit_page_length': '5',
-          'order_by':  'creation desc',
-
+          'filters': jsonEncode(filters ?? state.currentFilter),
+          'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email ?? "",
+          'limit_start': '0',
+          'limit_page_length': '100',
+          'order_by': 'creation desc',
         };
-        var res=  await ApiHelper().getSurveyData(queryParameters);
+        if (state.isVisited != null) {
+          queryParameters['visited'] = state.isVisited.toString();
+        }
+        var res = await ApiHelper().getSurveyData(queryParameters);
         await DbHelper().setSurveyList(res);
-        emit(state.copyWith(cadState:ProcessState.done, cadastralParcel:res ));
+        emit(state.copyWith(cadState: ProcessState.done, cadastralParcel: res));
       }
-
-    }
-    on ApiFailure catch (e) {
+    } on ApiFailure catch (e) {
       emit(state.copyWith(cadState: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 401) {
-
         await getCtx()!.read<AuthCubit>().refreshToken();
         getCadastralParcels(filters: filters);
-
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         getCtx();
       }
     } catch (error) {
@@ -911,14 +921,14 @@ showReportMenu(user,startDate,endDate)async{
       emit(state.copyWith(cadState: ProcessState.error));
     }
     return null;
-
   }
 
-
-  Future<CadestralSurveyData?> getCadastralParcelsWithPagination(limitStart)async{
-    try{
+  Future<CadestralSurveyData?> getCadastralParcelsWithPagination(
+      limitStart) async {
+    try {
       emit(state.copyWith(cadState: ProcessState.loading));
-      List<ConnectivityResult> connectivityStatus = await ConnectivityService().getConnectivityStatus();
+      List<ConnectivityResult> connectivityStatus =
+          await ConnectivityService().getConnectivityStatus();
 
       if (connectivityStatus.contains(ConnectivityResult.none)) {
         // No internet connection, fetch data from the local database
@@ -940,37 +950,36 @@ showReportMenu(user,startDate,endDate)async{
         }
       } else {
         emit(state.copyWith(cadState: ProcessState.loading));
-        Map<String, String>? queryParameters;
+        var queryParameters;
 
         queryParameters = {
           'fields': jsonEncode(['*']),
           'filters': jsonEncode(state.currentFilter),
+          'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email ?? "",
           'limit_start': limitStart,
-          'limit_page_length': '5',
-          'order_by':  'creation desc',
-
+          'limit_page_length': '100',
+          'order_by': 'creation desc',
         };
-       var res=  await ApiHelper().getSurveyData(queryParameters);
-        state.cadastralParcel?.data?.addAll(res.data??[]);
+        if (state.isVisited != null) {
+          queryParameters['visited'] = state.isVisited.toString();
+        }
+        var res = await ApiHelper().getSurveyData(queryParameters);
+        state.cadastralParcel?.data?.addAll(res.data ?? []);
         print(state.cadastralParcel?.data?.length);
-        emit(state.copyWith(cadState:ProcessState.done, cadastralParcel:state.cadastralParcel ));
+        emit(state.copyWith(
+            cadState: ProcessState.done,
+            cadastralParcel: state.cadastralParcel));
       }
-
-    }
-    on ApiFailure catch (e) {
+    } on ApiFailure catch (e) {
       emit(state.copyWith(cadState: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 401) {
-
         await getCtx()!.read<AuthCubit>().refreshToken();
         getCadastralParcelsWithPagination(limitStart);
-
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         getCtx();
       }
     } catch (error) {
@@ -979,9 +988,7 @@ showReportMenu(user,startDate,endDate)async{
       emit(state.copyWith(cadState: ProcessState.error));
     }
     return null;
-
-    }
-
+  }
 
   // Future<CadestralSurveyData?> getCadastralSurveyData({ bool? isMap,List? filter,String? limitStart,String? sort,String? pageLimit,params}) async {
   //   try {
@@ -1085,16 +1092,17 @@ showReportMenu(user,startDate,endDate)async{
   //   }
   //   return null;
   // }
- getCadastralCount()async{
+  getCadastralCount() async {
+    var cadBody = {
+      'doctype': 'Cadastral Parcel',
+      'distinct': 'False',
+      'filters': state.currentFilter
+    };
+    var countRes = await ApiHelper().getCount(cadBody);
+    state.cadCount = countRes;
 
-     var cadBody = {'doctype': 'Cadastral Parcel', 'distinct': 'False','filters':state.currentFilter};
-     var countRes = await ApiHelper().getCount(cadBody);
-     state.cadCount=countRes;
-
-   emit(state.copyWith(cadCount: state.cadCount));
-
+    emit(state.copyWith(cadCount: state.cadCount));
   }
-
 
   Future<EnterPriseDetailData?> getEnterPriseData(
       {String? filter, bool isAddSurvey = false, String? docType}) async {
@@ -1105,42 +1113,36 @@ showReportMenu(user,startDate,endDate)async{
         // Filters and Fields
         queryParameters = {
           'fields': jsonEncode(['*']), // Request all fields
-          'doctype':docType??"Enterprise", // Request all fields
+          'doctype': docType ?? "Enterprise", // Request all fields
           'filters': jsonEncode([
             ['cadastral_parent', '=', filter]
           ])
         };
-      }
-      else{
-        queryParameters={
+      } else {
+        queryParameters = {
           'fields': jsonEncode(['*']), // Request all fields
-          'doctype': docType??'Enterprise',
+          'doctype': docType ?? 'Enterprise',
           'filters': jsonEncode([
-          ['cadastral_parent', '=', null]
+            ['cadastral_parent', '=', null]
           ])
         };
       }
 
       var res = await ApiHelper().getEnterPrise(queryParameters);
 
-        emit(state.copyWith(
+      emit(state.copyWith(
           enterPriseLoadingState: ProcessState.done, enterPriseData: res));
-        return res;
-
+      return res;
     } on ApiFailure catch (e) {
       emit(state.copyWith(enterPriseLoadingState: ProcessState.error));
       debugPrint("Enterprise error ${e.message.toString()}");
       if (e.code == 401) {
-
-          await getCtx()!.read<AuthCubit>().refreshToken();
-          await getEnterPriseData(filter: filter, isAddSurvey: isAddSurvey);
-
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        await getEnterPriseData(filter: filter, isAddSurvey: isAddSurvey);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         getCtx();
       }
     } catch (error) {
@@ -1151,7 +1153,6 @@ showReportMenu(user,startDate,endDate)async{
     return null;
   }
 
-
   Future<EnterPriseIdentificationDetailData?> getIdentificationEnterPriseData(
       {String? filter, bool isAddSurvey = false, String? docType}) async {
     try {
@@ -1161,16 +1162,17 @@ showReportMenu(user,startDate,endDate)async{
         // Filters and Fields
         queryParameters = {
           "fields": jsonEncode(["*"]), // Request all fields
-          "doctype":docType??"Enterprise Identification", // Request all fields
+          "doctype":
+              docType ?? "Enterprise Identification", // Request all fields
           "filters": jsonEncode([
             ["cadastral_parent", '=', filter]
           ])
         };
-      }
-      else{
-        queryParameters={
+      } else {
+        queryParameters = {
           'fields': jsonEncode(['*']), // Request all fields
-          'doctype': docType??'Enterprise Identification', // Request all fields
+          'doctype':
+              docType ?? 'Enterprise Identification', // Request all fields
           'filters': jsonEncode([
             ['cadastral_parent', '=', null]
           ])
@@ -1179,23 +1181,21 @@ showReportMenu(user,startDate,endDate)async{
 
       var res = await ApiHelper().getIdentificationEnterPrise(queryParameters);
 
-        emit(state.copyWith(
-            enterPriseLoadingState: ProcessState.done, identificationEnterPriseData: res));
+      emit(state.copyWith(
+          enterPriseLoadingState: ProcessState.done,
+          identificationEnterPriseData: res));
       return res;
     } on ApiFailure catch (e) {
       emit(state.copyWith(enterPriseLoadingState: ProcessState.error));
       debugPrint("Enterprise error ${e.message.toString()}");
       if (e.code == 401) {
-
         await getCtx()!.read<AuthCubit>().refreshToken();
-        await getIdentificationEnterPriseData(filter: filter, isAddSurvey: isAddSurvey);
-
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+        await getIdentificationEnterPriseData(
+            filter: filter, isAddSurvey: isAddSurvey);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         getCtx();
       }
     } catch (error) {
@@ -1205,7 +1205,6 @@ showReportMenu(user,startDate,endDate)async{
     }
     return null;
   }
-
 
   getTemplateData(BuildContext context, [String? cadName]) async {
     try {
@@ -1218,21 +1217,22 @@ showReportMenu(user,startDate,endDate)async{
         // No internet connection, fetch data from the local database
         var data = await DbHelper().getTemplateDataLocal();
         var prevData = await DbHelper().getEnterprise(cadName ?? "");
-        var prevIdData=await DbHelper().getIdentityEnterprise(cadName:cadName??"");
+        var prevIdData =
+            await DbHelper().getIdentityEnterprise(cadName: cadName ?? "");
         state.list = [];
         if (prevData?.isNotEmpty) {
-
           for (var el in prevData) {
             state.list?.add(EnterPriseData(
               companyName: el['detail']['name_or_business_name'],
               formPostData: el,
-              identifyFormPostData: {"doctype": "Enterprise Identification", "detail": {}},
-
+              identifyFormPostData: {
+                "doctype": "Enterprise Identification",
+                "detail": {}
+              },
             ));
           }
         }
-        if (prevIdData?.isNotEmpty ) {
-
+        if (prevIdData?.isNotEmpty) {
           for (var el in prevIdData) {
             state.list?.add(EnterPriseData(
               companyName: el['detail']['name_or_trade_name'],
@@ -1257,80 +1257,85 @@ showReportMenu(user,startDate,endDate)async{
           return false;
         }
       } else {
-        if(cadName!=null){
+        if (cadName != null) {
           EnterPriseDetailData? enterpriseData =
-          await getEnterPriseData(filter: cadName, isAddSurvey: true);
-
+              await getEnterPriseData(filter: cadName, isAddSurvey: true);
 
           EnterPriseIdentificationDetailData? enterpriseIdentificationData =
-          await getIdentificationEnterPriseData(filter: cadName,docType: "Enterprise Identification");
-
+              await getIdentificationEnterPriseData(
+                  filter: cadName, docType: "Enterprise Identification");
 
           print(enterpriseData);
 
           state.list = [];
 
-          var unsavedEnterprise=await DbHelper().getUnsavedEnterprises("unsaved",cadName);
+          var unsavedEnterprise =
+              await DbHelper().getUnsavedEnterprises("unsaved", cadName);
           Map<String, Map<dynamic, dynamic>> unsavedEnterpriseMap = {
             for (var el in unsavedEnterprise)
               el['detail']['name_or_business_name']: el
           };
-          var unsavedIdentityEnterprise=await DbHelper().getUnsavedEnterprises("unsavedIdentity",cadName);
+          var unsavedIdentityEnterprise = await DbHelper()
+              .getUnsavedEnterprises("unsavedIdentity", cadName);
           Map<String, Map<dynamic, dynamic>> unsavedIdentityEnterpriseMap = {
             for (var el in unsavedIdentityEnterprise)
               el['detail']['name_or_trade_name']: el
           };
 
-          enterpriseData?.data?.forEach((e)  {
+          enterpriseData?.data?.forEach((e) {
             if (!unsavedEnterpriseMap.containsKey(e.nameOrBusinessName)) {
               state.list?.add(EnterPriseData(
                 companyName: e.nameOrBusinessName,
                 formPostData: {"doctype": "Enterprise", "detail": e.toJson()},
-                identifyFormPostData: {"doctype": "Enterprise Identification", "detail": {}},
-
+                identifyFormPostData: {
+                  "doctype": "Enterprise Identification",
+                  "detail": {}
+                },
               ));
             }
           });
 
           if ((enterpriseIdentificationData?.data ?? []).isNotEmpty) {
-            enterpriseIdentificationData?.data?.forEach((e){
-              if(!unsavedIdentityEnterpriseMap.containsKey(e.nameOrTradeName)){
+            enterpriseIdentificationData?.data?.forEach((e) {
+              if (!unsavedIdentityEnterpriseMap
+                  .containsKey(e.nameOrTradeName)) {
                 state.list?.add((
-                companyName: e.nameOrTradeName, // Placeholder name
-                formPostData: {"doctype": "Enterprise", "detail":{}},
-                identifyFormPostData: {"doctype": "Enterprise Identification", "detail": e.toJson()},
+                  companyName: e.nameOrTradeName, // Placeholder name
+                  formPostData: {"doctype": "Enterprise", "detail": {}},
+                  identifyFormPostData: {
+                    "doctype": "Enterprise Identification",
+                    "detail": e.toJson()
+                  },
                 ));
               }
-
             });
           }
 
-
-          for(var el in unsavedEnterprise){
+          for (var el in unsavedEnterprise) {
             state.list?.add(EnterPriseData(
-              companyName: el['detail']['name_or_business_name'],
-              formPostData: el,
-              identifyFormPostData: {"doctype": "Enterprise Identification", "detail": {}}
-            ));
+                companyName: el['detail']['name_or_business_name'],
+                formPostData: el,
+                identifyFormPostData: {
+                  "doctype": "Enterprise Identification",
+                  "detail": {}
+                }));
           }
-          for(var el in unsavedIdentityEnterprise){
+          for (var el in unsavedIdentityEnterprise) {
             state.list?.add(EnterPriseData(
               companyName: el['detail']['name_or_trade_name'],
               formPostData: {"doctype": "Enterprise", "detail": {}},
               identifyFormPostData: el,
             ));
           }
-
         }
 
-
-
         // Read the file as a string
-        final jsonString = await rootBundle.loadString('assets/template_json/templates.json');
+        final jsonString =
+            await rootBundle.loadString('assets/template_json/templates.json');
 
         // Parse the JSON string
         final jsonData = json.decode(jsonString);
-        var res=Template.fromJson(jsonData);
+        var res = Template.fromJson(jsonData);
 
         emit(state.copyWith(templateData: res, list: state.list));
 
@@ -1339,50 +1344,54 @@ showReportMenu(user,startDate,endDate)async{
           if (e.fieldType?.toLowerCase() == "link" &&
               e.fieldName != "cadastral parent") {
             // String filter = '';
-            var jsonString='';
+            var jsonString = '';
             if (e.fieldName == "legal_form") {
-              jsonString = await rootBundle.loadString('assets/template_json/legal_form_template.json');
+              jsonString = await rootBundle
+                  .loadString('assets/template_json/legal_form_template.json');
               var data = json.decode(jsonString);
 
-              var res=EnterPriseLegalForm.fromJson(data);
+              var res = EnterPriseLegalForm.fromJson(data);
               state.dataRes = res;
             } else if (e.fieldName == "tax_regime") {
-              jsonString = await rootBundle.loadString('assets/template_json/tax_regime_template.json');
+              jsonString = await rootBundle
+                  .loadString('assets/template_json/tax_regime_template.json');
               var data = json.decode(jsonString);
-              var res=EnterPriseLegalForm.fromJson(data);
-              e.enterPriseLegalForm =res;
+              var res = EnterPriseLegalForm.fromJson(data);
+              e.enterPriseLegalForm = res;
             } else if (e.fieldName == "main_activity") {
-              jsonString = await rootBundle.loadString('assets/template_json/main_activity_template.json');
+              jsonString = await rootBundle.loadString(
+                  'assets/template_json/main_activity_template.json');
               var data = json.decode(jsonString);
-              var res=EnterPriseLegalForm.fromJson(data);
+              var res = EnterPriseLegalForm.fromJson(data);
               state.mainActivityRes = res;
             } else if (e.fieldName == "activity_type") {
-              jsonString = await rootBundle.loadString('assets/template_json/activity_type_template.json');
+              jsonString = await rootBundle.loadString(
+                  'assets/template_json/activity_type_template.json');
               var data = json.decode(jsonString);
-              var res=EnterPriseLegalForm.fromJson(data);
-              e.enterPriseLegalForm =res;
+              var res = EnterPriseLegalForm.fromJson(data);
+              e.enterPriseLegalForm = res;
             }
-
-          }
-          else if (e.fieldType?.toLowerCase() == "table") {
+          } else if (e.fieldType?.toLowerCase() == "table") {
             // Fetch secondary activities data from API
-            var jsonString='';
-            if(e.options![0]=='Main Customer'){
-               jsonString = await rootBundle.loadString('assets/template_json/main_customer_template.json');
+            var jsonString = '';
+            if (e.options![0] == 'Main Customer') {
+              jsonString = await rootBundle.loadString(
+                  'assets/template_json/main_customer_template.json');
             }
-            if(e.options![0]=='Main suppliers'){
-              jsonString = await rootBundle.loadString('assets/template_json/main_suppliers_template.json');
-
+            if (e.options![0] == 'Main suppliers') {
+              jsonString = await rootBundle.loadString(
+                  'assets/template_json/main_suppliers_template.json');
             }
-            if(e.options![0]=='Enterprise Secondary Activities'){
-              jsonString = await rootBundle.loadString('assets/template_json/enterprise_secondary_activities_template.json');
-
+            if (e.options![0] == 'Enterprise Secondary Activities') {
+              jsonString = await rootBundle.loadString(
+                  'assets/template_json/enterprise_secondary_activities_template.json');
             }
-            if(e.options![0]=='Enterprise Establishment'){
-              jsonString = await rootBundle.loadString('assets/template_json/enterprise_establishment_template.json');
+            if (e.options![0] == 'Enterprise Establishment') {
+              jsonString = await rootBundle.loadString(
+                  'assets/template_json/enterprise_establishment_template.json');
             }
             var tableData = json.decode(jsonString);
-            var res=Template.fromJson(tableData);
+            var res = Template.fromJson(tableData);
             e.templateTableData = res.data;
           }
         }
@@ -1392,7 +1401,7 @@ showReportMenu(user,startDate,endDate)async{
         }
 
         emit(state.copyWith(
-            templateData:state.templateData,
+            templateData: state.templateData,
             dataRes: state.dataRes,
             mainActivityRes: state.mainActivityRes,
             getTemplateProcessState: ProcessState.done));
@@ -1406,12 +1415,10 @@ showReportMenu(user,startDate,endDate)async{
         await getCtx()!.read<AuthCubit>().refreshToken();
         // Retry the data fetching once the token is refreshed
         return await getTemplateData(getCtx()!);
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         emit(state.copyWith(getTemplateProcessState: ProcessState.error));
         // Show an error toast for other API failures
 
@@ -1426,21 +1433,21 @@ showReportMenu(user,startDate,endDate)async{
     }
   }
 
-
   getIdentificationTemplateData(BuildContext context, [String? cadName]) async {
     try {
       emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
 
+      // Read the file as a string
+      final jsonString = await rootBundle.loadString(
+          'assets/template_json/enterprise_identification_templates.json');
 
-        // Read the file as a string
-        final jsonString = await rootBundle.loadString('assets/template_json/enterprise_identification_templates.json');
-
-        // Parse the JSON string
-        final jsonData = json.decode(jsonString);
-        var res=IdentityTemplate.fromJson(jsonData);
-        state.identificationTemplateData=res;
-        emit(state.copyWith(identificationTemplateData: state.identificationTemplateData,getTemplateProcessState: ProcessState.done));
-
+      // Parse the JSON string
+      final jsonData = json.decode(jsonString);
+      var res = IdentityTemplate.fromJson(jsonData);
+      state.identificationTemplateData = res;
+      emit(state.copyWith(
+          identificationTemplateData: state.identificationTemplateData,
+          getTemplateProcessState: ProcessState.done));
     } on ApiFailure catch (e) {
       debugPrint("getTemplateData error: ${e.message.toString()}");
 
@@ -1449,22 +1456,18 @@ showReportMenu(user,startDate,endDate)async{
         await getCtx()!.read<AuthCubit>().refreshToken();
         // Retry the data fetching once the token is refreshed
         return await getIdentificationTemplateData(getCtx()!);
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         emit(state.copyWith(getTemplateProcessState: ProcessState.error));
         // Show an error toast for other API failures
 
         toast(getCtx()!, e.message, isError: true);
-
       }
     } catch (e) {
       emit(state.copyWith(getTemplateProcessState: ProcessState.error));
       debugPrint("getTemplateData general error: ${e.toString()}");
-
     }
   }
 
@@ -1541,7 +1544,7 @@ showReportMenu(user,startDate,endDate)async{
         // Create a copy of enterPriseLegalForm.data to avoid modifying the original
         List<EnterPriseLegalFormData> filteredData =
             List.from(e.enterPriseLegalForm!.data ?? []);
-        var type=state.list![index].formPostData?['detail']['taxpayer_type'];
+        var type = state.list![index].formPostData?['detail']['taxpayer_type'];
         if (type != null) {
           if (type == "Personne morale") {
             // Keep elements where name is not "10"
@@ -1582,7 +1585,8 @@ showReportMenu(user,startDate,endDate)async{
 
           // Update the entire EnterPriseLegalForm object for mainActivityRes
           for (var e in filteredData) {
-            var name = state.list![index].formPostData?['detail']['mainActivity'];
+            var name =
+                state.list![index].formPostData?['detail']['mainActivity'];
             if (name != e.name) {
               data.enterPriseLegalForm!.data?.forEach((element) {
                 if (name == element.name) {
@@ -1604,7 +1608,8 @@ showReportMenu(user,startDate,endDate)async{
 
   void deleteSelectedRows(
       List<int> selectedIndices, int enterPriseIndex, String? fieldName) {
-    var formPostData = state.list![enterPriseIndex].formPostData?['detail'][fieldName];
+    var formPostData =
+        state.list![enterPriseIndex].formPostData?['detail'][fieldName];
     if (formPostData is List && formPostData.isNotEmpty) {
       // Remove the element at index 0
       for (int index in selectedIndices.reversed) {
@@ -1613,21 +1618,24 @@ showReportMenu(user,startDate,endDate)async{
     } else {
       debugPrint("formPostData is either not a List or is empty.");
     }
-    state.list![enterPriseIndex].formPostData?['detail'][fieldName!] = formPostData;
+    state.list![enterPriseIndex].formPostData?['detail'][fieldName!] =
+        formPostData;
     emit(state.copyWith(list: state.list));
   }
+
   void deleteSingleSelectedRows(
       int selectedIndex, int enterPriseIndex, String? fieldName) {
-    var formPostData = state.list![enterPriseIndex].formPostData?['detail'][fieldName];
+    var formPostData =
+        state.list![enterPriseIndex].formPostData?['detail'][fieldName];
     if (formPostData is List && formPostData.isNotEmpty) {
       // Remove the element at index 0
 
-        formPostData.removeAt(selectedIndex);
-
+      formPostData.removeAt(selectedIndex);
     } else {
       debugPrint("formPostData is empty.");
     }
-    state.list![enterPriseIndex].formPostData?['detail'][fieldName!] = formPostData;
+    state.list![enterPriseIndex].formPostData?['detail'][fieldName!] =
+        formPostData;
     emit(state.copyWith(list: state.list));
   }
 
@@ -1640,14 +1648,14 @@ showReportMenu(user,startDate,endDate)async{
         "is_data_added": "Yes"
       };
       // Ensure "enterprise_secondary_activities" exists as a list, then add newRow
-      if (state.list![enterPriseIndex]
-              .formPostData?['detail']["enterprise_secondary_activities"] ==
+      if (state.list![enterPriseIndex].formPostData?['detail']
+              ["enterprise_secondary_activities"] ==
           null) {
-        state.list![enterPriseIndex]
-            .formPostData?['detail']["enterprise_secondary_activities"] = [newRow];
+        state.list![enterPriseIndex].formPostData?['detail']
+            ["enterprise_secondary_activities"] = [newRow];
       } else {
-        (state.list![enterPriseIndex]
-                .formPostData?['detail']["enterprise_secondary_activities"] as List)
+        (state.list![enterPriseIndex].formPostData?['detail']
+                ["enterprise_secondary_activities"] as List)
             .add(newRow);
       }
 
@@ -1658,11 +1666,14 @@ showReportMenu(user,startDate,endDate)async{
         "location_of_establishment": "",
         "is_data_added": "Yes"
       };
-      if (state.list![enterPriseIndex].formPostData?['detail']["establishments"] ==
+      if (state.list![enterPriseIndex].formPostData?['detail']
+              ["establishments"] ==
           null) {
-        state.list![enterPriseIndex].formPostData?['detail']["establishments"] = [newRow];
+        state.list![enterPriseIndex].formPostData?['detail']
+            ["establishments"] = [newRow];
       } else {
-        (state.list![enterPriseIndex].formPostData?['detail']["establishments"] as List)
+        (state.list![enterPriseIndex].formPostData?['detail']["establishments"]
+                as List)
             .add(newRow);
       }
 
@@ -1671,175 +1682,192 @@ showReportMenu(user,startDate,endDate)async{
 
     // Update the corresponding field in formPostData
   }
-  Future saveSurvey(
-      CadastralData cadastral,
-      EnterPriseData? enterprise
-      ) async {
+
+  Future saveSurvey(CadastralData cadastral, EnterPriseData? enterprise) async {
     final ctx = getCtx(); // Store the context once
     if (ctx == null) return;
     List<ConnectivityResult> connectivityStatus =
-    await ConnectivityService().getConnectivityStatus();
+        await ConnectivityService().getConnectivityStatus();
     bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
         connectivityStatus.contains(ConnectivityResult.mobile);
     emit(state.copyWith(createSurveyProcessState: ProcessState.loading));
     try {
       // If there's no internet, collect local data to store in DB
       if (!hasInternet) {
-          if ((enterprise?.formPostData ?? {}).isNotEmpty && enterprise?.formPostData?['detail']["name_or_business_name"]!=null) {
-            enterprise?.formPostData?['detail']["latitude"] = cadastral.latitude;
-            enterprise?.formPostData?['detail']["longitude"] = cadastral.longitude;
-            enterprise?.formPostData?['detail']["cadastral_parent"] = cadastral.name;
+        if ((enterprise?.formPostData ?? {}).isNotEmpty &&
+            enterprise?.formPostData?['detail']["name_or_business_name"] !=
+                null) {
+          enterprise?.formPostData?['detail']["latitude"] = cadastral.latitude;
+          enterprise?.formPostData?['detail']["longitude"] =
+              cadastral.longitude;
+          enterprise?.formPostData?['detail']["cadastral_parent"] =
+              cadastral.name;
 
-            enterprise?.formPostData?['detail']['share_capital'] =
-            enterprise.formPostData?['detail']['share_capital'] != null
-                ? int.tryParse(enterprise.formPostData?['detail']['share_capital']
-                .toString()
-                .replaceAll(',', '')
-                .trim()??"") ??
-                0
-                : null;
+          enterprise?.formPostData?['detail']['share_capital'] =
+              enterprise.formPostData?['detail']['share_capital'] != null
+                  ? int.tryParse(enterprise.formPostData?['detail']
+                                  ['share_capital']
+                              .toString()
+                              .replaceAll(',', '')
+                              .trim() ??
+                          "") ??
+                      0
+                  : null;
 
-            enterprise?.formPostData?['detail']["annual_rental_value"] =
-            enterprise.formPostData?['detail']["annual_rental_value"] != null
-                ? int.tryParse(enterprise.formPostData?['detail']["annual_rental_value"]
-                .toString()
-                .replaceAll(',', '')
-                .trim()??"") ??
-                0
-                : null;
+          enterprise?.formPostData?['detail']["annual_rental_value"] =
+              enterprise.formPostData?['detail']["annual_rental_value"] != null
+                  ? int.tryParse(enterprise.formPostData?['detail']
+                                  ["annual_rental_value"]
+                              .toString()
+                              .replaceAll(',', '')
+                              .trim() ??
+                          "") ??
+                      0
+                  : null;
+        }
 
+        if (enterprise?.formPostData?['detail']['isModified'] == true) {
+          enterprise?.formPostData?['detail']['isPending'] = true;
+          await DbHelper().updateEnterprise(
+              cadastral.name ?? "", enterprise?.formPostData ?? {});
+        } else {
+          if (enterprise?.formPostData?['detail']['name'] == null) {
+            enterprise?.formPostData?['detail']['isPending'] = true;
+            await DbHelper().saveEnterprise(
+                cadastral.name ?? "", enterprise?.formPostData ?? {});
           }
+        }
+        // You can now access both `index` and `enterprise` here
 
+        emit(state.copyWith(createSurveyProcessState: ProcessState.done));
 
-            if ( enterprise?.formPostData?['detail']['isModified'] == true) {
-              enterprise?.formPostData?['detail']['isPending']=true;
-              await DbHelper()
-                  .updateEnterprise(cadastral.name ?? "", enterprise?.formPostData??{});
-            } else {
-              if( enterprise?.formPostData?['detail']['name']==null){
-                enterprise?.formPostData?['detail']['isPending']=true;
-                await DbHelper()
-                    .saveEnterprise(cadastral.name ?? "", enterprise?.formPostData??{});
-              }
-            }
-            // You can now access both `index` and `enterprise` here
-
-          emit(state.copyWith(createSurveyProcessState: ProcessState.done));
-
-          toast(getCtx()!, tr("surveyLocalSuccess"), isError: false);
-          return true; // Exit as we don't want to call API without internet
-
-
+        toast(getCtx()!, tr("surveyLocalSuccess"), isError: false);
+        return true; // Exit as we don't want to call API without internet
       } else {
-
         var response;
 
-
         // for (EnterPriseData e in state.list?.whereType<EnterPriseData>() ?? []) {
-          if ((enterprise?.formPostData?['detail'] ?? {}).isNotEmpty && enterprise?.formPostData?['detail']["name_or_business_name"]!=null) {
-            // Assign current location
-            enterprise?.formPostData?['detail']["latitude"] = cadastral.latitude;
-            enterprise?.formPostData?['detail']["longitude"] = cadastral.longitude;
-            enterprise?.formPostData?['detail']["cadastral_parent"] = cadastral.name;
+        if ((enterprise?.formPostData?['detail'] ?? {}).isNotEmpty &&
+            enterprise?.formPostData?['detail']["name_or_business_name"] !=
+                null) {
+          // Assign current location
+          enterprise?.formPostData?['detail']["latitude"] = cadastral.latitude;
+          enterprise?.formPostData?['detail']["longitude"] =
+              cadastral.longitude;
+          enterprise?.formPostData?['detail']["cadastral_parent"] =
+              cadastral.name;
 
-            enterprise?.formPostData?['detail']['share_capital'] =
-            enterprise.formPostData?['detail']['share_capital'] != null
-                ? int.tryParse(enterprise.formPostData?['detail']['share_capital']
-                .toString()
-                .replaceAll(',', '')
-                .trim()??"") ??
-                0
-                : null;
+          enterprise?.formPostData?['detail']['share_capital'] =
+              enterprise.formPostData?['detail']['share_capital'] != null
+                  ? int.tryParse(enterprise.formPostData?['detail']
+                                  ['share_capital']
+                              .toString()
+                              .replaceAll(',', '')
+                              .trim() ??
+                          "") ??
+                      0
+                  : null;
 
-            enterprise?.formPostData?['detail']["annual_rental_value"] =
-            enterprise.formPostData?['detail']["annual_rental_value"] != null
-                ? int.tryParse(enterprise.formPostData?['detail']["annual_rental_value"]
-                .toString()
-                .replaceAll(',', '')
-                .trim()??"") ??
-                0
-                : null;
+          enterprise?.formPostData?['detail']["annual_rental_value"] =
+              enterprise.formPostData?['detail']["annual_rental_value"] != null
+                  ? int.tryParse(enterprise.formPostData?['detail']
+                                  ["annual_rental_value"]
+                              .toString()
+                              .replaceAll(',', '')
+                              .trim() ??
+                          "") ??
+                      0
+                  : null;
+        }
 
-          }
-
-
-
-            if ( enterprise?.formPostData?['detail']['name'] != null &&
-                enterprise?.formPostData?['detail']['isModified'] == true) {
-              if( enterprise?.formPostData?['detail']['isPending']!=true) {
-                response = await updateEnterprise( enterprise?.formPostData,  enterprise?.formPostData?['detail']['name'],
-                    cadName: cadastral.name);
-                if (response == null) {
-                  enterprise?.formPostData?['detail']['unsaved']=true;
-                  await DbHelper().storeUnsavedEnterprises("unsaved", enterprise?.formPostData?['detail']['cadastral_parent'], enterprise?.formPostData??{});
-                  toast(getCtx()!,
-                      "${ enterprise?.formPostData?['detail']['name_or_business_name']} ${tr(
-                          "failedToUpdate")}", isError: true);
-                }
-                else{
-                  enterprise?.formPostData?['detail'].remove('unsaved');
-                  await DbHelper().deleteUnsavedEnterprise("unsaved", enterprise?.formPostData?['detail']['cadastral_parent'], enterprise?.formPostData?['detail']['name_or_business_name']);
-
-                }
-
-
-              }
+        if (enterprise?.formPostData?['detail']['name'] != null &&
+            enterprise?.formPostData?['detail']['isModified'] == true) {
+          if (enterprise?.formPostData?['detail']['isPending'] != true) {
+            response = await updateEnterprise(enterprise?.formPostData,
+                enterprise?.formPostData?['detail']['name'],
+                cadName: cadastral.name);
+            if (response == null) {
+              enterprise?.formPostData?['detail']['unsaved'] = true;
+              await DbHelper().storeUnsavedEnterprises(
+                  "unsaved",
+                  enterprise?.formPostData?['detail']['cadastral_parent'],
+                  enterprise?.formPostData ?? {});
+              toast(getCtx()!,
+                  "${enterprise?.formPostData?['detail']['name_or_business_name']} ${tr("failedToUpdate")}",
+                  isError: true);
             } else {
-              if( enterprise?.formPostData?['detail']['name']==null){
-                if( enterprise?.formPostData?['detail']['isPending']!=true) {
+              enterprise?.formPostData?['detail'].remove('unsaved');
+              await DbHelper().deleteUnsavedEnterprise(
+                  "unsaved",
+                  enterprise?.formPostData?['detail']['cadastral_parent'],
+                  enterprise?.formPostData?['detail']['name_or_business_name']);
+            }
+          }
+        } else {
+          if (enterprise?.formPostData?['detail']['name'] == null) {
+            if (enterprise?.formPostData?['detail']['isPending'] != true) {
+              response = await ApiHelper()
+                  .createSurvey(enterprise?.formPostData ?? {});
 
-                  response = await ApiHelper().createSurvey( enterprise?.formPostData??{});
-
-                  if (response == null) {
-                    print("response wtih null saving in unsaved == $response");
-                    enterprise?.formPostData?['detail']['unsaved']=true;
-                    await DbHelper().storeUnsavedEnterprises("unsaved", enterprise?.formPostData?['detail']['cadastral_parent'], enterprise?.formPostData??{});
-                    toast(getCtx()!,
-                        "${ enterprise?.formPostData?['detail']['name_or_business_name']} ${tr(
-                            "failedToSave")}", isError: true);
-                  }
-                  else{
-                    enterprise?.formPostData?['detail'].remove('unsaved');
-                    await DbHelper().deleteUnsavedEnterprise("unsaved", enterprise?.formPostData?['detail']['cadastral_parent'], enterprise?.formPostData?['detail']['name_or_business_name']);
-
-                  }
-
-                }
-              }
-
-
-              if (response != null) {
-                // Process response fields
-                for (var e in state.templateData?.data?.docs![0].fields ?? []) {
-                  if ((e.dependsOn ?? "").contains('eval')) {
-                    response.remove(e.fieldName); // Remove unnecessary fields
-                  }
-                }
-                // Extract name to search
-                var targetName = enterprise?.formPostData?['detail']?['name_or_business_name']?.toString().toLowerCase();
-
-                int existingIndex = state.list!.indexWhere((e) =>
-                e.formPostData?['detail']['name_or_business_name']?.toString().toLowerCase() == targetName);
-                  print(existingIndex);
-                state.list![existingIndex]?.formPostData?['detail']["name"] = response['name'];
-                var responseWithImg = await processFilesWithImages(response);
-
-                await DbHelper().saveEnterprise(
-                  response['cadastral_parent'] ?? "",
-                  {"doctype": "Enterprise", "detail": responseWithImg},
-                );
-
-                state.enterPriseData?.data?.add(EnterPrise.fromJson(response));
-
+              if (response == null) {
+                print("response wtih null saving in unsaved == $response");
+                enterprise?.formPostData?['detail']['unsaved'] = true;
+                await DbHelper().storeUnsavedEnterprises(
+                    "unsaved",
+                    enterprise?.formPostData?['detail']['cadastral_parent'],
+                    enterprise?.formPostData ?? {});
+                toast(getCtx()!,
+                    "${enterprise?.formPostData?['detail']['name_or_business_name']} ${tr("failedToSave")}",
+                    isError: true);
+              } else {
+                enterprise?.formPostData?['detail'].remove('unsaved');
+                await DbHelper().deleteUnsavedEnterprise(
+                    "unsaved",
+                    enterprise?.formPostData?['detail']['cadastral_parent'],
+                    enterprise?.formPostData?['detail']
+                        ['name_or_business_name']);
               }
             }
+          }
 
+          if (response != null) {
+            // Process response fields
+            for (var e in state.templateData?.data?.docs![0].fields ?? []) {
+              if ((e.dependsOn ?? "").contains('eval')) {
+                response.remove(e.fieldName); // Remove unnecessary fields
+              }
+            }
+            // Extract name to search
+            var targetName = enterprise?.formPostData?['detail']
+                    ?['name_or_business_name']
+                ?.toString()
+                .toLowerCase();
 
-        emit( state.copyWith(
-            createSurveyProcessState: ProcessState.done, list: state.list, enterPriseData: state.enterPriseData));
+            int existingIndex = state.list!.indexWhere((e) =>
+                e.formPostData?['detail']['name_or_business_name']
+                    ?.toString()
+                    .toLowerCase() ==
+                targetName);
+            print(existingIndex);
+            state.list![existingIndex]?.formPostData?['detail']["name"] =
+                response['name'];
+            var responseWithImg = await processFilesWithImages(response);
 
-          return response;
+            await DbHelper().saveEnterprise(
+              response['cadastral_parent'] ?? "",
+              {"doctype": "Enterprise", "detail": responseWithImg},
+            );
 
+            state.enterPriseData?.data?.add(EnterPrise.fromJson(response));
+          }
+        }
+
+        emit(state.copyWith(
+            createSurveyProcessState: ProcessState.done,
+            list: state.list,
+            enterPriseData: state.enterPriseData));
+
+        return response;
       }
     } catch (e) {
       emit(state.copyWith(createSurveyProcessState: ProcessState.error));
@@ -1851,12 +1879,8 @@ showReportMenu(user,startDate,endDate)async{
     }
   }
 
-
-
   Future saveIdentitySurvey(
-    CadastralData cadastral,
-    EnterPriseData? identityEnterprise
-  ) async {
+      CadastralData cadastral, EnterPriseData? identityEnterprise) async {
     final ctx = getCtx();
     if (ctx == null) return;
     List<ConnectivityResult> connectivityStatus =
@@ -1869,87 +1893,113 @@ showReportMenu(user,startDate,endDate)async{
       if (!hasInternet) {
         // List<Map<dynamic, dynamic>> localData = [];
 
+        if ((identityEnterprise?.identifyFormPostData ?? {}).isNotEmpty &&
+            identityEnterprise?.identifyFormPostData?['detail']
+                    ["name_or_trade_name"] !=
+                null) {
+          identityEnterprise?.identifyFormPostData?['detail']
+              ["cadastral_parent"] = cadastral.name;
 
-          if ((identityEnterprise?.identifyFormPostData ?? {}).isNotEmpty && identityEnterprise?.identifyFormPostData?['detail']["name_or_trade_name"]!=null) {
+          // localData.add(e.identifyFormPostData ?? {});
+        }
 
-            identityEnterprise?.identifyFormPostData?['detail']["cadastral_parent"] = cadastral.name;
-
-
-            // localData.add(e.identifyFormPostData ?? {});
+        // Save locally when no internet
+        if (identityEnterprise?.identifyFormPostData?['detail']['isModified'] ==
+            true) {
+          identityEnterprise?.identifyFormPostData?['detail']['isPending'] =
+              true;
+          await DbHelper().updateIdentityEnterprise(cadastral.name ?? "",
+              identityEnterprise?.identifyFormPostData ?? {});
+        } else {
+          if (identityEnterprise?.identifyFormPostData?['detail']['name'] ==
+              null) {
+            identityEnterprise?.identifyFormPostData?['detail']['isPending'] =
+                true;
+            await DbHelper().saveIdentityEnterprise(cadastral.name ?? "",
+                identityEnterprise?.identifyFormPostData ?? {});
           }
+        }
+        // You can now access both `index` and `enterprise` here
 
-            // Save locally when no internet
-              if (   identityEnterprise?.identifyFormPostData?['detail']['isModified'] == true) {
-                identityEnterprise?.identifyFormPostData?['detail']['isPending']=true;
-                await DbHelper()
-                    .updateIdentityEnterprise(cadastral.name ?? "",identityEnterprise?.identifyFormPostData??{});
-              } else {
-                if( identityEnterprise?.identifyFormPostData?['detail']['name']==null){
-                  identityEnterprise?.identifyFormPostData?['detail']['isPending']=true;
-                  await DbHelper().saveIdentityEnterprise(cadastral.name ?? "",    identityEnterprise?.identifyFormPostData??{});
-                }
-              }
-              // You can now access both `index` and `enterprise` here
+        emit(state.copyWith(createSurveyProcessState: ProcessState.done));
 
-            emit(state.copyWith(createSurveyProcessState: ProcessState.done));
-
-            toast(getCtx()!, tr("surveyLocalSuccess"), isError: false);
-            return true; // Exit as we don't want to call API without internet
-
-
+        toast(getCtx()!, tr("surveyLocalSuccess"), isError: false);
+        return true; // Exit as we don't want to call API without internet
       } else {
         var response;
         EnterPriseIdentificationDetailData? data;
-          if ((identityEnterprise?.identifyFormPostData?['detail'] ?? {}).isNotEmpty && identityEnterprise?.identifyFormPostData?['detail']["name_or_trade_name"]!=null && identityEnterprise?.identifyFormPostData?['detail']['name']==null) {
-            identityEnterprise?.identifyFormPostData?['detail']["cadastral_parent"] = cadastral.name;
+        if ((identityEnterprise?.identifyFormPostData?['detail'] ?? {})
+                .isNotEmpty &&
+            identityEnterprise?.identifyFormPostData?['detail']
+                    ["name_or_trade_name"] !=
+                null &&
+            identityEnterprise?.identifyFormPostData?['detail']['name'] ==
+                null) {
+          identityEnterprise?.identifyFormPostData?['detail']
+              ["cadastral_parent"] = cadastral.name;
+        }
 
+        if (identityEnterprise?.identifyFormPostData?['detail']['name'] ==
+            null) {
+          response = await ApiHelper()
+              .createSurvey(identityEnterprise?.identifyFormPostData ?? {});
+          if (response == null) {
+            identityEnterprise?.identifyFormPostData?['detail']['unsaved'] =
+                true;
+            await DbHelper().storeUnsavedEnterprises(
+                "unsavedIdentity",
+                identityEnterprise?.identifyFormPostData?['detail']
+                    ['cadastral_parent'],
+                identityEnterprise?.identifyFormPostData ?? {});
+            toast(getCtx()!,
+                "${identityEnterprise?.identifyFormPostData?['detail']['name_or_trade_name']} ${tr("failedToSave")}",
+                isError: true);
+          } else {
+            identityEnterprise?.identifyFormPostData?['detail']
+                .remove('unsaved');
+            await DbHelper().deleteUnsavedEnterprise(
+                "unsavedIdentity",
+                identityEnterprise?.identifyFormPostData?['detail']
+                    ['cadastral_parent'],
+                identityEnterprise?.identifyFormPostData?['detail']
+                    ['name_or_trade_name']);
           }
 
-              if(  identityEnterprise?.identifyFormPostData?['detail']['name']==null){
-
-                  response = await ApiHelper().createSurvey(  identityEnterprise?.identifyFormPostData??{});
-                  if (response == null) {
-                    identityEnterprise?.identifyFormPostData?['detail']['unsaved']=true;
-                    await DbHelper().storeUnsavedEnterprises("unsavedIdentity",  identityEnterprise?.identifyFormPostData?['detail']['cadastral_parent'],  identityEnterprise?.identifyFormPostData??{});
-                    toast(getCtx()!,
-                        "${  identityEnterprise?.identifyFormPostData?['detail']['name_or_trade_name']} ${tr(
-                            "failedToSave")}", isError: true);
-                  }
-                  else{
-                    identityEnterprise?.identifyFormPostData?['detail'].remove('unsaved');
-                    await DbHelper().deleteUnsavedEnterprise("unsavedIdentity",  identityEnterprise?.identifyFormPostData?['detail']['cadastral_parent'],  identityEnterprise?.identifyFormPostData?['detail']['name_or_trade_name']);
-
-                  }
-
-              if (response != null) {
-                // Process response fields
-                for (var e in state.identificationTemplateData?.data?.docs![0].fields ?? []) {
-                  if ((e.dependsOn ?? "").contains('eval')) {
-                      response.remove(e.fieldName); // Remove unnecessary fields
-                  }
-                }
-                state.list?.removeWhere((item) => item.companyName == response['name_or_trade_name']); // Remove matching record
-
-
-                if (response.isNotEmpty) {
-                      state.list?.add((
-                      companyName: response['name_or_trade_name'],
-                      formPostData: {"doctype": "Enterprise", "detail":{}},
-                      identifyFormPostData: {"doctype": "Enterprise Identification", "detail": response},
-                      ));
-
-                }
-                var object={"message":[response]};
-                 data =updateData(object);
-
+          if (response != null) {
+            // Process response fields
+            for (var e
+                in state.identificationTemplateData?.data?.docs![0].fields ??
+                    []) {
+              if ((e.dependsOn ?? "").contains('eval')) {
+                response.remove(e.fieldName); // Remove unnecessary fields
               }
             }
+            state.list?.removeWhere((item) =>
+                item.companyName ==
+                response['name_or_trade_name']); // Remove matching record
 
+            if (response.isNotEmpty) {
+              state.list?.add((
+                companyName: response['name_or_trade_name'],
+                formPostData: {"doctype": "Enterprise", "detail": {}},
+                identifyFormPostData: {
+                  "doctype": "Enterprise Identification",
+                  "detail": response
+                },
+              ));
+            }
+            var object = {
+              "message": [response]
+            };
+            data = updateData(object);
+          }
+        }
 
         emit(state.copyWith(
-            createSurveyProcessState: ProcessState.done, list: state.list, identificationEnterPriseData: data ));
-           return response;
-
+            createSurveyProcessState: ProcessState.done,
+            list: state.list,
+            identificationEnterPriseData: data));
+        return response;
       }
     } catch (e) {
       emit(state.copyWith(createSurveyProcessState: ProcessState.error));
@@ -1960,9 +2010,11 @@ showReportMenu(user,startDate,endDate)async{
       return false;
     }
   }
-updateData(res){
-    return  EnterPriseIdentificationDetailData.fromJson(res);
-}
+
+  updateData(res) {
+    return EnterPriseIdentificationDetailData.fromJson(res);
+  }
+
   Future processFilesWithImages(response) async {
     // Ensure the 'files' field exists and is a list
     if (response["files"] != null && response["files"] is List) {
@@ -1992,19 +2044,23 @@ updateData(res){
   }
 
   void updateAssignedPolygons(Set<Polygon> polygons) {
-    final updatedSet = {...(state.polygonsWithAssignedParcels ?? {}), ...polygons};
+    final updatedSet = {
+      ...(state.polygonsWithAssignedParcels ?? {}),
+      ...polygons
+    };
     emit(state.copyWith(polygonsWithAssignedParcels: updatedSet));
   }
 
-  updateFormStatus(String?text,key){
-    final updatedSubtitle = LinkedHashMap<String, String>.from(state.subtitle ?? {});
-    updatedSubtitle[key] = text??"";
+  updateFormStatus(String? text, key) {
+    final updatedSubtitle =
+        LinkedHashMap<String, String>.from(state.subtitle ?? {});
+    updatedSubtitle[key] = text ?? "";
     emit(state.copyWith(subtitle: updatedSubtitle));
   }
 
   Future downloadImageAsBytes(String imageUrl) async {
     final response = await http.get(Uri.parse('$baseUrl$imageUrl'));
-      print(baseUrl);
+    print(baseUrl);
     if (response.statusCode == 200) {
       return response.bodyBytes; // Return the image as Uint8List
     } else {
@@ -2012,117 +2068,113 @@ updateData(res){
     }
   }
 
-   saveIdentityEnterpriseToServer(cadName,index,data)async{
+  saveIdentityEnterpriseToServer(cadName, index, data) async {
     try {
       var response = await ApiHelper().createSurvey(data);
       if (response == null) {
-        data['detail']['unsaved']=true;
-        await DbHelper().storeUnsavedEnterprises("unsavedIdentity",data['detail']['cadastral_parent'],data);
+        data['detail']['unsaved'] = true;
+        await DbHelper().storeUnsavedEnterprises(
+            "unsavedIdentity", data['detail']['cadastral_parent'], data);
 
         toast(getCtx()!,
             "${data['detail']['name_or_trade_name']} ${tr("failedToSave")}",
             isError: true);
-      }else{
+      } else {
         data['detail'].remove('unsaved');
-        await DbHelper().deleteUnsavedEnterprise("unsavedIdentity",data['detail']['cadastral_parent'],data['detail']['name_or_trade_name']);
-         DbHelper().deleteIdentityEnterprise(cadName,data['detail']['name_or_trade_name']);
+        await DbHelper().deleteUnsavedEnterprise(
+            "unsavedIdentity",
+            data['detail']['cadastral_parent'],
+            data['detail']['name_or_trade_name']);
+        DbHelper().deleteIdentityEnterprise(
+            cadName, data['detail']['name_or_trade_name']);
       }
-
-    }
-    catch (e) {
+    } catch (e) {
       toast(getCtx()!, e.toString(), isError: false);
     }
   }
 
-
   void updateMarkerProgress(double progress) {
     emit(state.copyWith(startupProgress: progress));
   }
+
   void showMarkersLoading(MarkerLoading status) {
     emit(state.copyWith(status: status));
   }
 
-    showAllCount(user)async{
-     try{
-       if( state.connectionStatus==ConnectivityStatus.online){
-         var body={
-           "user":user
-         };
-         var res_1=await ApiHelper().cadastralConductedVisitedCount(body);
+  showAllCount(user) async {
+    try {
+      if (state.connectionStatus == ConnectivityStatus.online) {
+        var body = {"user": user};
+        var res_1 = await ApiHelper().cadastralConductedVisitedCount(body);
 
-         emit(state.copyWith( conductedCadastralsCount: res_1['conducted'],cadastralsVisitedCount: res_1['visited'] ));
-       }
-
-     }
-     on ApiFailure catch(e){
-
-       if (e.code == 401) {
-         // Handle 401 (Unauthorized) error and refresh the token
-         await getCtx()!.read<AuthCubit>().refreshToken();
-         // Retry the data fetching once the token is refreshed
-         return await showAllCount(user);
-       }
-       else if(e.code == 403){
-         toast(getCtx()!,tr("unauthorized"),isError: false);
-         debugPrint("User do not have permission to access this api");
-       }
-       else {// Show an error toast for other API failures
-         toast(getCtx()!, e.message, isError: true);
-       }
-
-     }
-     catch(e){
-       toast(getCtx()!, e.toString(), isError: true);
-
-     }
+        emit(state.copyWith(
+            conductedCadastralsCount: res_1['conducted'],
+            cadastralsVisitedCount: res_1['visited']));
+      }
+    } on ApiFailure catch (e) {
+      if (e.code == 401) {
+        // Handle 401 (Unauthorized) error and refresh the token
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        // Retry the data fetching once the token is refreshed
+        return await showAllCount(user);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
+        debugPrint("User do not have permission to access this api");
+      } else {
+        // Show an error toast for other API failures
+        toast(getCtx()!, e.message, isError: true);
+      }
+    } catch (e) {
+      toast(getCtx()!, e.toString(), isError: true);
     }
+  }
 
   saveEnterpriseToServer(String key, int index, data) async {
     try {
       var response = await ApiHelper().createSurvey(data);
       if (response == null) {
-        data['detail']['unsaved']=true;
-        await DbHelper().storeUnsavedEnterprises("unsaved",data['detail']['cadastral_parent'],data);
+        data['detail']['unsaved'] = true;
+        await DbHelper().storeUnsavedEnterprises(
+            "unsaved", data['detail']['cadastral_parent'], data);
         toast(getCtx()!,
-            "${data['detail']['name_or_business_name']} ${tr(
-                "failedToSave")}", isError: true);
-      }
-      else{
+            "${data['detail']['name_or_business_name']} ${tr("failedToSave")}",
+            isError: true);
+      } else {
         data['detail'].remove('unsaved');
-        await DbHelper().deleteUnsavedEnterprise("unsaved",data['detail']['cadastral_parent'],data['detail']['name_or_business_name']);
-
+        await DbHelper().deleteUnsavedEnterprise(
+            "unsaved",
+            data['detail']['cadastral_parent'],
+            data['detail']['name_or_business_name']);
       }
       for (var e in state.templateData?.data?.docs![0].fields ?? []) {
         if ((e.dependsOn ?? "").contains('eval')) {
           // Check if response contains the fieldName and remove it
           if (response != null && response is Map) {
             if (response.containsKey(e.fieldName)) {
-              response.remove(e.fieldName);  // Remove the field by key
+              response.remove(e.fieldName); // Remove the field by key
             }
           }
         }
       }
 
       if (response != null) {
-
-        var responseWithImg=await processFilesWithImages(response);
-        await DbHelper().updateEnterprise(key, {"doctype":"Enterprise","detail":responseWithImg});
-
-      }
-      else{
-        toast(getCtx()!, "${data['detail']['name_or_business_name']} ${tr("failedToSave")}", isError: true);
+        var responseWithImg = await processFilesWithImages(response);
+        await DbHelper().updateEnterprise(
+            key, {"doctype": "Enterprise", "detail": responseWithImg});
+      } else {
+        toast(getCtx()!,
+            "${data['detail']['name_or_business_name']} ${tr("failedToSave")}",
+            isError: true);
       }
     } on ApiFailure catch (e) {
       debugPrint("save error ${e.message.toString()}");
       if (e.code == 401) {
         await getCtx()!.read<AuthCubit>().refreshToken();
         saveEnterpriseToServer(key, index, data);
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         toast(getCtx()!, e.message, isError: true);
       }
     } catch (e) {
@@ -2328,9 +2380,8 @@ updateData(res){
   //   }
   // }
 
-
   updateIdentityEnterprise(data, name, {String? cadName, int? index}) async {
-    data['name']=name;
+    data['name'] = name;
     var response = await ApiHelper().updateSurvey(data);
     // if (response == null) {
     //   data['detail']['unsaved']=true;
@@ -2344,12 +2395,13 @@ updateData(res){
     //   await DbHelper().deleteUnsavedEnterprise(data['detail']['cadastral_parent'],data['detail']['name_or_business_name']);
     //
     // }
-    for (var e in state.identificationTemplateData?.data?.docs![0].fields ?? []) {
+    for (var e
+        in state.identificationTemplateData?.data?.docs![0].fields ?? []) {
       if ((e.dependsOn ?? "").contains('eval')) {
         // Check if response contains the fieldName and remove it
         if (response != null && response is Map) {
           if (response.containsKey(e.fieldName)) {
-            response.remove(e.fieldName);  // Remove the field by key
+            response.remove(e.fieldName); // Remove the field by key
           }
         }
       }
@@ -2364,37 +2416,41 @@ updateData(res){
 
     return response;
   }
-  updateEnterprise(data, name, {String? cadName }) async {
-    data['name']=name;
+
+  updateEnterprise(data, name, {String? cadName}) async {
+    data['name'] = name;
     var response = await ApiHelper().updateSurvey(data);
     if (response == null) {
-      data['detail']['unsaved']=true;
-      await DbHelper().storeUnsavedEnterprises("unsaved",data['detail']['cadastral_parent'],data);
+      data['detail']['unsaved'] = true;
+      await DbHelper().storeUnsavedEnterprises(
+          "unsaved", data['detail']['cadastral_parent'], data);
       toast(getCtx()!,
-          "${data['detail']['name_or_business_name']} ${tr(
-              "failedToSave")}", isError: true);
-    }
-    else{
+          "${data['detail']['name_or_business_name']} ${tr("failedToSave")}",
+          isError: true);
+    } else {
       data['detail'].remove('unsaved');
-      await DbHelper().deleteUnsavedEnterprise("unsaved",data['detail']['cadastral_parent'],data['detail']['name_or_business_name']);
-
+      await DbHelper().deleteUnsavedEnterprise(
+          "unsaved",
+          data['detail']['cadastral_parent'],
+          data['detail']['name_or_business_name']);
     }
     for (var e in state.templateData?.data?.docs![0].fields ?? []) {
       if ((e.dependsOn ?? "").contains('eval')) {
         // Check if response contains the fieldName and remove it
         if (response != null && response is Map) {
           if (response.containsKey(e.fieldName)) {
-            response.remove(e.fieldName);  // Remove the field by key
+            response.remove(e.fieldName); // Remove the field by key
           }
         }
       }
     }
 
-    if (response != null ) {
-      data['detail']['isModified']=false;
+    if (response != null) {
+      data['detail']['isModified'] = false;
       data.remove('name');
-      var responseWithImg=await processFilesWithImages(response);
-      await DbHelper().updateEnterprise(cadName ?? "", {"doctype":"Enterprise","detail":responseWithImg});
+      var responseWithImg = await processFilesWithImages(response);
+      await DbHelper().updateEnterprise(
+          cadName ?? "", {"doctype": "Enterprise", "detail": responseWithImg});
     }
 
     return response;
@@ -2403,6 +2459,7 @@ updateData(res){
   changeCurrentLocation(Stream<Position> currentLoc) {
     emit(state.copyWith(currentPosition: currentLoc));
   }
+
   void setExpandedIndex(int? index) {
     emit(state.copyWith(expandedIndex: index));
   }
@@ -2444,8 +2501,7 @@ updateData(res){
   //   }
   // }
 
-  Future<void> createGeoCadPlot(
-      {GeoSpatialData? data, lat, long}) async {
+  Future<void> createGeoCadPlot({GeoSpatialData? data, lat, long}) async {
     final ctx = getCtx();
     try {
       // Store the context once
@@ -2471,19 +2527,16 @@ updateData(res){
 
       var res = await ApiHelper().createCadPlot(body);
       emit(state.copyWith(cadastralData: res));
-
     } on ApiFailure catch (e) {
       debugPrint("createSurvey error: ${e.message}");
 
       if (e.code == 401) {
-          await ctx?.read<AuthCubit>().refreshToken();
-          await createGeoCadPlot(data: data);
-      }
-      else if(e.code == 403){
-        toast(getCtx()!,tr("unauthorized"),isError: false);
+        await ctx?.read<AuthCubit>().refreshToken();
+        await createGeoCadPlot(data: data);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
-      }
-      else {
+      } else {
         toast(getCtx()!, e.message, isError: true);
       }
     } catch (e) {
@@ -2502,13 +2555,16 @@ enum ProcessState {
   done,
   error,
 }
-enum ConnectivityStatus { online, offline }
-enum MarkerLoading { loading, done,none }
 
+enum ConnectivityStatus { online, offline }
+
+enum MarkerLoading { loading, done, none }
 
 class SurveyState {
   final double startupProgress;
   int? conductedCadastralsCount;
+  RTree<CadastralData>spatialTree;
+  bool? isVisited;
   int? expandedIndex;
   int? cadastralsVisitedCount;
   int? allCadastralsCount;
@@ -2518,15 +2574,15 @@ class SurveyState {
   Set<Polygon>? polygonsWithAssignedParcels;
   int? selectedForm;
   LinkedHashMap<String, dynamic>? subtitle;
-  Map<String,dynamic>? regionCounts;
-  bool isTokenValid=false;
+  Map<String, dynamic>? regionCounts;
+  bool isTokenValid = false;
   bool? filterOn;
   List? municipalitiesRegions;
   List? parcelNumbers;
   List<PlatformFile>? userCameraData;
   List<PlatformFile>? identityUserCameraData;
   List? currentFilter;
-  LatLng? currentLocation ;
+  LatLng? currentLocation;
   List<dynamic>? list = [];
   ProcessState? cadState;
   ProcessState? enterPriseLoadingState;
@@ -2551,49 +2607,50 @@ class SurveyState {
   EnterPriseLegalForm? dataRes;
   EnterPriseLegalForm? mainActivityRes;
   int? cadCount;
-  List<Polygon> geoPolygons=[];
+  List<Polygon> geoPolygons = [];
   ConnectivityStatus? connectionStatus;
   MarkerLoading? status;
   Map? reportData;
 
   SurveyState(
       {this.list,
-        this.startupProgress=0.0,
-        this.polygonsWithAssignedParcels,
-        this.markerCadastralDetails,
-        this.expandedIndex,
-        this.enterprisePoints,
-        this.unseenCadastralsCount,
-        this.seenCadastralsCount,
-        this.conductedCadastralsCount,
-        this.cadastralsVisitedCount,
-        this.allCadastralsCount,
-        this.selectedForm,
-        this.subtitle,
-        this.reportData,
-        this.regionCounts,
-        this.mapEnterpriseData,
-        this.mapCadastralParcel,
-        this.parcelNumbers,
-         this.isTokenValid=false,
-        this.filterOn,
-        this.cadastralMapEnterpriseData,
-        this.userCameraData,
-        this.municipalitiesRegions,
-        this.identityUserCameraData,
-        this.currentFilter,
+      this.startupProgress = 0.0,
+      this.polygonsWithAssignedParcels,
+      this.markerCadastralDetails,
+      this.expandedIndex,
+      this.enterprisePoints,
+      this.unseenCadastralsCount,
+       required this.spatialTree,
+      this.seenCadastralsCount,
+      this.conductedCadastralsCount,
+      this.cadastralsVisitedCount,
+      this.allCadastralsCount,
+      this.selectedForm,
+      this.subtitle,
+      this.reportData,
+      this.regionCounts,
+      this.mapEnterpriseData,
+      this.mapCadastralParcel,
+      this.parcelNumbers,
+      this.isTokenValid = false,
+      this.filterOn,
+      this.cadastralMapEnterpriseData,
+      this.userCameraData,
+      this.municipalitiesRegions,
+      this.identityUserCameraData,
+      this.currentFilter,
       this.cadState = ProcessState.none,
-          this.geoPolygons=const[],
+      this.geoPolygons = const [],
       this.enterPriseLoadingState = ProcessState.none,
       this.getTemplateProcessState = ProcessState.none,
       this.createSurveyProcessState = ProcessState.none,
       this.currentLocation,
-        this.identificationTemplateData,
+      this.identificationTemplateData,
       this.cadastralData,
       this.cadastralParcel,
       this.templateData,
       this.enterPriseData,
-        this.identificationEnterPriseData,
+      this.identificationEnterPriseData,
       this.completedCadastralParcel,
       this.geoSpatialData,
       this.cadastralCadPlot,
@@ -2602,40 +2659,43 @@ class SurveyState {
       this.getCurrentAddress,
       this.dataRes,
       this.mainActivityRes,
-         this.connectionStatus,
-        this.status,
+      this.connectionStatus,
+      this.isVisited,
+      this.status,
       this.cadCount});
 
   SurveyState copyWith(
           {List<dynamic>? list,
-            bool? filterOn,
-            double? startupProgress,
-            Set<Polygon>? polygonsWithAssignedParcels,
-            List<LatLng>? enterprisePoints,
-            Map? reportData,
-            CadastralData? markerCadastralDetails,
-            int? conductedCadastralsCount,
-            int? expandedIndex,
+          bool? filterOn,
+          double? startupProgress,
+          bool? isVisited,
+          Set<Polygon>? polygonsWithAssignedParcels,
+          List<LatLng>? enterprisePoints,
+          Map? reportData,
+          CadastralData? markerCadastralDetails,
+          int? conductedCadastralsCount,
+          int? expandedIndex,
+             RTree<CadastralData>? spatialTree,
             int? cadastralsVisitedCount,
-            int? allCadastralsCount,
-            int? seenCadastralsCount,
-            int? unseenCadastralsCount,
-            List<PlatformFile>? userCameraData,
-            bool isTokenValid=false,
-            List? municipalitiesRegions,
-            Map<String,dynamic>? regionCounts,
-            int? selectedForm,
-            List<Polygon>? geoPolygons,
-            EnterpriseMapData? mapEnterpriseData,
-            EnterpriseMapData? cadastralMapEnterpriseData,
-            List? currentFilter,
-            List? parcelNumbers,
+          int? allCadastralsCount,
+          int? seenCadastralsCount,
+          int? unseenCadastralsCount,
+          List<PlatformFile>? userCameraData,
+          bool isTokenValid = false,
+          List? municipalitiesRegions,
+          Map<String, dynamic>? regionCounts,
+          int? selectedForm,
+          List<Polygon>? geoPolygons,
+          EnterpriseMapData? mapEnterpriseData,
+          EnterpriseMapData? cadastralMapEnterpriseData,
+          List? currentFilter,
+          List? parcelNumbers,
           int? cadCount,
-            List<PlatformFile>? identityUserCameraData,
+          List<PlatformFile>? identityUserCameraData,
           LatLng? currentLocation,
-            LinkedHashMap<String,dynamic>? subtitle,
+          LinkedHashMap<String, dynamic>? subtitle,
           ProcessState? cadState,
-            IdentityTemplate? identificationTemplateData,
+          IdentityTemplate? identificationTemplateData,
           Template? templateData,
           EnterPriseLegalForm? dataRes,
           EnterPriseLegalForm? mainActivityRes,
@@ -2646,44 +2706,55 @@ class SurveyState {
           CadastralCadPlot? cadastralCadPlot,
           CadestralSurveyData? completedCadastralParcel,
           EnterPriseDetailData? enterPriseData,
-            EnterPriseIdentificationDetailData? identificationEnterPriseData,
+          EnterPriseIdentificationDetailData? identificationEnterPriseData,
           Placemark? getCurrentAddress = const Placemark(),
           GetAllSurveyModel? getAllSurveyModel,
           ProcessState? enterPriseLoadingState,
           Stream<Position>? currentPosition,
           ProcessState? getTemplateProcessState,
           ConnectivityStatus? connectionStatus,
-            MarkerLoading? status,
-
-            ProcessState? createSurveyProcessState}) =>
+          MarkerLoading? status,
+          ProcessState? createSurveyProcessState}) =>
       SurveyState(
         list: list ?? this.list,
+        spatialTree: spatialTree ?? this.spatialTree,
         seenCadastralsCount: seenCadastralsCount ?? this.seenCadastralsCount,
-        markerCadastralDetails: markerCadastralDetails ?? this.markerCadastralDetails,
-        unseenCadastralsCount: unseenCadastralsCount ?? this.unseenCadastralsCount,
-        cadastralsVisitedCount: cadastralsVisitedCount ?? this.cadastralsVisitedCount,
+        markerCadastralDetails:
+            markerCadastralDetails ?? this.markerCadastralDetails,
+        unseenCadastralsCount:
+            unseenCadastralsCount ?? this.unseenCadastralsCount,
+        cadastralsVisitedCount:
+            cadastralsVisitedCount ?? this.cadastralsVisitedCount,
         allCadastralsCount: allCadastralsCount ?? this.allCadastralsCount,
-        conductedCadastralsCount: conductedCadastralsCount ?? this.conductedCadastralsCount,
+        conductedCadastralsCount:
+            conductedCadastralsCount ?? this.conductedCadastralsCount,
         startupProgress: startupProgress ?? this.startupProgress,
         expandedIndex: expandedIndex ?? this.expandedIndex,
         status: status ?? this.status,
         subtitle: subtitle ?? this.subtitle,
+        isVisited: isVisited ?? this.isVisited,
         regionCounts: regionCounts ?? this.regionCounts,
-        polygonsWithAssignedParcels: polygonsWithAssignedParcels ?? this.polygonsWithAssignedParcels,
-        mapEnterpriseData: mapEnterpriseData?? this.mapEnterpriseData,
-        enterprisePoints: enterprisePoints?? this.enterprisePoints,
-        cadastralMapEnterpriseData: cadastralMapEnterpriseData?? this.cadastralMapEnterpriseData,
-        selectedForm:  selectedForm ?? this.selectedForm,
+        polygonsWithAssignedParcels:
+            polygonsWithAssignedParcels ?? this.polygonsWithAssignedParcels,
+        mapEnterpriseData: mapEnterpriseData ?? this.mapEnterpriseData,
+        enterprisePoints: enterprisePoints ?? this.enterprisePoints,
+        cadastralMapEnterpriseData:
+            cadastralMapEnterpriseData ?? this.cadastralMapEnterpriseData,
+        selectedForm: selectedForm ?? this.selectedForm,
         reportData: reportData ?? this.reportData,
-        isTokenValid: isTokenValid  ,
-        identificationEnterPriseData: identificationEnterPriseData??this.identificationEnterPriseData,
-        identificationTemplateData: identificationTemplateData ?? this.identificationTemplateData,
+        isTokenValid: isTokenValid,
+        identificationEnterPriseData:
+            identificationEnterPriseData ?? this.identificationEnterPriseData,
+        identificationTemplateData:
+            identificationTemplateData ?? this.identificationTemplateData,
         connectionStatus: connectionStatus ?? this.connectionStatus,
         parcelNumbers: parcelNumbers ?? this.parcelNumbers,
         userCameraData: userCameraData ?? this.userCameraData,
-        municipalitiesRegions: municipalitiesRegions ?? this.municipalitiesRegions,
+        municipalitiesRegions:
+            municipalitiesRegions ?? this.municipalitiesRegions,
         filterOn: filterOn ?? this.filterOn,
-        identityUserCameraData: identityUserCameraData?? this.identityUserCameraData,
+        identityUserCameraData:
+            identityUserCameraData ?? this.identityUserCameraData,
         currentFilter: currentFilter ?? this.currentFilter,
         geoPolygons: geoPolygons ?? this.geoPolygons,
         cadCount: cadCount ?? this.cadCount,

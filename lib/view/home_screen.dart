@@ -47,7 +47,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
-
     return const Scaffold(
       body: MyMap(),
     );
@@ -61,8 +60,6 @@ class MyMap extends StatefulWidget {
   MyMapState createState() => MyMapState();
 }
 
-
-
 class MyMapState extends State<MyMap> {
   late final _mapController = MapController();
   var zoom;
@@ -70,24 +67,19 @@ class MyMapState extends State<MyMap> {
   bool isMapLoaded = false;
   late LatLngBounds updatedPosition;
   int selectedIndex = 5;
-  var layerData=[];
+  var layerData = [];
   Polygon? selectedPolygon; // Track the currently selected polygon
-  List<Polygon>? currentPolygons=[];
-
+  List<Polygon>? currentPolygons = [];
 
   // late StreamSubscription<Position> positionStream;
   List<Marker> finalMarkers = [];
   Stream<Position>? positionStream;
   String? cacheDirectory;
   bool _isLongPressInProgress = false;
-   double startupProgress=0;
+  double startupProgress = 0;
 
   // ✅ Use BehaviorSubject for reactive state management
   final _mapEvents = BehaviorSubject<MapEvent>();
-
-
-
-
 
   bool hasInternet = false;
   DraggableScrollableController _controller = DraggableScrollableController();
@@ -154,19 +146,16 @@ class MyMapState extends State<MyMap> {
         });
       }
     });
-
   }
 
-
-  showRegionscount()async{
-     getCtx()!.read<SurveyCubit>().getMunicipalitiesRegion();
-     var user=getCtx()?.read<AuthCubit>().state.userData?.data?.name=='Administrator'?getCtx()?.read<AuthCubit>().state.userData?.data?.name:getCtx()?.read<AuthCubit>().state.userData?.data?.email;
+  showRegionscount() async {
+    getCtx()!.read<SurveyCubit>().getMunicipalitiesRegion();
+    var user = getCtx()?.read<AuthCubit>().state.userData?.data?.name == 'Administrator' ? getCtx()?.read<AuthCubit>().state.userData?.data?.name : getCtx()?.read<AuthCubit>().state.userData?.data?.email;
 
     getCtx()!.read<SurveyCubit>().getRegionCount(user);
-
   }
 
-  void _updateVisibleBounds() async{
+  void _updateVisibleBounds() async {
     if (!_isManagerReady || _polygonManager == null || _isZooming) return;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -182,13 +171,13 @@ class MyMapState extends State<MyMap> {
 
         // 3. Load markers from Hive based on current tile
         await loadMarkersForMapView(
-        bounds: bounds,
-        zoomLevel: currentZoom,
+          bounds: bounds,
+          zoomLevel: currentZoom,
         );
-
       });
     });
   }
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -198,17 +187,12 @@ class MyMapState extends State<MyMap> {
     super.dispose();
   }
 
-
   void _listenToMapEvents() {
     _mapEvents
         .debounceTime(const Duration(milliseconds: 500)) // ✅ Debounce rapid updates
         .distinct((prev, next) => prev.camera.zoom == next.camera.zoom) // ✅ Avoid redundant updates
-        .listen((event) {
-    });
-
+        .listen((event) {});
   }
-
-
 
   /// Handle marker tap with your original logic
   Future<void> _handleMarkerTap(MapMarkerModel marker) async {
@@ -216,7 +200,6 @@ class MyMapState extends State<MyMap> {
     print(DateTime.now());
     var vm = getCtx()!.read<SurveyCubit>();
     var status = getSurveyStatus(marker.status);
-
 
     var cadastralName = marker.cadastralParent; // You'll need to add this to MapMarkerModel
 
@@ -234,37 +217,28 @@ class MyMapState extends State<MyMap> {
 
     int index = vm.state.enterPriseData?.data?.indexWhere(
           (item) => item.name == marker.name,
-    ) ?? -1;
+        ) ??
+        -1;
 
-    if(index==-1){
+    if (index == -1) {
       return;
     }
 
-    String? access = getPermission(
-        (getCtx()!.read<AuthCubit>().state.userData?.data?.name) ?? "",
-        getCtx()!.read<AuthCubit>().state.userData?.data?.roles ?? [],
-        status,
-        vm.state.list?[index]?.formPostData?['detail']['name']
-    );
+    String? access = getPermission((getCtx()!.read<AuthCubit>().state.userData?.data?.name) ?? "", getCtx()!.read<AuthCubit>().state.userData?.data?.roles ?? [], status, vm.state.list?[index]?.formPostData?['detail']['name']);
 
     if (access == 'write') {
-      openScreen(enterpriseDetails, args: LinkedHashMap.from({
-        "enterPriseData": vm.state.list![index],
-        "data": vm.state.markerCadastralDetails,
-        "index": index,
-        "status": status
-      }));
+      openScreen(enterpriseDetails, args: LinkedHashMap.from({"enterPriseData": vm.state.list![index], "data": vm.state.markerCadastralDetails, "index": index, "status": status}));
     } else if (access == 'read') {
-      openScreen(cadastralPage, args: LinkedHashMap.from({
-        "cadastralData": vm.state.markerCadastralDetails,
-        "status": marker.status,
-        "data": vm.state.enterPriseData?.data?.firstWhere(
-                (item) => item.nameOrBusinessName == vm.state.list?[index].companyName,
-            orElse: () => EnterPrise(),
-
-        ),
-        "polygons":currentPolygons
-      }));
+      openScreen(cadastralPage,
+          args: LinkedHashMap.from({
+            "cadastralData": vm.state.markerCadastralDetails,
+            "status": marker.status,
+            "data": vm.state.enterPriseData?.data?.firstWhere(
+              (item) => item.nameOrBusinessName == vm.state.list?[index].companyName,
+              orElse: () => EnterPrise(),
+            ),
+            "polygons": currentPolygons
+          }));
     } else {
       debugPrint("NO ENTERPRISE DATA FOUND");
     }
@@ -283,6 +257,7 @@ class MyMapState extends State<MyMap> {
 
     return markers.take(countToKeep).toList();
   }
+
   /// Get markers for your map view with your custom onTap functionality
   Future<void> loadMarkersForMapView({
     required LatLngBounds bounds,
@@ -297,14 +272,13 @@ class MyMapState extends State<MyMap> {
     );
     final List<MapMarkerModel> visibleMarkers = reduceMarkersRandomly(markers, zoomLevel.round());
 
-
     // Clear existing markers
     finalMarkers.clear();
 
     // Convert to map markers with your onTap functionality
     for (final marker in visibleMarkers) {
       // Apply offset only if there are duplicates
-      cadastralParentCount[marker.cadastralParent??""] = (cadastralParentCount[marker.cadastralParent] ?? 0) + 1;
+      cadastralParentCount[marker.cadastralParent ?? ""] = (cadastralParentCount[marker.cadastralParent] ?? 0) + 1;
 
       double latOffset = 0.0;
       double lonOffset = 0.0;
@@ -314,9 +288,8 @@ class MyMapState extends State<MyMap> {
         lonOffset = (random.nextDouble() - 1) * 0.000090; // ±5 meters in longitude
       }
 
-
       var status = getSurveyStatus((marker.status ?? ""));
-      final position = LatLng(marker.latitude + latOffset, marker.longitude  + lonOffset);
+      final position = LatLng(marker.latitude + latOffset, marker.longitude + lonOffset);
 
       final markerWidget = Marker(
         point: position,
@@ -324,11 +297,7 @@ class MyMapState extends State<MyMap> {
           onTap: () async {
             await _handleMarkerTap(marker);
           },
-          child: CustomMarker(
-              color: getSurveyStatusColor(status),
-              isRejected: status == SurveyStatus.supervisorRejected ||
-                  status == SurveyStatus.saidCheifRejected
-          ),
+          child: CustomMarker(color: getSurveyStatusColor(status), isRejected: status == SurveyStatus.supervisorRejected || status == SurveyStatus.saidCheifRejected),
         ),
       );
 
@@ -342,8 +311,6 @@ class MyMapState extends State<MyMap> {
 
     print('Loaded ${finalMarkers.length} markers for map view');
   }
-
-
 
   Future<String> getCacheDirectory() async {
     // Get the application's document directory
@@ -362,16 +329,14 @@ class MyMapState extends State<MyMap> {
     return cacheDir.path;
   }
 
-bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
+  bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
     int intersectCount = 0;
     for (int j = 0; j < polygon.length - 1; j++) {
       LatLng a = polygon[j];
       LatLng b = polygon[j + 1];
 
       if ((a.latitude > point.latitude) != (b.latitude > point.latitude)) {
-        double atLng = (b.longitude - a.longitude) *
-            (point.latitude - a.latitude) /
-            (b.latitude - a.latitude) + a.longitude;
+        double atLng = (b.longitude - a.longitude) * (point.latitude - a.latitude) / (b.latitude - a.latitude) + a.longitude;
         if (point.longitude < atLng) {
           intersectCount++;
         }
@@ -379,8 +344,6 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
     }
     return (intersectCount % 2) == 1;
   }
-
-
 
   void _swipeHideBottomSheet() {
     if (_controller.isAttached) {
@@ -393,7 +356,6 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
   }
 
   void _showBottomSheet() {
-
     if (_controller.isAttached) {
       _controller.animateTo(
         0.8, // Expand to max height
@@ -402,697 +364,647 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
       );
     }
   }
+
   void _handleTabChange(int index) {
     switch (index) {
       case 0:
-        context.read<SurveyCubit>().state.currentFilter=[];
+        context.read<SurveyCubit>().state.isVisited = null;
         break;
       case 1:
-        var user=context.read<AuthCubit>().state.userData?.data?.email;
-        context.read<SurveyCubit>().state.currentFilter=[["_seen", "Like", "%$user%"]];
+        context.read<SurveyCubit>().state.isVisited = true;
         break;
       case 2:
-        var user=context.read<AuthCubit>().state.userData?.data?.email;
-        context.read<SurveyCubit>().state.currentFilter=[["_seen", "Not Like", "%$user%"]];
+        context.read<SurveyCubit>().state.isVisited = false;
         break;
     }
   }
 
-
-
-
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<SurveyCubit,SurveyState>(
-      builder: (context,state) {
-        return Scaffold(
-          body: Stack(
-            alignment: Alignment.center,
-            children: [
+    return BlocBuilder<SurveyCubit, SurveyState>(builder: (context, state) {
+      return Scaffold(
+        body: Stack(
+          alignment: Alignment.center,
+          children: [
+            Stack(
+              alignment: Alignment.bottomRight,
+              children: [
+                StreamBuilder<Position>(
+                    stream: positionStream,
+                    builder: (context, snapshot) {
+                      final Position? position = snapshot.hasData ? snapshot.data : null;
 
-              Stack(
-                alignment: Alignment.bottomRight,
-                children: [
-                  StreamBuilder<Position>(
-                      stream: positionStream,
-                      builder: (context, snapshot) {
-                        final Position? position =
-                            snapshot.hasData ? snapshot.data : null;
+                      if (!snapshot.hasData) {
+                      } else {}
 
-                        if (!snapshot.hasData) {
-                        } else {}
+                      return FlutterMap(
+                        mapController: _mapController,
+                        options: MapOptions(
+                          onTap: (tapPosition, latlng) async {
+                            if (_isLongPressInProgress) return;
+                            // Check if a polygon was tapped
 
-                        return FlutterMap(
-
-                          mapController: _mapController,
-
-                          options: MapOptions(
-                            onTap: (tapPosition, latlng) async{
-                              if (_isLongPressInProgress) return;
-                              // Check if a polygon was tapped
-
-
-                              Polygon? tappedPolygon = findTappedPolygon(latlng);
-                              if (tappedPolygon != null ) {
-                                setState(() {
-                                  selectedPolygon = tappedPolygon;
-                                });
-                                // Show a toast with the polygon label
-                                toast(context, "${tr("cadastral")} : ${tappedPolygon.label}");
-                                // You can add additional handling here
-
-                              }
-
+                            Polygon? tappedPolygon = findTappedPolygon(latlng);
+                            if (tappedPolygon != null) {
                               setState(() {
-                                _isLongPressInProgress = true;
+                                selectedPolygon = tappedPolygon;
                               });
-                              var body = {
-                                "long": latlng.longitude.toString(),
-                                "lat": latlng.latitude.toString()
-                              };
-                              print(DateTime.now());
-                           var res=await context
-                                  .read<SurveyCubit>()
-                                  .getTouchCadastralData(body);
-                               if(res?.message?.cadastralParcel==null){
-                                 setState(() {
-                                   _isLongPressInProgress = false; // Mark the long press action as in progress
-                                 });
-                                 return;
-                               }
-                              print(DateTime.now());
+                              // Show a toast with the polygon label
+                              toast(context, "${tr("cadastral")} : ${tappedPolygon.label}");
+                              // You can add additional handling here
+                            }
 
-                              var cadData = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull;
-                              if(cadData==null){
-                                setState(() {
-                                  _isLongPressInProgress = false; // Mark the long press action as in progress
-                                });
-                                return;
-                              }
-                              await getCtx()!.read<SurveyCubit>().emptyData();
-                              getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!,cadData.name);
-
-                              getCtx()!.read<SurveyCubit>().getCurrentLocation();
-                                    getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(getCtx()!);
-
-                              await openScreen(addSurvey,
-                                    args: LinkedHashMap.from({"data": cadData,"selectedPolygon":selectedPolygon,"polygonManager":  _polygonManager}));
-                              Future.delayed(const Duration(seconds: 0), () {
-                                setState(() {
-                                  _isLongPressInProgress = false; // Mark the long press action as in progress
-                                });
+                            setState(() {
+                              _isLongPressInProgress = true;
+                            });
+                            var body = {"long": latlng.longitude.toString(), "lat": latlng.latitude.toString()};
+                            print(DateTime.now());
+                            var res = await context.read<SurveyCubit>().getTouchCadastralData(body);
+                            if (res?.message?.cadastralParcel == null) {
+                              setState(() {
+                                _isLongPressInProgress = false; // Mark the long press action as in progress
                               });
-                            },
-                              onMapEvent: (MapEvent event) {
-                                event.camera.center;
-                                _mapEvents.add(event);
-                                zoom = _mapController.camera.zoom;
-                              },
+                              return;
+                            }
+                            print(DateTime.now());
 
-                              onMapReady: () {
-                                _updateVisibleBounds();
-                                setState(() {
-                                  isMapLoaded = true;
-                                });
-                              },
+                            var cadData = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull;
+                            if (cadData == null) {
+                              setState(() {
+                                _isLongPressInProgress = false; // Mark the long press action as in progress
+                              });
+                              return;
+                            }
+                            await getCtx()!.read<SurveyCubit>().emptyData();
+                            getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!, cadData.name);
 
-                              interactionOptions:
-                                  const InteractionOptions(rotationThreshold: 100),
+                            getCtx()!.read<SurveyCubit>().getCurrentLocation();
+                            getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(getCtx()!);
 
-                              initialCenter: LatLng(
-                                  position?.latitude ?? currentLocation!.latitude,
-                                  position?.longitude ?? currentLocation!.longitude),
-                              //    initialCenter:   LatLng(5.27024, -4.00193),
+                            await openScreen(addSurvey, args: LinkedHashMap.from({"data": cadData, "selectedPolygon": selectedPolygon, "polygonManager": _polygonManager}));
+                            Future.delayed(const Duration(seconds: 0), () {
+                              setState(() {
+                                _isLongPressInProgress = false; // Mark the long press action as in progress
+                              });
+                            });
+                          },
+                          onMapEvent: (MapEvent event) {
+                            event.camera.center;
+                            _mapEvents.add(event);
+                            zoom = _mapController.camera.zoom;
+                          },
 
-                              // Set fallback if initialPosition is null
-                              initialZoom: 9,
-                              keepAlive: true,
-                              minZoom: 2,
-                              maxZoom: 21,
+                          onMapReady: () {
+                            _updateVisibleBounds();
+                            setState(() {
+                              isMapLoaded = true;
+                            });
+                          },
 
-                              onLongPress: getCtx()!.read<AuthCubit>().state.userData?.data?.name=='Administrator'? (position, latLong) async {
-                                if (_isLongPressInProgress) return;
+                          interactionOptions: const InteractionOptions(rotationThreshold: 100),
+
+                          initialCenter: LatLng(position?.latitude ?? currentLocation!.latitude, position?.longitude ?? currentLocation!.longitude),
+                          //    initialCenter:   LatLng(5.27024, -4.00193),
+
+                          // Set fallback if initialPosition is null
+                          initialZoom: 9,
+                          keepAlive: true,
+                          minZoom: 2,
+                          maxZoom: 21,
+
+                          onLongPress: getCtx()!.read<AuthCubit>().state.userData?.data?.name == 'Administrator'
+                              ? (position, latLong) async {
+                                  if (_isLongPressInProgress) return;
                                   setState(() {
                                     _isLongPressInProgress = true; // Mark the long press action as in progress
-
                                   });
 
-                                var body = {
-                                  "long": latLong.longitude.toString(),
-                                  "lat": latLong.latitude.toString()
-                                };
-                                var geoRes = await context
-                                    .read<SurveyCubit>()
-                                    .getGeoSpatialData(body);
+                                  var body = {"long": latLong.longitude.toString(), "lat": latLong.latitude.toString()};
+                                  var geoRes = await context.read<SurveyCubit>().getGeoSpatialData(body);
 
-                                if (geoRes?.message?.cadastralParcel == null) {
-                                  toast(getCtx()!, tr("cadastralDataNotFound"),
-                                      isError: true);
+                                  if (geoRes?.message?.cadastralParcel == null) {
+                                    toast(getCtx()!, tr("cadastralDataNotFound"), isError: true);
+                                  } else {
+                                    // showLoader(getCtx()!);
+                                    var cadData = getCtx(getCtx())?.read<SurveyCubit>().state.cadastralData;
+                                    if (cadData == null) {
+                                      setState(() {
+                                        _isLongPressInProgress = false; // Mark the long press action as in progress
+                                      });
+                                      return;
+                                    }
+                                    await getCtx()!.read<SurveyCubit>().emptyData();
+                                    getCtx()!.read<SurveyCubit>().getCurrentLocation();
+                                    await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
+                                    await getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(getCtx()!);
+                                    // var queryParameters = {
+                                    //   'fields': jsonEncode(['*']),
+                                    //   'filters': jsonEncode([['name','=',cadData.name]]),
+                                    //   // Add the filters to query parameters
+                                    // };
+                                    // await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(
+                                    //     params: queryParameters,isMap: true);
 
-                                } else {
-                                  // showLoader(getCtx()!);
-                                  var cadData = getCtx(getCtx())
-                                      ?.read<SurveyCubit>()
-                                      .state
-                                      .cadastralData;
-                                  if(cadData==null){
+                                    await openScreen(addSurvey, args: LinkedHashMap.from({"data": cadData, "polygonManager": _polygonManager}));
+                                  }
+
+                                  Future.delayed(const Duration(seconds: 0), () {
                                     setState(() {
                                       _isLongPressInProgress = false; // Mark the long press action as in progress
                                     });
-                                    return;
-                                  }
-                                  await getCtx()!.read<SurveyCubit>().emptyData();
-                                   getCtx()!.read<SurveyCubit>().getCurrentLocation();
-                                  await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!);
-                                  await getCtx()
-                                      ?.read<SurveyCubit>()
-                                      .getIdentificationTemplateData(
-                                      getCtx()!);
-                                  // var queryParameters = {
-                                  //   'fields': jsonEncode(['*']),
-                                  //   'filters': jsonEncode([['name','=',cadData.name]]),
-                                  //   // Add the filters to query parameters
-                                  // };
-                                  // await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(
-                                  //     params: queryParameters,isMap: true);
+                                  });
+                                }
+                              : null,
+                        ),
+                        children: [
+                          // Base tile layer
+                          TileLayer(
+                            urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                            // subdomains: ['a', 'b', 'c'],
+                            userAgentPackageName: 'com.example.app',
+                            tileProvider: CachedTileProvider(
+                              store: HiveCacheStore(
+                                cacheDirectory,
+                              ),
+                            ),
+                            keepBuffer: 5,
+                            // Keep more tiles in memory (default is 2)
+                            panBuffer: 2,
+                            tileDisplay: TileDisplay.fadeIn(
+                              duration: Duration(milliseconds: 200),
+                              // startOpacity: 1.0,
+                              // reloadStartOpacity: 1.0
+                            ),
+                          ),
+                          // Main polygons layer
 
-                                  await openScreen(addSurvey,
-                                      args: LinkedHashMap.from({"data": cadData,"polygonManager":_polygonManager}));
+                          if (_isManagerReady)
+                            StreamBuilder<List<Polygon>>(
+                              stream: _polygonManager!.polygonsStream,
+                              builder: (context, snapshot) {
+                                // Always provide a default empty list
+                                final List<Polygon<Object>> polygons = snapshot.data ?? [];
+                                currentPolygons = polygons;
 
+                                // Skip rendering polygons during rapid zoom changes
+                                if (_isZooming && (_lastZoom - _mapController.camera.zoom).abs() > 2) {
+                                  return const SizedBox(); // Don't render polygons during rapid zoom
                                 }
 
-                                Future.delayed(const Duration(seconds: 0), () {
-                                  setState(() {
-                                    _isLongPressInProgress = false; // Mark the long press action as in progress
-                                  });
-                                });
-
-                              }:null,
-
-                              ),
-
-                          children: [
-                            // Base tile layer
-                            TileLayer(
-                              urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                              // subdomains: ['a', 'b', 'c'],
-                              userAgentPackageName: 'com.example.app',
-                              tileProvider: CachedTileProvider(
-                                store: HiveCacheStore(
-                                  cacheDirectory,
-                                ),
-
-                              ),
-                              keepBuffer: 5,  // Keep more tiles in memory (default is 2)
-                              panBuffer: 2,
-                              tileDisplay: TileDisplay.fadeIn(
-                                duration: Duration(milliseconds: 200),
-                                // startOpacity: 1.0,
-                                // reloadStartOpacity: 1.0
-                              ),
-                            ),
-                            // Main polygons layer
-                            Positioned(
-                              top: DeviceType.isMobile(context)?90:140,
-                              right: 20,
-                              child:  // use the default compass that is based on the cupertino compass icon
-                              MapCompass(
-                                icon: Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black26,
-                                        blurRadius: 6,
-                                        offset: Offset(0, 2),
+                                return Stack(
+                                  children: [
+                                    PolygonLayer(
+                                      polygons: polygons,
+                                      polygonCulling: true,
+                                    ),
+                                    if (selectedPolygon != null)
+                                      PolygonLayer(
+                                        polygons: [
+                                          Polygon(
+                                            points: selectedPolygon?.points ?? [],
+                                            color: Colors.indigoAccent.withValues(alpha: 0.5),
+                                            borderColor: ColorHelper.biege2,
+                                            label: selectedPolygon?.label,
+                                            labelStyle: TextStyle(color: Colors.deepPurple, fontWeight: FontWeight.w800),
+                                            borderStrokeWidth: 2.0,
+                                          )
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                                  padding: EdgeInsets.all(Responsive.padding(context, 2)),
-                                  child: Icon(
-                                    Icons.explore, // or use a custom compass icon
-                                    color: Colors.black,
-                                    size: 28,
-                                  ),
-                                ),
-                                hideIfRotatedNorth: false,
-                              ),
+                                  ],
+                                );
+                              },
                             ),
-                            Positioned(
-                              top: DeviceType.isMobile(context)?150:220,
-                              right: 30,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(vertical:Responsive.padding(context,2)),
+
+                          // Current location marker
+                          MarkerLayer(markers: [
+                            Marker(
+                              point: LatLng(position?.latitude ?? currentLocation!.latitude, position?.longitude ?? currentLocation!.longitude),
+                              width: 80,
+                              height: 80,
+                              child: const Icon(Icons.location_pin, color: Colors.red),
+                            ),
+                            ...finalMarkers
+                          ]),
+                          // Enterprise markers with clustering
+
+                          // MarkerClusterLayerWidget(
+                          //   options: MarkerClusterLayerOptions(
+                          //     disableClusteringAtZoom: 20,
+                          //     markers: finalMarkers,
+                          //     builder: (context, clusterMarkers) {
+                          //       return clusterMarkers.first.child;
+                          //     },
+                          //   ),
+                          // ),
+                          Positioned(
+                            top: DeviceType.isMobile(context) ? 90 : 140,
+                            right: 20,
+                            child: // use the default compass that is based on the cupertino compass icon
+                                MapCompass(
+                              icon: Container(
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(Responsive.boxH(context, 10)),
-                                ),
-
-                                child: Column(
-                                  children: [
-                                    FloatingActionButton(
-                                      elevation: 0,
-                                      heroTag: 'zoomIn',
-                                      backgroundColor: Colors.transparent, // <-- Change this to any color you want
-                                      mini: true,
-                                      child: Icon(Icons.add,color: Colors.black,),
-                                      onPressed: () {
-                                        setState(() {
-                                          zoom += 1;
-                                          _mapController.move(_mapController.camera.center, zoom);
-                                        });
-                                      },
-                                    ),
-                                    SizedBox(height: Responsive.boxH(context, 0.5)),
-                                    FloatingActionButton(
-                                      elevation: 0,
-                                      heroTag: 'zoomOut',
-                                      backgroundColor: Colors.transparent, // <-- Change this to any color you want
-                                      mini: true,
-                                      child: Icon(Icons.remove,color: Colors.black,),
-                                      onPressed: () {
-                                        setState(() {
-                                          zoom -= 1;
-                                          _mapController.move(_mapController.camera.center, zoom);
-                                        });
-                                      },
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black26,
+                                      blurRadius: 6,
+                                      offset: Offset(0, 2),
                                     ),
                                   ],
                                 ),
-                              ),
-                            ),
-                            if (_isManagerReady)
-                              StreamBuilder<List<Polygon>>(
-                                stream: _polygonManager!.polygonsStream,
-                                builder: (context, snapshot) {
-                                  // Always provide a default empty list
-                                  final List<Polygon<Object>> polygons = snapshot.data ?? [];
-                                  currentPolygons=polygons;
-
-                                  // Skip rendering polygons during rapid zoom changes
-                                  if (_isZooming && (_lastZoom - _mapController.camera.zoom).abs() > 2) {
-                                    return const SizedBox(); // Don't render polygons during rapid zoom
-                                  }
-
-                                  return Stack(
-                                    children: [
-                                      PolygonLayer(
-                                        polygons: polygons,
-                                        polygonCulling: true,
-                                      ),
-                                      if (selectedPolygon != null)
-                                        PolygonLayer(
-                                          polygons: [
-                                            Polygon(
-                                              points: selectedPolygon?.points??[],
-                                              color: Colors.indigoAccent.withValues(alpha: 0.5),
-                                              borderColor: ColorHelper.biege2,
-                                              label: selectedPolygon?.label,
-                                              labelStyle: TextStyle(color: Colors.deepPurple,fontWeight: FontWeight.w800),
-                                              borderStrokeWidth: 2.0,
-                                            )
-                                          ],
-                                        ),
-                                    ],
-                                  );
-                                },
-                              ),
-
-
-                            // Current location marker
-                            MarkerLayer(markers: [
-                              Marker(
-                                point: LatLng(
-                                    position?.latitude ?? currentLocation!.latitude,
-                                    position?.longitude ?? currentLocation!.longitude),
-                                width: 80,
-                                height: 80,
-                                child: const Icon(Icons.location_pin, color: Colors.red),
-                              ),...finalMarkers
-                            ]),
-                            // Enterprise markers with clustering
-
-                            // MarkerClusterLayerWidget(
-                            //   options: MarkerClusterLayerOptions(
-                            //     disableClusteringAtZoom: 20,
-                            //     markers: finalMarkers,
-                            //     builder: (context, clusterMarkers) {
-                            //       return clusterMarkers.first.child;
-                            //     },
-                            //   ),
-                            // ),
-
-                            Visibility(
-                              visible: !isMapLoaded,
-                              child: const Center(child: CircularProgressIndicator()),
-                            ),
-                          ],
-
-                        );
-
-
-                      }
-                      ),
-
-                  Positioned(
-                    bottom: Responsive.boxH(context, 13), // Adjust to place it above the draggable sheet
-                    right:  Responsive.boxW(context, 3),   // Adjust for right-side placement
-                    child: IconButton(
-                      onPressed: () {
-                        if (currentLocation != null) {
-                          initMapLoad();
-                          _mapController.move(currentLocation!, 18);
-                          _mapController.rotate(0);
-                        } else {
-                          debugPrint('Map is still loading initial location');
-                        }
-                      },
-                      icon: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(Responsive.padding(context, 8)),
-                        ),
-                        padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context)?3:2)),
-                        child: const Icon(Icons.location_searching, color: Colors.black),
-                      ),
-                    ),
-                  ),
-
-                    GestureDetector(
-                      onVerticalDragUpdate: (details) {
-                        if (details.primaryDelta! < -5) {
-                          _showBottomSheet(); // Detect swipe up
-                        } else if (details.primaryDelta! > 5) {
-                          _swipeHideBottomSheet(); // Detect swipe down
-                        }
-                      },
-                      child: DraggableScrollableSheet(
-
-                        controller: _controller,
-                        snapAnimationDuration: Duration(milliseconds: 500),
-                        snap: true,
-                        initialChildSize: DeviceType.isMobile(context)?0.16:0.14,
-                        minChildSize: DeviceType.isMobile(context)?0.16:0.14,
-                        maxChildSize: 0.8,
-                        builder: (context, scrollController) {
-                          return Container(
-                            decoration: const BoxDecoration(
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 5,
-                                  offset: Offset(0, -2),
+                                padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                                child: Icon(
+                                  Icons.explore, // or use a custom compass icon
+                                  color: Colors.black,
+                                  size: 28,
                                 ),
-                              ],
-                              color: Colors.white,
-                              borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-                            ),
-                            child: DefaultTabController(
-                              length: 3,
-                              child: Builder(
-                                builder: (BuildContext context) {
-
-                                  final TabController controller = DefaultTabController.of(context);
-                                  final ValueNotifier<int> tabIndexNotifier = ValueNotifier(controller.index);
-                                  controller.addListener(() {
-                                    if (!controller.indexIsChanging) {
-                                      _handleTabChange(controller.index);
-                                      tabIndexNotifier.value = controller.index;
-
-                                      // add code to be executed on TabBar change
-                                    }
-                                  });
-
-                                  return Column(
-                                    mainAxisSize: MainAxisSize.max,
-                                    children: [
-                                      // Drag handle
-
-                                      Container(
-                                        height: 5,
-                                        width: 50,
-                                        margin: EdgeInsets.only(top: 10, bottom: 0),
-                                        decoration: BoxDecoration(
-                                          color: Colors.grey[400],
-                                          borderRadius: BorderRadius.circular(10),
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding:  EdgeInsets.symmetric(vertical:Responsive.padding(context, DeviceType.isMobile(context)?2:1)),
-                                        child: Text('Parcelle(s) cadastrale(s)', style: FontHelper.bodyStyle(color: Colors.black),),
-                                      ),
-                                      // Tab bar with fixed height
-                                      TabBar(
-                                        dividerColor: ColorHelper.containerBorder,
-                                        labelColor: ColorHelper.buttonBrown,
-                                        indicatorColor: ColorHelper.buttonBrown,
-                                        unselectedLabelColor: Colors.grey,
-                                        labelStyle: FontHelper.smallStyle(color: ColorHelper.buttonBrown,fontWeight: FontWeight.bold),
-                                        unselectedLabelStyle: FontHelper.smallStyle(color: ColorHelper.buttonBrown,fontWeight: FontWeight.bold),
-
-                                        tabs: [
-                                          Tab(text:'Toutes (${(context.read<SurveyCubit>().state.reportData?['cp_assigned']??0).toString()})'),
-                                          Tab(text:'Visitées (${(context.read<SurveyCubit>().state.reportData?['cp_visited']??0).toString()})'),
-                                          Tab(text:'À visiter (${((context.read<SurveyCubit>().state.reportData?['cp_assigned']??0)-(context.read<SurveyCubit>().state.reportData?['cp_visited']??0)).toString()})'),
-                                        ],
-                                      ),
-                                      // Tab Views with Expanded
-                                      Expanded(
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: TabBarView(
-                                            physics: const ClampingScrollPhysics(), // Explicitly set physics to ensure swipe works
-                                            children: [
-                                              NewScreen(
-                                                polygonManager: _polygonManager,
-                                                tabIndex: tabIndexNotifier ,
-                                                scrollController: scrollController,
-                                              ),
-                                              NewScreen(
-                                                polygonManager: _polygonManager,
-                                                tabIndex: tabIndexNotifier,
-                                                scrollController: scrollController,
-                                              ),
-                                              NewScreen(
-                                                polygonManager: _polygonManager,
-                                                tabIndex: tabIndexNotifier,
-                                                scrollController: scrollController,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-
-                                    ],
-                                  );
-                                },
                               ),
+                              hideIfRotatedNorth: false,
                             ),
-                          );
-                        },
-                      ),
-                    ),
-                  /// Floating button positioned at the bottom right
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                       SizedBox(height: Responsive.boxH(context, 2)), // Spacing from top
-                      Center(
-                        child: SizedBox(
-                          height: Responsive.boxH(context, DeviceType.isMobile(context)?8:9),
-                          width: Responsive.boxW(context, 90),
-                          child: Card(
-                            color: Colors.white,
-                            elevation: 4,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Padding(
-                              padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 5), vertical:  Responsive.padding(context, DeviceType.isMobile(context)?2:1)),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.max,
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          ),
+                          Positioned(
+                            top: DeviceType.isMobile(context) ? 150 : 220,
+                            right: 30,
+                            child: Container(
+                              padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 2)),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(Responsive.boxH(context, 10)),
+                              ),
+                              child: Column(
                                 children: [
-                                  // Left side (Enquêtes réalisées)
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Row(
-                                        children:  [
-                                          Image.asset('assets/icon/Vector.png',height: Responsive.boxH(context, 3),width:Responsive.boxW(context, 3)),
-                                          SizedBox(width: Responsive.boxW(context, 1)),
-
-                                          Text(
-                                            "Enquêtes réalisées",
-                                            style:  FontHelper.smallStyle(color: Color(0xff625B71),fontWeight: FontWeight.bold),
-                                          ),
-                                        ],
-                                      ),
-
-                                      Padding(
-                                        padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
-                                        child: Text(
-                                          (context.read<SurveyCubit>().state.conductedCadastralsCount??0).toString(),
-                                          style:FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold),
-                                        ),
-                                      ),
-                                    ],
+                                  FloatingActionButton(
+                                    elevation: 0,
+                                    heroTag: 'zoomIn',
+                                    backgroundColor: Colors.transparent,
+                                    // <-- Change this to any color you want
+                                    mini: true,
+                                    child: Icon(
+                                      Icons.add,
+                                      color: Colors.black,
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        zoom += 1;
+                                        _mapController.move(_mapController.camera.center, zoom);
+                                      });
+                                    },
                                   ),
-                                  // Arrow icon
-                                  Column(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      Padding(
-                                        padding:  EdgeInsets.only(top:Responsive.padding(context, 5),bottom: DeviceType.isTablet(context)?12:0),
-                                        child: Icon(Icons.arrow_forward, size: Responsive.boxH(context, 2), color: Colors.orange),
-                                      ),
-                                    ],
+                                  SizedBox(height: Responsive.boxH(context, 0.5)),
+                                  FloatingActionButton(
+                                    elevation: 0,
+                                    heroTag: 'zoomOut',
+                                    backgroundColor: Colors.transparent,
+                                    // <-- Change this to any color you want
+                                    mini: true,
+                                    child: Icon(
+                                      Icons.remove,
+                                      color: Colors.black,
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        zoom -= 1;
+                                        _mapController.move(_mapController.camera.center, zoom);
+                                      });
+                                    },
                                   ),
-                                  // Right side (Parcelles visitées)
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Row(
-                                        children:  [
-                                          Image.asset('assets/icon/Vector_flag.png',height: Responsive.boxH(context, 3),width:Responsive.boxW(context, 3)),
-                                          SizedBox(width: Responsive.boxW(context, 1)),
-                                          Text(
-                                            "Parcelles visitées",
-                                            style:  FontHelper.smallStyle(color: Color(0xff625B71),fontWeight:FontWeight.bold),
-                                          ),
-                                        ],
-                                      ),
-
-                                      Padding(
-                                        padding:  EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
-
-                                        child: Text(
-                                            (context.read<SurveyCubit>().state.cadastralsVisitedCount??0).toString(),
-                                          style:FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  // Grid icon
-                                   Padding(
-                                     padding:  EdgeInsets.only(top:Responsive.padding(context, 5),bottom: DeviceType.isTablet(context)?12:0),
-                                     child: Image.asset('assets/icon/grid.png',height: Responsive.boxH(context, 3.3),width:Responsive.boxW(context, 3.3)),
-                                   ),
                                 ],
                               ),
                             ),
                           ),
-                        ),
-                      ),
 
-
-                    ],
-                  )
-
-                ],
-              ),
-              Visibility(
-                  visible: _isLongPressInProgress,
-                  child: Container(
-                      height: MediaQuery.sizeOf(context).height,
-                      width: MediaQuery.sizeOf(context).width,
-                      color: ColorHelper.biege2.withValues(alpha:0.3),
-                      child: const Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          LogoWaveFillTransparent(),
+                          Visibility(
+                            visible: !isMapLoaded,
+                            child: Center(child: LogoWaveFillTransparent()),
+                          ),
                         ],
-                      ))),
-              // 🔼 Loader overlay (full screen center)
-              if (state.getTemplateProcessState == ProcessState.loading)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    ignoring: false, // So user can still interact with bottom sheet if needed
-                    child: Container(
-                      alignment: Alignment.center,
-                      color: ColorHelper.biege2.withValues(alpha: 0.3), // Optional: use Colors.black26 for dim effect
-                      child: const LogoWaveFillTransparent(),
+                      );
+                    }),
+
+                Positioned(
+                  bottom: Responsive.boxH(context, 13), // Adjust to place it above the draggable sheet
+                  right: Responsive.boxW(context, 3), // Adjust for right-side placement
+                  child: IconButton(
+                    onPressed: () {
+                      if (currentLocation != null) {
+                        initMapLoad();
+                        _mapController.move(currentLocation!, 18);
+                        _mapController.rotate(0);
+                      } else {
+                        debugPrint('Map is still loading initial location');
+                      }
+                    },
+                    icon: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(Responsive.padding(context, 8)),
+                      ),
+                      padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 3 : 2)),
+                      child: const Icon(Icons.location_searching, color: Colors.black),
                     ),
                   ),
                 ),
-              BlocBuilder<SurveyCubit, SurveyState>(
-                builder: (context, state) {
-                  if (state.status == MarkerLoading.loading) {
-                    return Center(
-                      child: Card(
-                        elevation: 6,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                        color: Colors.white.withValues(alpha: 0.95),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children:  [
-                                  Icon(Icons.map, color: Colors.green, size: 28),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    "Loading...",
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+
+                GestureDetector(
+                  onVerticalDragUpdate: (details) {
+                    if (details.primaryDelta! < -5) {
+                      _showBottomSheet(); // Detect swipe up
+                    } else if (details.primaryDelta! > 5) {
+                      _swipeHideBottomSheet(); // Detect swipe down
+                    }
+                  },
+                  child: DraggableScrollableSheet(
+                    controller: _controller,
+                    snapAnimationDuration: Duration(milliseconds: 500),
+                    snap: true,
+                    initialChildSize: DeviceType.isMobile(context) ? 0.16 : 0.14,
+                    minChildSize: DeviceType.isMobile(context) ? 0.16 : 0.14,
+                    maxChildSize: 0.8,
+                    builder: (context, scrollController) {
+                      return Container(
+                        decoration: const BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black26,
+                              blurRadius: 5,
+                              offset: Offset(0, -2),
+                            ),
+                          ],
+                          color: Colors.white,
+                          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+                        ),
+                        child: DefaultTabController(
+                          length: 3,
+                          child: Builder(
+                            builder: (BuildContext context) {
+                              final TabController controller = DefaultTabController.of(context);
+                              final ValueNotifier<int> tabIndexNotifier = ValueNotifier(controller.index);
+                              controller.addListener(() {
+                                if (!controller.indexIsChanging) {
+                                  _handleTabChange(controller.index);
+                                  tabIndexNotifier.value = controller.index;
+
+                                  // add code to be executed on TabBar change
+                                }
+                              });
+
+                              return Column(
+                                mainAxisSize: MainAxisSize.max,
+                                children: [
+                                  // Drag handle
+
+                                  Container(
+                                    height: 5,
+                                    width: 50,
+                                    margin: EdgeInsets.only(top: 10, bottom: 0),
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey[400],
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 1)),
+                                    child: Text(
+                                      'Parcelle(s) cadastrale(s)',
+                                      style: FontHelper.bodyStyle(color: Colors.black),
+                                    ),
+                                  ),
+                                  // Tab bar with fixed height
+                                  TabBar(
+                                    dividerColor: ColorHelper.containerBorder,
+                                    labelColor: ColorHelper.buttonBrown,
+                                    indicatorColor: ColorHelper.buttonBrown,
+                                    unselectedLabelColor: Colors.grey,
+                                    labelStyle: FontHelper.smallStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.bold),
+                                    unselectedLabelStyle: FontHelper.smallStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.bold),
+                                    tabs: [
+                                      Tab(text: 'Toutes (${(context.read<SurveyCubit>().state.reportData?['cp_assigned'] ?? 0).toString()})'),
+                                      Tab(text: 'Visitées (${(context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0).toString()})'),
+                                      Tab(text: 'À visiter (${((context.read<SurveyCubit>().state.reportData?['cp_assigned'] ?? 0) - (context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0)).toString()})'),
+                                    ],
+                                  ),
+                                  // Tab Views with Expanded
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(8.0),
+                                      child: TabBarView(
+                                        physics: const ClampingScrollPhysics(), // Explicitly set physics to ensure swipe works
+                                        children: [
+                                          NewScreen(
+                                            polygonManager: _polygonManager,
+                                            tabIndex: tabIndexNotifier,
+                                            scrollController: scrollController,
+                                          ),
+                                          NewScreen(
+                                            polygonManager: _polygonManager,
+                                            tabIndex: tabIndexNotifier,
+                                            scrollController: scrollController,
+                                          ),
+                                          NewScreen(
+                                            polygonManager: _polygonManager,
+                                            tabIndex: tabIndexNotifier,
+                                            scrollController: scrollController,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ],
-                              ),
-                              const SizedBox(height: 16),
-                              SizedBox(
-                                width: 220,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: LinearProgressIndicator(
-                                    value: state.startupProgress,
-                                    minHeight: 6,
-                                    backgroundColor: Colors.grey[300],
-                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
-                                  ),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                /// Floating button positioned at the bottom right
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(height: Responsive.boxH(context, 2)), // Spacing from top
+                    Center(
+                      child: SizedBox(
+                        height: Responsive.boxH(context, DeviceType.isMobile(context) ? 8 : 9),
+                        width: Responsive.boxW(context, 90),
+                        child: Card(
+                          color: Colors.white,
+                          elevation: 4,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 5), vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 1)),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.max,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                // Left side (Enquêtes réalisées)
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Image.asset('assets/icon/Vector.png', height: Responsive.boxH(context, 3), width: Responsive.boxW(context, 3)),
+                                        SizedBox(width: Responsive.boxW(context, 1)),
+                                        Text(
+                                          "Enquêtes réalisées",
+                                          style: FontHelper.smallStyle(color: Color(0xff625B71), fontWeight: FontWeight.bold),
+                                        ),
+                                      ],
+                                    ),
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
+                                      child: Text(
+                                        (context.read<SurveyCubit>().state.conductedCadastralsCount ?? 0).toString(),
+                                        style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                              const SizedBox(height: 12),
-                              Text(
-                                "${(state.startupProgress * 100).toStringAsFixed(0)}% complete",
-                                style: const TextStyle(fontSize: 14, color: Colors.black54),
-                              ),
-                            ],
+                                // Arrow icon
+                                Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    Padding(
+                                      padding: EdgeInsets.only(top: Responsive.padding(context, 5), bottom: DeviceType.isTablet(context) ? 12 : 0),
+                                      child: Icon(Icons.arrow_forward, size: Responsive.boxH(context, 2), color: Colors.orange),
+                                    ),
+                                  ],
+                                ),
+                                // Right side (Parcelles visitées)
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Image.asset('assets/icon/Vector_flag.png', height: Responsive.boxH(context, 3), width: Responsive.boxW(context, 3)),
+                                        SizedBox(width: Responsive.boxW(context, 1)),
+                                        Text(
+                                          "Parcelles visitées",
+                                          style: FontHelper.smallStyle(color: Color(0xff625B71), fontWeight: FontWeight.bold),
+                                        ),
+                                      ],
+                                    ),
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
+                                      child: Text(
+                                        (context.read<SurveyCubit>().state.cadastralsVisitedCount ?? 0).toString(),
+                                        style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                // Grid icon
+                                Padding(
+                                  padding: EdgeInsets.only(top: Responsive.padding(context, 5), bottom: DeviceType.isTablet(context) ? 12 : 0),
+                                  child: Image.asset('assets/icon/grid.png', height: Responsive.boxH(context, 3.3), width: Responsive.boxW(context, 3.3)),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    );
-                  }
-                  return const SizedBox();
-                },
-              )
-
-
-            ],
-          ),
-            );
-      }
-    );
-
+                    ),
+                  ],
+                )
+              ],
+            ),
+            Visibility(
+                visible: _isLongPressInProgress,
+                child: Container(
+                    height: MediaQuery.sizeOf(context).height,
+                    width: MediaQuery.sizeOf(context).width,
+                    color: ColorHelper.biege2.withValues(alpha: 0.3),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        LogoWaveFillTransparent(),
+                      ],
+                    ))),
+            // 🔼 Loader overlay (full screen center)
+            if (state.getTemplateProcessState == ProcessState.loading)
+              Positioned.fill(
+                child: IgnorePointer(
+                  ignoring: false, // So user can still interact with bottom sheet if needed
+                  child: Container(
+                    alignment: Alignment.center,
+                    color: ColorHelper.biege2.withValues(alpha: 0.3), // Optional: use Colors.black26 for dim effect
+                    child: LogoWaveFillTransparent(),
+                  ),
+                ),
+              ),
+            BlocBuilder<SurveyCubit, SurveyState>(
+              builder: (context, state) {
+                if (state.status == MarkerLoading.loading) {
+                  return Center(
+                    child: Card(
+                      elevation: 6,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      color: Colors.white.withValues(alpha: 0.95),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.map, color: Colors.green, size: 28),
+                                SizedBox(width: 8),
+                                Text(
+                                  "Loading...",
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            SizedBox(
+                              width: 220,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: LinearProgressIndicator(
+                                  value: state.startupProgress,
+                                  minHeight: 6,
+                                  backgroundColor: Colors.grey[300],
+                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              "${(state.startupProgress * 100).toStringAsFixed(0)}% complete",
+                              style: const TextStyle(fontSize: 14, color: Colors.black54),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }
+                return const SizedBox();
+              },
+            )
+          ],
+        ),
+      );
+    });
   }
 
-
-
-  void initMapLoad() async{
+  void initMapLoad() async {
     MapHelper().checkLocationPermission().then((_) async {
-
       LatLng? currentPosition = await MapHelper().getCurrentLocation();
       print(currentPosition);
       if (currentPosition != null) {
-        if(!mounted) return;
+        if (!mounted) return;
 
         setState(() {
-          currentLocation =
-              LatLng(currentPosition.latitude, currentPosition.longitude);
+          currentLocation = LatLng(currentPosition.latitude, currentPosition.longitude);
           _mapController.move(currentLocation!, 17);
           // currentLocation =
           //     const LatLng(5.295562, -3.976833);
@@ -1106,8 +1018,7 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.bestForNavigation,
           // Highest accuracy setting
-          distanceFilter:
-              1, // Minimum distance (in meters) to trigger location update
+          distanceFilter: 1, // Minimum distance (in meters) to trigger location update
         ),
       );
       positionStream?.listen((Position position) {
@@ -1120,46 +1031,35 @@ bool isPointInPolygon(LatLng point, List<LatLng> polygon) {
   }
 
   Future<void> getDataFromServer() async {
-
-
     var vm = getCtx()!.read<SurveyCubit>();
 
-    var user=getCtx()?.read<AuthCubit>().state.userData?.data?.name=='Administrator'?getCtx()?.read<AuthCubit>().state.userData?.data?.name:getCtx()?.read<AuthCubit>().state.userData?.data?.email;
+    var user = getCtx()?.read<AuthCubit>().state.userData?.data?.name == 'Administrator' ? getCtx()?.read<AuthCubit>().state.userData?.data?.name : getCtx()?.read<AuthCubit>().state.userData?.data?.email;
     vm.showAllCount(user);
-    await getCtx()!.read<SurveyCubit>().showReportMenu(user,"",DateFormat('yyyy-MM-dd').format(DateTime.now()));
+    await getCtx()!.read<SurveyCubit>().showReportMenu(user, "", DateFormat('yyyy-MM-dd').format(DateTime.now()));
 
     vm.state.currentFilter = [];
+    if ((vm.state.mapCadastralParcel?.data ?? []).isEmpty || (vm.state.mapEnterpriseData?.message ?? []).isEmpty) {
+      vm.showMarkersLoading(MarkerLoading.loading);
+      await getCtx()!.read<SurveyCubit>().getCadastralParcelsForMapView();
 
-    vm.showMarkersLoading(MarkerLoading.loading);
-     await getCtx()!.read<SurveyCubit>().getCadastralParcelsForMapView();
+      _polygonManager?.buildParcelRTree(vm.state.mapCadastralParcel?.data ?? []);
+      await vm.getEnterpriseMapData();
+      await initializeMarkers(onProgress: (processed, total) {
+        final progress = total == 0 ? 0.0 : processed / total;
+        vm.updateMarkerProgress(progress); // NEW: Update BLoC state
+      });
 
-    _polygonManager?.buildParcelRTree(vm.state.mapCadastralParcel?.data ?? []);
-    await vm.getEnterpriseMapData();
-    await initializeMarkers(onProgress: (processed, total) {
-      final progress = total == 0 ? 0.0 : processed / total;
-      vm.updateMarkerProgress(progress); // NEW: Update BLoC state
-    });
-
-
-    vm.showMarkersLoading(MarkerLoading.done);
-
+      vm.showMarkersLoading(MarkerLoading.done);
+    }
   }
-
-
 
   // Add this method to find the tapped polygon
   Polygon? findTappedPolygon(LatLng tapPoint) {
-    for (var polygon in currentPolygons??[]) {
+    for (var polygon in currentPolygons ?? []) {
       if (isPointInPolygon(tapPoint, polygon.points)) {
         return polygon;
       }
     }
     return null;
   }
-
-
-
 }
-
-
-

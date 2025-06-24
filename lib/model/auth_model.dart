@@ -8,11 +8,11 @@ class AuthTokenModel {
 
   AuthTokenModel(
       {this.accessToken,
-        this.expiresIn,
-        this.tokenType,
-        this.scope,
-        this.refreshToken,
-        this.idToken});
+      this.expiresIn,
+      this.tokenType,
+      this.scope,
+      this.refreshToken,
+      this.idToken});
 
   AuthTokenModel.fromJson(Map<String, dynamic> json) {
     accessToken = json['access_token'];

@@ -8,7 +8,7 @@ import '../helper/font_helper.dart';
 class MyDropdown extends StatefulWidget {
   final String? title;
   final String? hint;
-  final Color?color;
+  final Color? color;
   final String? selectedItem;
   final List<DropdownMenuItem<String>> items;
   final Function(String?) onChanged;
@@ -45,12 +45,18 @@ class MyDropdownState extends State<MyDropdown> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border.all(color: widget.color??ColorHelper.editIcon),
-        borderRadius: BorderRadius.circular(Responsive.padding(context, DeviceType.isMobile(context)?3:1.5)),
+        border: Border.all(color: widget.color ?? ColorHelper.editIcon),
+        borderRadius: BorderRadius.circular(Responsive.padding(
+            context, DeviceType.isMobile(context) ? 3 : 1.5)),
       ),
       padding: EdgeInsets.symmetric(
-        horizontal: Responsive.padding(context, DeviceType.isMobile(context)?4:2),
-        vertical: Responsive.padding(context, DeviceType.isMobile(context)? 3 :1.2), // Adjusted to prevent clipping
+        horizontal:
+            Responsive.padding(context, DeviceType.isMobile(context) ? 4 : 2),
+        vertical: Responsive.padding(
+            context,
+            DeviceType.isMobile(context)
+                ? 3
+                : 1.2), // Adjusted to prevent clipping
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
@@ -61,7 +67,8 @@ class MyDropdownState extends State<MyDropdown> {
           itemHeight: kMinInteractiveDimension, // Ensures enough vertical space
           alignment: Alignment.centerLeft,
 
-          style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.w400),
+          style: FontHelper.captionStyle(
+              color: Colors.black, fontWeight: FontWeight.w400),
           selectedItemBuilder: (BuildContext context) {
             return menuList.map((item) {
               if (item.child is Padding) {
@@ -70,12 +77,10 @@ class MyDropdownState extends State<MyDropdown> {
                   final sizedBox = padding.child as SizedBox;
                   if (sizedBox.child is Text) {
                     final text = sizedBox.child as Text;
-                    return Text(
-                      text.data ?? '',
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 1,
-                      style: FontHelper.bodyStyle(color: Colors.black)
-                    );
+                    return Text(text.data ?? '',
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                        style: FontHelper.bodyStyle(color: Colors.black));
                   }
                 }
               }
@@ -92,17 +97,13 @@ class MyDropdownState extends State<MyDropdown> {
             widget.onChanged(selectedItemData);
           },
 
-
-          hint: Text(
-            widget.hint ?? 'Select an item',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style:FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.w400)
-          ),
+          hint: Text(widget.hint ?? 'Select an item',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FontHelper.captionStyle(
+                  color: Colors.black, fontWeight: FontWeight.w400)),
         ),
       ),
     );
   }
-
-
 }

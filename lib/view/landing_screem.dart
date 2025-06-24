@@ -15,13 +15,13 @@ class LandingScreen extends StatefulWidget {
 }
 
 class _LandingScreenState extends State<LandingScreen> {
-
   @override
   void initState() {
     getData(context);
 
     super.initState();
   }
+
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
@@ -32,21 +32,18 @@ class _LandingScreenState extends State<LandingScreen> {
   getData(context) async {
     String data = await SharedPreferenceHelper().getToken();
 
-
     if (data.isNotEmpty) {
       try {
         await getCtx()!.read<AuthCubit>().getUserData();
         // await getCtx()!.read<SurveyCubit>().getGeoPolygons();
 
-         getCtx()!.read<SurveyCubit>().getTemplateData(context);
+        getCtx()!.read<SurveyCubit>().getTemplateData(context);
         // Initialize markers into Hive tiles - call this once when app starts
-
-
       } catch (e) {
         rethrow;
       } finally {
         openScreen(homeScreen, requiresAsInitial: true);
-         getCtx()!.read<SurveyCubit>().getCurrentLocation();
+        getCtx()!.read<SurveyCubit>().getCurrentLocation();
       }
     } else {
       openScreen(loginScreen, requiresAsInitial: true);

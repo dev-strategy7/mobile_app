@@ -6,7 +6,8 @@ class LogoWaveFillTransparent extends StatefulWidget {
   const LogoWaveFillTransparent({super.key});
 
   @override
-  State<LogoWaveFillTransparent> createState() => _LogoWaveFillTransparentState();
+  State<LogoWaveFillTransparent> createState() =>
+      _LogoWaveFillTransparentState();
 }
 
 class _LogoWaveFillTransparentState extends State<LogoWaveFillTransparent>
@@ -42,7 +43,7 @@ class _LogoWaveFillTransparentState extends State<LogoWaveFillTransparent>
               child: Image.asset(
                 'assets/icon/repae_loading_icon.png',
                 width: 70.w,
-                height:70.h,
+                height: 70.h,
                 fit: BoxFit.contain,
               ),
             );
@@ -58,7 +59,6 @@ class WaveClipper extends CustomClipper<Path> {
 
   WaveClipper({required this.animationValue});
 
-
   @override
   Path getClip(Size size) {
     final path = Path();
@@ -71,7 +71,8 @@ class WaveClipper extends CustomClipper<Path> {
     for (double i = 0; i <= size.width; i++) {
       double dx = i;
       double dy = waveHeight +
-          waveAmplitude * sin((i / waveLength * 2 * pi) + (animationValue * 2 * pi));
+          waveAmplitude *
+              sin((i / waveLength * 2 * pi) + (animationValue * 2 * pi));
       path.lineTo(dx, dy);
     }
 

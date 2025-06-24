@@ -23,8 +23,6 @@ class PolygonTile extends HiveObject {
   PolygonTile(this.zoom, this.x, this.y, this.polygons, this.bounds);
 }
 
-
-
 @HiveType(typeId: 16)
 class LatLngPoint {
   @HiveField(0)

@@ -9,10 +9,16 @@ class CadestralSurveyData {
 
   CadestralSurveyData({this.data});
 
-  CadestralSurveyData.fromJson( json) {
+  CadestralSurveyData.fromJson(json) {
     if (json['message'] != null) {
       data = <CadastralData>[];
       json['message'].forEach((v) {
+        data!.add(CadastralData.fromJson(v));
+      });
+    }
+    if (json['data'] != null) {
+      data = <CadastralData>[];
+      json['data'].forEach((v) {
         data!.add(CadastralData.fromJson(v));
       });
     }
@@ -27,7 +33,7 @@ class CadestralSurveyData {
   }
 
   /// Append new data to the existing list
-  void appendData( newSurveyData) {
+  void appendData(newSurveyData) {
     if (newSurveyData['data'] != null) {
       data ??= <CadastralData>[]; // Initialize the list if null
       data!.addAll(newSurveyData['data']);
@@ -120,33 +126,30 @@ class CadastralData {
 
   int? enterpriseCount;
 
-
-
-  CadastralData({
-    this.name,
-    this.owner,
-    this.creation,
-    this.modified,
-    this.modifiedBy,
-    this.docstatus,
-    this.idx,
-    this.section,
-    this.ilots,
-    this.lots,
-    this.cadastralParcel,
-    this.cadastralParcelAddress,
-    this.user,
-    this.latitude,
-    this.createdDatetime,
-    this.longitude,
-    this.status,
-    this.survey,
-    this.region,
-    this.municipality,
-    this.cadastralParcelNumber,
-    this.enterpriseCount,
-    this.enterpriseIdentificationCount
-  });
+  CadastralData(
+      {this.name,
+      this.owner,
+      this.creation,
+      this.modified,
+      this.modifiedBy,
+      this.docstatus,
+      this.idx,
+      this.section,
+      this.ilots,
+      this.lots,
+      this.cadastralParcel,
+      this.cadastralParcelAddress,
+      this.user,
+      this.latitude,
+      this.createdDatetime,
+      this.longitude,
+      this.status,
+      this.survey,
+      this.region,
+      this.municipality,
+      this.cadastralParcelNumber,
+      this.enterpriseCount,
+      this.enterpriseIdentificationCount});
 
   CadastralData.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -196,9 +199,9 @@ class CadastralData {
     data['survey'] = survey;
     data['region'] = region;
     data['municipality'] = municipality;
-    data['cadastral_parcel_number']=cadastralParcelNumber;
-    data['enterprise_count']=enterpriseCount;
-    data['enterprise_identification_count']=enterpriseIdentificationCount;
+    data['cadastral_parcel_number'] = cadastralParcelNumber;
+    data['enterprise_count'] = enterpriseCount;
+    data['enterprise_identification_count'] = enterpriseIdentificationCount;
     return data;
   }
 }

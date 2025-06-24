@@ -4,7 +4,8 @@ import '../helper/color_helper.dart';
 import '../helper/font_helper.dart';
 import '../helper/responsive_helper.dart';
 
-buildAddressField(BuildContext context, {
+buildAddressField(
+  BuildContext context, {
   required String address,
   required String latitude,
   required String longitude,
@@ -19,17 +20,13 @@ buildAddressField(BuildContext context, {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         /// 📍 Title Row
         Row(
           children: [
             Icon(Icons.store, color: Colors.black87),
             SizedBox(width: 8),
-            Text(
-              "Localisation de l’entreprise",
-              style: FontHelper.smallStyle(color: Colors.black)
-
-            ),
+            Text("Localisation de l’entreprise",
+                style: FontHelper.smallStyle(color: Colors.black)),
           ],
         ),
 
@@ -40,8 +37,8 @@ buildAddressField(BuildContext context, {
           TextSpan(
             text: "Adresse de l’entreprise ",
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+                  fontWeight: FontWeight.bold,
+                ),
             children: [
               TextSpan(
                 text: "*",
@@ -67,9 +64,9 @@ buildAddressField(BuildContext context, {
                 child: Text(
                   address,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    fontSize: 15,
-                    color: Colors.black87,
-                  ),
+                        fontSize: 15,
+                        color: Colors.black87,
+                      ),
                 ),
               ),
               GestureDetector(
@@ -116,7 +113,6 @@ buildAddressField(BuildContext context, {
                 SizedBox(height: 6),
                 Container(
                   width: Responsive.boxW(context, 25),
-
                   padding: EdgeInsets.symmetric(
                     horizontal: Responsive.padding(context, 2),
                     vertical: Responsive.padding(context, 2),
@@ -135,9 +131,7 @@ buildAddressField(BuildContext context, {
             ),
           ],
         ),
-
       ],
     ),
   );
-
 }

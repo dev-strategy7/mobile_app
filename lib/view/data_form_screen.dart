@@ -59,8 +59,9 @@ class DataFormScreen extends StatelessWidget {
             !((data.fieldName ?? "").toLowerCase().contains("latitude")) &&
             !((data.fieldName ?? "").toLowerCase().contains("longitude")) &&
             !((data.fieldName ?? "").toLowerCase().contains("status")) &&
-            !((data.fieldName ?? "").toLowerCase().contains("name_or_business_name"))
-        ;
+            !((data.fieldName ?? "")
+                .toLowerCase()
+                .contains("name_or_business_name"));
       }).toList();
       return Scaffold(
         appBar: AppBar(
@@ -79,19 +80,27 @@ class DataFormScreen extends StatelessWidget {
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-              
                 children: [
-                  formData?.fieldName=='tax_payer'?
-                  buildAddressField(
-                      context,address:  provider.list![index]?.formPostData?['detail']['company_address']??"",
-                      latitude:  provider.list![index]?.formPostData?['detail']['latitude']??"",
-                      longitude:  provider.list![index]?.formPostData?['detail']['longitude']??"",
-                      onLocationTap: ()async {
+                  formData?.fieldName == 'tax_payer'
+                      ? buildAddressField(context,
+                          address:
+                              provider.list![index]?.formPostData?['detail']
+                                      ['company_address'] ??
+                                  "",
+                          latitude: provider.list![index]
+                                  ?.formPostData?['detail']['latitude'] ??
+                              "",
+                          longitude: provider.list![index]
+                                  ?.formPostData?['detail']['longitude'] ??
+                              "", onLocationTap: () async {
                           // Fetch the current location
-                          await getCtx()?.read<SurveyCubit>().getCurrentLocation();
-                          SurveyState state=getCtx()!.read<SurveyCubit>().state;
+                          await getCtx()
+                              ?.read<SurveyCubit>()
+                              .getCurrentLocation();
+                          SurveyState state =
+                              getCtx()!.read<SurveyCubit>().state;
                           // Update all related fields
-                          String? data=formatAddress(state);
+                          String? data = formatAddress(state);
 
                           // state.list![index].formPostData?['detail']?['company_address'] = ;
                           // state.list![index].formPostData?['detail']?["latitude"] = (state.currentLocation?.latitude)?.toString() ?? "";
@@ -99,47 +108,57 @@ class DataFormScreen extends StatelessWidget {
 
                           // Notify the SurveyCubit to update form data
                           getCtx()?.read<SurveyCubit>().updateSurveyData(
-                            isUpdateUI: true,
-                            enterPriseIndex,
-                            "company_address",
-                            data.toString(),
-                          );
+                                isUpdateUI: true,
+                                enterPriseIndex,
+                                "company_address",
+                                data.toString(),
+                              );
                           getCtx()?.read<SurveyCubit>().updateSurveyData(
-                            isUpdateUI: true,
-                            enterPriseIndex,
-                            "latitude",
-                            (state.currentLocation?.latitude)?.toString() ?? "",
-                          );
+                                isUpdateUI: true,
+                                enterPriseIndex,
+                                "latitude",
+                                (state.currentLocation?.latitude)?.toString() ??
+                                    "",
+                              );
                           getCtx()?.read<SurveyCubit>().updateSurveyData(
-                            isUpdateUI: true,
-                            enterPriseIndex,
-                            "longitude",
-                            (state.currentLocation?.longitude)?.toString() ?? "",
-                          );
-
-                        }
-                       ) :Container() ,
+                                isUpdateUI: true,
+                                enterPriseIndex,
+                                "longitude",
+                                (state.currentLocation?.longitude)
+                                        ?.toString() ??
+                                    "",
+                              );
+                        })
+                      : Container(),
                   ListView.builder(
-                    physics: NeverScrollableScrollPhysics(), // Disable inner scrolling
+                    physics:
+                        NeverScrollableScrollPhysics(), // Disable inner scrolling
                     shrinkWrap: true,
                     itemCount: filteredFields.length,
                     itemBuilder: (context, index) {
                       var data = filteredFields[index];
                       for (var field in filteredFields) {
-                        _controllers[field.fieldName ?? ""] = TextEditingController();
+                        _controllers[field.fieldName ?? ""] =
+                            TextEditingController();
                       }
                       if ((data.dependsOn ?? "").contains("eval")) {
                         return const SizedBox.shrink();
                       }
-              
+
                       return Padding(
                         padding: EdgeInsets.symmetric(
                             vertical: Responsive.padding(context, 2)),
                         child: Column(
                           children: [
                             Visibility(
-                              visible: data.fieldType?.toLowerCase() != "check" &&
-                                  data.fieldName?.toLowerCase() != "occupation_type" && data.fieldName?.toLowerCase() != "photos_and_documents" && data.fieldName?.toLowerCase() != "name_or_business_name",
+                              visible:
+                                  data.fieldType?.toLowerCase() != "check" &&
+                                      data.fieldName?.toLowerCase() !=
+                                          "occupation_type" &&
+                                      data.fieldName?.toLowerCase() !=
+                                          "photos_and_documents" &&
+                                      data.fieldName?.toLowerCase() !=
+                                          "name_or_business_name",
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -149,8 +168,8 @@ class DataFormScreen extends StatelessWidget {
                                       style: getTextTheme(context)
                                           .titleMedium
                                           ?.copyWith(
-                                              fontSize:
-                                                  Responsive.fontSize(context, 3)),
+                                              fontSize: Responsive.fontSize(
+                                                  context, 3)),
                                     ),
                                   ),
                                   Visibility(
@@ -162,7 +181,8 @@ class DataFormScreen extends StatelessWidget {
                                         '*',
                                         style: TextStyle(
                                           color: Colors.red,
-                                          fontSize: Responsive.fontSize(context, 5),
+                                          fontSize:
+                                              Responsive.fontSize(context, 5),
                                         ),
                                       ),
                                     ),
@@ -189,7 +209,7 @@ class DataFormScreen extends StatelessWidget {
 
             var formData = provider.templateData?.customTemplateData![index];
             for (Fields field in formData?.fields ?? []) {
-              if(field.fieldName=='name_or_business_name')break;
+              if (field.fieldName == 'name_or_business_name') break;
 
               if (field.required == 1 &&
                   (provider.list![enterPriseIndex].formPostData?['detail']
@@ -240,37 +260,40 @@ class DataFormScreen extends StatelessWidget {
 
               if (provider.list![enterPriseIndex].formPostData?['detail']
                   .containsKey(field.fieldName)) {
-
-                if(field.fieldName=="acronym" || field.fieldName=="pada"){
-                  var value=provider.list![enterPriseIndex]
+                if (field.fieldName == "acronym" || field.fieldName == "pada") {
+                  var value = provider.list![enterPriseIndex]
                       .formPostData?['detail'][field.fieldName ?? ""];
-                  if(value!="" && value !=null){
+                  if (value != "" && value != null) {
                     value = value.trim();
                     _controllers[field.fieldName]?.text = value.toString();
-                    if (!RegExp(r'^[a-zA-Z0-9].*[a-zA-Z0-9]$').hasMatch(value)) {
+                    if (!RegExp(r'^[a-zA-Z0-9].*[a-zA-Z0-9]$')
+                        .hasMatch(value)) {
                       isValid = false;
                       errorMessage = "${tr("pleaseEnterValid")} ${field.label}";
                       break;
                     }
                   }
-
                 }
-                if (field.fieldName == "rccm_trade_and_personal_property_credit_register") {
+                if (field.fieldName ==
+                    "rccm_trade_and_personal_property_credit_register") {
                   var value = provider.list![enterPriseIndex]
                       .formPostData?['detail'][field.fieldName ?? ""];
 
-                  if (value!="" && value!=null) {
+                  if (value != "" && value != null) {
                     value = value.trim();
                     _controllers[field.fieldName]?.text = value.toString();
                     // Check if the value only contains alphanumeric characters and hyphens
-                    bool isValidFormat = RegExp(r'^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$').hasMatch(value);
+                    bool isValidFormat =
+                        RegExp(r'^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*$')
+                            .hasMatch(value);
 
                     // Check if the value has trailing hyphens, underscores, or spaces
-                    bool valid = RegExp(r'^[a-zA-Z0-9].*[a-zA-Z0-9]$').hasMatch(value);
+                    bool valid =
+                        RegExp(r'^[a-zA-Z0-9].*[a-zA-Z0-9]$').hasMatch(value);
 
                     if (!isValidFormat || !valid) {
                       isValid = false;
-                      errorMessage="${tr("pleaseEnterValid")} ${field.label}";
+                      errorMessage = "${tr("pleaseEnterValid")} ${field.label}";
                       break;
                     }
                   }
@@ -325,15 +348,19 @@ class DataFormScreen extends StatelessWidget {
               toast(context, errorMessage, isError: true);
             } else {
               // If form is valid, proceed with saving
-              if (provider.list![enterPriseIndex].formPostData?['detail']["name"] != null) {
-                context.read<SurveyCubit>().addInEnterpriseName(enterPriseIndex, true);
-              }
-              else{
-                context.read<SurveyCubit>().addInEnterpriseName(enterPriseIndex, false);
-
+              if (provider.list![enterPriseIndex].formPostData?['detail']
+                      ["name"] !=
+                  null) {
+                context
+                    .read<SurveyCubit>()
+                    .addInEnterpriseName(enterPriseIndex, true);
+              } else {
+                context
+                    .read<SurveyCubit>()
+                    .addInEnterpriseName(enterPriseIndex, false);
               }
               LinkedHashMap<String, dynamic> result = LinkedHashMap();
-              result["subtext"] = "compléte";
+              result["subtext"] = "Complété";
               back(result);
             }
           },
@@ -431,10 +458,12 @@ class DataFormScreen extends StatelessWidget {
   Widget buildTableField(Fields field, SurveyState provider) {
     // Here, you can now build your DataTable or other UI elements
     return Container(
-      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 2)), // Optional: adds space inside the border
+      padding: EdgeInsets.all(Responsive.padding(
+          getCtx()!, 2)), // Optional: adds space inside the border
       decoration: BoxDecoration(
         color: ColorHelper.tableColor,
-        borderRadius: BorderRadius.circular(Responsive.boxH(getCtx()!, 2)), // Optional: rounded corners
+        borderRadius: BorderRadius.circular(
+            Responsive.boxH(getCtx()!, 2)), // Optional: rounded corners
       ),
       child: TableFieldWidget(
         field: field,
@@ -442,7 +471,6 @@ class DataFormScreen extends StatelessWidget {
         enterPriseIndex: enterPriseIndex,
       ),
     );
-
   }
 
   Widget buildTextField(Fields field, SurveyState provider,
@@ -483,7 +511,6 @@ class DataFormScreen extends StatelessWidget {
           (parcelCadastral?.name ?? "").toString();
     }
 
-
     List<TextInputFormatter> inputFormatters = [];
     if ((field.options ?? []).isNotEmpty) {
       if (!field.fieldName!.toLowerCase().contains("email")) {
@@ -520,7 +547,6 @@ class DataFormScreen extends StatelessWidget {
     if (field.fieldType?.toLowerCase() == "int") {
       inputFormatters.add(FilteringTextInputFormatter.digitsOnly);
     }
-
 
     return Row(
       children: [
@@ -591,8 +617,8 @@ class DataFormScreen extends StatelessWidget {
   }
 
   Widget buildRadioBottomSheet(Fields field, SurveyState provider) {
-    final selectedValue = provider.list![enterPriseIndex].formPostData?['detail']
-    [field.fieldName ?? ""];
+    final selectedValue = provider
+        .list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""];
 
     return InkWell(
       onTap: () {
@@ -629,10 +655,13 @@ class DataFormScreen extends StatelessWidget {
                         Expanded(
                           child: Text(
                             field.label ?? '',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                           ),
@@ -666,26 +695,30 @@ class DataFormScreen extends StatelessWidget {
                         RadioListTile<String>(
                           value: option,
                           groupValue: selectedValue,
-                          title: Text(
-                            option,
-                            style: FontHelper.bodyStyle(color: Colors.black)
-                          ),
+                          title: Text(option,
+                              style: FontHelper.bodyStyle(color: Colors.black)),
                           activeColor: ColorHelper.buttonBrown,
                           controlAffinity: ListTileControlAffinity.leading,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 16),
                           onChanged: (value) async {
                             Navigator.pop(context);
 
                             getCtx()?.read<SurveyCubit>().updateSurveyData(
-                                enterPriseIndex, field.fieldName ?? "", value ?? "", isUpdateUI: true);
+                                enterPriseIndex,
+                                field.fieldName ?? "",
+                                value ?? "",
+                                isUpdateUI: true);
 
                             // Custom logic preserved
-                            if (field.fieldName == "ncc_taxpayer_account_number") {
-                              var tanValue = value?.toLowerCase() == "ncc oublié"
-                                  ? "11111111A"
-                                  : value?.toLowerCase() == "ncc inexistant"
-                                  ? "0000000A"
-                                  : "";
+                            if (field.fieldName ==
+                                "ncc_taxpayer_account_number") {
+                              var tanValue =
+                                  value?.toLowerCase() == "ncc oublié"
+                                      ? "11111111A"
+                                      : value?.toLowerCase() == "ncc inexistant"
+                                          ? "0000000A"
+                                          : "";
 
                               getCtx()?.read<SurveyCubit>().updateSurveyData(
                                   enterPriseIndex, "ncc_tan", tanValue,
@@ -693,31 +726,46 @@ class DataFormScreen extends StatelessWidget {
                             }
 
                             if (field.fieldName == "taxpayer_type") {
-                              var taxValue = value == "Personne physique" ? "10" : null;
-                              getCtx()?.read<SurveyCubit>().updateFields(value??"");
+                              var taxValue =
+                                  value == "Personne physique" ? "10" : null;
+                              getCtx()
+                                  ?.read<SurveyCubit>()
+                                  .updateFields(value ?? "");
 
-                              await getCtx()?.read<SurveyCubit>().updateSurveyData(
-                                  enterPriseIndex, "legal_form", taxValue,
-                                  isUpdateUI: true);
+                              await getCtx()
+                                  ?.read<SurveyCubit>()
+                                  .updateSurveyData(
+                                      enterPriseIndex, "legal_form", taxValue,
+                                      isUpdateUI: true);
                             }
 
                             if (field.fieldName == "legal_person") {
                               if (value == "Yes" || value == "Oui") {
-                                await getCtx()?.read<SurveyCubit>().setMandatoryField(
-                                    "rccm_trade_and_personal_property_credit_register", true);
+                                await getCtx()
+                                    ?.read<SurveyCubit>()
+                                    .setMandatoryField(
+                                        "rccm_trade_and_personal_property_credit_register",
+                                        true);
                               } else {
-                                await getCtx()?.read<SurveyCubit>().setMandatoryField(
-                                    "rccm_trade_and_personal_property_credit_register", false);
+                                await getCtx()
+                                    ?.read<SurveyCubit>()
+                                    .setMandatoryField(
+                                        "rccm_trade_and_personal_property_credit_register",
+                                        false);
                               }
                             }
 
                             if (field.fieldName == "are_you_the_owner") {
                               if (value == 'Yes' || value == 'Oui') {
-                                await getCtx()?.read<SurveyCubit>().setMandatoryField(
-                                    "annual_rental_value", false);
+                                await getCtx()
+                                    ?.read<SurveyCubit>()
+                                    .setMandatoryField(
+                                        "annual_rental_value", false);
                               } else {
-                                await getCtx()?.read<SurveyCubit>().setMandatoryField(
-                                    "annual_rental_value", true);
+                                await getCtx()
+                                    ?.read<SurveyCubit>()
+                                    .setMandatoryField(
+                                        "annual_rental_value", true);
                               }
                             }
                           },
@@ -751,10 +799,12 @@ class DataFormScreen extends StatelessWidget {
         );
       },
       child: Container(
-              padding:  EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 3), horizontal: Responsive.padding(getCtx()!, 2)),
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.black),
-                borderRadius: BorderRadius.circular(Responsive.boxH(getCtx()!, 0.5)),
+        padding: EdgeInsets.symmetric(
+            vertical: Responsive.padding(getCtx()!, 3),
+            horizontal: Responsive.padding(getCtx()!, 2)),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.black),
+          borderRadius: BorderRadius.circular(Responsive.boxH(getCtx()!, 0.5)),
           color: Colors.white,
         ),
         child: Row(
@@ -763,7 +813,9 @@ class DataFormScreen extends StatelessWidget {
             Expanded(
               child: Text(
                 selectedValue?.toString() ?? field.label ?? '',
-                style:  FontHelper.smallStyle(color: selectedValue != null ? Colors.black : Colors.grey,),
+                style: FontHelper.smallStyle(
+                  color: selectedValue != null ? Colors.black : Colors.grey,
+                ),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
@@ -774,13 +826,13 @@ class DataFormScreen extends StatelessWidget {
       ),
     );
   }
+
   getItems(List<String> item) {
     return item
         .map((data) => DropdownMenuItem(value: data, child: Text(data)))
         .toSet()
         .toList();
   }
-
 
   Widget buildCheckbox(Fields field, SurveyState provider) {
     return CheckboxListTile(
@@ -841,78 +893,86 @@ class DataFormScreen extends StatelessWidget {
               .bodyLarge
               ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
         ),
-        trailing: const Icon(Icons.calendar_today,color: ColorHelper.buttonBrown,),
+        trailing: const Icon(
+          Icons.calendar_today,
+          color: ColorHelper.buttonBrown,
+        ),
         onTap: () async {
-          DateTime? pickedDate = await showDatePicker(
-            context: getCtx()!,
-            locale: Locale(getCtx()!.locale.languageCode),
-            initialDate: DateTime.now(),
-            firstDate: DateTime(1900),
-            lastDate: DateTime(2100),
-            builder: (context, child) {
-              return Theme(
-                data: Theme.of(context).copyWith(
-                  colorScheme: const ColorScheme.light(
-                    primary: ColorHelper.buttonBrown, // Header background
-                    onPrimary: Colors.white, // Header text
-                    onSurface: Colors.black, // Body text
-                  ),
-                  textButtonTheme: TextButtonThemeData(
-                    style: TextButton.styleFrom(
-                      foregroundColor: ColorHelper.buttonBrown, // Button text color
+          if (field.fieldName != "date_and_time_of_the_inspection") {
+            DateTime? pickedDate = await showDatePicker(
+              context: getCtx()!,
+              locale: Locale(getCtx()!.locale.languageCode),
+              initialDate: DateTime.now(),
+              firstDate: DateTime(1900),
+              lastDate: DateTime.now(),
+              builder: (context, child) {
+                return Theme(
+                  data: Theme.of(context).copyWith(
+                    colorScheme: const ColorScheme.light(
+                      primary: ColorHelper.buttonBrown, // Header background
+                      onPrimary: Colors.white, // Header text
+                      onSurface: Colors.black, // Body text
                     ),
-                  ),
-                ),
-                child: child!,
-              );
-            },
-          );
-          if (pickedDate != null) {
-            if (field.fieldName != "start_of_activity") {
-              TimeOfDay? pickedTime = await showTimePicker(
-                context: getCtx()!,
-                initialTime: TimeOfDay.now(),
-                builder: (context, child) {
-                  return Theme(
-                    data: Theme.of(context).copyWith(
-                      colorScheme: const ColorScheme.light(
-                        primary: ColorHelper.buttonBrown,
-                        onPrimary: Colors.white,
-                        onSurface: Colors.black,
-                      ),
-                      timePickerTheme: TimePickerThemeData(
-                        dialBackgroundColor: Colors.white,
-                        hourMinuteColor: WidgetStateColor.resolveWith((states) =>
-                        states.contains(WidgetState.selected)
-                            ? ColorHelper.buttonBrown
-                            : Colors.grey.shade200),
+                    textButtonTheme: TextButtonThemeData(
+                      style: TextButton.styleFrom(
+                        foregroundColor:
+                            ColorHelper.buttonBrown, // Button text color
                       ),
                     ),
-                    child: child!,
-                  );
-                },
-              );
-
-              if (pickedTime != null) {
-                // Combine date and time
-                DateTime finalDateTime = DateTime(
-                  pickedDate.year,
-                  pickedDate.month,
-                  pickedDate.day,
-                  pickedTime.hour,
-                  pickedTime.minute,
+                  ),
+                  child: child!,
                 );
-                // Format the combined date and time as needed
-                // String formattedDateTime
+              },
+            );
+            if (pickedDate != null) {
+              if (field.fieldName != "start_of_activity") {
+                TimeOfDay? pickedTime = await showTimePicker(
+                  context: getCtx()!,
+                  initialTime: TimeOfDay.now(),
+                  builder: (context, child) {
+                    return Theme(
+                      data: Theme.of(context).copyWith(
+                        colorScheme: const ColorScheme.light(
+                          primary: ColorHelper.buttonBrown,
+                          onPrimary: Colors.white,
+                          onSurface: Colors.black,
+                        ),
+                        timePickerTheme: TimePickerThemeData(
+                          dialBackgroundColor: Colors.white,
+                          hourMinuteColor: WidgetStateColor.resolveWith(
+                              (states) => states.contains(WidgetState.selected)
+                                  ? ColorHelper.buttonBrown
+                                  : Colors.grey.shade200),
+                        ),
+                      ),
+                      child: child!,
+                    );
+                  },
+                );
 
+                if (pickedTime != null) {
+                  // Combine date and time
+                  DateTime finalDateTime = DateTime(
+                    pickedDate.year,
+                    pickedDate.month,
+                    pickedDate.day,
+                    pickedTime.hour,
+                    pickedTime.minute,
+                  );
+                  // Format the combined date and time as needed
+                  // String formattedDateTime
+
+                  getCtx()?.read<SurveyCubit>().updateSurveyData(
+                      enterPriseIndex,
+                      field.fieldName ?? "",
+                      finalDateTime.toString(),
+                      isUpdateUI: true);
+                }
+              } else {
                 getCtx()?.read<SurveyCubit>().updateSurveyData(enterPriseIndex,
-                    field.fieldName ?? "", finalDateTime.toString(),
+                    field.fieldName ?? "", pickedDate.toString(),
                     isUpdateUI: true);
               }
-            } else {
-              getCtx()?.read<SurveyCubit>().updateSurveyData(
-                  enterPriseIndex, field.fieldName ?? "", pickedDate.toString(),
-                  isUpdateUI: true);
             }
           }
         },

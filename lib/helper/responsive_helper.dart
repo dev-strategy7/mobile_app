@@ -13,7 +13,7 @@ class Responsive {
 
   // Font size based on screen width
   static double fontSize(BuildContext context, double percent) {
-    return screenW(context, percent) *(DeviceType.isMobile(context)?1:1.1);
+    return screenW(context, percent) * (DeviceType.isMobile(context) ? 1 : 1.1);
   }
 
   // Padding based on screen width
@@ -31,7 +31,6 @@ class Responsive {
     return screenH(context, percent);
   }
 }
-
 
 class DeviceType {
   // Define width breakpoints for mobile and tablet
@@ -59,7 +58,6 @@ class DeviceType {
     return MediaQuery.of(context).size.width >= tabletWidth || isWeb();
   }
 }
-
 
 // Scaffold(
 //       appBar: AppBar(title: Text('Responsive UI')),

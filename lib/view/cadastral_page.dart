@@ -226,8 +226,10 @@ class CadastralPage extends StatelessWidget {
                         children: [
                           (status ?? "").isNotEmpty
                               ? Container(
-                            padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 1)),
-                            height: Responsive.boxH(context, 4),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal:
+                                          Responsive.padding(context, 1)),
+                                  height: Responsive.boxH(context, 4),
                                   width: Responsive.boxW(context, 40),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(

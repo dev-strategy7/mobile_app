@@ -103,7 +103,6 @@ class _PolygonMapState extends State<PolygonMap> {
     });
   }
 
-
   Future<String> getCacheDirectory() async {
     // Get the application's document directory
     final directory = await getApplicationDocumentsDirectory();
@@ -149,11 +148,11 @@ class _PolygonMapState extends State<PolygonMap> {
           tileProvider: cacheDirectory == null
               ? NetworkTileProvider()
               : CachedTileProvider(
-            store: HiveCacheStore(cacheDirectory!),
-          ),
+                  store: HiveCacheStore(cacheDirectory!),
+                ),
           // Increase tile buffer sizes to improve panning/zooming performance
-          keepBuffer: 5,  // Keep more tiles in memory (default is 2)
-          panBuffer: 2,   // Load more tiles when panning (default is 1)
+          keepBuffer: 5, // Keep more tiles in memory (default is 2)
+          panBuffer: 2, // Load more tiles when panning (default is 1)
           // Use fade-in display for smoother visual transitions
           tileDisplay: TileDisplay.fadeIn(
             duration: Duration(milliseconds: 800),
@@ -161,7 +160,6 @@ class _PolygonMapState extends State<PolygonMap> {
             // reloadStartOpacity: 1.0
           ),
         ),
-
         if (_isManagerReady)
           StreamBuilder<List<Polygon>>(
             stream: _polygonManager!.polygonsStream,
@@ -170,7 +168,8 @@ class _PolygonMapState extends State<PolygonMap> {
               final List<Polygon<Object>> polygons = snapshot.data ?? [];
 
               // Skip rendering polygons during rapid zoom changes
-              if (_isZooming && (_lastZoom - _mapController.camera.zoom).abs() > 2) {
+              if (_isZooming &&
+                  (_lastZoom - _mapController.camera.zoom).abs() > 2) {
                 return const SizedBox(); // Don't render polygons during rapid zoom
               }
 

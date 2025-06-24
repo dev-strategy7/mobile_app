@@ -1,4 +1,3 @@
-
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/widgets/elevated_button.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -29,7 +28,7 @@ Widget buildBottomSheet(BuildContext context, LocationData locationData) {
   );
 }
 
-showCustomSheet(context,LocationData locData){
+showCustomSheet(context, LocationData locData) {
   showModalBottomSheet(
     context: context,
     builder: (BuildContext context) {
@@ -45,12 +44,13 @@ void toast(BuildContext context, String text, {bool isError = false}) {
         backgroundColor: isError ? Colors.red : null,
         content: Text(
           text,
-          style: getTextTheme(context).bodyLarge?.copyWith(color: isError ? Colors.white : Colors.white,
-            fontSize: Responsive.fontSize(context, 3)
-        ),),
+          style: getTextTheme(context).bodyLarge?.copyWith(
+              color: isError ? Colors.white : Colors.white,
+              fontSize: Responsive.fontSize(context, 3)),
+        ),
         behavior: SnackBarBehavior.floating,
         shape:
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(50.0)),
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(50.0)),
       ));
     } catch (e) {
       debugPrint(e.toString());
@@ -66,26 +66,34 @@ void logout(BuildContext context) {
     builder: (BuildContext context) {
       return AlertDialog(
         backgroundColor: ColorHelper.biege,
-        title:  Text(tr("logout")),
-        content:Text(tr("logout_confirm")),
+        title: Text(tr("logout")),
+        content: Text(tr("logout_confirm")),
         actions: <Widget>[
           MyButton(
-            gradient: LinearGradient(colors:[ ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
-
+            gradient: LinearGradient(
+                colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
             onPressed: () {
               Navigator.of(context).pop(); // Close the dialog
             },
-            child: Text(tr("cancel"),style: getTextTheme(context).bodySmall?.copyWith(color: Colors.white)),
+            child: Text(tr("cancel"),
+                style: getTextTheme(context)
+                    .bodySmall
+                    ?.copyWith(color: Colors.white)),
           ),
           MyButton(
-            gradient: LinearGradient(colors:[ ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
+            gradient: LinearGradient(
+                colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
             onPressed: () {
               // Add your logout logic here
               context.read<AuthCubit>().logout();
-           openScreen(loginScreen,requiresAsInitial: true);
-
+              openScreen(loginScreen, requiresAsInitial: true);
             },
-            child:  Text('Logout',style: getTextTheme(context).bodySmall?.copyWith(color: Colors.white),),
+            child: Text(
+              'Logout',
+              style: getTextTheme(context)
+                  .bodySmall
+                  ?.copyWith(color: Colors.white),
+            ),
           ),
         ],
       );
@@ -118,4 +126,3 @@ Widget buildLoader(BuildContext context) {
     size: 80,
   );
 }
-

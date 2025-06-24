@@ -52,7 +52,9 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
 
   void updateFilterCount() {
     final filters = getCtx()!.read<SurveyCubit>().state.currentFilter ?? [];
-    final visibleFilters = filters.where((f) => f is List && f.isNotEmpty && f[0] != '_seen').toList();
+    final visibleFilters = filters
+        .where((f) => f is List && f.isNotEmpty && f[0] != '_seen')
+        .toList();
 
     setState(() {
       selectedFilterCount = visibleFilters.length;
@@ -79,178 +81,188 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
         getCtx()!.read<SurveyCubit>().showSelectedRegionFilter();
     _selectedRegion = selectedRegionText.split(':').last.trim();
     updateFilterCount();
-    return BlocBuilder<SurveyCubit,SurveyState>(
-      builder: (context,state) {
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            height: Responsive.boxH(context, 5),
-            child: Row(
-
-              children: [
-                // Filter Button with Count
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: ColorHelper.chipBorder),
-                  ),
-                  child: GestureDetector(
-                    onTap: () {
-                      showModalBottomSheet(
-                        backgroundColor: Colors.white,
-                        context: context,
-                        isScrollControlled: true,
-                        constraints: BoxConstraints(
-                          maxHeight: MediaQuery.of(context).size.height * 0.8,
+    return BlocBuilder<SurveyCubit, SurveyState>(builder: (context, state) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(
+          height: Responsive.boxH(context, 5),
+          child: Row(
+            children: [
+              // Filter Button with Count
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: ColorHelper.chipBorder),
+                ),
+                child: GestureDetector(
+                  onTap: () {
+                    showModalBottomSheet(
+                      backgroundColor: Colors.white,
+                      context: context,
+                      isScrollControlled: true,
+                      constraints: BoxConstraints(
+                        maxHeight: MediaQuery.of(context).size.height * 0.8,
+                      ),
+                      builder: (context) => MultiFilterWidget(),
+                    );
+                  },
+                  child: Row(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: Responsive.padding(
+                                context, DeviceType.isMobile(context) ? 4 : 4)),
+                        child: Row(
+                          children: [
+                            // Icon(Icons.filter_list_rounded, color: ColorHelper.textTitle),
+                            Image.asset(
+                              'assets/icon/mdi_mixer-settings.png', // Update the path if different
+                              width: Responsive.boxW(context, 5.8),
+                              height: Responsive.boxH(context, 5.8),
+                              // fit: BoxFit.contain,
+                            ),
+                            SizedBox(width: Responsive.boxW(context, 3)),
+                            Text(
+                              'Filtre',
+                              style: FontHelper.captionStyle(
+                                  color: ColorHelper.textTitle,
+                                  fontWeight: FontWeight.w400),
+                            ),
+                            if (selectedFilterCount > 0) ...[
+                              SizedBox(width: Responsive.boxW(context, 2)),
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: ColorHelper.chipBorder,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Text(
+                                  selectedFilterCount.toString(),
+                                  style:
+                                      FontHelper.bodyStyle(color: Colors.white),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
-                        builder: (context) => MultiFilterWidget(),
-                      );
-                    },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(width: Responsive.boxW(context, 2)),
+
+              SizedBox(
+                width: Responsive.boxW(
+                    context, DeviceType.isMobile(context) ? 30 : 25),
+                height: Responsive.boxH(context, 6),
+                child: CustomPopupMenuButton(
+                  color: ColorHelper.chipBorder,
+                  surfaceTintColor: ColorHelper.biege2,
+                  buttonColor: _selectedRegion != null
+                      ? ColorHelper.biege2
+                      : Colors.white,
+                  items: regions ?? [],
+                  padding: EdgeInsets.all(10),
+                  onSelected: (value) {
+                    setState(() {
+                      _selectedRegion = value;
+                    });
+                    final filter =
+                        getCtx()!.read<SurveyCubit>().state.currentFilter;
+                    filter?.removeWhere((condition) =>
+                        condition is List &&
+                        condition.isNotEmpty &&
+                        condition[0] == 'region');
+                    filter?.add(['region', 'in', _selectedRegion]);
+                    getCtx()!.read<SurveyCubit>().updateFilter();
+                    // getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+                  },
+                  hint: 'Région',
+                  selectedItem:
+                      (regions != null && regions!.contains(_selectedRegion))
+                          ? _selectedRegion
+                          : null,
+                ),
+              ),
+
+              SizedBox(width: Responsive.boxW(context, 2)),
+
+              // Municipality Dropdown
+              SizedBox(
+                width: Responsive.boxW(
+                    context, DeviceType.isMobile(context) ? 35 : 30),
+                height: Responsive.boxH(context, 5.5),
+                child: CustomPopupMenuButton(
+                  surfaceTintColor: ColorHelper.biege2,
+                  buttonColor: ColorHelper.biege2,
+                  color: ColorHelper.chipBorder,
+                  selectedItem: (municipalities != null &&
+                          municipalities!.contains(_selectedMunicipality))
+                      ? _selectedMunicipality
+                      : null,
+                  hint: 'Commune',
+                  items: municipalities ?? [],
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedMunicipality = value ?? '';
+                    });
+                    final filter =
+                        getCtx()!.read<SurveyCubit>().state.currentFilter;
+                    filter?.removeWhere((condition) =>
+                        condition is List &&
+                        condition.isNotEmpty &&
+                        condition[0] == 'municipality');
+                    filter?.add(['municipality', 'in', _selectedMunicipality]);
+                    getCtx()!.read<SurveyCubit>().updateFilter();
+                    // getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
+                  },
+                ),
+              ),
+
+              SizedBox(width: Responsive.boxW(context, 2)),
+
+              // Section Dropdown
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(Responsive.boxW(
+                      context, DeviceType.isMobile(context) ? 2 : 1.5)),
+                  border: Border.all(color: ColorHelper.chipBorder),
+                ),
+                child: InkWell(
+                  onTap: () {
+                    openScreen(
+                      commonSelectedFilter,
+                      args: LinkedHashMap.from(
+                          {"data": FilterType.sections, "isFilterApply": true}),
+                    );
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                        horizontal: Responsive.padding(context, 3),
+                        vertical: Responsive.padding(
+                            context, DeviceType.isMobile(context) ? 2.5 : 1.5)),
                     child: Row(
                       children: [
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: Responsive.padding(
-                                  context, DeviceType.isMobile(context) ? 4 : 4)),
-                          child: Row(
-                            children: [
-                              // Icon(Icons.filter_list_rounded, color: ColorHelper.textTitle),
-                              Image.asset(
-                                'assets/icon/mdi_mixer-settings.png', // Update the path if different
-                                width: Responsive.boxW(context, 5.8),
-                                height: Responsive.boxH(context, 5.8),
-                                // fit: BoxFit.contain,
-                              ),
-                              SizedBox(width: Responsive.boxW(context, 3)),
-                              Text(
-                                'Filtre',
-                                style: FontHelper.captionStyle(
-                                    color: ColorHelper.textTitle,fontWeight: FontWeight.w400),
-                              ),
-                              if (selectedFilterCount > 0) ...[
-                                SizedBox(width: Responsive.boxW(context, 2)),
-                                Container(
-                                  padding: const EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    color: ColorHelper.chipBorder,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Text(
-                                    selectedFilterCount.toString(),
-                                    style: FontHelper.bodyStyle(color: Colors.white),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
+                        Text(
+                          'Section',
+                          style: FontHelper.captionStyle(
+                              color: ColorHelper.textTitle,
+                              fontWeight: FontWeight.w400),
                         ),
+                        SizedBox(width: Responsive.boxW(context, 2)),
+                        // Icon(Icons.arrow_right, color: ColorHelper.textTitle),
                       ],
                     ),
                   ),
                 ),
-                SizedBox(width: Responsive.boxW(context, 2)),
-
-                SizedBox(
-                  width: Responsive.boxW(context, DeviceType.isMobile(context)?30:25),
-                      height: Responsive.boxH(context, 6),
-                  child: CustomPopupMenuButton(
-                    color: ColorHelper.chipBorder,
-                    surfaceTintColor: ColorHelper.biege2,
-                    buttonColor: _selectedRegion!=null?ColorHelper.biege2:Colors.white,
-                    items: regions??[],
-                    padding: EdgeInsets.all(10),
-                    onSelected: (value) {
-                      setState(() {
-                        _selectedRegion = value ;
-                      });
-                      final filter = getCtx()!.read<SurveyCubit>().state.currentFilter;
-                      filter?.removeWhere((condition) => condition is List && condition.isNotEmpty && condition[0] == 'region');
-                      filter?.add(['region', 'in', _selectedRegion]);
-                      getCtx()!.read<SurveyCubit>().updateFilter();
-                      // getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-                    },
-                    hint: 'Région',
-                    selectedItem: (regions != null && regions!.contains(_selectedRegion)) ? _selectedRegion : null,
-
-                  ),
-                ),
-
-                SizedBox(width: Responsive.boxW(context, 2)),
-
-                // Municipality Dropdown
-                SizedBox(
-                  width: Responsive.boxW(context, DeviceType.isMobile(context)?35:30),
-                  height: Responsive.boxH(context, 5.5),
-                  child: CustomPopupMenuButton(
-                    surfaceTintColor: ColorHelper.biege2,
-                    buttonColor: ColorHelper.biege2,
-                    color: ColorHelper.chipBorder,
-                    selectedItem: (municipalities != null && municipalities!.contains(_selectedMunicipality))
-                        ? _selectedMunicipality
-                        : null,
-
-                    hint:
-                      'Commune',
-                    items: municipalities??[],
-                    onChanged: (value) {
-                      setState(() {
-                        _selectedMunicipality = value ?? '';
-                      });
-                      final filter = getCtx()!.read<SurveyCubit>().state.currentFilter;
-                      filter?.removeWhere((condition) =>
-                      condition is List &&
-                          condition.isNotEmpty &&
-                          condition[0] == 'municipality');
-                      filter?.add(['municipality', 'in', _selectedMunicipality]);
-                      getCtx()!.read<SurveyCubit>().updateFilter();
-                      // getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
-                    },
-                  ),
-                ),
-
-                SizedBox(width: Responsive.boxW(context, 2)),
-
-                // Section Dropdown
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(Responsive.boxW(context, DeviceType.isMobile(context)?2:1.5)),
-                    border: Border.all(color: ColorHelper.chipBorder),
-                  ),
-                  child: InkWell(
-                    onTap: () {
-                      openScreen(
-                        commonSelectedFilter,
-                        args: LinkedHashMap.from({
-                          "data": FilterType.sections,
-                          "isFilterApply":true
-                        }),
-                      );
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: Responsive.padding(context, 3),
-                          vertical: Responsive.padding(context,DeviceType.isMobile(context)?2.1:1.2)
-                      ),
-                      child: Row(
-                        children: [
-                          Text(
-                            'Section',
-                            style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.w400),
-                          ),
-                          SizedBox(width: Responsive.boxW(context, 2)),
-                          // Icon(Icons.arrow_right, color: ColorHelper.textTitle),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        );
-      }
-    );
+        ),
+      );
+    });
   }
 }

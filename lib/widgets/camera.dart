@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:video_compress/video_compress.dart';
 
 import '../bloc/survey_cubit.dart';
+import '../helper/color_helper.dart';
 import '../helper/dependency.dart';
 
 class CameraScreen extends StatefulWidget {
@@ -22,7 +23,7 @@ class CameraScreen extends StatefulWidget {
       }
     }
   }
-  bool isIdentity=false;
+  bool isIdentity = false;
   @override
   _CameraScreenState createState() => _CameraScreenState();
 }
@@ -55,13 +56,16 @@ class _CameraScreenState extends State<CameraScreen> {
     );
 
     await _controller!.initialize();
-    await _controller!.lockCaptureOrientation(DeviceOrientation.portraitUp); // Lock camera to portrait
+    await _controller!.lockCaptureOrientation(
+        DeviceOrientation.portraitUp); // Lock camera to portrait
 
     if (mounted) setState(() {});
   }
+
   Future<void> _capturePhoto() async {
     final directory = await getApplicationDocumentsDirectory();
-    final filePath = '${directory.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final filePath =
+        '${directory.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
 
     try {
       XFile file = await _controller!.takePicture();
@@ -76,13 +80,14 @@ class _CameraScreenState extends State<CameraScreen> {
 
       // Add to platformFiles list
       if (widget.isIdentity) {
-        getCtx()!.read<SurveyCubit>().state.identityUserCameraData = [platformFile];
+        getCtx()!.read<SurveyCubit>().state.identityUserCameraData = [
+          platformFile
+        ];
       } else {
         getCtx()!.read<SurveyCubit>().state.userCameraData = [platformFile];
       }
       // Close camera
       Navigator.pop(context);
-
     } catch (e) {
       print("Error capturing photo: $e");
     }
@@ -110,7 +115,9 @@ class _CameraScreenState extends State<CameraScreen> {
       );
 
       if (widget.isIdentity) {
-        getCtx()!.read<SurveyCubit>().state.identityUserCameraData = [platformFile];
+        getCtx()!.read<SurveyCubit>().state.identityUserCameraData = [
+          platformFile
+        ];
       } else {
         getCtx()!.read<SurveyCubit>().state.userCameraData = [platformFile];
       }
@@ -118,13 +125,13 @@ class _CameraScreenState extends State<CameraScreen> {
       Navigator.pop(context);
     } else {
       final directory = await getApplicationDocumentsDirectory();
-      final filePath = '${directory.path}/${DateTime.now().millisecondsSinceEpoch}.mp4';
+      final filePath =
+          '${directory.path}/${DateTime.now().millisecondsSinceEpoch}.mp4';
 
       await _controller!.startVideoRecording();
       setState(() => _isRecording = true);
     }
   }
-
 
   Future<MediaInfo?> _compressVideo(String videoPath) async {
     return await VideoCompress.compressVideo(
@@ -142,35 +149,49 @@ class _CameraScreenState extends State<CameraScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(),
-      body: _controller == null || !_controller!.value.isInitialized
-          ? Center(child: CircularProgressIndicator())
-          : Column(
-        children: [
-          Expanded(
-            child: RotatedBox( // Fix preview orientation
-              quarterTurns: _controller!.description.sensorOrientation == 180 ? 3 : 4,
-              child: CameraPreview(_controller!),
-            ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                icon: Icon(Icons.camera_alt),
-                iconSize: Responsive.boxH(context, 6), // Set the desired size here
-                onPressed: _capturePhoto,
+    return SafeArea(
+      bottom: true,
+      top: false,
+      minimum: EdgeInsets.only(bottom: Responsive.padding(context, 10)),
+      child: Scaffold(
+        backgroundColor: ColorHelper.biege,
+        appBar: AppBar(backgroundColor: ColorHelper.biege),
+        body: _controller == null || !_controller!.value.isInitialized
+            ? Center(child: CircularProgressIndicator())
+            : Column(
+                children: [
+                  Expanded(
+                    child: RotatedBox(
+                      // Fix preview orientation
+                      quarterTurns:
+                          _controller!.description.sensorOrientation == 180
+                              ? 3
+                              : 4,
+                      child: CameraPreview(_controller!),
+                    ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(
+                        icon: Icon(Icons.camera_alt),
+                        iconSize: Responsive.boxH(
+                            context, 6), // Set the desired size here
+                        onPressed: _capturePhoto,
+                      ),
+                      SizedBox(
+                        width: Responsive.padding(context, 8),
+                      ),
+                      IconButton(
+                        icon: Icon(_isRecording ? Icons.stop : Icons.videocam),
+                        iconSize: Responsive.boxH(
+                            context, 6), // Set the desired size here
+                        onPressed: _recordVideo,
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              SizedBox(width: Responsive.padding(context, 8),),
-              IconButton(
-                icon: Icon(_isRecording ? Icons.stop : Icons.videocam),
-                iconSize: Responsive.boxH(context, 6), // Set the desired size here
-                onPressed: _recordVideo,
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

@@ -4,17 +4,14 @@ class EnterpriseMapData {
   // Constructor with updateMessageCoordinates()
   EnterpriseMapData({this.message});
 
-
   EnterpriseMapData.fromJson(Map<String, dynamic> json) {
     if (json['message'] != null) {
       message = <Message>[];
       json['message'].forEach((v) {
-        message!.add( Message.fromJson(v));
+        message!.add(Message.fromJson(v));
       });
-
     }
   }
-
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
@@ -24,8 +21,6 @@ class EnterpriseMapData {
     return data;
   }
 }
-
-
 
 class Message {
   String? status;
@@ -38,12 +33,12 @@ class Message {
 
   Message(
       {this.status,
-        this.name,
-        // this.section,
-        // this.latitude,
-        // this.longitude,
-        this.cadastralParent,
-        this.cadastralParentDetails});
+      this.name,
+      // this.section,
+      // this.latitude,
+      // this.longitude,
+      this.cadastralParent,
+      this.cadastralParentDetails});
 
   Message.fromJson(Map<String, dynamic> json) {
     status = json['status'];
@@ -54,14 +49,13 @@ class Message {
     cadastralParent = json['cadastral_parent'];
     if (json['cadastral_parent_details'] != null) {
       cadastralParentDetails = <CadastralParentDetails>[];
-      cadastralParentDetails!.add(CadastralParentDetails.fromJson(json['cadastral_parent_details']));
+      cadastralParentDetails!.add(
+          CadastralParentDetails.fromJson(json['cadastral_parent_details']));
     }
   }
 
-
-
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data =  <String, dynamic>{};
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['status'] = status;
     data['name'] = name;
     // data['section'] = section;
@@ -95,7 +89,7 @@ class CadastralParentDetails {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data =  <String, dynamic>{};
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['status'] = status;
     data['name'] = name;
     data['section'] = section;

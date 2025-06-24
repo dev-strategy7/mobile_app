@@ -120,23 +120,26 @@ class TextFieldWidget extends StatelessWidget {
       autofillHints: autofillHints,
       textAlign: textAlign ?? TextAlign.start,
       inputFormatters: inputFormat,
-      style: getTextTheme(context).bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 3)),
-
+      style: getTextTheme(context)
+          .bodyMedium
+          ?.copyWith(fontSize: Responsive.fontSize(context, 3)),
       decoration: InputDecoration(
-
         hoverColor: hoverColor,
         prefixIcon: prefix,
         suffixIcon: suffix,
-        suffixIconColor: isValid ? Theme.of(context).primaryColor :  Colors.red,
-        contentPadding: contentPadding ??  EdgeInsets.symmetric(
-          vertical: Responsive.fontSize(context, 2),
-          horizontal: Responsive.boxW(context, 2),
-        ),
+        suffixIconColor: isValid ? Theme.of(context).primaryColor : Colors.red,
+        contentPadding: contentPadding ??
+            EdgeInsets.symmetric(
+              vertical: Responsive.fontSize(context, 2),
+              horizontal: Responsive.boxW(context, 2),
+            ),
         fillColor: fillColor,
         filled: fill,
-        errorStyle: errorStyle ??  TextStyle(color: Colors.red,fontSize: Responsive.fontSize(context, 2)),
+        errorStyle: errorStyle ??
+            TextStyle(
+                color: Colors.red, fontSize: Responsive.fontSize(context, 2)),
         errorBorder: OutlineInputBorder(
-          borderSide:  BorderSide(color: Colors.red),
+          borderSide: BorderSide(color: Colors.red),
           borderRadius: BorderRadius.circular(borderRadius ?? 3),
         ),
         focusedErrorBorder: OutlineInputBorder(
@@ -171,12 +174,13 @@ class TextFieldWidget extends StatelessWidget {
           fontWeight: fontWeight ?? FontWeight.w400,
         ),
         enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: isValid ? (borderColor ??Colors.black) : Colors.red, ),
+          borderSide: BorderSide(
+            color: isValid ? (borderColor ?? Colors.black) : Colors.red,
+          ),
           borderRadius: BorderRadius.circular(borderRadius ?? 3),
         ),
         focusedBorder: OutlineInputBorder(
-          borderSide:
-              BorderSide( color: Colors.black),
+          borderSide: BorderSide(color: Colors.black),
           borderRadius: BorderRadius.circular(borderRadius ?? 3),
         ),
         disabledBorder: OutlineInputBorder(
@@ -197,9 +201,9 @@ class TextFieldBox extends StatelessWidget {
   final String labelText;
   final Widget? suffix;
   final Widget? prefix;
-  final Color?color;
+  final Color? color;
   final Color? bgColor;
-  final double?fontSize;
+  final double? fontSize;
   final FontWeight? fontWeight;
   final Function()? onTap;
   final List<TextInputFormatter>? inputFormat;
@@ -208,26 +212,27 @@ class TextFieldBox extends StatelessWidget {
 
   const TextFieldBox(
       {super.key,
-        this.prefix,
-        this.suffix,
-        this.inputFormat,
-        this.labelText = "",
-        this.controller,
-        this.onChange,
-        this.inputType,
-        this.fontSize,
-        this.bgColor,
-        this.validate,
-        this.onTap,
-        this.floating = FloatingLabelBehavior.auto,
-        this.focusNode, this.color, this.fontWeight});
+      this.prefix,
+      this.suffix,
+      this.inputFormat,
+      this.labelText = "",
+      this.controller,
+      this.onChange,
+      this.inputType,
+      this.fontSize,
+      this.bgColor,
+      this.validate,
+      this.onTap,
+      this.floating = FloatingLabelBehavior.auto,
+      this.focusNode,
+      this.color,
+      this.fontWeight});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-          color:Colors.white,
-          borderRadius: BorderRadius.circular(8)),
+          color: Colors.white, borderRadius: BorderRadius.circular(8)),
       child: TextFormField(
         onTap: onTap,
         inputFormatters: inputFormat,
@@ -238,22 +243,19 @@ class TextFieldBox extends StatelessWidget {
         validator: validate,
         style: TextStyle(
           fontSize: fontSize ?? 16,
-            fontFamily:"Roboto",
+          fontFamily: "Roboto",
           color: Theme.of(context).primaryColor,
           fontWeight: FontWeight.w400,
         ),
         cursorColor: Colors.black,
-
         decoration: InputDecoration(
             suffixIcon: suffix,
             prefixIcon: prefix,
-            contentPadding:
-            const EdgeInsets.only(left: 12),
+            contentPadding: const EdgeInsets.only(left: 12),
             border: InputBorder.none,
             labelText: labelText,
-
             labelStyle: TextStyle(
-                fontFamily:"Roboto",
+              fontFamily: "Roboto",
               color: color ?? Theme.of(context).primaryColor,
               fontSize: fontSize ?? 14,
               fontWeight: fontWeight ?? FontWeight.w400,

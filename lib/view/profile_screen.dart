@@ -46,16 +46,19 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     // const Spacer(),
                     SizedBox(
-                     height: Responsive.boxH(context, 2),
+                      height: Responsive.boxH(context, 2),
                     ),
                     MyButton(
-                
-                      width: double.maxFinite,
-                        borderRadius: BorderRadius.circular(Responsive.boxH(context, 1)),
+                        width: double.maxFinite,
+                        borderRadius:
+                            BorderRadius.circular(Responsive.boxH(context, 1)),
                         onPressed: () {
                           logout(context);
                         },
-                        gradient: LinearGradient(colors: [ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
+                        gradient: LinearGradient(colors: [
+                          ColorHelper.buttonBrown,
+                          ColorHelper.buttonBrown
+                        ]),
                         child: Text(
                           tr("logout"),
                           style: getTextTheme(context)
@@ -66,7 +69,7 @@ class ProfileScreen extends StatelessWidget {
                     //   height: Responsive.boxH(context, 35),
                     // ),
                     Expanded(child: Container()),
-                    Text(tr("Version 9.5"))
+                    Text(tr("Version 9.6"))
                   ],
                 ),
               );

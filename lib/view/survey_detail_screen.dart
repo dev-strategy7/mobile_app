@@ -23,7 +23,7 @@ class SurveyDetailScreen extends StatelessWidget {
       appBar: AppBar(),
       body: SingleChildScrollView(
         child: Padding(
-          padding:  EdgeInsets.all(Responsive.padding(context, 4)),
+          padding: EdgeInsets.all(Responsive.padding(context, 4)),
           child: Column(
             mainAxisSize: MainAxisSize.max,
             children: [
@@ -35,16 +35,13 @@ class SurveyDetailScreen extends StatelessWidget {
               buildDetailItem("naturalPerson", data.naturalPerson),
               buildDetailItem("legalEntity", data.legalEntity),
               buildDetailItem("legalForm", data.legalForm),
-              buildDetailItem("rccm",
-                  data.rccmTradeAndPersonalPropertyCreditRegister),
+              buildDetailItem(
+                  "rccm", data.rccmTradeAndPersonalPropertyCreditRegister),
               buildDetailItem("telephone", data.telephone),
               buildDetailItem("email", data.email),
               buildDetailItem("postalAddress", data.postalAddress),
-
               buildDetailItem("managerTelephone", data.managerTelephone),
-
-              buildDetailItem("uli",
-                  data.uniqueLandIdentifierOfIvoryCoast),
+              buildDetailItem("uli", data.uniqueLandIdentifierOfIvoryCoast),
               buildDetailItem("PADA", data.pada),
               buildDetailItem("naturePremises", data.natureOfPremises),
               buildDetailItem(
@@ -53,13 +50,14 @@ class SurveyDetailScreen extends StatelessWidget {
               buildDetailItem(
                   "lastNameAndFirstName", data.lastNameAndFirstName),
               buildDetailItem("NCC", data.ncc),
-              buildDetailItem("shareholderTelephone", data.shareholderTelephone),
+              buildDetailItem(
+                  "shareholderTelephone", data.shareholderTelephone),
               buildDetailItem("shareholderEmail", data.shareholderEmail),
               buildDetailItem("shareCapital", data.shareCapital?.toString()),
               buildDetailItem("startOfActivity", data.startOfActivity),
               buildDetailItem("mainActivity", data.mainActivity),
-              buildDetailItem(
-                  "detailsOfTheMainActivity", data.detailsOfSecondaryActivities),
+              buildDetailItem("detailsOfTheMainActivity",
+                  data.detailsOfSecondaryActivities),
               buildDetailItem(
                   "secondaryActivities", data.secondaryActivities?.toString()),
               buildDetailItem("detailsSecondaryActivities",
@@ -87,7 +85,8 @@ class SurveyDetailScreen extends StatelessWidget {
       return const SizedBox.shrink(); // Return empty space if no value
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Text(tr(title),

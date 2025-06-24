@@ -29,11 +29,11 @@ const String webView = "/webViewScreen";
 const String dataFormScreen = "/dataFormScreen";
 const String identificationDataFormScreen = "/identificationDataFormScreen";
 const String surveyDetailScreen = "/surveyDetailScreen";
-const String cadastralPage= "/cadastralPage";
-const String camera='/camera';
-const String properties='/propertiesPage';
-const String verifiedEnterprise='/verifiedEnterprise';
-const String commonSelectedFilter='/commonSelectedFilter';
+const String cadastralPage = "/cadastralPage";
+const String camera = '/camera';
+const String properties = '/propertiesPage';
+const String verifiedEnterprise = '/verifiedEnterprise';
+const String commonSelectedFilter = '/commonSelectedFilter';
 
 // Custom transition builder function
 Route<Object?> _customPageRoute(Widget page, {required String name}) {
@@ -75,9 +75,9 @@ Route<Object?>? getRoute(String? name,
     case commonSelectedFilter:
       return _customPageRoute(CommonSelectedFilter(args), name: name!);
     case cadastralPage:
-      return _customPageRoute( CadastralPage(args), name: name!);
-      case verifiedEnterprise:
-      return _customPageRoute( VerifiedEnterprise(args), name: name!);
+      return _customPageRoute(CadastralPage(args), name: name!);
+    case verifiedEnterprise:
+      return _customPageRoute(VerifiedEnterprise(args), name: name!);
     case addSurvey:
       return _customPageRoute(AddSurveyScreen(args), name: name!);
     case enterpriseDetails:
@@ -85,14 +85,14 @@ Route<Object?>? getRoute(String? name,
     case webView:
       return _customPageRoute(WebViewScreen(args), name: name!);
     case dataFormScreen:
-      return _customPageRoute( DataFormScreen(args), name: name!);
+      return _customPageRoute(DataFormScreen(args), name: name!);
     case surveyDetailScreen:
       return _customPageRoute(SurveyDetailScreen(args), name: name!);
     case camera:
       return _customPageRoute(CameraScreen(args), name: name!);
     case properties:
       return _customPageRoute(CadastralProperties(args), name: name!);
-      case identificationDataFormScreen:
+    case identificationDataFormScreen:
       return _customPageRoute(IdentificationDataformscreen(args), name: name!);
     // case roomScreen:
     //   return _customPageRoute(

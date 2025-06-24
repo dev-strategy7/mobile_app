@@ -1,12 +1,9 @@
-
-
-
 class EnterPriseIdentificationDetailData {
   List<IdentificationEnterPrise>? data;
 
   EnterPriseIdentificationDetailData({this.data});
 
-  EnterPriseIdentificationDetailData.fromJson( json) {
+  EnterPriseIdentificationDetailData.fromJson(json) {
     if (json['data'] != null) {
       data = <IdentificationEnterPrise>[];
       json['data'].forEach((v) {
@@ -30,9 +27,7 @@ class EnterPriseIdentificationDetailData {
   }
 }
 
-
-class IdentificationEnterPrise  {
-
+class IdentificationEnterPrise {
   String? name;
   String? owner;
   String? creation;
@@ -69,44 +64,41 @@ class IdentificationEnterPrise  {
   String? doctype;
   List<dynamic>? files;
 
-
   IdentificationEnterPrise(
-      {
-        this.name,
-        this.owner,
-        this.creation,
-        this.modified,
-        this.modifiedBy,
-        this.docstatus,
-        this.idx,
-        this.workflowState,
-        this.companyAddress,
-        this.latitude,
-        this.longitude,
-        this.region,
-        this.municipality,
-        this.section,
-        this.ilot,
-        this.lot,
-        this.cadastralParcelNumber,
-        this.nameOrTradeName,
-        this.photosAndImages,
-        this.geographicalLocation,
-        this.otherInformation,
-        this.typeOfLand,
-        this.padaNumber,
-        this.doorNumber,
-        this.typeOfOccupiedPremises,
-        this.buildingNumber,
-        this.levelGroundFloor1stFloor10thFloorEtc,
-        this.nameOrTradeName1,
-        this.emailAddress,
-        this.dateAndTimeOfTheAppointment,
-        this.respondentsPhoneNumber,
-        this.managersPhoneNumber,
-        this.doctype,
-        this.files
-      });
+      {this.name,
+      this.owner,
+      this.creation,
+      this.modified,
+      this.modifiedBy,
+      this.docstatus,
+      this.idx,
+      this.workflowState,
+      this.companyAddress,
+      this.latitude,
+      this.longitude,
+      this.region,
+      this.municipality,
+      this.section,
+      this.ilot,
+      this.lot,
+      this.cadastralParcelNumber,
+      this.nameOrTradeName,
+      this.photosAndImages,
+      this.geographicalLocation,
+      this.otherInformation,
+      this.typeOfLand,
+      this.padaNumber,
+      this.doorNumber,
+      this.typeOfOccupiedPremises,
+      this.buildingNumber,
+      this.levelGroundFloor1stFloor10thFloorEtc,
+      this.nameOrTradeName1,
+      this.emailAddress,
+      this.dateAndTimeOfTheAppointment,
+      this.respondentsPhoneNumber,
+      this.managersPhoneNumber,
+      this.doctype,
+      this.files});
 
   IdentificationEnterPrise.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -136,14 +128,14 @@ class IdentificationEnterPrise  {
     typeOfOccupiedPremises = json['type_of_occupied_premises'];
     buildingNumber = json['building_number'];
     levelGroundFloor1stFloor10thFloorEtc =
-    json['level_ground_floor_1st_floor__10th_floor_etc'];
+        json['level_ground_floor_1st_floor__10th_floor_etc'];
     nameOrTradeName1 = json['name_or_trade_name_1'];
     emailAddress = json['email_address'];
     dateAndTimeOfTheAppointment = json['date_and_time_of_the_appointment'];
     respondentsPhoneNumber = json['respondents_phone_number'];
     managersPhoneNumber = json['managers_phone_number'];
     doctype = json['doctype'];
-    files= json['files'];
+    files = json['files'];
   }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
@@ -181,10 +173,7 @@ class IdentificationEnterPrise  {
     data['respondents_phone_number'] = this.respondentsPhoneNumber;
     data['managers_phone_number'] = this.managersPhoneNumber;
     data['doctype'] = this.doctype;
-    data['files']=this.files;
+    data['files'] = this.files;
     return data;
   }
-
-
-
 }

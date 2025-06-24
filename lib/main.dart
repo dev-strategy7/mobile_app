@@ -27,7 +27,6 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
 
-
   SharedPreferenceHelper.init();
 
   await Hive.initFlutter();
@@ -66,25 +65,24 @@ void main() async {
     Hive.openBox("saveIdentitySurveyData"),
     Hive.openBox("polygon_tiles"),
     Hive.openBox('marker_tiles')
-
   ]);
 
   isSyncInProgress = false;
   runApp(
     EasyLocalization(
-        supportedLocales: const [
-          Locale('fr', 'FR'),
-          Locale('en', 'US'),
-
-        ],
-        path: 'language', // <-- change the path of the translation files
-        fallbackLocale: const Locale('fr', 'FR'),
-        child: ScreenUtilInit(
-          designSize: Size(390, 844), // Mobile-first size, scales up for tablets
-          minTextAdapt: true,
-          splitScreenMode: true,
-          builder: (context, child) => const MyApp(),
-        ),),
+      supportedLocales: const [
+        Locale('fr', 'FR'),
+        Locale('en', 'US'),
+      ],
+      path: 'language', // <-- change the path of the translation files
+      fallbackLocale: const Locale('fr', 'FR'),
+      child: ScreenUtilInit(
+        designSize: Size(390, 844), // Mobile-first size, scales up for tablets
+        minTextAdapt: true,
+        splitScreenMode: true,
+        builder: (context, child) => const MyApp(),
+      ),
+    ),
   );
 }
 
@@ -108,7 +106,7 @@ class _MyAppState extends State<MyApp> {
     print("All tiles loaded from assets");
 
     super.initState();
-}
+  }
 
   loadData() async {
     await initializeTileDatabase(onProgress: (processed, total) {
@@ -122,6 +120,7 @@ class _MyAppState extends State<MyApp> {
     });
     print("All tiles loaded from assets");
   }
+
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
@@ -135,8 +134,9 @@ class _MyAppState extends State<MyApp> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Just a moment, getting your data...', style: TextStyle(fontSize: 18)),
-                 SizedBox(height: 20),
+                Text('Just a moment, getting your data...',
+                    style: TextStyle(fontSize: 18)),
+                SizedBox(height: 20),
                 TweenAnimationBuilder<double>(
                   tween: Tween<double>(begin: 0, end: progressPercent),
                   duration: const Duration(milliseconds: 600),
@@ -173,10 +173,12 @@ class _MyAppState extends State<MyApp> {
 
                       // Animated text for smoother % transition (optional)
                       TweenAnimationBuilder<double>(
-                        tween: Tween<double>(begin: 0, end: _progress.toDouble()),
+                        tween:
+                            Tween<double>(begin: 0, end: _progress.toDouble()),
                         duration: const Duration(milliseconds: 500),
                         builder: (context, animValue, _) {
-                          final percent = (animValue / _total * 100).clamp(0, 100);
+                          final percent =
+                              (animValue / _total * 100).clamp(0, 100);
                           return Text(
                             '${percent.toStringAsFixed(1)}% (${animValue.toInt()} / $_total)',
                             style: const TextStyle(
@@ -190,7 +192,6 @@ class _MyAppState extends State<MyApp> {
                     ],
                   ),
                 ),
-
               ],
             ),
           ),
@@ -208,7 +209,6 @@ class _MyAppState extends State<MyApp> {
         BlocProvider(create: (context) => AuthCubit())
       ],
       child: MaterialApp(
-
         navigatorObservers: [NavObserver.instance],
         initialRoute: landingScreen,
         onGenerateRoute: generateRoute,
@@ -221,6 +221,4 @@ class _MyAppState extends State<MyApp> {
       ),
     );
   }
-
-
 }

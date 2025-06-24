@@ -26,18 +26,18 @@ class MapHelper {
   Future<LatLng> getCurrentLocation() async {
     Position position = await Geolocator.getCurrentPosition(
         locationSettings:
-        const LocationSettings(accuracy: LocationAccuracy.high));
+            const LocationSettings(accuracy: LocationAccuracy.high));
     return LatLng(position.latitude, position.longitude);
     // print(position);
     // return GeoPoint(latitude: position.latitude, longitude: position.longitude);
   }
 
-  Future<Placemark?> getAddressFromLatLng(double latitude,
-      double longitude) async {
+  Future<Placemark?> getAddressFromLatLng(
+      double latitude, double longitude) async {
     try {
       // Reverse geocoding: get list of placemarks from lat-long
-      List<Placemark> placemarks = await placemarkFromCoordinates(
-          latitude, longitude);
+      List<Placemark> placemarks =
+          await placemarkFromCoordinates(latitude, longitude);
 
       // Select the first placemark
       Placemark place = placemarks[0];
@@ -46,6 +46,5 @@ class MapHelper {
     } catch (e) {
       rethrow;
     }
-
   }
 }

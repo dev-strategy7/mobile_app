@@ -6,7 +6,6 @@ import 'package:REPAE/helper/nav_helper.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class WebViewScreen extends StatefulWidget {
-
   WebViewScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
       if (args.containsKey("url")) {
@@ -20,7 +19,8 @@ class WebViewScreen extends StatefulWidget {
 }
 
 class _WebViewScreenState extends State<WebViewScreen> {
-  Uri url = Uri.parse("https://portail.groupstrategy7.com/api/method/frappe.integrations.oauth2.authorize?client_id=70a1960b52&state=444&response_type=code&scope=openid all&redirect_uri=https://portail.groupstrategy7.com/callback");
+  Uri url = Uri.parse(
+      "https://portail.groupstrategy7.com/api/method/frappe.integrations.oauth2.authorize?client_id=70a1960b52&state=444&response_type=code&scope=openid all&redirect_uri=https://portail.groupstrategy7.com/callback");
   // Uri url = Uri.parse("https://portail-repae.com/api/method/frappe.integrations.oauth2.authorize?client_id=4j10ufn17e&state=444&response_type=code&scope=openid all&redirect_uri=https://portail-repae.com/callback");
 
   bool canCancel = false;
@@ -34,8 +34,8 @@ class _WebViewScreenState extends State<WebViewScreen> {
     controller = getWebController();
     _clearCacheAndCookies();
     controller.loadRequest(url);
-
   }
+
   // Function to clear cache and cookies
   Future<void> _clearCacheAndCookies() async {
     // Clearing cookies
@@ -45,9 +45,10 @@ class _WebViewScreenState extends State<WebViewScreen> {
     await cookieManager.clearCookies();
     // Clearing cache
     if (Platform.isAndroid || Platform.isIOS) {
-      controller.clearCache();  // Clears the webview cache for iOS/Android
+      controller.clearCache(); // Clears the webview cache for iOS/Android
     }
   }
+
   WebViewController getWebController() {
     return WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -56,8 +57,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
         NavigationDelegate(
           onUrlChange: (changedUrl) {
             if (changedUrl.url != null &&
-                changedUrl.url!
-                    .contains("callback?code=")) {
+                changedUrl.url!.contains("callback?code=")) {
               back(
                   LinkedHashMap.from({"uri": Uri.parse(changedUrl.url ?? "")}));
             }
@@ -90,7 +90,6 @@ class _WebViewScreenState extends State<WebViewScreen> {
             ValueListenableBuilder(
               valueListenable: loader,
               builder: (context, bool value, _) {
-                
                 return Visibility(
                   visible: value,
                   child: const Center(

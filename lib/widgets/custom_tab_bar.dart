@@ -35,17 +35,19 @@ class _CustomTabWidgetState extends State<CustomTabWidget> {
                 selectedForegroundColor: Colors.white,
                 selectedBackgroundColor: ColorHelper.buttonBrown,
               ),
-              segments:  <ButtonSegment>[
+              segments: <ButtonSegment>[
                 ButtonSegment(
-                    value: 0,
-                    label:    Text(tr("Identifier et géolocaliser"),
-                        style: TextStyle(fontSize: Responsive.fontSize(context, 4))),
-                   ),
+                  value: 0,
+                  label: Text(tr("Identifier et géolocaliser"),
+                      style:
+                          TextStyle(fontSize: Responsive.fontSize(context, 4))),
+                ),
                 ButtonSegment(
-                    value: 1,
-                    label:    Text(tr("Contrôler l’activité"),
-                        style: TextStyle(fontSize: Responsive.fontSize(context, 4))),
-          ),
+                  value: 1,
+                  label: Text(tr("Contrôler l’activité"),
+                      style:
+                          TextStyle(fontSize: Responsive.fontSize(context, 4))),
+                ),
               ],
               onSelectionChanged: (Set newSelection) {
                 setState(() {
@@ -62,7 +64,6 @@ class _CustomTabWidgetState extends State<CustomTabWidget> {
         ],
       ),
     );
-
   }
 
   // Build a tab with tap detection

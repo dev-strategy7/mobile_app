@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/model/polygon_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:latlong2/latlong.dart';
@@ -32,9 +35,6 @@ class PolygonManager {
   final Color defaultFillColor;
   final Color defaultBorderColor;
   final double defaultStrokeWidth;
-  RTree<CadastralData> spatialTree = RTree(); // R-tree for fast lookup
-
-
 
   PolygonManager({
     required Box tileBox,
@@ -85,21 +85,20 @@ class PolygonManager {
 
   /// Show a simplified version of polygons during fast transitions
   void _showSimplifiedPolygons(LatLngBounds bounds, double zoom) {
+    final simplifiedZoom = math.max(zoom.round() - 2, 6);
+    final tiles = _calculateVisibleTiles(bounds, simplifiedZoom);
 
-      final simplifiedZoom = math.max(zoom.round() - 2, 6);
-      final tiles = _calculateVisibleTiles(bounds, simplifiedZoom);
-
-      // Limit to very few tiles during transition
-      final limitedTiles = tiles.take(4).toList();
-      final List<String> regions = ['korhogo', 'dabou', 'marcory', 'aboisso'];
-      for (final region in regions) {
-        _fetchPolygonsForTiles(region, limitedTiles).then((polygons) {
-          if (_inFastZoomTransition) {
-            // _lastSimplePolygons = polygons.take(50).toList();
-            _polygonsController.add(polygons);
-          }
-        });
-      }
+    // Limit to very few tiles during transition
+    final limitedTiles = tiles.take(4).toList();
+    final List<String> regions = ['korhogo', 'dabou', 'marcory', 'aboisso'];
+    for (final region in regions) {
+      _fetchPolygonsForTiles(region, limitedTiles).then((polygons) {
+        if (_inFastZoomTransition) {
+          // _lastSimplePolygons = polygons.take(50).toList();
+          _polygonsController.add(polygons);
+        }
+      });
+    }
 
     // }
   }
@@ -132,7 +131,6 @@ class PolygonManager {
       allPolygons.addAll(regionPolygons);
     }
 
-
     // Only update if this is still the current request
     if (_currentZoom == zoom) {
       print("At zoom level $zoom - ${allPolygons.length}");
@@ -153,7 +151,6 @@ class PolygonManager {
         "${ne.latitude.toStringAsFixed(2)},${ne.longitude.toStringAsFixed(2)}_$zoom";
   }
 
-
   List<_Tile> _calculateVisibleTiles(LatLngBounds bounds, int zoom) {
     final tiles = <_Tile>[];
 
@@ -164,15 +161,17 @@ class PolygonManager {
     int lat2tileY(double lat, int zoom) {
       final latRad = lat * math.pi / 180.0;
       return ((1.0 -
-          (math.log(math.tan(latRad) + 1 / math.cos(latRad)) / math.pi)) /
-          2.0 *
-          math.pow(2, zoom)).floor();
+                  (math.log(math.tan(latRad) + 1 / math.cos(latRad)) /
+                      math.pi)) /
+              2.0 *
+              math.pow(2, zoom))
+          .floor();
     }
 
     final xStart = lon2tileX(bounds.west, zoom);
     final xEnd = lon2tileX(bounds.east, zoom);
     final yStart = lat2tileY(bounds.north, zoom); // north is top (min y)
-    final yEnd = lat2tileY(bounds.south, zoom);   // south is bottom (max y)
+    final yEnd = lat2tileY(bounds.south, zoom); // south is bottom (max y)
 
     // Calculate total tiles
     final totalTiles = (xEnd - xStart + 1) * (yEnd - yStart + 1);
@@ -240,7 +239,8 @@ class PolygonManager {
         ];
 
         for (final corner in corners) {
-          if (!tiles.any((t) => t.x == corner.x && t.y == corner.y && t.zoom == corner.zoom)) {
+          if (!tiles.any((t) =>
+              t.x == corner.x && t.y == corner.y && t.zoom == corner.zoom)) {
             edgeTiles.add(corner);
             if (tiles.length + edgeTiles.length >= maxTiles) break;
           }
@@ -252,7 +252,9 @@ class PolygonManager {
 
     return tiles;
   }
-  Future<List<Polygon>> _fetchPolygonsForTiles(String regionPrefix, List<_Tile> tiles) async {
+
+  Future<List<Polygon>> _fetchPolygonsForTiles(
+      String regionPrefix, List<_Tile> tiles) async {
     final List<Polygon> allPolygons = [];
 
     for (final tile in tiles) {
@@ -263,7 +265,8 @@ class PolygonManager {
       final tileData = _tileBox.get(key) as PolygonTile;
 
       for (final labeledPolygon in tileData.polygons) {
-        final points = labeledPolygon.points.map((pt) => pt.toLatLng()).toList();
+        final points =
+            labeledPolygon.points.map((pt) => pt.toLatLng()).toList();
         if (points.length < 3) continue; // Skip invalid polygons
 
         // Compute bounding box
@@ -277,11 +280,11 @@ class PolygonManager {
           bounds.height,
         );
 
-        final candidateParcels = spatialTree.search(searchRect);
-
+        final candidateParcels = getCtx()!.read<SurveyCubit>().state.spatialTree?.search(searchRect);
+        debugPrint("Candidate parcels count${candidateParcels?.length}");
         // Filter parcels inside polygon
         final parcelsInPolygon = <CadastralData>[];
-        for (final datum in candidateParcels) {
+        for (final datum in candidateParcels??[]) {
           final data = datum.value;
           final lat = double.tryParse(data.latitude ?? "");
           final lon = double.tryParse(data.longitude ?? "");
@@ -293,18 +296,17 @@ class PolygonManager {
           }
         }
 
-
         // Step 4: Create polygon with color based on whether it contains parcels
         final polygon = Polygon(
           points: points,
-          color: parcelsInPolygon.isEmpty ? defaultFillColor : Color(0xff87eaa2),
+          color:
+              parcelsInPolygon.isEmpty ? defaultFillColor : Color(0xff87eaa2),
           borderColor: defaultBorderColor,
           borderStrokeWidth: defaultStrokeWidth,
           label: labeledPolygon.label,
         );
 
         allPolygons.add(polygon);
-
       }
     }
 
@@ -335,22 +337,20 @@ class PolygonManager {
     bool inside = false;
     int j = polygon.length - 1;
     for (int i = 0; i < polygon.length; j = i++) {
-      if ((polygon[i].latitude > point.latitude) != (polygon[j].latitude > point.latitude) &&
-          (point.longitude < (polygon[j].longitude - polygon[i].longitude) *
-              (point.latitude - polygon[i].latitude) /
-              (polygon[j].latitude - polygon[i].latitude) +
-              polygon[i].longitude)) {
+      if ((polygon[i].latitude > point.latitude) !=
+              (polygon[j].latitude > point.latitude) &&
+          (point.longitude <
+              (polygon[j].longitude - polygon[i].longitude) *
+                      (point.latitude - polygon[i].latitude) /
+                      (polygon[j].latitude - polygon[i].latitude) +
+                  polygon[i].longitude)) {
         inside = !inside;
       }
     }
     return inside;
   }
 
-
-
   void buildParcelRTree(List<CadastralData> parcels) {
-
-
     for (final element in parcels) {
       final lat = double.tryParse(element.latitude ?? "") ?? 0.0;
       final lon = double.tryParse(element.longitude ?? "") ?? 0.0;
@@ -359,21 +359,19 @@ class PolygonManager {
       final point = LatLng(lat, lon);
       // Create a bounding box for the parcel
       final bounds = math.Rectangle<num>(
-          point.longitude - 0.0001,  // Slightly adjust bounds for better indexing
-          point.latitude - 0.0001,   // Slightly adjust bounds for better indexing
+          point.longitude -
+              0.0001, // Slightly adjust bounds for better indexing
+          point.latitude - 0.0001, // Slightly adjust bounds for better indexing
           0.0002, // Width of the bounding box
-          0.0002  // Height of the bounding box
-      );
+          0.0002 // Height of the bounding box
+          );
 
       // final rect = Rect.fromLTWH(lon, lat, 0.000001, 0.000001); // Tiny bounding box
 
-      spatialTree.add([RTreeDatum<CadastralData>(bounds, element)]);
-
+        getCtx()!.read<SurveyCubit>().state.spatialTree.add([RTreeDatum<CadastralData>(bounds, element)]);
     }
     print("data added to spatial tree");
-
   }
-
 
   void refreshPolygons() {
     _polygonCache.clear();

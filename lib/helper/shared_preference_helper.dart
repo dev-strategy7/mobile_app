@@ -1,6 +1,4 @@
-
 import 'package:shared_preferences/shared_preferences.dart';
-
 
 class SharedPreferenceHelper {
   SharedPreferenceHelper._privateConstructor();
@@ -33,21 +31,19 @@ class SharedPreferenceHelper {
     await _preferences?.setString(_userData, value);
   }
 
-
-
   Future<void> setToken(String value) async {
     await _preferences?.setString(_authToken, value);
   }
 
-  Future<String> getToken() async{
-    return  _preferences?.getString(_authToken) ?? "";
+  Future<String> getToken() async {
+    return _preferences?.getString(_authToken) ?? "";
   }
 
   Future<void> setRefreshToken(String value) async {
     await _preferences?.setString(_refreshToken, value);
   }
 
-  logout(){
+  logout() {
     _preferences?.remove(_authToken);
     _preferences?.remove(_refreshToken);
     _preferences?.clear();
@@ -77,16 +73,17 @@ class SharedPreferenceHelper {
   String getRoomId() {
     return _preferences?.getString(_roomId) ?? "";
   }
+
   Future<bool>? removeRoomId() {
     return _preferences?.remove(_roomId);
   }
+
   Future<void> saveCredential(String value) async {
     await init();
     await _preferences?.setString(_credential, value);
   }
+
   Future<String?> getCredential() async {
-
-     return _preferences?.getString(_credential);
+    return _preferences?.getString(_credential);
   }
-
 }

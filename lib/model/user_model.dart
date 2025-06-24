@@ -36,7 +36,7 @@ class Data {
   @HiveField(3)
   List<Role>? roles;
 
-  Data({this.name, this.email, this.fullName,this.roles });
+  Data({this.name, this.email, this.fullName, this.roles});
 
   Data.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -58,8 +58,7 @@ class Data {
       data['roles'] = roles!.map((role) => role.toJson()).toList();
     }
     return data;
-  }// Add fullName if needed
-
+  } // Add fullName if needed
 }
 
 @HiveType(typeId: 12)

@@ -46,9 +46,11 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
           builder: (context, child) {
             return Container(
               width: widget.width,
-              height: Responsive.boxH(context, DeviceType.isMobile(context)?39:45),
+              height: Responsive.boxH(
+                  context, DeviceType.isMobile(context) ? 39 : 45),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
+                borderRadius:
+                    BorderRadius.circular(Responsive.boxH(context, 2)),
                 border: Border.all(color: ColorHelper.containerBorder),
                 color: ColorHelper.white,
               ),
@@ -56,44 +58,53 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
+                      borderRadius:
+                          BorderRadius.circular(Responsive.boxH(context, 2)),
                       color: ColorHelper.biege2,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Map Placeholder
-                       Container(
-                            height: widget.height,
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade300,
-                              borderRadius: BorderRadius.only(
-                                topRight: Radius.circular(Responsive.boxH(context, 2)),
-                                topLeft: Radius.circular(Responsive.boxH(context, 2)),
-                                bottomRight: Radius.circular(Responsive.boxH(context, 1)),
-                                bottomLeft: Radius.circular(Responsive.boxH(context, 1)),
-                              ),
+                        Container(
+                          height: widget.height,
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade300,
+                            borderRadius: BorderRadius.only(
+                              topRight:
+                                  Radius.circular(Responsive.boxH(context, 2)),
+                              topLeft:
+                                  Radius.circular(Responsive.boxH(context, 2)),
+                              bottomRight:
+                                  Radius.circular(Responsive.boxH(context, 1)),
+                              bottomLeft:
+                                  Radius.circular(Responsive.boxH(context, 1)),
                             ),
                           ),
-
+                        ),
 
                         SizedBox(height: 5),
                         Padding(
-                          padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 3 : 2)),
+                          padding: EdgeInsets.all(Responsive.padding(
+                              context, DeviceType.isMobile(context) ? 3 : 2)),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: List.generate(widget.items??2, (index) {
+                            children: List.generate(widget.items ?? 2, (index) {
                               return Padding(
-                                padding:  EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context)?1:1.5)),
+                                padding: EdgeInsets.symmetric(
+                                    vertical: Responsive.padding(
+                                        context,
+                                        DeviceType.isMobile(context)
+                                            ? 1
+                                            : 1.5)),
                                 child: Container(
-                                    height: 10,
-                                    width: double.infinity,
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey.shade300,
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
+                                  height: 10,
+                                  width: double.infinity,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey.shade300,
+                                    borderRadius: BorderRadius.circular(6),
                                   ),
-
+                                ),
                               );
                             }),
                           ),

@@ -7,12 +7,10 @@ import 'package:hive/hive.dart';
 
 import '../helper/dependency.dart';
 
-
-
 class MarkerTileStorage {
-
   /// Initialize marker tile database - loads markers into Hive tiles
-  Future<void> initializeMarkerTileDatabase({void Function(int, int)? onProgress}) async {
+  Future<void> initializeMarkerTileDatabase(
+      {void Function(int, int)? onProgress}) async {
     try {
       print('Opening Hive box for marker tiles...');
       final tileBox = await Hive.openBox('marker_tiles');
@@ -32,9 +30,11 @@ class MarkerTileStorage {
   }
 
   /// Load markers from your data source into Hive tiles
-  Future<void> loadMarkersToHive(Box tileBox, {void Function(int, int)? onProgress}) async {
+  Future<void> loadMarkersToHive(Box tileBox,
+      {void Function(int, int)? onProgress}) async {
     // Get markers from your cubit
-    var markersData = getCtx()?.read<SurveyCubit>().state.mapEnterpriseData?.message;
+    var markersData =
+        getCtx()?.read<SurveyCubit>().state.mapEnterpriseData?.message;
 
     if (markersData == null || markersData.isEmpty) {
       print('No markers data to load');
@@ -55,7 +55,7 @@ class MarkerTileStorage {
     print('Found ${validMarkers.length} valid markers');
 
     // Group markers by tiles for different zoom levels
-    final zoomLevels = [17,18,19, 20, 21];
+    final zoomLevels = [17, 18, 19, 20, 21];
     Map<String, List<MapMarkerModel>> tileGroups = {};
 
     int processedMarkers = 0;
@@ -75,6 +75,7 @@ class MarkerTileStorage {
       if (onProgress != null) {
         onProgress(processedMarkers, validMarkers.length);
       }
+      await Future.delayed(Duration(microseconds: 1)); // or Duration.zero
     }
 
     // Save tile groups to Hive
@@ -104,7 +105,10 @@ class MarkerTileStorage {
   /// Get tile coordinates for a marker at given zoom level
   static Map<String, int> getTileForMarker(double lat, double lon, int zoom) {
     final x = ((lon + 180) / 360 * (1 << zoom)).floor();
-    final y = ((1 - (log(tan(lat * pi / 180) + 1 / cos(lat * pi / 180)) / pi)) / 2 * (1 << zoom)).floor();
+    final y = ((1 - (log(tan(lat * pi / 180) + 1 / cos(lat * pi / 180)) / pi)) /
+            2 *
+            (1 << zoom))
+        .floor();
     return {'x': x, 'y': y};
   }
 
@@ -141,7 +145,6 @@ class MarkerTileStorage {
 
       print('Found ${allMarkers.length} markers in bounds');
       return allMarkers;
-
     } catch (e) {
       print('Error getting markers for bounds: $e');
       return [];
@@ -178,4 +181,3 @@ Future<void> initializeMarkers({void Function(int, int)? onProgress}) async {
   final markerStorage = MarkerTileStorage();
   await markerStorage.initializeMarkerTileDatabase(onProgress: onProgress);
 }
-

@@ -21,35 +21,32 @@ enum FilterType {
 }
 
 class CommonSelectedFilter extends StatefulWidget {
-
-   FilterType? filterType;
+  FilterType? filterType;
   // final Function(dynamic)? onApply;
   // final Function()? onCancel;
 
   var initialSelections;
   bool? isFilterApply;
 
-
-   CommonSelectedFilter(LinkedHashMap<dynamic, dynamic>? args,{
-    super.key,
-    this.filterType,
-    // this.onApply,
-    // this.onCancel,
-    this.initialSelections,
-     this.isFilterApply
-  }){
-    if(args!=null){
-      if(args.containsKey('data')){
-        filterType=args['data'];
+  CommonSelectedFilter(LinkedHashMap<dynamic, dynamic>? args,
+      {super.key,
+      this.filterType,
+      // this.onApply,
+      // this.onCancel,
+      this.initialSelections,
+      this.isFilterApply}) {
+    if (args != null) {
+      if (args.containsKey('data')) {
+        filterType = args['data'];
       }
-      if(args.containsKey('initialSelection')){
-        initialSelections=args['initialSelection'];
+      if (args.containsKey('initialSelection')) {
+        initialSelections = args['initialSelection'];
       }
-      if(args.containsKey('isFilterApply')){
-        isFilterApply=args['isFilterApply'];
+      if (args.containsKey('isFilterApply')) {
+        isFilterApply = args['isFilterApply'];
       }
     }
-   }
+  }
 
   @override
   State<CommonSelectedFilter> createState() => _CommonSelectedFilterState();
@@ -58,7 +55,7 @@ class CommonSelectedFilter extends StatefulWidget {
 class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   String? _selectedSortOption;
   String? _selectedRegion;
-  String?  _selectedMunicipality;
+  String? _selectedMunicipality;
   List<String>? _selectedSections = [];
   DateTime? _fromDate;
   DateTime? _toDate;
@@ -74,19 +71,20 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
     if (widget.initialSelections != null) {
       switch (widget.filterType) {
         case FilterType.municipalities:
-          _selectedMunicipality = widget.initialSelections.split(':').last.trim();
+          _selectedMunicipality =
+              widget.initialSelections.split(':').last.trim();
           break;
         case FilterType.sections:
           _selectedSections = widget.initialSelections;
 
         case FilterType.regions:
-          _selectedRegion=widget.initialSelections.split(':').last.trim();
+          _selectedRegion = widget.initialSelections.split(':').last.trim();
 
         case FilterType.sort:
-          _selectedSortOption=widget.initialSelections;
-        // case FilterType.dateRange:
-        //   _fromDate=DateTime.parse(widget.initialSelections.split(":").last.trim());
-        //   _toDate=DateTime.parse(widget.initialSelections.split(":").last.trim());
+          _selectedSortOption = widget.initialSelections;
+          // case FilterType.dateRange:
+          //   _fromDate=DateTime.parse(widget.initialSelections.split(":").last.trim());
+          //   _toDate=DateTime.parse(widget.initialSelections.split(":").last.trim());
 
           break;
         default:
@@ -94,12 +92,14 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
       }
     }
   }
+
   //
   Future<void> _loadSectionsData() async {
     try {
-      var sectionJson = await rootBundle.loadString('assets/sections/section.json');
+      var sectionJson =
+          await rootBundle.loadString('assets/sections/section.json');
       setState(() {
-        sectionsData =json.decode(sectionJson);
+        sectionsData = json.decode(sectionJson);
       });
     } catch (e) {
       debugPrint('Error loading sections data: $e');
@@ -135,7 +135,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
+            Text(label,
+                style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
             Radio<String>(
               activeColor: ColorHelper.buttonBrown,
               value: value,
@@ -153,18 +154,23 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   }
 
   Widget _buildRegionsFilter() {
-    final municipalitiesRegions = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
-    final regions = municipalitiesRegions.map((e) => e['region'] as String).toSet().toList();
+    final municipalitiesRegions =
+        getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
+    final regions = municipalitiesRegions
+        .map((e) => e['region'] as String)
+        .toSet()
+        .toList();
 
     return Column(
       children: [
-        Text("Sélectionnez la région à afficher",style:  FontHelper.bodyStyle(color: ColorHelper.textTitle),),
+        Text(
+          "Sélectionnez la région à afficher",
+          style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+        ),
         Column(
           children: regions.map((region) {
-
             return Column(
               children: [
-
                 InkWell(
                   onTap: () {
                     setState(() {
@@ -172,14 +178,14 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                     });
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          region,
-                        style:FontHelper.bodyStyle(color: ColorHelper.textTitle)
-                        ),
+                        Text(region,
+                            style: FontHelper.bodyStyle(
+                                color: ColorHelper.textTitle)),
                         Radio<String>(
                           value: region,
                           groupValue: _selectedRegion,
@@ -202,9 +208,12 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
       ],
     );
   }
+
   Widget _buildMunicipalitiesFilter() {
-    final municipalitiesRegions = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
-    final municipalities = municipalitiesRegions.map((e) => e['municipality']).toList();
+    final municipalitiesRegions =
+        getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
+    final municipalities =
+        municipalitiesRegions.map((e) => e['municipality']).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,13 +231,13 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               CheckboxListTile(
                 activeColor: ColorHelper.buttonBrown,
                 title: Text(municipality),
-                value: _selectedMunicipality==municipality,
+                value: _selectedMunicipality == municipality,
                 onChanged: (bool? value) {
                   setState(() {
                     if (value == true) {
-                      _selectedMunicipality=municipality;
+                      _selectedMunicipality = municipality;
                     } else {
-                      _selectedMunicipality='';
+                      _selectedMunicipality = '';
                     }
                   });
                 },
@@ -241,8 +250,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
     );
   }
 
-
-   _buildSectionsFilter() {
+  _buildSectionsFilter() {
     if (sectionsData == null) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -253,7 +261,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
       children: [
         Padding(
           padding: const EdgeInsets.all(8.0),
-          child:Align(
+          child: Align(
             alignment: Alignment.centerLeft,
             child: Text(
               "Liste des sections",
@@ -264,13 +272,14 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               textAlign: TextAlign.left,
             ),
           ),
-
         ),
         Padding(
           padding: const EdgeInsets.all(8.0),
-          child: Align(alignment:Alignment.centerLeft,
+          child: Align(
+              alignment: Alignment.centerLeft,
               child: Text("Sélectionnez toutes les sections à afficher",
-                style: FontHelper.bodyStyle(color: ColorHelper.textTitle),textAlign: TextAlign.left)),
+                  style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+                  textAlign: TextAlign.left)),
         ),
         Padding(
           padding: const EdgeInsets.all(8.0),
@@ -288,7 +297,6 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                       },
                     )
                   : null,
-              
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide(color: ColorHelper.borderButton),
@@ -312,18 +320,20 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             itemCount: municipalities?.length,
             itemBuilder: (context, index) {
               final municipality = municipalities?[index];
-              final allSections = List<String>.from(sectionsData?[municipality] ?? []);
+              final allSections =
+                  List<String>.from(sectionsData?[municipality] ?? []);
 
               final filteredSections = _searchController.text.isEmpty
                   ? allSections
                   : allSections
-                  .where((section) => section
-                  .toLowerCase()
-                  .contains(_searchController.text.toLowerCase()))
-                  .toList();
+                      .where((section) => section
+                          .toLowerCase()
+                          .contains(_searchController.text.toLowerCase()))
+                      .toList();
 
               return ExpansionTile(
-                title: Text(municipality, style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
+                title: Text(municipality,
+                    style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
                 children: filteredSections.map((section) {
                   return Column(
                     children: [
@@ -353,13 +363,10 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
     );
   }
 
-
   Widget _buildDateRangeFilter() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
-
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16),
           child: Column(
@@ -405,7 +412,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                   }
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
                     border: Border.all(color: ColorHelper.borderButton),
                     // borderRadius: BorderRadius.circular(10),
@@ -417,9 +425,11 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                         _fromDate != null
                             ? '${_fromDate!.month.toString().padLeft(2, '0')}/${_fromDate!.day.toString().padLeft(2, '0')}/${_fromDate!.year}'
                             : 'Sélectionner une date',
-                        style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+                        style:
+                            FontHelper.bodyStyle(color: ColorHelper.textTitle),
                       ),
-                      Icon(Icons.calendar_today, color: ColorHelper.buttonBrown),
+                      Icon(Icons.calendar_today,
+                          color: ColorHelper.buttonBrown),
                     ],
                   ),
                 ),
@@ -465,7 +475,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                   }
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
                     border: Border.all(color: ColorHelper.borderButton),
                   ),
@@ -476,9 +487,11 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                         _toDate != null
                             ? '${_toDate!.month.toString().padLeft(2, '0')}/${_toDate!.day.toString().padLeft(2, '0')}/${_toDate!.year}'
                             : 'Sélectionner une date',
-                        style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+                        style:
+                            FontHelper.bodyStyle(color: ColorHelper.textTitle),
                       ),
-                      Icon(Icons.calendar_today, color: ColorHelper.buttonBrown),
+                      Icon(Icons.calendar_today,
+                          color: ColorHelper.buttonBrown),
                     ],
                   ),
                 ),
@@ -516,59 +529,65 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
       case FilterType.sort:
         return _selectedSortOption;
       case FilterType.regions:
-
         if (currentFilters != null) {
           currentFilters.removeWhere((filter) =>
-          filter is List &&
-              filter.length >= 3 &&
-              filter[0] == 'region'
-          );
+              filter is List && filter.length >= 3 && filter[0] == 'region');
         }
-        getCtx()!.read<SurveyCubit>().state.currentFilter?.add(["region", "like", _selectedRegion]);
+        getCtx()!
+            .read<SurveyCubit>()
+            .state
+            .currentFilter
+            ?.add(["region", "like", _selectedRegion]);
 
       case FilterType.municipalities:
-
-
         if (currentFilters != null) {
           currentFilters.removeWhere((filter) =>
-          filter is List &&
+              filter is List &&
               filter.length >= 3 &&
-              filter[0] == 'municipality'
-          );
+              filter[0] == 'municipality');
         }
 
-        getCtx()!.read<SurveyCubit>().state.currentFilter?.add(["municipality", "in", _selectedMunicipality]);
+        getCtx()!
+            .read<SurveyCubit>()
+            .state
+            .currentFilter
+            ?.add(["municipality", "in", _selectedMunicipality]);
       case FilterType.sections:
-
         if (currentFilters != null) {
           currentFilters.removeWhere((filter) =>
-          filter is List &&
-              filter.length >= 3 &&
-              filter[0] == 'section'
-          );
+              filter is List && filter.length >= 3 && filter[0] == 'section');
         }
-        getCtx()!.read<SurveyCubit>().state.currentFilter?.add(["section", "in", _selectedSections]); ;
+        getCtx()!
+            .read<SurveyCubit>()
+            .state
+            .currentFilter
+            ?.add(["section", "in", _selectedSections]);
+        ;
       case FilterType.dateRange:
         if (currentFilters != null) {
           currentFilters.removeWhere((filter) =>
-          filter is List &&
+              filter is List &&
               filter.length >= 3 &&
-              filter[0] == 'created_datetime'
-          );
+              filter[0] == 'created_datetime');
         }
         getCtx()!.read<SurveyCubit>().state.currentFilter?.add([
           "created_datetime",
           "Between",
           [
-            formatDate(_fromDate??DateTime.now()).toString(),
-            formatDate(_toDate??DateTime.now()).toString()
+            formatDate(_fromDate ?? DateTime.now()).toString(),
+            formatDate(_toDate ?? DateTime.now()).toString()
           ]
         ]);
-        // return {'from': _fromDate, 'to': _toDate};
+      // return {'from': _fromDate, 'to': _toDate};
       case null:
         throw UnimplementedError();
       case FilterType.parcelNumbers:
-        getCtx()!.read<SurveyCubit>().state.currentFilter?.add(["cadastral_parcel_number", "like"]); ;
+        getCtx()!
+            .read<SurveyCubit>()
+            .state
+            .currentFilter
+            ?.add(["cadastral_parcel_number", "like"]);
+        ;
     }
   }
 
@@ -576,12 +595,15 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: true,
-      top:false,
+      top: false,
       minimum: EdgeInsets.only(bottom: Responsive.padding(context, 3)),
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Filter',style: FontHelper.titleStyle(color: Colors.black),textAlign: TextAlign.center,)
-        ),
+            title: Text(
+          'Filter',
+          style: FontHelper.titleStyle(color: Colors.black),
+          textAlign: TextAlign.center,
+        )),
         body: Column(
           children: [
             Expanded(
@@ -593,7 +615,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   MyButton(
-                    width:Responsive.boxW(context,45),
+                    width: Responsive.boxW(context, 45),
                     height: Responsive.boxH(context, 5),
                     // style: ElevatedButton.styleFrom(
                     //   backgroundColor: Colors.grey[300],
@@ -602,26 +624,33 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                     onPressed: () {
                       Navigator.pop(context); // Cancel
                     },
-                    child:  Text(
+                    child: Text(
                       'Annuler',
-                        style: FontHelper.titleStyle(color: ColorHelper.buttonBrown),
+                      style:
+                          FontHelper.titleStyle(color: ColorHelper.buttonBrown),
                     ),
                   ),
                   MyButton(
-                    gradient:  LinearGradient(colors: [ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
-                    width:Responsive.boxW(context,45),
+                    gradient: LinearGradient(colors: [
+                      ColorHelper.buttonBrown,
+                      ColorHelper.buttonBrown
+                    ]),
+                    width: Responsive.boxW(context, 45),
                     height: Responsive.boxH(context, 5),
                     onPressed: () {
                       _getSelectedValue();
                       getCtx()!.read<SurveyCubit>().updateFilter();
                       print(getCtx()!.read<SurveyCubit>().state.currentFilter);
-                      if(widget.isFilterApply??false){
-                        getCtx()!.read<SurveyCubit>().getCadastralParcelsWithFilters();
+                      if (widget.isFilterApply ?? false) {
+                        getCtx()!
+                            .read<SurveyCubit>()
+                            .getCadastralParcelsWithFilters();
                       }
 
                       Navigator.pop(context); // Apply
                     },
-                    child:  Text('Appliquer',style:  FontHelper.titleStyle(color: ColorHelper.white)),
+                    child: Text('Appliquer',
+                        style: FontHelper.titleStyle(color: ColorHelper.white)),
                   ),
                 ],
               ),
@@ -631,5 +660,4 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
       ),
     );
   }
-
 }

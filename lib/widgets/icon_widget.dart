@@ -13,6 +13,7 @@ IconData getSuffixIcon(FieldType fieldType) {
       return Icons.text_fields;
   }
 }
+
 enum FieldType {
   email,
   password,
@@ -23,5 +24,4 @@ enum FieldType {
   dropdown,
   tax,
   address
-
 }

@@ -38,7 +38,6 @@ class LoginScreen extends StatelessWidget {
                 SizedBox(
                   height: Responsive.boxH(context, 15),
                 ),
-
                 Image.asset(
                   'assets/images/logo.png', // Update the path to your image
                   fit: BoxFit.cover,
@@ -60,7 +59,6 @@ class LoginScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-
                               SizedBox(
                                 height: Responsive.boxH(context, 3),
                               ),
@@ -80,7 +78,10 @@ class LoginScreen extends StatelessWidget {
                                     }
                                   },
                                   child: MyButton(
-                                    gradient: LinearGradient(colors: [ColorHelper.buttonBrown,ColorHelper.buttonBrown]),
+                                      gradient: LinearGradient(colors: [
+                                        ColorHelper.buttonBrown,
+                                        ColorHelper.buttonBrown
+                                      ]),
                                       borderRadius: BorderRadius.circular(
                                           Responsive.boxW(context, 2.5)),
                                       onPressed: () {
@@ -106,7 +107,6 @@ class LoginScreen extends StatelessWidget {
                               SizedBox(
                                 height: Responsive.boxH(context, 2),
                               ),
-
                             ],
                           ),
                         ),
@@ -142,10 +142,11 @@ class LoginScreen extends StatelessWidget {
         await getCtx()!.read<AuthCubit>().getUserData();
         // await getCtx()!.read<SurveyCubit>().getCurrentLocation();
         getCtx()!.read<SurveyCubit>().getTemplateData(context);
+        getCtx()!.read<SurveyCubit>().state.mapEnterpriseData?.message?.clear();
+        getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.clear();
         hideLoading(getCtx()!);
         openScreen(homeScreen, requiresAsInitial: true);
-      }
-      else{
+      } else {
         hideLoading(getCtx()!);
       }
     }

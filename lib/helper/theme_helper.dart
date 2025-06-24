@@ -7,26 +7,25 @@ final ThemeData lightTheme = ThemeData(
   brightness: Brightness.light,
   primaryColorDark: Colors.white,
   primaryColorLight: ColorHelper.buttonBrown,
-  primaryColor:  ColorHelper.editIcon,
+  primaryColor: ColorHelper.editIcon,
   scaffoldBackgroundColor: Colors.white,
   appBarTheme: const AppBarTheme(
     backgroundColor: ColorHelper.white,
     titleTextStyle: TextStyle(
-      fontFamily: "Poppins" ,
+      fontFamily: "Poppins",
       color: Colors.white,
       fontSize: 20,
     ),
     iconTheme: IconThemeData(color: Colors.black),
   ),
   textTheme: const TextTheme(
-    titleLarge: TextStyle(fontFamily:"Poppins",fontWeight: FontWeight.bold),
-    bodySmall: TextStyle(fontFamily:"Poppins",color: ColorHelper.text),
-    bodyMedium: TextStyle(fontFamily:"Poppins",color: ColorHelper.text),
-    bodyLarge: TextStyle(fontFamily:"Poppins"),
+    titleLarge: TextStyle(fontFamily: "Poppins", fontWeight: FontWeight.bold),
+    bodySmall: TextStyle(fontFamily: "Poppins", color: ColorHelper.text),
+    bodyMedium: TextStyle(fontFamily: "Poppins", color: ColorHelper.text),
+    bodyLarge: TextStyle(fontFamily: "Poppins"),
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
-
-    backgroundColor:ColorHelper.orangeButton,
+    backgroundColor: ColorHelper.orangeButton,
   ),
   buttonTheme: const ButtonThemeData(
     buttonColor: Color(0xffCBBD93),
@@ -44,17 +43,17 @@ final ThemeData darkTheme = ThemeData(
   appBarTheme: const AppBarTheme(
     // backgroundColor: Colors.teal,
     titleTextStyle: TextStyle(
-      fontFamily:"Poppins",
+      fontFamily: "Poppins",
       color: Colors.white,
       fontSize: 20,
     ),
     iconTheme: IconThemeData(color: Colors.white),
   ),
   textTheme: const TextTheme(
-    titleLarge: TextStyle(fontFamily:"Poppins",fontWeight: FontWeight.bold),
-    bodySmall: TextStyle(fontFamily:"Poppins",color: Colors.white),
-    bodyMedium: TextStyle(fontFamily:"Poppins",color: Colors.white),
-    bodyLarge: TextStyle(fontFamily:"Poppins",color: Colors.white),
+    titleLarge: TextStyle(fontFamily: "Poppins", fontWeight: FontWeight.bold),
+    bodySmall: TextStyle(fontFamily: "Poppins", color: Colors.white),
+    bodyMedium: TextStyle(fontFamily: "Poppins", color: Colors.white),
+    bodyLarge: TextStyle(fontFamily: "Poppins", color: Colors.white),
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: ColorHelper.orangeButton,

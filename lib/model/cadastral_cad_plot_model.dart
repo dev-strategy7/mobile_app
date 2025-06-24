@@ -26,7 +26,6 @@ class ContinentData {
   const ContinentData(this.continent, this.name, this.color);
 }
 
-
 class Data {
   String? name;
   String? owner;
@@ -50,24 +49,24 @@ class Data {
 
   Data(
       {this.name,
-        this.owner,
-        this.creation,
-        this.modified,
-        this.modifiedBy,
-        this.docstatus,
-        this.idx,
-        this.section,
-        this.ilots,
-        this.lots,
-        this.cadastralParcel,
-        this.cadastralParcelAddress,
-        this.user,
-        this.latitude,
-        this.createdDatetime,
-        this.longitude,
-        this.status,
-        this.survey,
-        this.doctype});
+      this.owner,
+      this.creation,
+      this.modified,
+      this.modifiedBy,
+      this.docstatus,
+      this.idx,
+      this.section,
+      this.ilots,
+      this.lots,
+      this.cadastralParcel,
+      this.cadastralParcelAddress,
+      this.user,
+      this.latitude,
+      this.createdDatetime,
+      this.longitude,
+      this.status,
+      this.survey,
+      this.doctype});
 
   Data.fromJson(Map<String, dynamic> json) {
     name = json['name'];

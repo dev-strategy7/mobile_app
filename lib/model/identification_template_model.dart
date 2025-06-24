@@ -100,7 +100,8 @@ class IdentityTemplate {
     }
 
     if (customIdentityTemplateData != null) {
-      json['customIdentityTemplateData'] = customIdentityTemplateData?.map((e) => e.toJson()).toList();
+      json['customIdentityTemplateData'] =
+          customIdentityTemplateData?.map((e) => e.toJson()).toList();
     }
     return json;
   }
@@ -212,18 +213,17 @@ class IdentityFields {
 
   int? disable;
 
-  IdentityFields({
-    this.fieldName,
-    this.label,
-    this.fieldType,
-    this.hidden,
-    this.required,
-    this.readOnly,
-    this.docType,
-    this.options,
-    this.dependsOn,
-    this.disable
-  });
+  IdentityFields(
+      {this.fieldName,
+      this.label,
+      this.fieldType,
+      this.hidden,
+      this.required,
+      this.readOnly,
+      this.docType,
+      this.options,
+      this.dependsOn,
+      this.disable});
 
   IdentityFields.fromJson(Map<String, dynamic> json, data) {
     String labelKey = json['label'] ?? "";
@@ -232,7 +232,8 @@ class IdentityFields {
         : labelKey;
 
     fieldName = json['fieldname'] ?? 'defaultFieldName';
-    fieldType = json['fieldname'] == "cadastral_parent" ? "data" : json['fieldtype'];
+    fieldType =
+        json['fieldname'] == "cadastral_parent" ? "data" : json['fieldtype'];
     hidden = json['hidden'];
     dependsOn = json['depends_on'];
     required = json['reqd'];
@@ -242,7 +243,6 @@ class IdentityFields {
       var optionData = splitStringByNewline(json['options'], data);
       options = optionData;
     }
-
   }
 
   Map<String, dynamic> toJson() {
@@ -254,7 +254,6 @@ class IdentityFields {
       'read_only': readOnly,
       'doctype': docType,
       'options': options,
-
     };
   }
 }

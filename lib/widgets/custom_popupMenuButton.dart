@@ -1,4 +1,3 @@
-
 import 'package:REPAE/helper/font_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -56,7 +55,8 @@ class CustomPopupMenuButton<T> extends StatefulWidget {
   });
 
   @override
-  State<CustomPopupMenuButton<T>> createState() => _CustomPopupMenuButtonState<T>();
+  State<CustomPopupMenuButton<T>> createState() =>
+      _CustomPopupMenuButtonState<T>();
 }
 
 class _CustomPopupMenuButtonState<T> extends State<CustomPopupMenuButton<T>> {
@@ -72,12 +72,13 @@ class _CustomPopupMenuButtonState<T> extends State<CustomPopupMenuButton<T>> {
     // If child is provided, use it directly
     if (widget.child != null) {
       return PopupMenuButton<T>(
-       color: widget.surfaceTintColor,
+        color: widget.surfaceTintColor,
         itemBuilder: (BuildContext context) {
           return widget.items.map((item) {
             return PopupMenuItem<T>(
               value: item,
-              textStyle: FontHelper.bodyStyle(color: ColorHelper.text,fontWeight: FontWeight.w400),
+              textStyle: FontHelper.bodyStyle(
+                  color: ColorHelper.text, fontWeight: FontWeight.w400),
               child: Text(_getDisplayText(item)),
             );
           }).toList();
@@ -91,7 +92,7 @@ class _CustomPopupMenuButtonState<T> extends State<CustomPopupMenuButton<T>> {
         tooltip: widget.tooltip,
         iconColor: widget.iconColor,
         iconSize: widget.iconSize,
-        padding: widget.padding??EdgeInsetsGeometry.infinity,
+        padding: widget.padding ?? EdgeInsetsGeometry.infinity,
         position: widget.position,
         enabled: widget.enabled,
         surfaceTintColor: widget.surfaceTintColor,
@@ -102,62 +103,63 @@ class _CustomPopupMenuButtonState<T> extends State<CustomPopupMenuButton<T>> {
         initialValue: widget.selectedItem,
         offset: widget.offset,
       );
-
     }
 
     // Otherwise, create a dropdown-like button
     return PopupMenuButton<T>(
       color: widget.surfaceTintColor,
-
-    itemBuilder: (BuildContext context) {
-      return widget.items.map((item) {
-        return PopupMenuItem<T>(
-          value: item,
-          textStyle: FontHelper.bodyStyle(color: ColorHelper.text,fontWeight: FontWeight.w400),
-          child: Text(_getDisplayText(item)),
-        );
-      }).toList();
-    },
-    onSelected: (value) {
-      widget.onSelected?.call(value);
-      widget.onChanged?.call(value);
-    },
-    initialValue: widget.selectedItem,
-    tooltip: widget.tooltip,
-    position: widget.position,
-    enabled: widget.enabled,
-    surfaceTintColor: widget.surfaceTintColor,
-    shadowColor: widget.shadowColor,
-    elevation: widget.elevation,
-    shape: widget.shape,
-    clipBehavior: widget.clipBehavior,
-    offset: widget.offset,
-    child: Container(
-      padding: widget.padding ??  EdgeInsets.symmetric(horizontal: 8.sp, vertical: 2.sp),
-      decoration: BoxDecoration(
-        color: widget.selectedItem!=null?widget.buttonColor:Colors.white,
-        border: Border.all(color: widget.color??Colors.black),
-        borderRadius: BorderRadius.circular(8.r),
+      itemBuilder: (BuildContext context) {
+        return widget.items.map((item) {
+          return PopupMenuItem<T>(
+            value: item,
+            textStyle: FontHelper.bodyStyle(
+                color: ColorHelper.text, fontWeight: FontWeight.w400),
+            child: Text(_getDisplayText(item)),
+          );
+        }).toList();
+      },
+      onSelected: (value) {
+        widget.onSelected?.call(value);
+        widget.onChanged?.call(value);
+      },
+      initialValue: widget.selectedItem,
+      tooltip: widget.tooltip,
+      position: widget.position,
+      enabled: widget.enabled,
+      surfaceTintColor: widget.surfaceTintColor,
+      shadowColor: widget.shadowColor,
+      elevation: widget.elevation,
+      shape: widget.shape,
+      clipBehavior: widget.clipBehavior,
+      offset: widget.offset,
+      child: Container(
+        padding: widget.padding ??
+            EdgeInsets.symmetric(horizontal: 8.sp, vertical: 2.sp),
+        decoration: BoxDecoration(
+          color:
+              widget.selectedItem != null ? widget.buttonColor : Colors.white,
+          border: Border.all(color: widget.color ?? Colors.black),
+          borderRadius: BorderRadius.circular(8.r),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            Text(
+                widget.selectedItem != null
+                    ? _getDisplayText(widget.selectedItem as T)
+                    : widget.hint ?? 'Select item',
+                style: FontHelper.captionStyle(
+                    color: ColorHelper.textTitle, fontWeight: FontWeight.w400)),
+            SizedBox(width: 8.w),
+            Icon(
+              Icons.arrow_drop_down,
+              color: widget.iconColor ?? Colors.grey,
+              size: widget.iconSize ?? 24,
+            ),
+          ],
+        ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          Text(
-            widget.selectedItem != null
-                ? _getDisplayText(widget.selectedItem as T)
-                : widget.hint ?? 'Select item',
-            style: FontHelper.captionStyle(color: ColorHelper.textTitle,fontWeight: FontWeight.w400)
-          ),
-           SizedBox(width: 8.w),
-          Icon(
-            Icons.arrow_drop_down,
-            color: widget.iconColor ?? Colors.grey,
-            size: widget.iconSize ?? 24,
-          ),
-        ],
-      ),
-    ),
-        );
+    );
   }
 }
 
@@ -207,8 +209,6 @@ class CustomPopupMenuItem<T> {
     Color? iconColor,
     double? iconSize,
     TextStyle? textStyle,
-  }) :
-        child = Text(text, style: textStyle),
+  })  : child = Text(text, style: textStyle),
         leading = Icon(icon, color: iconColor, size: iconSize);
 }
-

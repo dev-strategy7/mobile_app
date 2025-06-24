@@ -14,12 +14,11 @@ class RadioBottomSheet extends StatefulWidget {
   final SurveyState provider;
   final int enterPriseIndex;
 
-  const RadioBottomSheet({
-    required this.field,
-    required this.provider,
-    required this.enterPriseIndex,
-    super.key
-  });
+  const RadioBottomSheet(
+      {required this.field,
+      required this.provider,
+      required this.enterPriseIndex,
+      super.key});
 
   @override
   State<RadioBottomSheet> createState() => _RadioBottomSheetState();
@@ -69,7 +68,7 @@ class _RadioBottomSheetState extends State<RadioBottomSheet> {
 
         return GestureDetector(
           onTap: () {
-            _showBottomSheet(context, items??[], selectedValue);
+            _showBottomSheet(context, items ?? [], selectedValue);
           },
           child: Container(
             padding: EdgeInsets.symmetric(
@@ -102,7 +101,8 @@ class _RadioBottomSheetState extends State<RadioBottomSheet> {
     );
   }
 
-  void _showBottomSheet(BuildContext context, List<RadioOption> items, String? selectedValue) {
+  void _showBottomSheet(
+      BuildContext context, List<RadioOption> items, String? selectedValue) {
     // Reset search state
     _searchController.clear();
     _isSearching = false;
@@ -164,11 +164,13 @@ class _RadioBottomSheetState extends State<RadioBottomSheet> {
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
-                                borderSide: BorderSide(color: ColorHelper.buttonBrown),
+                                borderSide:
+                                    BorderSide(color: ColorHelper.buttonBrown),
                               ),
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
-                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
+                                borderSide: BorderSide(
+                                    color: ColorHelper.buttonBrown, width: 2),
                               ),
                               contentPadding: EdgeInsets.symmetric(
                                 vertical: Responsive.padding(context, 1),
@@ -182,7 +184,9 @@ class _RadioBottomSheetState extends State<RadioBottomSheet> {
                                 } else {
                                   _isSearching = true;
                                   _filteredItems = items.where((item) {
-                                    return item.label.toLowerCase().contains(value.toLowerCase());
+                                    return item.label
+                                        .toLowerCase()
+                                        .contains(value.toLowerCase());
                                   }).toList();
                                 }
                               });
@@ -199,50 +203,51 @@ class _RadioBottomSheetState extends State<RadioBottomSheet> {
                     Expanded(
                       child: _filteredItems.isEmpty
                           ? Center(
-                        child: Text(
-                          tr('no_results_found'),
-                          style: TextStyle(
-                            fontSize: Responsive.fontSize(context, 3),
-                            color: Colors.grey,
-                          ),
-                        ),
-                      )
-                          : ListView.builder(
-                        controller: scrollController,
-                        itemCount: _filteredItems.length,
-                        itemBuilder: (context, index) {
-                          final item = _filteredItems[index];
-
-                          return Column(
-                            children: [
-                              RadioListTile<String>(
-                                title: Text(
-                                  item.label,
-                                  style: TextStyle(
-                                    fontSize: Responsive.fontSize(context, 3),
-                                  ),
+                              child: Text(
+                                tr('no_results_found'),
+                                style: TextStyle(
+                                  fontSize: Responsive.fontSize(context, 3),
+                                  color: Colors.grey,
                                 ),
-                                value: item.value,
-                                groupValue: selectedValue,
-                                activeColor: ColorHelper.buttonBrown,
-                                onChanged: (val) async {
-                                  Navigator.pop(context);
-                                  if (val != null) {
-                                    await _handleValueChange(val);
-                                  }
-                                },
                               ),
-                              if (index < _filteredItems.length - 1)
-                                Container(
-                                  height: 1,
-                                  width: double.infinity,
-                                  color: ColorHelper.containerBorder,
-                                  margin: const EdgeInsets.only(left: 70),
-                                ),
-                            ],
-                          );
-                        },
-                      ),
+                            )
+                          : ListView.builder(
+                              controller: scrollController,
+                              itemCount: _filteredItems.length,
+                              itemBuilder: (context, index) {
+                                final item = _filteredItems[index];
+
+                                return Column(
+                                  children: [
+                                    RadioListTile<String>(
+                                      title: Text(
+                                        item.label,
+                                        style: TextStyle(
+                                          fontSize:
+                                              Responsive.fontSize(context, 3),
+                                        ),
+                                      ),
+                                      value: item.value,
+                                      groupValue: selectedValue,
+                                      activeColor: ColorHelper.buttonBrown,
+                                      onChanged: (val) async {
+                                        Navigator.pop(context);
+                                        if (val != null) {
+                                          await _handleValueChange(val);
+                                        }
+                                      },
+                                    ),
+                                    if (index < _filteredItems.length - 1)
+                                      Container(
+                                        height: 1,
+                                        width: double.infinity,
+                                        color: ColorHelper.containerBorder,
+                                        margin: const EdgeInsets.only(left: 70),
+                                      ),
+                                  ],
+                                );
+                              },
+                            ),
                     ),
                   ],
                 );
@@ -257,15 +262,16 @@ class _RadioBottomSheetState extends State<RadioBottomSheet> {
   Future<void> _handleValueChange(String value) async {
     // Update the survey data with the selected value
     getCtx()?.read<SurveyCubit>().updateSurveyData(
-        widget.enterPriseIndex, widget.field.fieldName ?? "", value,isUpdateUI: true);
+        widget.enterPriseIndex, widget.field.fieldName ?? "", value,
+        isUpdateUI: true);
 
     // Handle special cases based on field name
     if (widget.field.fieldName == "ncc_taxpayer_account_number") {
       var tanValue = value == "NCC Forgotten"
           ? "11111111A"
           : value == "Non Existent NCC"
-          ? "0000000A"
-          : "";
+              ? "0000000A"
+              : "";
       getCtx()?.read<SurveyCubit>().updateSurveyData(
           widget.enterPriseIndex, "ncc_tan", tanValue,
           isUpdateUI: true);
@@ -316,10 +322,12 @@ List<RadioOption> getFormItems(List<EnterPriseLegalFormData>? items) {
   // Sort the items alphabetically by the `libel` property
   items.sort((a, b) => a.libel?.compareTo(b.libel ?? "") ?? 0);
 
-  return items.map((data) => RadioOption(
-    value: data.name ?? "",
-    label: data.libel ?? "",
-  )).toList();
+  return items
+      .map((data) => RadioOption(
+            value: data.name ?? "",
+            label: data.libel ?? "",
+          ))
+      .toList();
 }
 
 // Helper function to get display text from value
