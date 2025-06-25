@@ -894,7 +894,7 @@ class MyMapState extends State<MyMap> {
                                     Padding(
                                       padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
                                       child: Text(
-                                        (context.read<SurveyCubit>().state.cadastralsVisitedCount ?? 0).toString(),
+                                        (context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0).toString(),
                                         style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold),
                                       ),
                                     ),

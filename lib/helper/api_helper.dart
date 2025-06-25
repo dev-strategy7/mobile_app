@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:REPAE/model/absent_of_activity_model.dart';
 import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:REPAE/model/enterprise_map_model.dart';
 import 'package:REPAE/service/connectivity_service.dart';
+import 'package:REPAE/view/absent_of_parcel_screen.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -344,6 +346,28 @@ class ApiHelper {
     }
   }
 
+  // Future<AbsentOfEconomicActivityModel> getAbsentOfActivityData(body) async {
+  //   try {
+  //     var res = await ApiHelper.makeReq(
+  //         "$baseUrl${ApiConstant.enterPrise}", body,
+  //         method: Method.get);
+  //     return AbsentOfEconomicActivityModel.fromJson(res);
+  //   } catch (e) {
+  //     rethrow;
+  //   }
+  // }
+
+
+  Future<Map<String,dynamic>> createAbsentOfActivity(body) async {
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.enterPrise}", body,
+          method: Method.put);
+      return res['message'];
+    } catch (e) {
+      rethrow;
+    }
+  }
   getCount(body) async {
     try {
       var res = await ApiHelper.makeReq("$baseUrl${ApiConstant.getCount}", body,

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:REPAE/model/absent_of_activity_model.dart';
 import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:REPAE/model/enterprise_map_model.dart';
 import 'package:REPAE/model/identification_template_model.dart';
@@ -328,6 +329,56 @@ class SurveyCubit extends Cubit<SurveyState> {
     return filePath.split('/').last;
   }
 
+  removeAbsentOfActivityFiles(file){
+    state.absentOfActivity?.files.remove(file);
+    emit(state.copyWith(absentOfActivity: state.absentOfActivity));
+  }
+  void addFileToAbsentOfActivity(FileAttachment file) {
+    final current = state.absentOfActivity;
+
+    final updatedFiles = [...?current?.files, file];
+
+    final updatedData = (current ?? AbsentOfActivity(
+      doctype: "",
+      name: "",
+      detail: ParcelDetail(
+        isAbsenceOfEconomicActivity: "",
+        details: "",
+      ),
+      files: [],
+    )).copyWith(files: updatedFiles);
+
+    emit(state.copyWith(absentOfActivity: updatedData));
+  }
+
+
+   addAbsentOfActivity({name,text,}){
+    final data = state.absentOfActivity;
+
+    final newDetail = (data?.detail ?? ParcelDetail(
+      isAbsenceOfEconomicActivity: "",
+      details: "",
+    )).copyWith(
+      isAbsenceOfEconomicActivity: "Yes",
+      details: text,
+    );
+
+    final List<FileAttachment> newFiles = [...?data?.files];
+
+    final updatedData = (data ?? AbsentOfActivity(
+      doctype: "",
+      name: "",
+      detail: newDetail,
+      files: [],
+    )).copyWith(
+      doctype: "Cadastral Parcel",
+      name: name,
+      detail: newDetail,
+      files: newFiles,
+    );
+    emit(state.copyWith(absentOfActivity: updatedData));
+  }
+
   updateFiles(int index, dynamic value,
       {String? key,
       bool? isIdFormFile = false,
@@ -611,6 +662,49 @@ class SurveyCubit extends Cubit<SurveyState> {
     return null;
   }
 
+  createAbsentOfActivityDetails() async {
+    try {
+
+      if (state.connectionStatus == ConnectivityStatus.online) {
+        emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
+
+        var body=AbsentOfActivity(
+            doctype:  state.absentOfActivity?.doctype??"",
+            name: state.absentOfActivity?.name??"",
+            detail: state.absentOfActivity?.detail,
+            files: state.absentOfActivity?.files??[],
+        );
+        print(body);
+        
+        var json=body.toJson();
+
+        var res= await ApiHelper().createAbsentOfActivity(json);
+        state.absentOfActivity=null;
+        emit(state.copyWith(absentOfActivity: state.absentOfActivity,getTemplateProcessState: ProcessState.done));
+        return res;
+      }
+    }
+      on ApiFailure catch (e) {
+      emit(state.copyWith(cadState: ProcessState.error));
+      if (e.code == 401) {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        createAbsentOfActivityDetails();
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
+        debugPrint("User do not have permission to access this api");
+      } else {
+        getCtx();
+      }
+    } catch (e) {
+      emit(state.copyWith(cadState: ProcessState.error));
+
+      print(e.toString());
+    } finally {
+      emit(state.copyWith(getTemplateProcessState: ProcessState.none));
+    }
+  }
+
+
   getEnterpriseMapData({String? name}) async {
     emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
     try {
@@ -790,7 +884,7 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
   Future<CadestralSurveyData?> getCadastralParcelsWithFilters(
-      {sortType}) async {
+      {sortType,limitStart}) async {
     try {
       emit(state.copyWith(cadState: ProcessState.loading));
       List<ConnectivityResult> connectivityStatus =
@@ -822,14 +916,14 @@ class SurveyCubit extends Cubit<SurveyState> {
         //     filter.contains('municipality') ||
         //     filter.contains('created_datetime'));
 
-        state.filterOn = true;
+
         var queryParams;
         queryParams = {
           'fields': jsonEncode(['*']),
           'filters': jsonEncode(state.currentFilter),
           'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email,
-          'limit_start': '0',
-          'limit_page_length': '100',
+          'limit_start': limitStart??'0',
+          'limit_page_length': '5',
           'order_by':
               sortType == "ascending" ? 'creation asc' : 'creation desc',
           // Add the filters to query parameters
@@ -890,10 +984,10 @@ class SurveyCubit extends Cubit<SurveyState> {
 
         queryParameters = {
           'fields': jsonEncode(['*']),
-          'filters': jsonEncode(filters ?? state.currentFilter),
+          'filters': jsonEncode(filters ?? []),
           'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email ?? "",
           'limit_start': '0',
-          'limit_page_length': '100',
+          'limit_page_length': '5',
           'order_by': 'creation desc',
         };
         if (state.isVisited != null) {
@@ -924,7 +1018,7 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
   Future<CadestralSurveyData?> getCadastralParcelsWithPagination(
-      limitStart) async {
+      limitStart,region) async {
     try {
       emit(state.copyWith(cadState: ProcessState.loading));
       List<ConnectivityResult> connectivityStatus =
@@ -954,10 +1048,10 @@ class SurveyCubit extends Cubit<SurveyState> {
 
         queryParameters = {
           'fields': jsonEncode(['*']),
-          'filters': jsonEncode(state.currentFilter),
+          'filters': jsonEncode([ ["region", "like", region], ...(state.currentFilter ?? []) ]),
           'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email ?? "",
           'limit_start': limitStart,
-          'limit_page_length': '100',
+          'limit_page_length': '5',
           'order_by': 'creation desc',
         };
         if (state.isVisited != null) {
@@ -975,7 +1069,7 @@ class SurveyCubit extends Cubit<SurveyState> {
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 401) {
         await getCtx()!.read<AuthCubit>().refreshToken();
-        getCadastralParcelsWithPagination(limitStart);
+        getCadastralParcelsWithPagination(limitStart,region);
       } else if (e.code == 403) {
         toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
@@ -2564,6 +2658,7 @@ class SurveyState {
   final double startupProgress;
   int? conductedCadastralsCount;
   RTree<CadastralData>spatialTree;
+  AbsentOfActivity? absentOfActivity;
   bool? isVisited;
   int? expandedIndex;
   int? cadastralsVisitedCount;
@@ -2618,6 +2713,7 @@ class SurveyState {
       this.polygonsWithAssignedParcels,
       this.markerCadastralDetails,
       this.expandedIndex,
+        this.absentOfActivity,
       this.enterprisePoints,
       this.unseenCadastralsCount,
        required this.spatialTree,
@@ -2667,6 +2763,7 @@ class SurveyState {
   SurveyState copyWith(
           {List<dynamic>? list,
           bool? filterOn,
+            AbsentOfActivity? absentOfActivity,
           double? startupProgress,
           bool? isVisited,
           Set<Polygon>? polygonsWithAssignedParcels,
@@ -2719,6 +2816,7 @@ class SurveyState {
         list: list ?? this.list,
         spatialTree: spatialTree ?? this.spatialTree,
         seenCadastralsCount: seenCadastralsCount ?? this.seenCadastralsCount,
+        absentOfActivity: absentOfActivity ?? this.absentOfActivity,
         markerCadastralDetails:
             markerCadastralDetails ?? this.markerCadastralDetails,
         unseenCadastralsCount:

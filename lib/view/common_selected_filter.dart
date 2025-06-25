@@ -62,7 +62,6 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   final TextEditingController _searchController = TextEditingController();
   List<String> _filteredSections = [];
   var sectionsData;
-  //
   @override
   void initState() {
     super.initState();
@@ -233,11 +232,18 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                 title: Text(municipality),
                 value: _selectedMunicipality == municipality,
                 onChanged: (bool? value) {
+                  var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
+                  filterData?.removeWhere((f) => f[0] == 'section');
+                  getCtx()!.read<SurveyCubit>().updateFilter();
+
                   setState(() {
                     if (value == true) {
                       _selectedMunicipality = municipality;
                     } else {
                       _selectedMunicipality = '';
+                       var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
+                       filterData?.removeWhere((f) => f[0] == 'municipality');
+                      getCtx()!.read<SurveyCubit>().updateFilter();
                     }
                   });
                 },
@@ -256,6 +262,17 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
     }
 
     final municipalities = sectionsData?.keys.toList();
+
+    final currentFilters = getCtx()!.read<SurveyCubit>().state.currentFilter ?? [];
+
+    final selectedMunicipalities = currentFilters
+        .where((f) => f[0] == 'municipality')
+        .map((f) => f[2])
+        .toSet();
+
+    final filteredMunicipalities = selectedMunicipalities.isNotEmpty
+        ? municipalities?.where((m) => selectedMunicipalities.contains(m)).toList()
+        : municipalities;
 
     return Column(
       children: [
@@ -315,11 +332,12 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             },
           ),
         ),
+
         Expanded(
           child: ListView.builder(
-            itemCount: municipalities?.length,
+            itemCount: filteredMunicipalities?.length ?? 0,
             itemBuilder: (context, index) {
-              final municipality = municipalities?[index];
+              final municipality = filteredMunicipalities?[index];
               final allSections =
                   List<String>.from(sectionsData?[municipality] ?? []);
 
@@ -347,6 +365,12 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                               _selectedSections?.add(section);
                             } else {
                               _selectedSections?.remove(section);
+                              if((_selectedSections??[]).isEmpty){
+                                var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
+                                filterData?.removeWhere((f) => f[0] == 'section');
+                                getCtx()!.read<SurveyCubit>().updateFilter();
+                              }
+
                             }
                           });
                         },
@@ -546,23 +570,27 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               filter.length >= 3 &&
               filter[0] == 'municipality');
         }
-
+      if((_selectedMunicipality??"").isNotEmpty) {
         getCtx()!
             .read<SurveyCubit>()
             .state
             .currentFilter
-            ?.add(["municipality", "in", _selectedMunicipality]);
+            ?.add(["municipality", "like", _selectedMunicipality]);
+      }
       case FilterType.sections:
         if (currentFilters != null) {
           currentFilters.removeWhere((filter) =>
               filter is List && filter.length >= 3 && filter[0] == 'section');
         }
-        getCtx()!
-            .read<SurveyCubit>()
-            .state
-            .currentFilter
-            ?.add(["section", "in", _selectedSections]);
-        ;
+
+        if((_selectedSections??[]).isNotEmpty){
+          getCtx()!
+              .read<SurveyCubit>()
+              .state
+              .currentFilter
+              ?.add(["section", "in", _selectedSections]);
+        }
+
       case FilterType.dateRange:
         if (currentFilters != null) {
           currentFilters.removeWhere((filter) =>
@@ -642,6 +670,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                       getCtx()!.read<SurveyCubit>().updateFilter();
                       print(getCtx()!.read<SurveyCubit>().state.currentFilter);
                       if (widget.isFilterApply ?? false) {
+                        getCtx()!.read<SurveyCubit>().state.filterOn = true;
                         getCtx()!
                             .read<SurveyCubit>()
                             .getCadastralParcelsWithFilters();

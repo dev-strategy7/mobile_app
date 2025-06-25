@@ -7,6 +7,8 @@ import 'package:REPAE/helper/font_helper.dart';
 import 'package:REPAE/model/enterprise_data_model.dart';
 import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:REPAE/service/polygon_manager.dart';
+import 'package:REPAE/view/absent_of_parcel_screen.dart';
+import 'package:REPAE/widgets/absence_card_widget.dart';
 import 'package:REPAE/widgets/elevated_button.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -394,37 +396,45 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                   style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
                                 )),
                           ),
-                          // Padding(
-                          //   padding: const EdgeInsets.all(8.0),
-                          //   child: MyButton(
-                          //       height: Responsive.boxH(context, 5),
-                          //       width: Responsive.boxW(context, 90),
-                          //       gradient: LinearGradient(colors: [ColorHelper.biege,ColorHelper.biege]),
-                          //       // borderColor: ColorHelper.borderButton,
-                          //       onPressed: () {
-                          //         // openScreen(,
-                          //         //     args: LinkedHashMap.from({
-                          //         //       "data": widget.cadastralData,
-                          //         //       "location": locationParts,
-                          //         //       "selectedPolygon":selectedPolygon,
-                          //         //       "polygons": polygons,
-                          //         //     }));
-                          //       },
-                          //       child:  Row(
-                          //         children: [
-                          //           Icon(Icons.close_rounded),
-                          //           SizedBox(width: 5,),
-                          //           Text(tr("absentOfActivity"),
-                          //             overflow: TextOverflow.ellipsis,
-                          //             style: FontHelper.titleStyle(color: ColorHelper.buttonBrown),),
-                          //         ],
-                          //       )
-                          //   ),
-                          // ),
+                        (  widget.cadastralData.isAbsenceOfEconomicActivity==null)? Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: MyButton(
+                                height: Responsive.boxH(context, 5),
+                                width: Responsive.boxW(context, 90),
+                                gradient: LinearGradient(colors: [ColorHelper.biege,ColorHelper.biege]),
+                                // borderColor: ColorHelper.borderButton,
+                                onPressed: () {
+
+                                  openScreen(absentOfParcel,
+                                      args: LinkedHashMap.from({
+                                        "data": widget.cadastralData,
+                                        "selectedPolygon":selectedPolygon,
+                                        "polygons": polygons,
+                                      }));
+
+                                },
+                                child:  Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.cancel_outlined,color: ColorHelper.editIcon,),
+                                    SizedBox(width: 5,),
+                                    Text(tr("absentOfActivity"),
+                                      overflow: TextOverflow.ellipsis,
+                                      style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),),
+                                  ],
+                                )
+                            ),
+                          ):SizedBox.shrink(),
                         ],
                       ),
                     ),
-                    detailsWidget(context),
+                    (widget.cadastralData.isAbsenceOfEconomicActivity!=null)?
+                     Padding(
+                       padding: EdgeInsets.all(Responsive.padding(context, 3)),
+                       child: AbsenceCardWidget(imageUrls: [], comment: widget.cadastralData.details??"", creationDate: widget.cadastralData.creation??"", modificationDate: widget.cadastralData.modified??"",),
+                     )
+                    :detailsWidget(context),
+
                   ],
                 );
               }),

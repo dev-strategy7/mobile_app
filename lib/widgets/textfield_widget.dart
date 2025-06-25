@@ -4,6 +4,8 @@ import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 
+import '../helper/font_helper.dart';
+
 class TextFieldWidget extends StatelessWidget {
   final FocusNode? focusNode;
   final Function(String)? onFieldSubmitted;
@@ -146,16 +148,7 @@ class TextFieldWidget extends StatelessWidget {
           borderSide: BorderSide(color: enableColor ?? Colors.red),
           borderRadius: BorderRadius.circular(borderRadius ?? 3),
         ),
-        // label: Padding(
-        //     padding: const EdgeInsets.only(left: 5.0),
-        //     child: centerLabel
-        //         ? label
-        //         : Text(
-        //             labelText,
-        //             maxLines: 1,
-        //             overflow: TextOverflow.ellipsis,
-        //             style: labelStyle ?? Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 3),color: Colors.grey),
-        //           )),
+
         labelText: labelText,
         floatingLabelBehavior: FloatingLabelBehavior.never,
         labelStyle: TextStyle(
@@ -209,60 +202,77 @@ class TextFieldBox extends StatelessWidget {
   final List<TextInputFormatter>? inputFormat;
   final FloatingLabelBehavior? floating;
   final FocusNode? focusNode;
+  final int? maxLines;
 
-  const TextFieldBox(
-      {super.key,
-      this.prefix,
-      this.suffix,
-      this.inputFormat,
-      this.labelText = "",
-      this.controller,
-      this.onChange,
-      this.inputType,
-      this.fontSize,
-      this.bgColor,
-      this.validate,
-      this.onTap,
-      this.floating = FloatingLabelBehavior.auto,
-      this.focusNode,
-      this.color,
-      this.fontWeight});
+  const TextFieldBox({
+    super.key,
+    this.prefix,
+    this.suffix,
+    this.inputFormat,
+    this.labelText = "",
+    this.controller,
+    this.onChange,
+    this.inputType,
+    this.fontSize,
+    this.bgColor,
+    this.validate,
+    this.onTap,
+    this.floating = FloatingLabelBehavior.auto,
+    this.focusNode,
+    this.color,
+    this.fontWeight,
+    this.maxLines,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-          color: Colors.white, borderRadius: BorderRadius.circular(8)),
-      child: TextFormField(
-        onTap: onTap,
-        inputFormatters: inputFormat,
-        controller: controller,
-        focusNode: focusNode,
-        onChanged: onChange,
-        keyboardType: inputType,
-        validator: validate,
-        style: TextStyle(
-          fontSize: fontSize ?? 16,
-          fontFamily: "Roboto",
-          color: Theme.of(context).primaryColor,
-          fontWeight: FontWeight.w400,
-        ),
-        cursorColor: Colors.black,
-        decoration: InputDecoration(
-            suffixIcon: suffix,
-            prefixIcon: prefix,
-            contentPadding: const EdgeInsets.only(left: 12),
-            border: InputBorder.none,
-            labelText: labelText,
-            labelStyle: TextStyle(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (labelText.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text(
+              labelText,
+              style:  FontHelper.captionStyle(color: Colors.black)
+            ),
+          ),
+        Container(
+          decoration: BoxDecoration(
+            color: bgColor ?? Colors.white,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: Colors.grey.shade400),
+          ),
+          child: TextFormField(
+            onTap: onTap,
+            inputFormatters: inputFormat,
+            controller: controller,
+            focusNode: focusNode,
+            onChanged: onChange,
+            keyboardType: inputType ?? TextInputType.multiline,
+            validator: validate,
+            maxLines: maxLines ?? 5,
+            style: TextStyle(
+              fontSize: fontSize ?? 16,
               fontFamily: "Roboto",
-              color: color ?? Theme.of(context).primaryColor,
-              fontSize: fontSize ?? 14,
+              color: Colors.black87,
               fontWeight: fontWeight ?? FontWeight.w400,
             ),
-            floatingLabelBehavior: floating),
-      ),
+            cursorColor: Colors.black,
+            decoration: InputDecoration(
+              suffixIcon: suffix,
+              prefixIcon: prefix,
+              hintText: labelText,
+              hintStyle: TextStyle(
+                color: Colors.grey.shade700,
+                fontSize: fontSize ?? 16,
+              ),
+              contentPadding: const EdgeInsets.all(12),
+              border: InputBorder.none,
+            ),
+          ),
+        ),
+      ],
     );
   }
-/*red: 0.912, green: 0.934, blue: 0.942, alpha: 1*/
 }

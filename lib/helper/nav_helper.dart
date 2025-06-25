@@ -1,5 +1,6 @@
 import 'dart:collection';
 
+import 'package:REPAE/view/absent_of_parcel_screen.dart';
 import 'package:REPAE/view/common_selected_filter.dart';
 import 'package:REPAE/view/identification_dataFormScreen.dart';
 import 'package:REPAE/view/verified_enterprise.dart';
@@ -34,6 +35,7 @@ const String camera = '/camera';
 const String properties = '/propertiesPage';
 const String verifiedEnterprise = '/verifiedEnterprise';
 const String commonSelectedFilter = '/commonSelectedFilter';
+const String absentOfParcel = '/absentOfParcel';
 
 // Custom transition builder function
 Route<Object?> _customPageRoute(Widget page, {required String name}) {
@@ -94,16 +96,9 @@ Route<Object?>? getRoute(String? name,
       return _customPageRoute(CadastralProperties(args), name: name!);
     case identificationDataFormScreen:
       return _customPageRoute(IdentificationDataformscreen(args), name: name!);
-    // case roomScreen:
-    //   return _customPageRoute(
-    //     ChangeNotifierProvider(
-    //       create: (_) => RoomViewModel(roomId: args?["roomId"] ?? "", data: args?["room"]),
-    //       child: RoomScreen(args),
-    //     ),
-    //     name: name!,
-    //   );
-    // case profileScreen:
-    //   return _customPageRoute(const ProfileScreen(), name: name!);
+
+    case absentOfParcel:
+      return _customPageRoute( AbsentOfParcelScreen(args), name: name!);
   }
   return null;
 }

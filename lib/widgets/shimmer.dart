@@ -84,29 +84,31 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
                         ),
 
                         SizedBox(height: 5),
-                        Padding(
-                          padding: EdgeInsets.all(Responsive.padding(
-                              context, DeviceType.isMobile(context) ? 3 : 2)),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: List.generate(widget.items ?? 2, (index) {
-                              return Padding(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: Responsive.padding(
-                                        context,
-                                        DeviceType.isMobile(context)
-                                            ? 1
-                                            : 1.5)),
-                                child: Container(
-                                  height: 10,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey.shade300,
-                                    borderRadius: BorderRadius.circular(6),
+                        Flexible(
+                          child: Padding(
+                            padding: EdgeInsets.all(Responsive.padding(
+                                context, DeviceType.isMobile(context) ? 3 : 2)),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: List.generate(widget.items ?? 2, (index) {
+                                return Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: Responsive.padding(
+                                          context,
+                                          DeviceType.isMobile(context)
+                                              ? 1
+                                              : 1.5)),
+                                  child: Container(
+                                    height: 10,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey.shade300,
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
                                   ),
-                                ),
-                              );
-                            }),
+                                );
+                              }),
+                            ),
                           ),
                         )
                       ],

@@ -23,14 +23,14 @@ class MultiFilterWidget extends StatefulWidget {
 
 class _MultiFilterWidgetState extends State<MultiFilterWidget> {
   bool isLoading = false;
-  var municipalitiesRegions =
-      getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
+  var municipalitiesRegions = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
 
-  @override
-  void initState() {}
+  // @override
+  // void initState() {}
 
   Future<void> applyFilters() async {
     setState(() {
+      getCtx()!.read<SurveyCubit>().state.filterOn = true;
       getCtx()!.read<SurveyCubit>().getCadastralParcelsWithFilters();
       // getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
       Navigator.of(context).pop();
@@ -59,8 +59,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                   Center(
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: Text(tr('Filtrer et trier'),
-                          style: FontHelper.titleStyle(color: Colors.black)),
+                      child: Text(tr('Filtrer et trier'), style: FontHelper.titleStyle(color: Colors.black)),
                     ),
                   ),
                   Positioned(
@@ -91,10 +90,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("Trier les résultats",
-                              style: FontHelper.bodyStyle(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.bold)),
+                          Text("Trier les résultats", style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                           SizedBox(height: Responsive.padding(context, 1)),
                           GestureDetector(
                             onTap: () {
@@ -107,17 +103,11 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                             },
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text("Sort By",
-                                    style: FontHelper.bodyStyle(
-                                        color: ColorHelper.textTitle)),
-                                Icon(Icons.arrow_forward_ios_outlined)
-                              ],
+                              children: [Text("Sort By", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
                             ),
                           ),
                           Padding(
-                            padding: EdgeInsets.only(
-                                top: Responsive.padding(context, 2)),
+                            padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                             // child: Text(
                             //   // getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
                             //   style: TextStyle(
@@ -137,10 +127,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("Filtrer les résultats",
-                              style: FontHelper.bodyStyle(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.bold)),
+                          Text("Filtrer les résultats", style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                           SizedBox(height: Responsive.padding(context, 1)),
                           GestureDetector(
                             onTap: () {
@@ -148,32 +135,21 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                 commonSelectedFilter,
                                 args: LinkedHashMap.from({
                                   "data": FilterType.regions,
-                                  "initialSelection": getCtx()!
-                                      .read<SurveyCubit>()
-                                      .showSelectedRegionFilter(),
+                                  "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
                                 }),
                               );
                             },
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text("Region",
-                                    style: FontHelper.bodyStyle(
-                                        color: ColorHelper.textTitle)),
-                                Icon(Icons.arrow_forward_ios_outlined)
-                              ],
+                              children: [Text("Region", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
                             ),
                           ),
                           Padding(
-                            padding: EdgeInsets.only(
-                                top: Responsive.padding(context, 2)),
+                            padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                             child: Text(
-                              getCtx()!
-                                  .read<SurveyCubit>()
-                                  .showSelectedRegionFilter(),
+                              getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
                               style: TextStyle(
-                                fontSize:
-                                    MediaQuery.of(context).size.width * 0.03,
+                                fontSize: MediaQuery.of(context).size.width * 0.03,
                                 color: ColorHelper.text,
                               ),
                             ),
@@ -190,37 +166,28 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                           commonSelectedFilter,
                           args: LinkedHashMap.from({
                             "data": FilterType.municipalities,
-                            "initialSelection": getCtx()!
-                                .read<SurveyCubit>()
-                                .showSelectedMunicipalityFilter(),
+                            "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedMunicipalityFilter(),
                           }),
                         );
                       },
                       child: Padding(
-                        padding:
-                            EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                        padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text("Municipality",
-                                    style: FontHelper.bodyStyle(
-                                        color: ColorHelper.textTitle)),
+                                Text("Municipality", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
                                 Icon(Icons.arrow_forward_ios_outlined),
                               ],
                             ),
                             Padding(
-                              padding: EdgeInsets.only(
-                                  top: Responsive.padding(context, 2)),
+                              padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                               child: Text(
-                                getCtx()!
-                                    .read<SurveyCubit>()
-                                    .showSelectedMunicipalityFilter(),
+                                getCtx()!.read<SurveyCubit>().showSelectedMunicipalityFilter(),
                                 style: TextStyle(
-                                  fontSize:
-                                      MediaQuery.of(context).size.width * 0.03,
+                                  fontSize: MediaQuery.of(context).size.width * 0.03,
                                   color: ColorHelper.text,
                                 ),
                               ),
@@ -242,33 +209,21 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                 commonSelectedFilter,
                                 args: LinkedHashMap.from({
                                   "data": FilterType.sections,
-                                  "initialSelection": getCtx()!
-                                      .read<SurveyCubit>()
-                                      .showSelectedSectionFilter(),
+                                  "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedSectionFilter(),
                                 }),
                               );
                             },
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text("Section",
-                                    style: FontHelper.bodyStyle(
-                                        color: ColorHelper.textTitle)),
-                                Icon(Icons.arrow_forward_ios_outlined)
-                              ],
+                              children: [Text("Section", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
                             ),
                           ),
                           Padding(
-                            padding: EdgeInsets.only(
-                                top: Responsive.padding(context, 2)),
+                            padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                             child: Text(
-                              getCtx()!
-                                  .read<SurveyCubit>()
-                                  .showSelectedSectionFilter()
-                                  .join(', '),
+                              getCtx()!.read<SurveyCubit>().showSelectedSectionFilter().join(', '),
                               style: TextStyle(
-                                fontSize:
-                                    MediaQuery.of(context).size.width * 0.03,
+                                fontSize: MediaQuery.of(context).size.width * 0.03,
                                 color: ColorHelper.text,
                               ),
                             ),
@@ -332,20 +287,13 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                 commonSelectedFilter,
                                 args: LinkedHashMap.from({
                                   "data": FilterType.dateRange,
-                                  "initialSelection": getCtx()!
-                                      .read<SurveyCubit>()
-                                      .showSelectedDateFilter(),
+                                  "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedDateFilter(),
                                 }),
                               );
                             },
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text("Date Range",
-                                    style: FontHelper.bodyStyle(
-                                        color: ColorHelper.textTitle)),
-                                Icon(Icons.arrow_forward_ios_outlined)
-                              ],
+                              children: [Text("Date Range", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
                             ),
                           ),
                           // if (creationDateFilter != null)
@@ -359,15 +307,11 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                           //             color: ColorHelper.text)),
                           //   ),
                           Padding(
-                            padding: EdgeInsets.only(
-                                top: Responsive.padding(context, 2)),
+                            padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                             child: Text(
-                              getCtx()!
-                                  .read<SurveyCubit>()
-                                  .showSelectedDateFilter(),
+                              getCtx()!.read<SurveyCubit>().showSelectedDateFilter(),
                               style: TextStyle(
-                                fontSize:
-                                    MediaQuery.of(context).size.width * 0.03,
+                                fontSize: MediaQuery.of(context).size.width * 0.03,
                                 color: ColorHelper.text,
                               ),
                             ),
@@ -386,19 +330,14 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                 child: MyButton(
                   width: Responsive.boxW(context, 90),
                   height: Responsive.boxH(context, 5),
-                  gradient: LinearGradient(colors: [
-                    ColorHelper.buttonBrown,
-                    ColorHelper.buttonBrown
-                  ]),
+                  gradient: LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
                   onPressed: applyFilters,
                   child:
                       // isLoading
                       //     ? const CircularProgressIndicator(
                       //         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       //       )
-                      Text('Afficher +{xxx} résultats',
-                          style:
-                              FontHelper.titleStyle(color: ColorHelper.white)),
+                      Text('Afficher +{xxx} résultats', style: FontHelper.titleStyle(color: ColorHelper.white)),
                 ),
               ),
 
@@ -407,13 +346,11 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                 child: MyButton(
                     width: Responsive.boxW(context, 90),
                     height: Responsive.boxH(context, 5),
-                    gradient: LinearGradient(
-                        colors: [Colors.transparent, Colors.transparent]),
+                    gradient: LinearGradient(colors: [Colors.transparent, Colors.transparent]),
                     onPressed: () {
                       getCtx()!.read<SurveyCubit>().state.currentFilter = [];
-                      getCtx()!
-                          .read<SurveyCubit>()
-                          .getCadastralParcelsWithFilters();
+                      getCtx()!.read<SurveyCubit>().state.filterOn=false;
+                      getCtx()!.read<SurveyCubit>().getCadastralParcels();
                       Navigator.pop(context);
                     },
                     child:
@@ -421,9 +358,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                         //     ? const CircularProgressIndicator(
                         //         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                         //       )
-                        Text('Réinitialiser',
-                            style: FontHelper.titleStyle(
-                                color: ColorHelper.buttonBrown))),
+                        Text('Réinitialiser', style: FontHelper.titleStyle(color: ColorHelper.buttonBrown))),
               ),
             ],
           ),

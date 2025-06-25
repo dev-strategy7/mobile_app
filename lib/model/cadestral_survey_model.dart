@@ -120,6 +120,10 @@ class CadastralData {
   @HiveField(19)
   String? municipality;
 
+  String? isAbsenceOfEconomicActivity;
+
+  String? details;
+
   String? cadastralParcelNumber;
 
   int? enterpriseIdentificationCount;
@@ -147,6 +151,8 @@ class CadastralData {
       this.survey,
       this.region,
       this.municipality,
+        this.details,
+        this.isAbsenceOfEconomicActivity,
       this.cadastralParcelNumber,
       this.enterpriseCount,
       this.enterpriseIdentificationCount});
@@ -172,6 +178,8 @@ class CadastralData {
     survey = json['survey'];
     region = json['region'];
     municipality = json['municipality'];
+    isAbsenceOfEconomicActivity=json['is_absence_of_economic_activity'];
+    details=json['details'];
     cadastralParcelNumber = json['cadastral_parcel_number'];
     enterpriseCount = json['enterprise_count'];
     enterpriseIdentificationCount = json['enterprise_identification_count'];
@@ -199,6 +207,8 @@ class CadastralData {
     data['survey'] = survey;
     data['region'] = region;
     data['municipality'] = municipality;
+    data['is_absence_of_economic_activity']=isAbsenceOfEconomicActivity;
+    data['details']=details;
     data['cadastral_parcel_number'] = cadastralParcelNumber;
     data['enterprise_count'] = enterpriseCount;
     data['enterprise_identification_count'] = enterpriseIdentificationCount;

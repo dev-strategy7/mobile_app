@@ -76,369 +76,92 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
 
     context.read<SurveyCubit>().addInEnterpriseName(widget.index, false);
   }
-
-  getFileSizeInMb(String filePath) async {
+  Future<bool> isFileSizeWithinLimit({
+    required String filePath,
+    double maxSizeInMb = 20,
+  }) async {
     try {
       final file = File(filePath);
       final fileSizeInBytes = await file.length();
       final fileSizeInMb = fileSizeInBytes / (1024 * 1024);
+
       debugPrint("File size: ${fileSizeInMb.toStringAsFixed(2)} MB");
-      if (fileSizeInMb <= 20) {
+
+      if (fileSizeInMb <= maxSizeInMb) {
         return true;
       } else {
         toast(getCtx()!, tr("isValidSize"));
-
         return false;
       }
     } catch (e) {
-      debugPrint("Error: $e");
+      debugPrint("Error checking file size: $e");
       return false;
     }
   }
 
-  processFiles(result, isCam, enterPriseIndex) async {
-    if (result != null) {
-      List<PlatformFile>? platformFiles = result;
+  Future<void> processFilesCommon({
+    required List<PlatformFile> platformFiles,
+    required int enterPriseIndex,
+     List? existingFiles,
+    required void Function(int index, Map<String, dynamic> file) updateFileFn,
+    bool isIdFormFile = false,
+  }) async {
+    bool isNew = true;
 
-      bool isNew = true;
+    for (var platformFile in platformFiles) {
+      if (platformFile.path == null) continue;
 
-      // Retrieve existing files from the provider
-      List existingFiles = getCtx()!.read<SurveyCubit>().state.list![enterPriseIndex].identifyFormPostData?['files'] ?? [];
+      final fileName = getCtx()!.read<SurveyCubit>().getFileName(platformFile.path!);
 
-      for (var platformFile in platformFiles ?? []) {
-        // Check if the file already exists in the list
-        isNew = !existingFiles.any((e) => e['file_name'] == getCtx()!.read<SurveyCubit>().getFileName(platformFile.path!));
-        var isValid = await getFileSizeInMb(platformFile.path!);
+      // Check for duplicates
+      isNew = !(existingFiles??[]).any((e) => e['file_name'] == fileName);
 
-        // Validate conditions for new files
-        if (fileCount >= 5) {
-          toast(getCtx()!, tr("max5"), isError: true);
-          break; // Stop adding files once the limit is reached
-        }
+      // Validate file size
+      final isValid = await isFileSizeWithinLimit(filePath: platformFile.path!);
 
-        if (platformFile.path != null && isNew && isValid) {
-          // Increment file count
-          fileCount++;
+      if (fileCount >= 5) {
+        toast(getCtx()!, tr("max5"), isError: true);
+        break;
+      }
 
-          // Convert the file to Base64
-          File fileTo64 = File(platformFile.path!);
-          String base64FileData = base64Encode(fileTo64.readAsBytesSync());
-          var fileName = getCtx()!.read<SurveyCubit>().getFileName(platformFile.path ?? "");
+      if (isNew && isValid) {
+        fileCount++;
 
-          // Create a file entry
-          var file = {
-            "file_name": fileName,
-            "file_data": base64FileData,
-          };
+        final fileTo64 = File(platformFile.path!);
+        final base64FileData = base64Encode(fileTo64.readAsBytesSync());
 
-          // Update the file list
-          getCtx()!.read<SurveyCubit>().updateFiles(enterPriseIndex, file, isUpdateUI: true, isFileModified: true, isFile: true, isIdFormFile: true);
-        }
+        final file = {
+          "file_name": fileName,
+          "file_data": base64FileData,
+        };
+
+        // Call the passed-in update function
+        updateFileFn(enterPriseIndex, {
+          ...file,
+          if (isIdFormFile) "isIdFormFile": true,
+        });
       }
     }
   }
-
-  void _useCamera() {
+  void showFilePickerModal({
+    required BuildContext context,
+    required int enterpriseIndex,
+    required List<PlatformFile> Function() getPlatformFiles,
+    required List Function() getExistingFiles,
+    required void Function(int index, Map<String, dynamic> file) updateFileFn,
+    required Future<void> Function()? openCamera,
+    bool isIdFormFile = false,
+  }) {
     showModalBottomSheet(
       useSafeArea: true,
       isScrollControlled: true,
-      context: getCtx()!,
-      backgroundColor: ColorHelper.biege,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: ColorHelper.biege2),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Responsive.boxW(getCtx()!, 5))),
-      ),
-      builder: (BuildContext context) {
-        return SafeArea(
-          bottom: true,
-          top: false,
-          minimum: EdgeInsets.only(bottom: Responsive.padding(context, 8)),
-          child: Wrap(
-            children: [
-              ListTile(
-                leading: Icon(Icons.camera),
-                title: Text(tr("captureMedia"), style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.bold)),
-                onTap: () async {
-                  Navigator.pop(context);
-                  await openScreen(camera, args: LinkedHashMap.from({"appointmentForm": true}));
-                  await processFiles([...?getCtx()!.read<SurveyCubit>().state.identityUserCameraData], true, widget.index);
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.attach_file),
-                onTap: () async {
-                  Navigator.pop(context);
-                  FilePickerResult? result = await FilePicker.platform.pickFiles(
-                    allowMultiple: true,
-                    compressionQuality: 20,
-                    type: FileType.custom,
-                    allowedExtensions: ['jpg', 'png', 'jpeg', 'mp4', 'pdf', 'doc', 'docx'],
-                  );
-                  await processFiles(result?.files, false, widget.index);
-                },
-                title: Text(tr("isValidSize"), style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.bold)),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget buildAttachField(enterPriseIndex) {
-    // Logic for attachment
-    return Padding(
-        padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 4)),
-        child: Column(
-          children: [
-            ListTile(
-              selected: true,
-              selectedTileColor: ColorHelper.white,
-              contentPadding: EdgeInsets.symmetric(horizontal: Responsive.padding(getCtx()!, 7), vertical: Responsive.padding(getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
-              shape: RoundedRectangleBorder(
-                side: BorderSide(color: ColorHelper.buttonBrown),
-                borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 10)),
-              ),
-              title: Text(tr("addPhotos"), style: FontHelper.captionStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.w400)),
-              leading: GestureDetector(child: const Icon(Icons.attach_file, color: ColorHelper.buttonBrown)),
-              onTap: () {
-                _useCamera();
-              },
-            ),
-
-            if (getCtx()!.read<SurveyCubit>().state.list![enterPriseIndex].identifyFormPostData?['files'] != null && getCtx()!.read<SurveyCubit>().state.list![enterPriseIndex].identifyFormPostData?['files'].isNotEmpty)
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: Responsive.padding(getCtx()!, 5),
-                ), // Add space between sections
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center, // Center the column contents vertically
-                  crossAxisAlignment: CrossAxisAlignment.center, // Align content to the start of the column
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
-                      child: Text(
-                        tr("unsaved"),
-                        style: TextStyle(
-                          fontSize: Responsive.fontSize(getCtx()!, 5),
-                          color: ColorHelper.orangeButton,
-                        ),
-                      ),
-                    ),
-                    Wrap(
-                      spacing: Responsive.padding(getCtx()!, 3), // Horizontal spacing between items
-                      runSpacing: Responsive.padding(getCtx()!, 3), // Vertical spacing between rows
-                      children: getCtx()!.read<SurveyCubit>().state.list![enterPriseIndex].identifyFormPostData?['files']?.map<Widget>((file) {
-                            String? base64String = file['file_data'];
-                            Uint8List? bytes = base64String != null ? base64Decode(base64String) : null;
-
-                            return Stack(
-                              alignment: Alignment.topRight,
-                              children: [
-                                Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    bytes != null
-                                        ? Card(
-                                            elevation: 5.0,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
-                                            ),
-                                            child: ClipRRect(
-                                              borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
-                                              child: Image.memory(
-                                                bytes,
-                                                width: Responsive.screenW(getCtx()!, 20),
-                                                errorBuilder: (context, error, stackTrace) => const Icon(Icons.file_present_sharp, size: 50),
-                                              ),
-                                            ),
-                                          )
-                                        : const Icon(Icons.file_present_sharp, size: 50),
-                                    const SizedBox(height: 5),
-                                    SizedBox(
-                                      width: Responsive.screenW(getCtx()!, 20),
-                                      child: Text(
-                                        file['file_name'] ?? '',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(fontSize: Responsive.fontSize(getCtx()!, 4)),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Positioned(
-                                  top: 0,
-                                  right: 0,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      getCtx()!.read<SurveyCubit>().removeIdFiles(enterPriseIndex, file);
-                                      fileCount > 0 ? fileCount-- : fileCount;
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.all(4), // Optional: control icon padding inside the circle
-                                      decoration: const BoxDecoration(
-                                        color: Colors.black, // Background color of the circle
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.clear,
-                                        size: 24,
-                                        color: Colors.white, // Icon color for better contrast
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            );
-                          }).toList() ??
-                          [],
-                    )
-                  ],
-                ),
-              ),
-            const SizedBox.shrink(),
-
-            // Wrap for network images (second section)
-            if (getCtx()!.read<SurveyCubit>().state.list![enterPriseIndex].identifyFormPostData?['detail']['files'] != null)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 5)), // Add space between sections
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center, // Center the column contents vertically
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
-                      child: Text(
-                        "Your Files",
-                        style: TextStyle(
-                          fontSize: Responsive.fontSize(getCtx()!, 5),
-                          color: Colors.green,
-                        ),
-                      ),
-                    ),
-                    Wrap(
-                      spacing: Responsive.padding(getCtx()!, 3), // horizontal spacing
-                      runSpacing: Responsive.padding(getCtx()!, 3), // vertical spacing
-                      children: getCtx()!.read<SurveyCubit>().state.list![enterPriseIndex].identifyFormPostData?['detail']['files']?.map<Widget>((file) {
-                            final imageWidget = file['netImg'] != null
-                                ? Image.memory(
-                                    file['netImg'],
-                                    width: Responsive.screenW(getCtx()!, 20),
-                                    errorBuilder: (context, error, stackTrace) => const Icon(Icons.file_present_sharp, size: 50),
-                                  )
-                                : Image.network(
-                                    'https://portail.groupstrategy7.com${file['file_url']}',
-                                    width: Responsive.screenW(getCtx()!, 20),
-                                    errorBuilder: (context, error, stackTrace) => const Icon(Icons.file_present_sharp, size: 50),
-                                  );
-
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Card(
-                                  elevation: 5.0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
-                                  ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
-                                    child: imageWidget,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                SizedBox(
-                                  width: Responsive.screenW(getCtx()!, 20),
-                                  child: Text(
-                                    file['file_name'] ?? 'Unnamed File',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                              ],
-                            );
-                          }).toList() ??
-                          [],
-                    )
-                  ],
-                ),
-              ),
-            const SizedBox.shrink(),
-          ],
-        ));
-  }
-
-  getFileSizeInMb2(String filePath) async {
-    try {
-      final file = File(filePath);
-      final fileSizeInBytes = await file.length();
-      final fileSizeInMb = fileSizeInBytes / (1024 * 1024);
-      debugPrint("File size: ${fileSizeInMb.toStringAsFixed(2)} MB");
-      if (fileSizeInMb <= 20) {
-        return true;
-      } else {
-        toast(getCtx()!, tr("isValidSize"));
-
-        return false;
-      }
-    } catch (e) {
-      debugPrint("Error: $e");
-      return false;
-    }
-  }
-
-  processFiles2(result, isCam, provider, enterPriseIndex) async {
-    if (result != null) {
-      List<PlatformFile>? platformFiles = result;
-
-      bool isNew = true;
-
-      // Retrieve existing files from the provider
-      List existingFiles = provider.list![enterPriseIndex].formPostData?['files'] ?? [];
-
-      for (var platformFile in platformFiles ?? []) {
-        // Check if the file already exists in the list
-        isNew = !existingFiles.any((e) => e['file_name'] == getCtx()!.read<SurveyCubit>().getFileName(platformFile.path!));
-        var isValid = await getFileSizeInMb2(platformFile.path!);
-
-        // Validate conditions for new files
-        if (fileCount >= 5) {
-          toast(getCtx()!, tr("max5"), isError: true);
-          break; // Stop adding files once the limit is reached
-        }
-
-        if (platformFile.path != null && isNew && isValid) {
-          // Increment file count
-          fileCount++;
-
-          // Convert the file to Base64
-          File fileTo64 = File(platformFile.path!);
-          String base64FileData = base64Encode(fileTo64.readAsBytesSync());
-          var fileName = getCtx()!.read<SurveyCubit>().getFileName(platformFile.path ?? "");
-
-          // Create a file entry
-          var file = {
-            "file_name": fileName,
-            "file_data": base64FileData,
-          };
-
-          // Update the file list
-          getCtx()!.read<SurveyCubit>().updateFiles(enterPriseIndex, file, isUpdateUI: true, isFileModified: true, isFile: true);
-        }
-      }
-    }
-  }
-
-  void _useCamera2(provider, enterPriseIndex) {
-    showModalBottomSheet(
-      useSafeArea: true,
-      isScrollControlled: true,
-      context: getCtx()!,
+      context: context,
       backgroundColor: ColorHelper.biege,
       shape: RoundedRectangleBorder(
         side: BorderSide(color: ColorHelper.biege),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Responsive.boxW(getCtx()!, 5))),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(Responsive.boxW(context, 5)),
+        ),
       ),
       builder: (BuildContext context) {
         return SafeArea(
@@ -449,15 +172,36 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
             children: [
               ListTile(
                 leading: Icon(Icons.camera),
-                title: Text(tr("captureMedia"), style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.bold)),
+                title: Text(
+                  tr("captureMedia"),
+                  style: FontHelper.captionStyle(
+                    color: ColorHelper.textTitle,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 onTap: () async {
                   Navigator.pop(context);
-                  await openScreen(camera);
-                  await processFiles2([...?getCtx()!.read<SurveyCubit>().state.userCameraData], true, provider, enterPriseIndex);
+                  if (openCamera != null) {
+                    await openCamera();
+                  }
+                  await processFilesCommon(
+                    platformFiles: getPlatformFiles(),
+                    enterPriseIndex: enterpriseIndex,
+                    existingFiles: getExistingFiles(),
+                    isIdFormFile: isIdFormFile,
+                    updateFileFn: updateFileFn,
+                  );
                 },
               ),
               ListTile(
                 leading: Icon(Icons.attach_file),
+                title: Text(
+                  tr("isValidSize"),
+                  style: FontHelper.captionStyle(
+                    color: ColorHelper.textTitle,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 onTap: () async {
                   Navigator.pop(context);
                   FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -466,12 +210,14 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                     type: FileType.custom,
                     allowedExtensions: ['jpg', 'png', 'jpeg', 'mp4', 'pdf', 'doc', 'docx'],
                   );
-                  await processFiles2(result?.files, false, provider, enterPriseIndex);
+                  await processFilesCommon(
+                    platformFiles: result?.files ?? [],
+                    enterPriseIndex: enterpriseIndex,
+                    isIdFormFile: isIdFormFile,
+                    existingFiles: getExistingFiles(),
+                    updateFileFn: updateFileFn,
+                  );
                 },
-                title: Text(
-                  tr("isValidSize"),
-                  style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.bold),
-                ),
               ),
             ],
           ),
@@ -480,219 +226,208 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
     );
   }
 
-  Widget buildAttachField2(enterPriseIndex, SurveyState provider) {
-    // Logic for attachment
+  void _useCamera() {
+    showFilePickerModal(
+      context: getCtx()!,
+      enterpriseIndex: widget.index,
+      getPlatformFiles: () => [...?getCtx()!.read<SurveyCubit>().state.identityUserCameraData],
+      getExistingFiles: () => getCtx()!.read<SurveyCubit>().state.list![widget.index]
+          .identifyFormPostData?['files'] ?? [],
+      isIdFormFile: true,
+      openCamera: () async => await openScreen(camera, args: LinkedHashMap.from({"appointmentForm": true})),
+      updateFileFn: (index, file) {
+        getCtx()!.read<SurveyCubit>().updateFiles(
+          index,
+          file,
+          isUpdateUI: true,
+          isFileModified: true,
+          isFile: true,
+          isIdFormFile: true,
+        );
+      },
+    );
+  }
+  void _useCamera2(provider, int enterpriseIndex) {
+    showFilePickerModal(
+      context: getCtx()!,
+      enterpriseIndex: enterpriseIndex,
+      getPlatformFiles: () => [...?getCtx()!.read<SurveyCubit>().state.userCameraData],
+      getExistingFiles: () => provider.list![enterpriseIndex].formPostData?['files'] ?? [],
+      openCamera: () async => await openScreen(camera),
+      updateFileFn: (index, file) {
+        getCtx()!.read<SurveyCubit>().updateFiles(
+          index,
+          file,
+          isUpdateUI: true,
+          isFileModified: true,
+          isFile: true,
+        );
+      },
+    );
+  }
+
+
+  Widget buildAttachmentSection({
+    required int enterpriseIndex,
+    required List<dynamic> files,
+    required List<dynamic>? detailFiles,
+    required bool isIdForm,
+    required void Function(dynamic file) onRemove,
+  }) {
+    final ctx = getCtx()!;
     return Padding(
-        padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 1)),
-        child: Column(
-          children: [
-            ListTile(
-              selected: true,
-              selectedTileColor: ColorHelper.white,
-              contentPadding: EdgeInsets.symmetric(horizontal: Responsive.padding(getCtx()!, 6), vertical: Responsive.padding(getCtx()!, DeviceType.isMobile(getCtx()!) ? 0 : 2)),
-              shape: RoundedRectangleBorder(
-                side: BorderSide(color: ColorHelper.buttonBrown),
-                borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 10)),
+      padding: EdgeInsets.symmetric(vertical: Responsive.padding(ctx, 4)),
+      child: Column(
+        children: [
+          ListTile(
+            selected: true,
+            selectedTileColor: ColorHelper.white,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: Responsive.padding(ctx, 7),
+              vertical: Responsive.padding(ctx, DeviceType.isMobile(ctx) ? 0 : 2),
+            ),
+            shape: RoundedRectangleBorder(
+              side: BorderSide(color: ColorHelper.buttonBrown),
+              borderRadius: BorderRadius.circular(Responsive.padding(ctx, 10)),
+            ),
+            title: Text(tr("addPhotos"), style: FontHelper.captionStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.w400)),
+            leading: const Icon(Icons.attach_file, color: ColorHelper.buttonBrown),
+            onTap: () => isIdForm ? _useCamera() : _useCamera2(ctx.read<SurveyCubit>().state, enterpriseIndex),
+          ),
+
+          if (files.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: Responsive.padding(ctx, 5)),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(Responsive.padding(ctx, 5)),
+                    child: Text(tr("unsaved"),
+                      style: TextStyle(fontSize: Responsive.fontSize(ctx, 5), color: ColorHelper.orangeButton),
+                    ),
+                  ),
+                  Wrap(
+                    spacing: Responsive.padding(ctx, 3),
+                    runSpacing: Responsive.padding(ctx, 3),
+                    children: files.map<Widget>((file) {
+                      final base64 = file['file_data'];
+                      final bytes = base64 != null ? base64Decode(base64) : null;
+                      return Stack(
+                        alignment: Alignment.topRight,
+                        children: [
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              bytes != null
+                                  ? Card(
+                                elevation: 5,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(Responsive.padding(ctx, 1)),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(Responsive.padding(ctx, 1)),
+                                  child: Image.memory(
+                                    bytes,
+                                    width: Responsive.screenW(ctx, 20),
+                                    errorBuilder: (_, __, ___) => const Icon(Icons.file_present_sharp, size: 50),
+                                  ),
+                                ),
+                              )
+                                  : const Icon(Icons.file_present_sharp, size: 50),
+                              const SizedBox(height: 5),
+                              SizedBox(
+                                width: Responsive.screenW(ctx, 20),
+                                child: Text(
+                                  file['file_name'] ?? '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: Responsive.fontSize(ctx, 4)),
+                                ),
+                              ),
+                            ],
+                          ),
+                          Positioned(
+                            top: 0,
+                            right: 0,
+                            child: GestureDetector(
+                              onTap: () => onRemove(file),
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: const BoxDecoration(color: Colors.black, shape: BoxShape.circle),
+                                child: const Icon(Icons.clear, size: 24, color: Colors.white),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    }).toList(),
+                  ),
+                ],
               ),
-              title: Text(
-                tr("addPhotos"),
-                style: FontHelper.captionStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.w400),
-              ),
-              leading: GestureDetector(
-                  child: const Icon(
-                Icons.attach_file,
-                color: ColorHelper.buttonBrown,
-              )),
-              onTap: () {
-                _useCamera2(provider, enterPriseIndex);
-              },
             ),
 
-            if (provider.list![enterPriseIndex].formPostData?['files'] != null && provider.list![enterPriseIndex].formPostData?['files'].isNotEmpty)
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: Responsive.padding(getCtx()!, 5),
-                ), // Add space between sections
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center, // Center the column contents vertically
-                  crossAxisAlignment: CrossAxisAlignment.center, // Align content to the start of the column
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
-                      child: Text(
-                        tr("unsaved"),
-                        style: TextStyle(
-                          fontSize: Responsive.fontSize(getCtx()!, 5),
-                          color: ColorHelper.orangeButton,
-                        ),
-                      ),
-                    ),
-                    Wrap(
-                      spacing: Responsive.padding(getCtx()!, 3), // Horizontal spacing between items
-                      runSpacing: Responsive.padding(getCtx()!, 3), // Vertical spacing between rows
-                      children: provider.list![enterPriseIndex].formPostData?['files']?.map<Widget>((file) {
-                            String? base64String = file['file_data'];
-                            Uint8List? bytes = base64String != null ? base64Decode(base64String) : null;
+          if (detailFiles != null && detailFiles.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: Responsive.padding(ctx, 5)),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(Responsive.padding(ctx, 5)),
+                    child: Text("Your Files", style: TextStyle(fontSize: Responsive.fontSize(ctx, 5), color: Colors.green)),
+                  ),
+                  Wrap(
+                    spacing: Responsive.padding(ctx, 3),
+                    runSpacing: Responsive.padding(ctx, 3),
+                    children: detailFiles.map<Widget>((file) {
+                      final netImgBytes = file['netImg'];
+                      final fileUrl = file['file_url'];
+                      final fileName = file['file_name'] ?? 'Unnamed File';
 
-                            return Stack(
-                              alignment: Alignment.topRight,
-                              children: [
-                                Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    bytes != null
-                                        ? Card(
-                                            elevation: 5.0,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
-                                            ),
-                                            child: ClipRRect(
-                                              borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
-                                              child: Image.memory(
-                                                bytes,
-                                                width: Responsive.screenW(getCtx()!, 20),
-                                                errorBuilder: (context, error, stackTrace) => const Icon(Icons.file_present_sharp, size: 50),
-                                              ),
-                                            ),
-                                          )
-                                        : const Icon(Icons.file_present_sharp, size: 50),
-                                    const SizedBox(height: 5),
-                                    SizedBox(
-                                      width: Responsive.screenW(getCtx()!, 20),
-                                      child: Text(
-                                        file['file_name'] ?? '',
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(fontSize: Responsive.fontSize(getCtx()!, 4)),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                  ],
+                      return Stack(
+                        alignment: Alignment.topRight,
+                        children: [
+                          Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Card(
+                                elevation: 5,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(Responsive.padding(ctx, 1)),
                                 ),
-                                Positioned(
-                                  top: 0,
-                                  right: 0,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      getCtx()!.read<SurveyCubit>().removeFiles(enterPriseIndex, file);
-                                      fileCount > 0 ? fileCount-- : fileCount;
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.all(4),
-                                      decoration: const BoxDecoration(
-                                        color: Colors.black,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.clear,
-                                        size: 20,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(Responsive.padding(ctx, 1)),
+                                  child: netImgBytes != null
+                                      ? Image.memory(netImgBytes, width: Responsive.screenW(ctx, 20), errorBuilder: (_, __, ___) => const Icon(Icons.file_present_sharp, size: 50))
+                                      : Image.network('https://portail.groupstrategy7.com$fileUrl', width: Responsive.screenW(ctx, 20), errorBuilder: (_, __, ___) => const Icon(Icons.file_present_sharp, size: 50)),
                                 ),
-                              ],
-                            );
-                          }).toList() ??
-                          [],
-                    )
-                  ],
-                ),
+                              ),
+                              const SizedBox(height: 5),
+                              SizedBox(
+                                width: Responsive.screenW(ctx, 20),
+                                child: Text(fileName, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+                              ),
+                            ],
+                          ),
+                          const Positioned(
+                            top: 0,
+                            right: 0,
+                            child: Icon(Icons.clear, size: 20, color: Colors.white),
+                          ),
+                        ],
+                      );
+                    }).toList(),
+                  )
+                ],
               ),
-            const SizedBox.shrink(),
-
-            // Wrap for network images (second section)
-            if (provider.list![enterPriseIndex].formPostData?['detail']['files'] != null)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: Responsive.padding(getCtx()!, 5)), // Add space between sections
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center, // Center the column contents vertically
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 5)),
-                      child: Text(
-                        "Your Files",
-                        style: TextStyle(
-                          fontSize: Responsive.fontSize(getCtx()!, 5),
-                          color: Colors.green,
-                        ),
-                      ),
-                    ),
-                    Wrap(
-                      spacing: Responsive.padding(getCtx()!, 3), // Horizontal spacing
-                      runSpacing: Responsive.padding(getCtx()!, 3), // Vertical spacing
-                      children: provider.list![enterPriseIndex].formPostData?['detail']['files']?.map<Widget>((file) {
-                            final Uint8List? netImgBytes = file['netImg'];
-                            final String? fileUrl = file['file_url'];
-                            final String fileName = file['file_name'] ?? 'Unnamed File';
-
-                            return Stack(
-                              alignment: Alignment.topRight,
-                              children: [
-                                Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Card(
-                                      elevation: 5.0,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(Responsive.padding(getCtx()!, 1)),
-                                        child: netImgBytes != null
-                                            ? Image.memory(
-                                                netImgBytes,
-                                                width: Responsive.screenW(getCtx()!, 20),
-                                                errorBuilder: (context, error, stackTrace) => const Icon(Icons.file_present_sharp, size: 50),
-                                              )
-                                            : Image.network(
-                                                'https://portail.groupstrategy7.com$fileUrl',
-                                                width: Responsive.screenW(getCtx()!, 20),
-                                                errorBuilder: (context, error, stackTrace) => const Icon(Icons.file_present_sharp, size: 50),
-                                              ),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 5),
-                                    SizedBox(
-                                      width: Responsive.screenW(getCtx()!, 20),
-                                      child: Text(
-                                        fileName,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(fontSize: Responsive.fontSize(getCtx()!, 4)),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Positioned(
-                                  top: 0,
-                                  right: 0,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(4),
-                                    decoration: const BoxDecoration(
-                                      color: Colors.black,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.clear,
-                                      size: 20,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            );
-                          }).toList() ??
-                          [],
-                    )
-                  ],
-                ),
-              ),
-            const SizedBox.shrink(),
-          ],
-        ));
+            ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -1027,7 +762,16 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                                     getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(widget.index, 'name_or_trade_name', value.trim());
                                                   },
                                                 ),
-                                                buildAttachField(widget.index),
+                                                buildAttachmentSection(
+                                                  enterpriseIndex: widget.index,
+                                                  files: context.read<SurveyCubit>().state.list![widget.index].identifyFormPostData?['files'] ?? [],
+                                                  detailFiles: context.read<SurveyCubit>().state.list![widget.index].identifyFormPostData?['detail']?['files'],
+                                                  isIdForm: true,
+                                                  onRemove: (file) {
+                                                    context.read<SurveyCubit>().removeIdFiles(widget.index, file);
+                                                    if (fileCount > 0) fileCount--;
+                                                  },
+                                                ),
                                                 SizedBox(height: Responsive.boxH(context, 2)),
                                                 NewCardWidget(
                                                   title: "Informations générales",
@@ -1138,7 +882,16 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                           ),
 
                                           SizedBox(height: Responsive.boxH(context, 2)),
-                                          buildAttachField2(widget.index, getCtx()!.read<SurveyCubit>().state),
+                                          buildAttachmentSection(
+                                            enterpriseIndex: widget.index,
+                                            files: getCtx()!.read<SurveyCubit>().state.list![widget.index].formPostData?['files'] ?? [],
+                                            detailFiles: getCtx()!.read<SurveyCubit>().state.list![widget.index].formPostData?['detail']?['files'],
+                                            isIdForm: false,
+                                            onRemove: (file) {
+                                              context.read<SurveyCubit>().removeFiles(widget.index, file);
+                                              if (fileCount > 0) fileCount--;
+                                            },
+                                          ),
 
                                           SizedBox(height: Responsive.boxH(context, 2)),
                                           NewCardWidget(

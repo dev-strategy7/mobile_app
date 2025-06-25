@@ -45,16 +45,13 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
   }
 
   getSections() async {
-    var sectionJson =
-        await rootBundle.loadString('assets/sections/section.json');
+    var sectionJson = await rootBundle.loadString('assets/sections/section.json');
     sections = json.decode(sectionJson);
   }
 
   void updateFilterCount() {
     final filters = getCtx()!.read<SurveyCubit>().state.currentFilter ?? [];
-    final visibleFilters = filters
-        .where((f) => f is List && f.isNotEmpty && f[0] != '_seen')
-        .toList();
+    final visibleFilters = filters.where((f) => f is List && f.isNotEmpty && f[0] != '_seen').toList();
 
     setState(() {
       selectedFilterCount = visibleFilters.length;
@@ -63,22 +60,13 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
 
   @override
   Widget build(BuildContext context) {
-    var municipalitiesRegions =
-        getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
-    regions = municipalitiesRegions
-        .map((e) => e['region'] as String)
-        .toSet()
-        .toList();
-    municipalities = municipalitiesRegions
-        .map((e) => e['municipality'] as String)
-        .toSet()
-        .toList();
-    final selectedMunicipalityText =
-        getCtx()!.read<SurveyCubit>().showSelectedMunicipalityFilter();
+    var municipalitiesRegions = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
+    regions = municipalitiesRegions.map((e) => e['region'] as String).toSet().toList();
+    municipalities = municipalitiesRegions.map((e) => e['municipality'] as String).toSet().toList();
+    final selectedMunicipalityText = getCtx()!.read<SurveyCubit>().showSelectedMunicipalityFilter();
     _selectedMunicipality = selectedMunicipalityText.split(':').last.trim();
 
-    final selectedRegionText =
-        getCtx()!.read<SurveyCubit>().showSelectedRegionFilter();
+    final selectedRegionText = getCtx()!.read<SurveyCubit>().showSelectedRegionFilter();
     _selectedRegion = selectedRegionText.split(':').last.trim();
     updateFilterCount();
     return BlocBuilder<SurveyCubit, SurveyState>(builder: (context, state) {
@@ -110,9 +98,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                   child: Row(
                     children: [
                       Padding(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: Responsive.padding(
-                                context, DeviceType.isMobile(context) ? 4 : 4)),
+                        padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, DeviceType.isMobile(context) ? 4 : 4)),
                         child: Row(
                           children: [
                             // Icon(Icons.filter_list_rounded, color: ColorHelper.textTitle),
@@ -125,9 +111,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                             SizedBox(width: Responsive.boxW(context, 3)),
                             Text(
                               'Filtre',
-                              style: FontHelper.captionStyle(
-                                  color: ColorHelper.textTitle,
-                                  fontWeight: FontWeight.w400),
+                              style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w400),
                             ),
                             if (selectedFilterCount > 0) ...[
                               SizedBox(width: Responsive.boxW(context, 2)),
@@ -139,8 +123,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                                 ),
                                 child: Text(
                                   selectedFilterCount.toString(),
-                                  style:
-                                      FontHelper.bodyStyle(color: Colors.white),
+                                  style: FontHelper.bodyStyle(color: Colors.white),
                                 ),
                               ),
                             ],
@@ -154,36 +137,29 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
               SizedBox(width: Responsive.boxW(context, 2)),
 
               SizedBox(
-                width: Responsive.boxW(
-                    context, DeviceType.isMobile(context) ? 30 : 25),
+                width: Responsive.boxW(context, DeviceType.isMobile(context) ? 30 : 25),
                 height: Responsive.boxH(context, 6),
                 child: CustomPopupMenuButton(
                   color: ColorHelper.chipBorder,
                   surfaceTintColor: ColorHelper.biege2,
-                  buttonColor: _selectedRegion != null
-                      ? ColorHelper.biege2
-                      : Colors.white,
+                  buttonColor: _selectedRegion != null ? ColorHelper.biege2 : Colors.white,
                   items: regions ?? [],
                   padding: EdgeInsets.all(10),
                   onSelected: (value) {
                     setState(() {
                       _selectedRegion = value;
+                      getCtx()!.read<SurveyCubit>().state.currentFilter = [];
+                      getCtx()!.read<SurveyCubit>().state.filterOn = false;
+                      getCtx()!.read<SurveyCubit>().getCadastralParcels();
                     });
-                    final filter =
-                        getCtx()!.read<SurveyCubit>().state.currentFilter;
-                    filter?.removeWhere((condition) =>
-                        condition is List &&
-                        condition.isNotEmpty &&
-                        condition[0] == 'region');
-                    filter?.add(['region', 'in', _selectedRegion]);
+                    final filter = getCtx()!.read<SurveyCubit>().state.currentFilter;
+                    filter?.removeWhere((condition) => condition is List && condition.isNotEmpty && condition[0] == 'region');
+                    filter?.add(['region', 'like', _selectedRegion]);
                     getCtx()!.read<SurveyCubit>().updateFilter();
                     // getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
                   },
                   hint: 'Région',
-                  selectedItem:
-                      (regions != null && regions!.contains(_selectedRegion))
-                          ? _selectedRegion
-                          : null,
+                  selectedItem: (regions != null && regions!.contains(_selectedRegion)) ? _selectedRegion : null,
                 ),
               ),
 
@@ -191,32 +167,26 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
 
               // Municipality Dropdown
               SizedBox(
-                width: Responsive.boxW(
-                    context, DeviceType.isMobile(context) ? 35 : 30),
+                width: Responsive.boxW(context, DeviceType.isMobile(context) ? 35 : 30),
                 height: Responsive.boxH(context, 5.5),
                 child: CustomPopupMenuButton(
                   surfaceTintColor: ColorHelper.biege2,
                   buttonColor: ColorHelper.biege2,
                   color: ColorHelper.chipBorder,
-                  selectedItem: (municipalities != null &&
-                          municipalities!.contains(_selectedMunicipality))
-                      ? _selectedMunicipality
-                      : null,
+                  selectedItem: (municipalities != null && municipalities!.contains(_selectedMunicipality)) ? _selectedMunicipality : null,
                   hint: 'Commune',
                   items: municipalities ?? [],
                   onChanged: (value) {
                     setState(() {
                       _selectedMunicipality = value ?? '';
+                      getCtx()!.read<SurveyCubit>().state.currentFilter = [];
+                      getCtx()!.read<SurveyCubit>().state.filterOn = false;
+                      getCtx()!.read<SurveyCubit>().getCadastralParcels();
                     });
-                    final filter =
-                        getCtx()!.read<SurveyCubit>().state.currentFilter;
-                    filter?.removeWhere((condition) =>
-                        condition is List &&
-                        condition.isNotEmpty &&
-                        condition[0] == 'municipality');
-                    filter?.add(['municipality', 'in', _selectedMunicipality]);
+                    final filter = getCtx()!.read<SurveyCubit>().state.currentFilter;
+                    filter?.removeWhere((condition) => condition is List && condition.isNotEmpty && condition[0] == 'municipality');
+                    filter?.add(['municipality', 'like', _selectedMunicipality]);
                     getCtx()!.read<SurveyCubit>().updateFilter();
-                    // getCtx()!.read<SurveyCubit>().getCadastralSurveyData();
                   },
                 ),
               ),
@@ -227,30 +197,27 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(Responsive.boxW(
-                      context, DeviceType.isMobile(context) ? 2 : 1.5)),
+                  borderRadius: BorderRadius.circular(Responsive.boxW(context, DeviceType.isMobile(context) ? 2 : 1.5)),
                   border: Border.all(color: ColorHelper.chipBorder),
                 ),
                 child: InkWell(
                   onTap: () {
                     openScreen(
                       commonSelectedFilter,
-                      args: LinkedHashMap.from(
-                          {"data": FilterType.sections, "isFilterApply": true}),
+                      args: LinkedHashMap.from({
+                        "data": FilterType.sections,
+                        "isFilterApply": true,
+                        "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedSectionFilter(),
+                      }),
                     );
                   },
                   child: Padding(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: Responsive.padding(context, 3),
-                        vertical: Responsive.padding(
-                            context, DeviceType.isMobile(context) ? 2.5 : 1.5)),
+                    padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 3), vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 2.5 : 1.5)),
                     child: Row(
                       children: [
                         Text(
                           'Section',
-                          style: FontHelper.captionStyle(
-                              color: ColorHelper.textTitle,
-                              fontWeight: FontWeight.w400),
+                          style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w400),
                         ),
                         SizedBox(width: Responsive.boxW(context, 2)),
                         // Icon(Icons.arrow_right, color: ColorHelper.textTitle),
