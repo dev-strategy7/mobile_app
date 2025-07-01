@@ -14,6 +14,7 @@ import 'package:REPAE/model/cadestral_survey_model.dart';
 import 'package:REPAE/widgets/bottom_sheet_action_widget.dart';
 import 'package:REPAE/widgets/elevated_button.dart';
 import 'package:REPAE/widgets/textfield_widget.dart';
+import 'package:REPAE/widgets/video_player.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
@@ -51,6 +52,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
    Future<void> processFilesCommon({
      required List<PlatformFile> platformFiles,
      required void Function( FileAttachment file) updateFileFn,
+     existingFiles
    }) async {
      bool isNew = true;
 
@@ -59,32 +61,22 @@ class AbsentOfParcelScreen extends StatelessWidget {
 
        final fileName = getCtx()!.read<SurveyCubit>().getFileName(platformFile.path!);
 
-       // // Check for duplicates
-       // isNew = !(existingFiles??[]).any((e) => e['file_name'] == fileName);
-       //
-       // // Validate file size
-       // final isValid = await isFileSizeWithinLimit(filePath: platformFile.path!);
+       // Check for duplicates
+       isNew = !(existingFiles??[]).any((e) => e.fileName == fileName);
 
-       // if (fileCount >= 5) {
-       //   toast(getCtx()!, tr("max5"), isError: true);
-       //   break;
-       // }
 
-       // if (isNew && isValid) {
-         // fileCount++;
-
+       if (isNew) {
          final fileTo64 = File(platformFile.path!);
          final base64FileData = base64Encode(fileTo64.readAsBytesSync());
-
          final file = FileAttachment(fileName: fileName, fileData: base64FileData);
-
          updateFileFn(file);
-
+       }
      }
    }
    void showFilePickerModal({
      required BuildContext context,
      required List<PlatformFile> Function() getPlatformFiles,
+     required List<FileAttachment>? Function() getExistingFiles,
      required void Function(FileAttachment file) updateFileFn,
      required Future<void> Function()? openCamera,
    }) {
@@ -120,9 +112,17 @@ class AbsentOfParcelScreen extends StatelessWidget {
                    if (openCamera != null) {
                      await openCamera();
                    }
+
+                   final files =getCtx()!.read<SurveyCubit>().state.userCameraData; // Get files after openCamera
+                   if ((files??[]).isEmpty) {
+                     debugPrint("No files selected. Skipping processing.");
+                     return;
+                   }
+
                    await processFilesCommon(
                      platformFiles: getPlatformFiles(),
                      updateFileFn: updateFileFn,
+                     existingFiles: getExistingFiles(),
                    );
                  },
                ),
@@ -160,6 +160,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
      showFilePickerModal(
        context: getCtx()!,
        getPlatformFiles: () => [...?getCtx()!.read<SurveyCubit>().state.userCameraData],
+         getExistingFiles: () => getCtx()!.read<SurveyCubit>().state.absentOfActivity?.files,
        openCamera: () async => await openScreen(camera),
        updateFileFn: (FileAttachment file) {
          getCtx()!.read<SurveyCubit>().addFileToAbsentOfActivity(file);
@@ -170,8 +171,22 @@ class AbsentOfParcelScreen extends StatelessWidget {
 
 
    Widget buildAttachmentSection({
-     required void Function(dynamic file) onRemove, List<FileAttachment>? files,
+     required  Function(int? index) onRemove, List<FileAttachment>? files,
    }) {
+     int photoCount = files?.where((f) =>
+     f.fileName.toLowerCase().endsWith('.jpg') ||
+         f.fileName.toLowerCase().endsWith('.jpeg') ||
+         f.fileName.toLowerCase().endsWith('.png') ||
+         f.fileName.toLowerCase().endsWith('.gif')
+     ).length ?? 0;
+
+     int videoCount = files?.where((f) =>
+     f.fileName.toLowerCase().endsWith('.mp4') ||
+         f.fileName.toLowerCase().endsWith('.mov') ||
+         f.fileName.toLowerCase().endsWith('.avi') ||
+         f.fileName.toLowerCase().endsWith('.mkv')
+     ).length ?? 0;
+
      final ctx = getCtx()!;
      return Padding(
        padding: EdgeInsets.symmetric(vertical: Responsive.padding(ctx, 4)),
@@ -194,6 +209,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
            ),
 
            if ((files??[]).isNotEmpty)
+
              Padding(
                padding: EdgeInsets.symmetric(vertical: Responsive.padding(ctx, 5)),
                child: Column(
@@ -202,133 +218,43 @@ class AbsentOfParcelScreen extends StatelessWidget {
                  children: [
                    Padding(
                      padding: EdgeInsets.all(Responsive.padding(ctx, 5)),
-                     child: Text(tr("unsaved"),
-                       style: TextStyle(fontSize: Responsive.fontSize(ctx, 5), color: ColorHelper.orangeButton),
+                     child:  Text(
+                       "$photoCount photo(s) et $videoCount vidéo(s)",
+                       style: TextStyle(fontSize: 14, color: Colors.grey[800]),
                      ),
                    ),
                    Wrap(
                      spacing: Responsive.padding(ctx, 3),
                      runSpacing: Responsive.padding(ctx, 3),
-                     children:( files??[]).map<Widget>((file) {
+                     children: List.generate((files ?? []).length, (index) {
+                       final file = files![index];
                        final base64 = file.fileData;
                        final bytes = base64 != null ? base64Decode(base64) : null;
-                       return Stack(
-                         alignment: Alignment.topRight,
-                         children: [
-                           Column(
-                             mainAxisSize: MainAxisSize.min,
-                             children: [
-                               bytes != null
-                                   ? Card(
-                                 elevation: 5,
-                                 shape: RoundedRectangleBorder(
-                                   borderRadius: BorderRadius.circular(Responsive.padding(ctx, 1)),
-                                 ),
-                                 child: ClipRRect(
-                                   borderRadius: BorderRadius.circular(Responsive.padding(ctx, 1)),
-                                   child: Image.memory(
-                                     bytes,
-                                     width: Responsive.screenW(ctx, 20),
-                                     errorBuilder: (_, __, ___) => const Icon(Icons.file_present_sharp, size: 50),
-                                   ),
-                                 ),
-                               )
-                                   : const Icon(Icons.file_present_sharp, size: 50),
-                               const SizedBox(height: 5),
-                               SizedBox(
-                                 width: Responsive.screenW(ctx, 20),
-                                 child: Text(
-                                   file.fileName ,
-                                   maxLines: 1,
-                                   overflow: TextOverflow.ellipsis,
-                                   textAlign: TextAlign.center,
-                                   style: TextStyle(fontSize: Responsive.fontSize(ctx, 4)),
-                                 ),
-                               ),
-                             ],
-                           ),
-                           Positioned(
-                             top: 0,
-                             right: 0,
-                             child: GestureDetector(
-                               onTap: () => onRemove(file),
-                               child: Container(
-                                 padding: const EdgeInsets.all(4),
-                                 decoration: const BoxDecoration(color: Colors.black, shape: BoxShape.circle),
-                                 child: const Icon(Icons.clear, size: 24, color: Colors.white),
-                               ),
-                             ),
-                           ),
-                         ],
+
+                       if (bytes == null) {
+                         return const Icon(Icons.file_present_sharp, size: 50);
+                       }
+
+                       return AttachmentPreview(
+                         bytes: bytes,
+                         fileName: file.fileName,
+                         index: index,
+                         ctx: ctx,
+                         onRemove: (i) => onRemove(i),
                        );
-                     }).toList(),
+                     }),
                    ),
                  ],
                ),
              ),
 
-           // if (detailFiles != null && detailFiles.isNotEmpty)
-           //   Padding(
-           //     padding: EdgeInsets.symmetric(vertical: Responsive.padding(ctx, 5)),
-           //     child: Column(
-           //       mainAxisAlignment: MainAxisAlignment.center,
-           //       crossAxisAlignment: CrossAxisAlignment.center,
-           //       children: [
-           //         Padding(
-           //           padding: EdgeInsets.all(Responsive.padding(ctx, 5)),
-           //           child: Text("Your Files", style: TextStyle(fontSize: Responsive.fontSize(ctx, 5), color: Colors.green)),
-           //         ),
-           //         Wrap(
-           //           spacing: Responsive.padding(ctx, 3),
-           //           runSpacing: Responsive.padding(ctx, 3),
-           //           children: detailFiles.map<Widget>((file) {
-           //             final netImgBytes = file['netImg'];
-           //             final fileUrl = file['file_url'];
-           //             final fileName = file['file_name'] ?? 'Unnamed File';
-           //
-           //             return Stack(
-           //               alignment: Alignment.topRight,
-           //               children: [
-           //                 Column(
-           //                   mainAxisSize: MainAxisSize.min,
-           //                   children: [
-           //                     Card(
-           //                       elevation: 5,
-           //                       shape: RoundedRectangleBorder(
-           //                         borderRadius: BorderRadius.circular(Responsive.padding(ctx, 1)),
-           //                       ),
-           //                       child: ClipRRect(
-           //                         borderRadius: BorderRadius.circular(Responsive.padding(ctx, 1)),
-           //                         child: netImgBytes != null
-           //                             ? Image.memory(netImgBytes, width: Responsive.screenW(ctx, 20), errorBuilder: (_, __, ___) => const Icon(Icons.file_present_sharp, size: 50))
-           //                             : Image.network('https://portail.groupstrategy7.com$fileUrl', width: Responsive.screenW(ctx, 20), errorBuilder: (_, __, ___) => const Icon(Icons.file_present_sharp, size: 50)),
-           //                       ),
-           //                     ),
-           //                     const SizedBox(height: 5),
-           //                     SizedBox(
-           //                       width: Responsive.screenW(ctx, 20),
-           //                       child: Text(fileName, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
-           //                     ),
-           //                   ],
-           //                 ),
-           //                 const Positioned(
-           //                   top: 0,
-           //                   right: 0,
-           //                   child: Icon(Icons.clear, size: 20, color: Colors.white),
-           //                 ),
-           //               ],
-           //             );
-           //           }).toList(),
-           //         )
-           //       ],
-           //     ),
-           //   ),
          ],
        ),
      );
    }
 
-  @override
+
+   @override
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: true,
@@ -535,8 +461,8 @@ class AbsentOfParcelScreen extends StatelessWidget {
                            buildAttachmentSection(
                                files: context.read<SurveyCubit>().state.absentOfActivity?.files,
 
-                               onRemove: (file) {
-                             getCtx()!.read<SurveyCubit>().removeAbsentOfActivityFiles(file);
+                               onRemove: (index) {
+                             getCtx()!.read<SurveyCubit>().removeAbsentOfActivityFiles(index);
                            }),
 
                            BottomSheetActionWidget(
@@ -609,10 +535,8 @@ class AbsentOfParcelScreen extends StatelessWidget {
 
                                getCtx()!.read<SurveyCubit>().addAbsentOfActivity(name: parcelCadastral.name??"",text:commentController.text );
 
-                               var res=await getCtx()!.read<SurveyCubit>().createAbsentOfActivityDetails();
+                               var res=await getCtx()!.read<SurveyCubit>().createAbsentOfActivityDetails(parcelCadastral);
                                if(res!=null){
-                                 parcelCadastral.isAbsenceOfEconomicActivity="Yes";
-                                 parcelCadastral.details=res['details'];
                                  back();
                                }
                              },

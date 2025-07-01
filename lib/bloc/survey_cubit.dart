@@ -40,6 +40,7 @@ class SurveyCubit extends Cubit<SurveyState> {
   int? dropDownCount;
   List<EnterPriseLegalFormData>? mainActivityRes;
 
+
   // Initialize DbHelper with Store
 
   addEnterPrise() {
@@ -121,7 +122,7 @@ class SurveyCubit extends Cubit<SurveyState> {
 
   addInEnterpriseName(index, bool isModified) {
     // Extract keys to safely iterate without modifying the map during iteration
-    var keys = state.list![index].formPostData?['detail']?.keys.toList();
+    var keys = state.list?[index].formPostData?['detail']?.keys.toList();
 
     if (keys != null) {
       for (var key in keys) {
@@ -329,8 +330,8 @@ class SurveyCubit extends Cubit<SurveyState> {
     return filePath.split('/').last;
   }
 
-  removeAbsentOfActivityFiles(file){
-    state.absentOfActivity?.files.remove(file);
+  removeAbsentOfActivityFiles(index){
+    state.absentOfActivity?.files.removeAt(index);
     emit(state.copyWith(absentOfActivity: state.absentOfActivity));
   }
   void addFileToAbsentOfActivity(FileAttachment file) {
@@ -432,6 +433,24 @@ class SurveyCubit extends Cubit<SurveyState> {
     });
     emit(state.copyWith(
         identificationTemplateData: state.identificationTemplateData));
+  }
+
+  disableEnterpriseFields(String fieldName, bool isDisabled) {
+    state.templateData?.data?.docs![0].fields?.forEach((element) {
+      if (element.fieldName == fieldName) {
+        if(isDisabled){
+          element.hidden=1;
+          element.required=0;
+        }
+        else{
+          element.hidden=0;
+          element.required=1;
+        }
+
+      }
+    });
+    emit(state.copyWith(
+        templateData: state.templateData));
   }
 
   Future<List> getRegionCount(user) async {
@@ -588,7 +607,9 @@ class SurveyCubit extends Cubit<SurveyState> {
       if (res != null) {
         var queryParameters;
         if (res.message?.cadastralParcel?.isNotEmpty ?? false) {
+          var user = getCtx()?.read<AuthCubit>().state.userData?.data?.name == 'Administrator' ? getCtx()?.read<AuthCubit>().state.userData?.data?.name : getCtx()?.read<AuthCubit>().state.userData?.data?.email;
           if ((res.message?.number ?? "").isEmpty) {
+
             queryParameters = {
               'fields': jsonEncode(['*']),
               'filters': jsonEncode([
@@ -598,7 +619,7 @@ class SurveyCubit extends Cubit<SurveyState> {
                   '%${res.message?.cadastralParcel}%'
                 ]
               ]),
-              'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email,
+              'user': user,
 
               // Add the filters to query parameters
             };
@@ -608,7 +629,7 @@ class SurveyCubit extends Cubit<SurveyState> {
               'filters': jsonEncode([
                 ['cadastral_parcel', 'like', res.message?.cadastralParcel]
               ]),
-              'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email,
+              'user': user,
 
               // Add the filters to query parameters
             };
@@ -662,7 +683,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     return null;
   }
 
-  createAbsentOfActivityDetails() async {
+  createAbsentOfActivityDetails(CadastralData cadastralParcel) async {
     try {
 
       if (state.connectionStatus == ConnectivityStatus.online) {
@@ -680,7 +701,10 @@ class SurveyCubit extends Cubit<SurveyState> {
 
         var res= await ApiHelper().createAbsentOfActivity(json);
         state.absentOfActivity=null;
-        emit(state.copyWith(absentOfActivity: state.absentOfActivity,getTemplateProcessState: ProcessState.done));
+        cadastralParcel.isAbsenceOfEconomicActivity=res['is_absence_of_economic_activity'];
+        cadastralParcel.details=res['details'];
+        cadastralParcel.attachments=res['files'].map((f)=> f['file_url']).toList();
+        emit(state.copyWith(absentOfActivity: state.absentOfActivity,getTemplateProcessState: ProcessState.done,cadastralParcel: state.cadastralParcel));
         return res;
       }
     }
@@ -688,7 +712,7 @@ class SurveyCubit extends Cubit<SurveyState> {
       emit(state.copyWith(cadState: ProcessState.error));
       if (e.code == 401) {
         await getCtx()!.read<AuthCubit>().refreshToken();
-        createAbsentOfActivityDetails();
+        createAbsentOfActivityDetails(cadastralParcel);
       } else if (e.code == 403) {
         toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
@@ -915,13 +939,14 @@ class SurveyCubit extends Cubit<SurveyState> {
         // filter.contains('region') ||
         //     filter.contains('municipality') ||
         //     filter.contains('created_datetime'));
+        var user = getCtx()?.read<AuthCubit>().state.userData?.data?.name == 'Administrator' ? getCtx()?.read<AuthCubit>().state.userData?.data?.name : getCtx()?.read<AuthCubit>().state.userData?.data?.email;
 
 
         var queryParams;
         queryParams = {
           'fields': jsonEncode(['*']),
           'filters': jsonEncode(state.currentFilter),
-          'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email,
+          'user': user,
           'limit_start': limitStart??'0',
           'limit_page_length': '5',
           'order_by':
@@ -981,11 +1006,12 @@ class SurveyCubit extends Cubit<SurveyState> {
       } else {
         emit(state.copyWith(cadState: ProcessState.loading));
         Map<String, dynamic> queryParameters;
+        var user = getCtx()?.read<AuthCubit>().state.userData?.data?.name == 'Administrator' ? getCtx()?.read<AuthCubit>().state.userData?.data?.name : getCtx()?.read<AuthCubit>().state.userData?.data?.email;
 
         queryParameters = {
           'fields': jsonEncode(['*']),
           'filters': jsonEncode(filters ?? []),
-          'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email ?? "",
+          'user': user,
           'limit_start': '0',
           'limit_page_length': '5',
           'order_by': 'creation desc',
@@ -1045,11 +1071,12 @@ class SurveyCubit extends Cubit<SurveyState> {
       } else {
         emit(state.copyWith(cadState: ProcessState.loading));
         var queryParameters;
+        var user = getCtx()?.read<AuthCubit>().state.userData?.data?.name == 'Administrator' ? getCtx()?.read<AuthCubit>().state.userData?.data?.name : getCtx()?.read<AuthCubit>().state.userData?.data?.email;
 
         queryParameters = {
           'fields': jsonEncode(['*']),
           'filters': jsonEncode([ ["region", "like", region], ...(state.currentFilter ?? []) ]),
-          'user': getCtx()!.read<AuthCubit>().state.userData?.data?.email ?? "",
+          'user': user,
           'limit_start': limitStart,
           'limit_page_length': '5',
           'order_by': 'creation desc',

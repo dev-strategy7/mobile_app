@@ -130,6 +130,8 @@ class CadastralData {
 
   int? enterpriseCount;
 
+  List? attachments;
+
   CadastralData(
       {this.name,
       this.owner,
@@ -155,7 +157,9 @@ class CadastralData {
         this.isAbsenceOfEconomicActivity,
       this.cadastralParcelNumber,
       this.enterpriseCount,
-      this.enterpriseIdentificationCount});
+      this.enterpriseIdentificationCount,
+        this.attachments
+      });
 
   CadastralData.fromJson(Map<String, dynamic> json) {
     name = json['name'];
@@ -183,6 +187,7 @@ class CadastralData {
     cadastralParcelNumber = json['cadastral_parcel_number'];
     enterpriseCount = json['enterprise_count'];
     enterpriseIdentificationCount = json['enterprise_identification_count'];
+    attachments = json['attachments'];
   }
 
   Map<String, dynamic> toJson() {
@@ -212,6 +217,7 @@ class CadastralData {
     data['cadastral_parcel_number'] = cadastralParcelNumber;
     data['enterprise_count'] = enterpriseCount;
     data['enterprise_identification_count'] = enterpriseIdentificationCount;
+    data['attachments']=attachments;
     return data;
   }
 }

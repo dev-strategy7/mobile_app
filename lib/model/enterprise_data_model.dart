@@ -189,15 +189,27 @@ class EnterPrise {
   @HiveField(51)
   List<dynamic>? files;
 
+  @HiveField(52)
+  String? areYouTheOwner;
+
+  @HiveField(53)
+  String? titleDeed;
+  @HiveField(54)
+  String? toSpecify;
+
+
   String? status;
 
   EnterPrise(
       {this.name,
       this.owner,
       this.creation,
+        this.titleDeed,
       this.modified,
       this.modifiedBy,
+        this.toSpecify,
       this.docstatus,
+        this.areYouTheOwner,
       this.idx,
       this.nameOrBusinessName,
       this.acronym,
@@ -249,6 +261,7 @@ class EnterPrise {
     status = json['status'];
     owner = json['owner'];
     creation = json['creation'];
+    toSpecify=json['to_specify'];
     modified = json['modified'];
     modifiedBy = json['modified_by'];
     docstatus = json['docstatus'].toString();
@@ -263,6 +276,7 @@ class EnterPrise {
         json['rccm_trade_and_personal_property_credit_register'];
     telephone = json['telephone'];
     email = json['email'];
+    titleDeed=json['title_deed'];
     postalAddress = json['postal_address'];
     nccTaxpayerAccountNumber = json['ncc_taxpayer_account_number'];
     managerTelephone = json['manager_telephone'];
@@ -298,6 +312,7 @@ class EnterPrise {
     noOfSecondaryActivities = "${json['number_of_secondary_activities']}";
     taxpayerType = json['taxpayer_type'];
     files = json['files'];
+    areYouTheOwner=json['are_you_the_owner'];
     if (json['enterprise_secondary_activities'] != null) {
       enterpriseSecondaryActivities = <EnterpriseSecondaryActivities>[];
       json['enterprise_secondary_activities'].forEach((v) {
@@ -322,7 +337,9 @@ class EnterPrise {
     data['modified'] = modified;
     data['modified_by'] = modifiedBy;
     data['docstatus'] = docstatus;
+    data['to_specify']=toSpecify;
     data['idx'] = idx;
+    data['title_deed']=titleDeed;
     data['name_or_business_name'] = nameOrBusinessName;
     data['acronym'] = acronym;
     data['enterprise_creation_time'] = enterpriseCreationTime;
@@ -368,6 +385,7 @@ class EnterPrise {
     data['isModified'] = isModified;
     data['taxpayer_type'] = taxpayerType;
     data['files'] = files;
+    data['are_you_the_owner']=areYouTheOwner;
     if (enterpriseSecondaryActivities != null) {
       data['enterprise_secondary_activities'] =
           enterpriseSecondaryActivities!.map((v) => v.toJson()).toList();

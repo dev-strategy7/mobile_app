@@ -64,34 +64,35 @@ class CustomContainerWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 (status ?? "").isNotEmpty
-                    ? Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: Responsive.padding(context, 1)),
-                        height: Responsive.boxH(context, 4),
-                        width: Responsive.boxW(context, 40),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(
-                              Responsive.padding(context, 1.5)),
-                          color: getSurveyStatusColor(
-                              getSurveyStatus(status ?? "")),
-                          border: Border.all(
+                    ? IntrinsicWidth(
+                      child: Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: Responsive.padding(context, 1)),
+                          height: Responsive.boxH(context, 4),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(
+                                Responsive.padding(context, 1.5)),
                             color: getSurveyStatusColor(
-                                        getSurveyStatus(status ?? "")) ==
-                                    ColorHelper.rejectedStatus
-                                ? Color(0xffBA1A1A)
-                                : Colors
-                                    .transparent, // 🔹 Set your desired border color here
-                            width: 1.0, // Optional: border width
+                                getSurveyStatus(status ?? "")),
+                            border: Border.all(
+                              color: getSurveyStatusColor(
+                                          getSurveyStatus(status ?? "")) ==
+                                      ColorHelper.rejectedStatus
+                                  ? Color(0xffBA1A1A)
+                                  : Colors
+                                      .transparent, // 🔹 Set your desired border color here
+                              width: 1.0, // Optional: border width
+                            ),
                           ),
+                          child: Center(
+                              child: Text(tr(status ?? ""),
+                                  style: FontHelper.smallStyle(
+                                      color: getStatusTextColor(
+                                          getSurveyStatus(status ?? "")),
+                                      fontWeight: FontWeight.bold),
+                                  textAlign: TextAlign.center)),
                         ),
-                        child: Center(
-                            child: Text(tr(status ?? ""),
-                                style: FontHelper.smallStyle(
-                                    color: getStatusTextColor(
-                                        getSurveyStatus(status ?? "")),
-                                    fontWeight: FontWeight.bold),
-                                textAlign: TextAlign.center)),
-                      )
+                    )
                     : SizedBox.shrink(),
                 (unSaved == true)
                     ? Icon(

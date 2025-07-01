@@ -7,13 +7,28 @@
     },
     {
       "name": "10",
-      "libelle_regime": "RÉGIME DE L'ENTREPRENANT",
+      "libelle_regime": "TAXE COMMUNALE",
       "code_regime": "10"
     },
     {
       "name": "11",
-      "libelle_regime": "RÉGIME DES MICROENTREPRISES",
+      "libelle_regime": "RÉGIME DE ENTREPRENANT",
       "code_regime": "11"
+    },
+    {
+      "name": "12",
+      "libelle_regime": "RÉGIME DE LA MICRO-ENTREPRISE",
+      "code_regime": "12"
+    },
+    {
+      "name": "13",
+      "libelle_regime": "RÉEL SIMPLIFIÉ D’IMPOSITION",
+      "code_regime": "13"
+    },
+    {
+      "name": "14",
+      "libelle_regime": "RÉEL NORMAL D’IMPOSITION",
+      "code_regime": "14"
     },
     {
       "name": "2",
@@ -22,7 +37,7 @@
     },
     {
       "name": "3",
-      "libelle_regime": "RÉGIME DE L'IMPÔT SYNTHÉTIQUE",
+      "libelle_regime": "TAXE DE ENTREPRENANT",
       "code_regime": "3"
     },
     {
@@ -42,18 +57,14 @@
     },
     {
       "name": "7",
-      "libelle_regime": "TAXE FORFAITAIRE DES PETITS COMMERCANTS ET ARTISANS",
+      "libelle_regime": "TAXE d'État DE L'ENTREPRENANT",
       "code_regime": "7"
     },
     {
       "name": "8",
-        "libelle_regime": "SUCCURSALES",
+      "libelle_regime": "SUCCURSALES",
       "code_regime": "8"
-    },
-    {
-      "name": "99",
-      "libelle_regime": "SANS PLAN",
-      "code_regime": "99"
     }
+
   ]
 }

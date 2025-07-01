@@ -158,7 +158,8 @@ class DataFormScreen extends StatelessWidget {
                                       data.fieldName?.toLowerCase() !=
                                           "photos_and_documents" &&
                                       data.fieldName?.toLowerCase() !=
-                                          "name_or_business_name",
+                                          "name_or_business_name" &&
+                                      data.hidden!=1  ,
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -209,7 +210,7 @@ class DataFormScreen extends StatelessWidget {
 
             var formData = provider.templateData?.customTemplateData![index];
             for (Fields field in formData?.fields ?? []) {
-              if (field.fieldName == 'name_or_business_name') break;
+              if (field.fieldName == 'name_or_business_name') continue;
 
               if (field.required == 1 &&
                   (provider.list![enterPriseIndex].formPostData?['detail']
@@ -409,7 +410,7 @@ class DataFormScreen extends StatelessWidget {
         }
 
       case FieldType.dropdown:
-        if (field.fieldName == "occupation_type" && field.hidden == 1) {
+        if ((field.fieldName == "occupation_type" && field.hidden == 1) || field.hidden==1) {
           return const SizedBox.shrink();
         } else {
           return buildRadioBottomSheet(field, provider);
@@ -617,8 +618,14 @@ class DataFormScreen extends StatelessWidget {
   }
 
   Widget buildRadioBottomSheet(Fields field, SurveyState provider) {
-    final selectedValue = provider
-        .list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""];
+    final selectedValue = provider.list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""];
+    if(field.fieldName=="are_you_the_owner" && selectedValue=="Oui"){
+      getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",false);
+    }
+    if(field.fieldName=="title_deed" && selectedValue=='Auter'){
+      getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false);
+
+    }
 
     return InkWell(
       onTap: () {
@@ -725,6 +732,36 @@ class DataFormScreen extends StatelessWidget {
                                   isUpdateUI: true);
                             }
 
+                            if (field.fieldName == "turnover") {
+
+                             if(value=="De 0 à 5 000 000 (TC)"){
+                               getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                   enterPriseIndex, "tax_regime","10",
+                                   isUpdateUI: true);
+                             }
+                             if(value=="De 5 000 001 à 50 000 000 (TEE)"){
+                               getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                   enterPriseIndex, "tax_regime","7",
+                                   isUpdateUI: true);
+                             }
+                             if(value=="De 50 000 001 à 200 000 000 (RME)"){
+                               getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                   enterPriseIndex, "tax_regime","12",
+                                   isUpdateUI: true);
+                             }
+                             if(value=="De 200 000 001 à 500 000 000 (RSI)"){
+                               getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                   enterPriseIndex, "tax_regime","13",
+                                   isUpdateUI: true);
+                             }
+                             if(value=="À partir de 500 000 001 (RNI)"){
+                               getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                   enterPriseIndex, "tax_regime","14",
+                                   isUpdateUI: true);
+                             }
+
+                            }
+
                             if (field.fieldName == "taxpayer_type") {
                               var taxValue =
                                   value == "Personne physique" ? "10" : null;
@@ -767,7 +804,31 @@ class DataFormScreen extends StatelessWidget {
                                     .setMandatoryField(
                                         "annual_rental_value", true);
                               }
+                              if(value=="Yes" || value=="Oui"){
+                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",false);
+                                if( provider.list![enterPriseIndex].formPostData?['detail']["title_deed"]=="Autre"){
+                                  getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false);
+                                }
+
+                              }
+                              else{
+                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",true);
+                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true);
+
+                              }
                             }
+
+                            if(field.fieldName=="title_deed" ){
+                              if( value=="Autre"){
+                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false);
+                              }
+                              else{
+                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true);
+
+                              }
+                            }
+
+
                           },
                         ),
                         // Add divider after each item except the last one

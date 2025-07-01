@@ -13,6 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:video_thumbnail/video_thumbnail.dart';
 
 import '../bloc/survey_cubit.dart';
 import '../model/enterprise_map_model.dart';
@@ -28,6 +29,20 @@ class TileCoordinate {
 
 String replaceWithFrenchApostrophe(String input) {
   return input.replaceAll("'", "’");
+}
+Future<Uint8List?> getVideoThumbnail(String videoUrl) async {
+  try {
+    final thumbnail = await VideoThumbnail.thumbnailData(
+      video: videoUrl,
+      imageFormat: ImageFormat.JPEG,
+      maxHeight: 100, // choose a size you need
+      quality: 75,
+    );
+    return thumbnail;
+  } catch (e) {
+    debugPrint("Thumbnail error: $e");
+    return null;
+  }
 }
 
 List<TileCoordinate> getCoveringTiles(LatLngBounds bounds, int zoom) {

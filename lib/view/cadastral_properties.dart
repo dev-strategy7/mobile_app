@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/font_helper.dart';
 import 'package:REPAE/model/template_model.dart';
+import 'package:REPAE/widgets/network_video_player.dart';
+import 'package:REPAE/widgets/thumbnail_widget.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -32,11 +34,16 @@ class CadastralProperties extends StatefulWidget {
       if (args.containsKey("polygons")) {
         polygons = args["polygons"];
       }
+      if(args.containsKey("files"))
+        {
+          files=args['files'];
+        }
     }
   }
   List<String> locationParts = [];
   CadastralData cadastralData = CadastralData();
   Polygon? selectedPolygon;
+  List<dynamic>?files;
   List<Polygon<Object>> polygons = [];
 
   @override
@@ -213,12 +220,12 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                               vertical: Responsive.padding(context, 1.5)),
                           decoration: BoxDecoration(
                             color: ColorHelper
-                                .biege, // Replace with your soft pink/biege
+                                .biege,
                             borderRadius: BorderRadius.circular(
                                 Responsive.fontSize(context, 2)),
                           ),
                           child: Text(
-                              (widget.cadastralData.enterpriseIdentificationCount ?? 0) > 0 || (widget.cadastralData.enterpriseCount ?? 0) > 0 ?tr("visited"):tr("toVisit"),
+                              (widget.cadastralData.enterpriseIdentificationCount ?? 0) > 0 || (widget.cadastralData.enterpriseCount ?? 0) > 0 || (widget.cadastralData.isAbsenceOfEconomicActivity!=null) ?tr("visited"):tr("toVisit"),
                               style: FontHelper.smallStyle(
                                   color: Colors.black,
                                   fontWeight: FontWeight.bold)),
@@ -479,6 +486,41 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                       ],
                     ),
                     SizedBox(height: Responsive.boxH(context, 4)),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Médias liés",
+                          style: FontHelper.bodyStyle(color: Colors.black)
+                        ),
+                        GridView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            crossAxisSpacing: Responsive.padding(getCtx()!, 2),
+                            mainAxisSpacing: Responsive.padding(getCtx()!, 2),
+                            childAspectRatio: 0.8,
+                          ),
+                          itemCount: widget.files?.length ?? 0,
+                          itemBuilder: (context, index) {
+                            final file = widget.files![index];
+                            final String fullUrl = 'https://portail.groupstrategy7.com$file';
+                            final bool isVideo = file.toLowerCase().endsWith('.mp4') ||
+                                file.toLowerCase().endsWith('.mov') ||
+                                file.toLowerCase().endsWith('.avi') ||
+                                file.toLowerCase().endsWith('.mkv');
+
+                            return FileItemWidget(
+                              url: fullUrl,
+                              isVideo: isVideo,
+                            );
+                          },
+                        )
+
+
+                      ],
+                    ),
                   ],
                 ),
               ),

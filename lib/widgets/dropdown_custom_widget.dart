@@ -48,7 +48,7 @@ getFormItems(List<EnterPriseLegalFormData>? item) {
       .map((data) => DropdownMenuItem(
             value: data.name,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              padding:  EdgeInsets.symmetric(vertical: 8.0),
               child: SizedBox(
                 width: MediaQuery.sizeOf(getCtx()!).width * 0.8,
                 child: Text(

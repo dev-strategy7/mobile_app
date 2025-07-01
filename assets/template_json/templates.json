@@ -507,6 +507,26 @@
         "description": null,
         "depends_on": null
       },
+
+        {
+          "fieldname": "title_deed",
+          "label": "Title deed",
+          "fieldtype": "Select",
+          "options": "Attestation Villageoise\nLettre d’Attribution\nArrêté de Concession Provisoire (ACP)\nACD (Arrêté de Concession Définitive)\nCertificat de Propriété Foncière (CPF)\nCertificat de mutation de la Propriété Foncière (CMPF)\nAutre",
+          "hidden": 1,
+          "reqd": 0,
+          "read_only": 0,
+          "doctype": "DocField"
+        },
+        {
+          "fieldname": "to_specify",
+          "label": "To specify",
+          "fieldtype": "Data",
+          "hidden": 1,
+          "reqd": 0,
+          "read_only": 0,
+          "doctype": "DocField"
+        },
       {
         "fieldname": "nature_of_premises",
         "label": "Nature Of Premises",
@@ -1107,18 +1127,16 @@
         "description": null,
         "depends_on": null
       },
-      {
-        "fieldname": "turnover",
-        "label": "Turnover",
-        "fieldtype": "Currency",
-        "hidden": 0,
-        "reqd": 0,
-        "read_only": 0,
-        "doctype": "DocField",
-        "options": null,
-        "description": null,
-        "depends_on": null
-      },
+        {
+          "fieldname": "turnover",
+          "label": "Turnover",
+          "fieldtype": "Select",
+          "options": "De 0 à 5 000 000 (TC)\nDe 5 000 001 à 50 000 000 (TEE)\nDe 50 000 001 à 200 000 000 (RME)\nDe 200 000 001 à 500 000 000 (RSI)\nÀ partir de 500 000 001 (RNI)",
+          "hidden": 0,
+          "reqd": 0,
+          "read_only": 0,
+          "doctype": "DocField"
+        },
       {
         "fieldname": "tax_regime_check",
         "label": null,
@@ -2143,6 +2161,8 @@
         "Taxpayer type": "Type de contribuable",
         "Registered office and property owner": "Siège social et propriétaire des lieux",
         "Are you the owner?": "Êtes-vous propriétaire ?",
+        "Title deed": "Titre de propriété",
+        "To specify": "Préciser",
         "Name": "Nom",
         "First name": "Prénom",
         "Activities (description and revenue)": "Activités (description et chiffre d'affaires)",

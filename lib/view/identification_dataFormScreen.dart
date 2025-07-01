@@ -237,7 +237,9 @@ class IdentificationDataformscreen extends StatelessWidget {
                 .identificationTemplateData?.customIdentityTemplateData![index];
             for (IdentityFields field in formData?.fields ?? []) {
               if (field.fieldName == 'name_or_trade_name' ||
-                  field.fieldName == 'name_or_trade_name1') break;
+                  field.fieldName == 'name_or_trade_name1') {
+                continue;
+              }
               if (field.required == 1 &&
                   (provider.list![enterPriseIndex]
                                   .identifyFormPostData?['detail']

@@ -266,7 +266,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 color: ColorHelper.biege, // Replace with your soft pink/biege
                                 borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
                               ),
-                              child: Text((widget.cadastralData.enterpriseIdentificationCount ?? 0) > 0 || (widget.cadastralData.enterpriseCount ?? 0) > 0 ? tr("visited"):tr("toVisit"), style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                              child: Text((widget.cadastralData.enterpriseIdentificationCount ?? 0) > 0 || (widget.cadastralData.enterpriseCount ?? 0) > 0 || (widget.cadastralData.isAbsenceOfEconomicActivity!=null) ? tr("visited"):tr("toVisit"), style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                             ),
                             SizedBox(width: Responsive.boxW(context, 1)),
                             Container(
@@ -388,6 +388,8 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                         "location": locationParts,
                                         "selectedPolygon": selectedPolygon,
                                         "polygons": polygons,
+                                        "files":widget.cadastralData.attachments,
+
                                       }));
                                 },
                                 child: Text(
@@ -416,7 +418,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 child:  Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.cancel_outlined,color: ColorHelper.editIcon,),
+                                    Icon(Icons.cancel_outlined,color: ColorHelper.editIcon,size: Responsive.padding(context, 4),),
                                     SizedBox(width: 5,),
                                     Text(tr("absentOfActivity"),
                                       overflow: TextOverflow.ellipsis,
@@ -431,7 +433,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                     (widget.cadastralData.isAbsenceOfEconomicActivity!=null)?
                      Padding(
                        padding: EdgeInsets.all(Responsive.padding(context, 3)),
-                       child: AbsenceCardWidget(imageUrls: [], comment: widget.cadastralData.details??"", creationDate: widget.cadastralData.creation??"", modificationDate: widget.cadastralData.modified??"",),
+                       child: AbsenceCardWidget(imageUrls: widget.cadastralData.attachments??[], comment: widget.cadastralData.details??"", creationDate: widget.cadastralData.creation??"", modificationDate: widget.cadastralData.modified??"",),
                      )
                     :detailsWidget(context),
 
@@ -699,7 +701,9 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                     );
 
                                     if (access == 'write') {
-                                      openScreen(enterpriseDetails, args: LinkedHashMap.from({"enterPriseData": item, "data": widget.cadastralData, "index": index, "status": status, "polygons": polygons, "selectedPolygon": selectedPolygon}));
+                                      var newIndex=data.list?.indexWhere((e)=>(e.formPostData['detail']["name_or_business_name"] == item.companyName)||  (e.identifyFormPostData['detail']["name_or_trade_name"] == item.companyName));
+                                      print(newIndex);
+                                      openScreen(enterpriseDetails, args: LinkedHashMap.from({"enterPriseData": item, "data": widget.cadastralData, "index": newIndex, "status": status, "polygons": polygons, "selectedPolygon": selectedPolygon}));
                                     } else if (access == 'read') {
                                       openScreen(cadastralPage,
                                           args: LinkedHashMap.from({

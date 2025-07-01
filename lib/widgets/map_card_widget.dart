@@ -40,7 +40,7 @@ class MapCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 48),
-      height: Responsive.boxH(context, DeviceType.isMobile(context) ? 39 : 45),
+      height: Responsive.boxH(context, DeviceType.isMobile(context) ? 39 : 55),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
         border: Border.all(color: ColorHelper.containerBorder),
@@ -80,19 +80,7 @@ class MapCardWidget extends StatelessWidget {
                         child: FlutterMap(
                           // mapController: _mapController,
                           options: MapOptions(
-                            // onMapReady: (){
-                            //   if( widget._polygonManager == null) return;
-                            //   WidgetsBinding.instance.addPostFrameCallback((_) {
-                            //     // Give it one more microtask turn to stabilize the camera
-                            //     Future.delayed(Duration(milliseconds: 20), () async {
-                            //       final bounds = _mapController.camera.visibleBounds;
-                            //
-                            //       widget._polygonManager?.updateVisibleRegion(bounds, 20);
-                            //
-                            //
-                            //     });
-                            //   });
-                            // },
+
                             initialCenter: coordinates ?? LatLng(0.0, 0.0),
                             interactionOptions: const InteractionOptions(
                                 flags: InteractiveFlag.none),
