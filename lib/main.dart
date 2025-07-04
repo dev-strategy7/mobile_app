@@ -212,7 +212,16 @@ class _MyAppState extends State<MyApp> {
         navigatorObservers: [NavObserver.instance],
         initialRoute: landingScreen,
         onGenerateRoute: generateRoute,
-        theme: lightTheme,
+        theme: ThemeData(
+          scaffoldBackgroundColor: Colors.white,
+          floatingActionButtonTheme: const FloatingActionButtonThemeData(
+            backgroundColor: ColorHelper.orangeButton,
+          ),
+            appBarTheme: const AppBarTheme(
+                 backgroundColor: ColorHelper.white,
+            ),
+          fontFamily: 'Roboto',
+        ),
         navigatorKey: NavObserver.navKey,
         debugShowCheckedModeBanner: false,
         localizationsDelegates: context.localizationDelegates,

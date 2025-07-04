@@ -1,7 +1,7 @@
 import 'dart:collection';
 
 import 'package:REPAE/view/absent_of_parcel_screen.dart';
-import 'package:REPAE/view/common_selected_filter.dart';
+import 'package:REPAE/view/common_filter_screen.dart';
 import 'package:REPAE/view/identification_dataFormScreen.dart';
 import 'package:REPAE/view/verified_enterprise.dart';
 import 'package:REPAE/widgets/camera.dart';

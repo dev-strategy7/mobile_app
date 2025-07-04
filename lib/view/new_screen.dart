@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'package:REPAE/helper/theme_helper.dart';
 import 'package:REPAE/service/polygon_manager.dart';
 import 'package:REPAE/widgets/logo_wave_loader.dart';
 import 'package:REPAE/widgets/map_card_widget.dart';
@@ -14,7 +15,7 @@ import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/model/cadestral_survey_model.dart';
 import '../helper/font_helper.dart';
 import '../helper/nav_helper.dart';
-import '../widgets/common_sortFilter_widget.dart';
+import '../widgets/new_screen_filter.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -275,12 +276,12 @@ class _NewScreenState extends State<NewScreen> {
                                                     children: [
                                                       Text(
                                                         region ?? "",
-                                                        style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                                                        style: TextStylesHelper.titleMedium(context).copyWith(fontWeight: FontWeight.bold),
                                                       ),
                                                       if (regionCounts.isNotEmpty)
                                                         Text(
                                                           displayCount,
-                                                          style: FontHelper.captionStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                                                          style:TextStylesHelper.titleMedium(context).copyWith(fontWeight: FontWeight.bold),
                                                         ),
                                                     ],
                                                   ),
@@ -301,30 +302,30 @@ class _NewScreenState extends State<NewScreen> {
                                         // Animated expansion content
                                         AnimatedContainer(
                                           duration: Duration(milliseconds: 300),
-                                          height: isExpanded ? Responsive.boxH(context, DeviceType.isMobile(context) ? 44 : 49) : 0,
+                                          height: isExpanded ? 400 : 0,
                                           child: isExpanded
                                               ? (_loading && _expandedIndex == index
                                               ? SizedBox(
-                                            height: Responsive.boxH(context, DeviceType.isMobile(context) ? 44 : 49),
+                                            // height: 400,
                                             child: ListView.builder(
                                               scrollDirection: Axis.horizontal,
                                               controller: ScrollController(),
                                               itemCount: 10,
                                               itemBuilder: (_, index) => Padding(
                                                 padding: EdgeInsets.symmetric(
-                                                  vertical: Responsive.padding(context, 3),
-                                                  horizontal: Responsive.padding(context, 3),
+                                                  vertical: 3,
+                                                  horizontal: 6,
                                                 ),
                                                 child: MapCardShimmerWidget(
-                                                  width: Responsive.boxW(context, 55),
-                                                  height: Responsive.boxH(context, 15),
+                                                  width: 230,
+                                                  height: 140,
                                                   items: 8,
                                                 ),
                                               ),
                                             ),
                                           )
                                               : SizedBox(
-                                            height: Responsive.boxH(context, DeviceType.isMobile(context) ? 44 : 49),
+                                            // height: Responsive.boxH(context, DeviceType.isMobile(context) ? 44 : 49),
                                             child: Row(
                                               children: [
                                                 Expanded(
@@ -347,7 +348,7 @@ class _NewScreenState extends State<NewScreen> {
                                                           ),
                                                         )
                                                             : Container(
-                                                          width: Responsive.boxW(context, 55),
+                                                          // width: Responsive.boxW(context, 55),
                                                           padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 1)),
                                                           decoration: BoxDecoration(
                                                             borderRadius: BorderRadius.circular(Responsive.boxH(context, 12)),

@@ -1,3 +1,4 @@
+import 'package:REPAE/helper/theme_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/helper/color_helper.dart';
@@ -39,10 +40,10 @@ class MapCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 48),
-      height: Responsive.boxH(context, DeviceType.isMobile(context) ? 39 : 55),
+      width: 230,
+      // height: 600,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: ColorHelper.containerBorder),
         color: ColorHelper.white,
       ),
@@ -51,7 +52,7 @@ class MapCardWidget extends StatelessWidget {
           Container(
             decoration: BoxDecoration(
                 borderRadius:
-                    BorderRadius.circular(Responsive.boxH(context, 2)),
+                    BorderRadius.circular(10),
                 color: ColorHelper.biege2),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,21 +62,20 @@ class MapCardWidget extends StatelessWidget {
                     Container(
                       decoration: BoxDecoration(
                         borderRadius:
-                            BorderRadius.circular(Responsive.boxH(context, 2)),
+                            BorderRadius.circular(10),
                         color: ColorHelper.white,
                       ),
-                      height: Responsive.boxH(context, 15),
+                      height: 140,
                       // width: Responsive.boxW(context, 20),
                       child: ClipRRect(
                         borderRadius: BorderRadius.only(
                             topRight:
-                                Radius.circular(Responsive.boxH(context, 2)),
+                                Radius.circular(10),
                             topLeft:
-                                Radius.circular(Responsive.boxH(context, 2)),
+                                Radius.circular(10),
                             bottomRight:
-                                Radius.circular(Responsive.boxH(context, 1)),
-                            bottomLeft: Radius.circular(Responsive.boxH(
-                                context, 1))), // Adjust radius as needed
+                                Radius.circular(5),
+                            bottomLeft: Radius.circular(5)), // Adjust radius as needed
 
                         child: FlutterMap(
                           // mapController: _mapController,
@@ -160,8 +160,7 @@ class MapCardWidget extends StatelessWidget {
                     children: [
                       Text(
                         text,
-                        style: FontHelper.captionStyle(
-                                color: ColorHelper.textTitle)
+                        style: TextStylesHelper.titleMedium(context)
                             .copyWith(fontWeight: FontWeight.bold),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -172,9 +171,7 @@ class MapCardWidget extends StatelessWidget {
                           children: [
                             Text(
                               section ?? "",
-                              style: FontHelper.smallStyle(
-                                  color: ColorHelper.textTitle,
-                                  fontWeight: FontWeight.w500),
+                              style: TextStylesHelper.labelMedium(context),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -182,9 +179,7 @@ class MapCardWidget extends StatelessWidget {
                               SizedBox(width: 10),
                               Text(
                                 lots ?? "",
-                                style: FontHelper.smallStyle(
-                                    color: ColorHelper.textTitle,
-                                    fontWeight: FontWeight.w500),
+                                style:TextStylesHelper.labelMedium(context),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -196,9 +191,7 @@ class MapCardWidget extends StatelessWidget {
                         SizedBox(height: 2),
                         Text(
                           ilots ?? "",
-                          style: FontHelper.smallStyle(
-                              color: ColorHelper.textTitle,
-                              fontWeight: FontWeight.w500),
+                          style: TextStylesHelper.labelMedium(context),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -209,19 +202,11 @@ class MapCardWidget extends StatelessWidget {
                             children: [
                               TextSpan(
                                 text: 'Parcelle cadastrale:\n',
-                                style: FontHelper.smallStyle(
-                                  color: ColorHelper.textTitle,
-                                  fontWeight: FontWeight
-                                      .bold, // Optional: make value bold
-                                ),
+                                style:TextStylesHelper.labelMedium(context).copyWith(fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
                                 text: cadastral ?? "",
-                                style: FontHelper.smallStyle(
-                                  fontWeight: FontWeight.w400,
-                                  color: ColorHelper
-                                      .editIcon, // Or another color/style for value
-                                ),
+                                style:TextStylesHelper.labelMedium(context)
                               ),
                             ],
                           ),
@@ -234,18 +219,11 @@ class MapCardWidget extends StatelessWidget {
                             children: [
                               TextSpan(
                                 text: 'Date de création :\n',
-                                style: FontHelper.smallStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: ColorHelper.textTitle,
-                                ),
+                                style: TextStylesHelper.labelMedium(context)
                               ),
                               TextSpan(
                                 text: createDate,
-                                style: FontHelper.smallStyle(
-                                  fontWeight: FontWeight.w400,
-                                  color: ColorHelper
-                                      .editIcon, // Different color for the date
-                                ),
+                                style: TextStylesHelper.labelMedium(context)
                               ),
                             ],
                           ),
@@ -257,18 +235,11 @@ class MapCardWidget extends StatelessWidget {
                             children: [
                               TextSpan(
                                 text: 'Date de modification :\n',
-                                style: FontHelper.smallStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: ColorHelper.textTitle,
-                                ),
+                                style: TextStylesHelper.labelMedium(context)
                               ),
                               TextSpan(
                                 text: modifiedDate,
-                                style: FontHelper.smallStyle(
-                                  fontWeight: FontWeight.w400,
-                                  color: ColorHelper
-                                      .editIcon, // Different color for the date
-                                ),
+                                style: TextStylesHelper.labelMedium(context)
                               ),
                             ],
                           ),

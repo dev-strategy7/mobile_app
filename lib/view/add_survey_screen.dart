@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/helper/font_helper.dart';
+import 'package:REPAE/helper/theme_helper.dart';
 import 'package:REPAE/model/enterprise_data_model.dart';
 import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:REPAE/service/polygon_manager.dart';
@@ -294,39 +295,36 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                           ),
                           Text(
                             widget.cadastralData.name ?? "",
-                            style: FontHelper.smallStyle(
-                              fontWeight: FontWeight.bold,
-                              color: ColorHelper.textTitle,
-                            ),
+                            style: TextStylesHelper.labelMedium(context).copyWith(fontWeight: FontWeight.bold)
                           ),
-                          Text(
-                            'Section: ${widget.cadastralData.section ?? ""}',
-                            style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Section: ${widget.cadastralData.section ?? ""}',
+                                style: TextStylesHelper.labelMedium(context),
+                              ),
+                              Text(
+                                'LOTS: ${widget.cadastralData.lots ?? ""}',
+                                style: TextStylesHelper.labelMedium(context),
+                              ),
+                              Text(
+                                'ILOTS: ${widget.cadastralData.ilots ?? ":-"}',
+                                style: TextStylesHelper.labelMedium(context),
+                              ),
+                            ],
                           ),
-                          Text(
-                            'LOTS: ${widget.cadastralData.lots ?? ""}',
-                            style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
-                          ),
-                          Text(
-                            'ILOTS: ${widget.cadastralData.ilots ?? ":-"}',
-                            style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
-                          ),
+                          SizedBox(height: 5),
                           Text.rich(
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'Parcelle cadastrale:\n',
-                                  style: FontHelper.smallStyle(
-                                    color: ColorHelper.textTitle,
-                                    fontWeight: FontWeight.bold, // Optional: make value bold
-                                  ),
+                                  text: 'Parcelle cadastrale: ',
+                                  style: TextStylesHelper.labelMedium(context).copyWith(fontWeight: FontWeight.bold)
                                 ),
                                 TextSpan(
                                   text: widget.cadastralData.cadastralParcel ?? "",
-                                  style: FontHelper.smallStyle(
-                                    fontWeight: FontWeight.w400,
-                                    color: ColorHelper.editIcon, // Or another color/style for value
-                                  ),
+                                  style: TextStylesHelper.labelMedium(context)
                                 ),
                               ],
                             ),
@@ -335,20 +333,14 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'Date de création :\n',
-                                  style: FontHelper.smallStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: ColorHelper.textTitle,
-                                  ),
+                                  text: 'Date de création : ',
+                                  style:TextStylesHelper.labelMedium(context).copyWith(fontWeight: FontWeight.bold)
                                 ),
                                 TextSpan(
                                   text: formatDateTime(
                                     (widget.cadastralData.creation != null && widget.cadastralData.creation!.isNotEmpty) ? DateTime.parse(widget.cadastralData.creation!) : DateTime.now(),
                                   ),
-                                  style: FontHelper.smallStyle(
-                                    fontWeight: FontWeight.w400,
-                                    color: ColorHelper.editIcon, // Different color for the date
-                                  ),
+                                  style: TextStylesHelper.labelMedium(context)
                                 ),
                               ],
                             ),
@@ -357,20 +349,14 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'Date de modification :\n',
-                                  style: FontHelper.smallStyle(
-                                    fontWeight: FontWeight.bold,
-                                    color: ColorHelper.textTitle,
-                                  ),
+                                  text: 'Date de modification : ',
+                                  style: TextStylesHelper.labelMedium(context).copyWith(fontWeight: FontWeight.bold)
                                 ),
                                 TextSpan(
                                   text: formatDateTime(
                                     (widget.cadastralData.modified != null && widget.cadastralData.modified!.isNotEmpty) ? DateTime.parse(widget.cadastralData.modified!) : DateTime.now(),
                                   ),
-                                  style: FontHelper.smallStyle(
-                                    fontWeight: FontWeight.w400,
-                                    color: ColorHelper.editIcon, // Different color for the date
-                                  ),
+                                  style: TextStylesHelper.labelMedium(context)
                                 ),
                               ],
                             ),

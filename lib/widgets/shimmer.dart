@@ -46,8 +46,8 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
           builder: (context, child) {
             return Container(
               width: widget.width,
-              height: Responsive.boxH(
-                  context, DeviceType.isMobile(context) ? 39 : 45),
+              // height: Responsive.boxH(
+              //     context, DeviceType.isMobile(context) ? 39 : 45),
               decoration: BoxDecoration(
                 borderRadius:
                     BorderRadius.circular(Responsive.boxH(context, 2)),
@@ -72,13 +72,13 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
                             color: Colors.grey.shade300,
                             borderRadius: BorderRadius.only(
                               topRight:
-                                  Radius.circular(Responsive.boxH(context, 2)),
+                                  Radius.circular(10),
                               topLeft:
-                                  Radius.circular(Responsive.boxH(context, 2)),
+                                  Radius.circular(10),
                               bottomRight:
-                                  Radius.circular(Responsive.boxH(context, 1)),
+                                  Radius.circular(5),
                               bottomLeft:
-                                  Radius.circular(Responsive.boxH(context, 1)),
+                                  Radius.circular(5),
                             ),
                           ),
                         ),
@@ -86,18 +86,13 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
                         SizedBox(height: 5),
                         Flexible(
                           child: Padding(
-                            padding: EdgeInsets.all(Responsive.padding(
-                                context, DeviceType.isMobile(context) ? 3 : 2)),
+                            padding: EdgeInsets.all(5),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: List.generate(widget.items ?? 2, (index) {
                                 return Padding(
                                   padding: EdgeInsets.symmetric(
-                                      vertical: Responsive.padding(
-                                          context,
-                                          DeviceType.isMobile(context)
-                                              ? 1
-                                              : 1.5)),
+                                      vertical: 8),
                                   child: Container(
                                     height: 10,
                                     width: double.infinity,

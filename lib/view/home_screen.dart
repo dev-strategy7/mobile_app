@@ -7,6 +7,7 @@ import 'dart:math';
 import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/font_helper.dart';
+import 'package:REPAE/helper/theme_helper.dart';
 import 'package:REPAE/model/cadestral_survey_model.dart';
 import 'package:REPAE/view/new_screen.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
@@ -776,12 +777,18 @@ class MyMapState extends State<MyMap> {
                                     labelColor: ColorHelper.buttonBrown,
                                     indicatorColor: ColorHelper.buttonBrown,
                                     unselectedLabelColor: Colors.grey,
-                                    labelStyle: FontHelper.smallStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.bold),
-                                    unselectedLabelStyle: FontHelper.smallStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.bold),
+                                    labelStyle: TextStylesHelper.bodyMedium(context).copyWith(color: ColorHelper.buttonBrown,fontWeight: FontWeight.bold),
+                                    unselectedLabelStyle: TextStylesHelper.bodyMedium(context).copyWith(color: ColorHelper.buttonBrown,fontWeight: FontWeight.bold),
                                     tabs: [
-                                      Tab(text: 'Toutes (${(context.read<SurveyCubit>().state.reportData?['cp_assigned'] ?? 0).toString()})'),
-                                      Tab(text: 'Visitées (${(context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0).toString()})'),
-                                      Tab(text: 'À visiter (${((context.read<SurveyCubit>().state.reportData?['cp_assigned'] ?? 0) - (context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0)).toString()})'),
+                                      Tab(
+                                          text: 'Toutes (${(context.read<SurveyCubit>().state.reportData?['cp_assigned'] ?? 0).toString()})',
+                                      ),
+                                      Tab(
+                                          text: 'Visitées (${(context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0).toString()})',
+                                      ),
+                                      Tab(
+                                          text: 'À visiter (${((context.read<SurveyCubit>().state.reportData?['cp_assigned'] ?? 0) - (context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0)).toString()})',
+                                      ),
                                     ],
                                   ),
                                   // Tab Views with Expanded

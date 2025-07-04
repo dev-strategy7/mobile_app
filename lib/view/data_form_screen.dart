@@ -619,13 +619,7 @@ class DataFormScreen extends StatelessWidget {
 
   Widget buildRadioBottomSheet(Fields field, SurveyState provider) {
     final selectedValue = provider.list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""];
-    if(field.fieldName=="are_you_the_owner" && selectedValue=="Oui"){
-      getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",false);
-    }
-    if(field.fieldName=="title_deed" && selectedValue=='Auter'){
-      getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false);
 
-    }
 
     return InkWell(
       onTap: () {

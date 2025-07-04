@@ -1,6 +1,10 @@
 import 'dart:collection';
 
+import 'package:REPAE/helper/font_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:REPAE/helper/theme_helper.dart';
 import 'package:REPAE/widgets/elevated_button.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,8 +12,6 @@ import 'dart:convert';
 import '../bloc/survey_cubit.dart';
 import '../helper/color_helper.dart';
 import '../helper/dependency.dart';
-import '../helper/font_helper.dart';
-import '../helper/responsive_helper.dart';
 
 enum FilterType {
   sort,
@@ -123,87 +125,47 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   }
 
   Widget _buildSortOption(String label, String value) {
-    return InkWell(
-      onTap: () {
-        setState(() {
-          _selectedSortOption = value;
-        });
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label,
-                style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
-            Radio<String>(
-              activeColor: ColorHelper.buttonBrown,
-              value: value,
-              groupValue: _selectedSortOption,
-              onChanged: (val) {
-                setState(() {
-                  _selectedSortOption = val!;
-                });
-              },
-            ),
-          ],
-        ),
+    return ListTile(
+      onTap: () => setState(() => _selectedSortOption = value),
+      title: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+      trailing: Radio<String>(
+        value: value,
+        groupValue: _selectedSortOption,
+        activeColor: ColorHelper.buttonBrown,
+        onChanged: (val) => setState(() => _selectedSortOption = val),
       ),
     );
   }
 
+
   Widget _buildRegionsFilter() {
-    final municipalitiesRegions =
-        getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
-    final regions = municipalitiesRegions
+    final regions = (getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [])
         .map((e) => e['region'] as String)
         .toSet()
         .toList();
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          "Sélectionnez la région à afficher",
-          style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+        const Padding(
+          padding: EdgeInsets.all(16),
+          child: Text("Sélectionnez la région à afficher"),
         ),
-        Column(
-          children: regions.map((region) {
-            return Column(
-              children: [
-                InkWell(
-                  onTap: () {
-                    setState(() {
-                      _selectedRegion = region;
-                    });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(region,
-                            style: FontHelper.bodyStyle(
-                                color: ColorHelper.textTitle)),
-                        Radio<String>(
-                          value: region,
-                          groupValue: _selectedRegion,
-                          activeColor: ColorHelper.buttonBrown,
-                          onChanged: (val) {
-                            setState(() {
-                              _selectedRegion = val!;
-                            });
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const Divider(height: 1, thickness: 1),
-              ],
-            );
-          }).toList(),
-        ),
+        ...regions.map((region) => Column(
+          children: [
+            ListTile(
+              onTap: () => setState(() => _selectedRegion = region),
+              title: Text(region),
+              trailing: Radio<String>(
+                value: region,
+                groupValue: _selectedRegion,
+                activeColor: ColorHelper.buttonBrown,
+                onChanged: (val) => setState(() => _selectedRegion = val),
+              ),
+            ),
+            const Divider(height: 1),
+          ],
+        )),
       ],
     );
   }
@@ -218,10 +180,9 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Text(
             "Sélectionnez la commune à afficher",
-            style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
           ),
         ),
         ...municipalities.map((municipality) {
@@ -282,8 +243,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             alignment: Alignment.centerLeft,
             child: Text(
               "Liste des sections",
-              style: FontHelper.bodyStyle(
-                color: ColorHelper.textTitle,
+              style:Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Colors.black,
                 fontWeight: FontWeight.bold,
               ),
               textAlign: TextAlign.left,
@@ -294,8 +255,11 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
           padding: const EdgeInsets.all(8.0),
           child: Align(
               alignment: Alignment.centerLeft,
-              child: Text("Sélectionnez toutes les sections à afficher",
-                  style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+              child: Text(tr("selectAllSections"),
+                  style:Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
                   textAlign: TextAlign.left)),
         ),
         Padding(
@@ -350,8 +314,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                       .toList();
 
               return ExpansionTile(
-                title: Text(municipality,
-                    style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
+                title: Text(municipality),
                 children: filteredSections.map((section) {
                   return Column(
                     children: [
@@ -398,9 +361,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             children: [
               Text(
                 "Date de début",
-                style: FontHelper.bodyStyle(
-                  color: ColorHelper.textTitle,
-                ),
+                style: TextStylesHelper.bodyLarge(context)
               ),
               const SizedBox(height: 8),
               GestureDetector(
@@ -449,8 +410,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                         _fromDate != null
                             ? '${_fromDate!.month.toString().padLeft(2, '0')}/${_fromDate!.day.toString().padLeft(2, '0')}/${_fromDate!.year}'
                             : 'Sélectionner une date',
-                        style:
-                            FontHelper.bodyStyle(color: ColorHelper.textTitle),
+                        style:TextStylesHelper.bodyMedium(context)
                       ),
                       Icon(Icons.calendar_today,
                           color: ColorHelper.buttonBrown),
@@ -461,9 +421,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               const SizedBox(height: 24),
               Text(
                 "Date de fin",
-                style: FontHelper.bodyStyle(
-                  color: ColorHelper.textTitle,
-                ),
+                style:TextStylesHelper.bodyLarge(context)
               ),
               const SizedBox(height: 8),
               GestureDetector(
@@ -511,8 +469,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                         _toDate != null
                             ? '${_toDate!.month.toString().padLeft(2, '0')}/${_toDate!.day.toString().padLeft(2, '0')}/${_toDate!.year}'
                             : 'Sélectionner une date',
-                        style:
-                            FontHelper.bodyStyle(color: ColorHelper.textTitle),
+                        style:TextStylesHelper.bodyMedium(context)
                       ),
                       Icon(Icons.calendar_today,
                           color: ColorHelper.buttonBrown),
@@ -629,7 +586,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         appBar: AppBar(
             title: Text(
           'Filter',
-          style: FontHelper.titleStyle(color: Colors.black),
+          style: TextStylesHelper.titleLarge(context),
           textAlign: TextAlign.center,
         )),
         body: Column(
@@ -644,7 +601,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                 children: [
                   MyButton(
                     width: Responsive.boxW(context, 45),
-                    height: Responsive.boxH(context, 5),
+                    height: Responsive.boxH(context, DeviceType.isMobile(context)?5:4),
                     // style: ElevatedButton.styleFrom(
                     //   backgroundColor: Colors.grey[300],
                     // ),
@@ -654,8 +611,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                     },
                     child: Text(
                       'Annuler',
-                      style:
-                          FontHelper.titleStyle(color: ColorHelper.buttonBrown),
+                      style:TextStylesHelper.titleMedium(context).copyWith(color: ColorHelper.buttonBrown),
                     ),
                   ),
                   MyButton(
@@ -664,7 +620,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                       ColorHelper.buttonBrown
                     ]),
                     width: Responsive.boxW(context, 45),
-                    height: Responsive.boxH(context, 5),
+                    height: Responsive.boxH(context, DeviceType.isMobile(context)?5:4),
                     onPressed: () {
                       _getSelectedValue();
                       getCtx()!.read<SurveyCubit>().updateFilter();
@@ -679,7 +635,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                       Navigator.pop(context); // Apply
                     },
                     child: Text('Appliquer',
-                        style: FontHelper.titleStyle(color: ColorHelper.white)),
+                        style: TextStylesHelper.titleMedium(context).copyWith(color: ColorHelper.white
+                        )),
                   ),
                 ],
               ),
