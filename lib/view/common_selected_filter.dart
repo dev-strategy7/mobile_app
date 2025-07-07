@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'package:REPAE/widgets/elevated_button.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -81,11 +82,24 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
 
         case FilterType.sort:
           _selectedSortOption = widget.initialSelections;
-          // case FilterType.dateRange:
-          //   _fromDate=DateTime.parse(widget.initialSelections.split(":").last.trim());
-          //   _toDate=DateTime.parse(widget.initialSelections.split(":").last.trim());
+          case FilterType.dateRange:
+            final format = DateFormat('dd-MM-yyyy');
 
-          break;
+            final parts = (widget.initialSelections ?? "").split('to');
+
+            final String fromString = parts.isNotEmpty ? parts.first.trim() : "";
+            final String toString = parts.length > 1 ? parts.last.trim() : "";
+
+            _fromDate = fromString.isNotEmpty
+                ? format.parse(fromString)
+                : DateTime.now();
+
+            _toDate = toString.isNotEmpty
+                ? format.parse(toString)
+                : DateTime.now();
+
+
+            break;
         default:
           break;
       }
@@ -211,8 +225,21 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   Widget _buildMunicipalitiesFilter() {
     final municipalitiesRegions =
         getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
-    final municipalities =
-        municipalitiesRegions.map((e) => e['municipality']).toList();
+    var municipalities = municipalitiesRegions.map((e) => e['municipality']).toList();
+    final currentFilters = getCtx()!.read<SurveyCubit>().state.currentFilter ?? [];
+
+    final selectedRegion = currentFilters
+        .firstWhere(
+          (f) => f[0] == 'region',
+      orElse: () => [null, null, ''],
+    )[2] as String;
+
+   if(selectedRegion.isNotEmpty){
+      municipalities = municipalitiesRegions
+         .where((e) => e['region'] == selectedRegion)
+         .map((e) => e['municipality'] as String)
+         .toList();
+   }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -350,6 +377,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                       .toList();
 
               return ExpansionTile(
+                initiallyExpanded: filteredMunicipalities.length==1,
                 title: Text(municipality,
                     style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
                 children: filteredSections.map((section) {
@@ -408,8 +436,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                   final date = await showDatePicker(
                     context: context,
                     initialDate: _fromDate ?? DateTime.now(),
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
+                    firstDate: DateTime(2020),
+                    lastDate: DateTime.now(),
                     builder: (context, child) {
                       return Theme(
                         data: Theme.of(context).copyWith(
@@ -470,9 +498,9 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                 onTap: () async {
                   final date = await showDatePicker(
                     context: context,
-                    initialDate: _toDate ?? (_fromDate ?? DateTime.now()),
-                    firstDate: _fromDate ?? DateTime(2000),
-                    lastDate: DateTime(2100),
+                    initialDate: _toDate ??  DateTime.now(),
+                    firstDate: _fromDate??DateTime(2020),
+                    lastDate: DateTime.now(),
                     builder: (context, child) {
                       return Theme(
                         data: Theme.of(context).copyWith(
@@ -667,7 +695,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                     height: Responsive.boxH(context, 5),
                     onPressed: () {
                       _getSelectedValue();
-                      getCtx()!.read<SurveyCubit>().updateFilter();
+
+                      getCtx()!.read<SurveyCubit>().updateFilter(sort: _selectedSortOption);
                       print(getCtx()!.read<SurveyCubit>().state.currentFilter);
                       if (widget.isFilterApply ?? false) {
                         getCtx()!.read<SurveyCubit>().state.filterOn = true;

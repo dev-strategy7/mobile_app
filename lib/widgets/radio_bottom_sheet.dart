@@ -13,12 +13,13 @@ class RadioBottomSheet extends StatefulWidget {
   final Fields field;
   final SurveyState provider;
   final int enterPriseIndex;
+  final int formIndex;
 
   const RadioBottomSheet(
       {required this.field,
       required this.provider,
       required this.enterPriseIndex,
-      super.key});
+      super.key, required this.formIndex});
 
   @override
   State<RadioBottomSheet> createState() => _RadioBottomSheetState();
@@ -298,10 +299,10 @@ class _RadioBottomSheetState extends State<RadioBottomSheet> {
     if (widget.field.fieldName == "legal_person") {
       if (value == "Yes" || value == "Oui") {
         await getCtx()?.read<SurveyCubit>().setMandatoryField(
-            "rccm_trade_and_personal_property_credit_register", true);
+            "rccm_trade_and_personal_property_credit_register", true,index:widget.formIndex );
       } else {
         await getCtx()?.read<SurveyCubit>().setMandatoryField(
-            "rccm_trade_and_personal_property_credit_register", false);
+            "rccm_trade_and_personal_property_credit_register", false,index: widget.formIndex);
       }
     }
   }

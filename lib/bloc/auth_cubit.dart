@@ -104,7 +104,7 @@ class AuthCubit extends Cubit<AuthState> {
       // toast(getCtx()!, e.toString(), isError: true);
       if (e.code == 403 || e.code == 401) {
         await refreshToken();
-        getUserData();
+        await getUserData();
       }
       debugPrint("getUserData Api error ${e.message.toString()}");
     } catch (e) {

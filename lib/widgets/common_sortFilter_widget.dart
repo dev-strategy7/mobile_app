@@ -70,6 +70,12 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
     _selectedRegion = selectedRegionText.split(':').last.trim();
     updateFilterCount();
     return BlocBuilder<SurveyCubit, SurveyState>(builder: (context, state) {
+      final municipalities = municipalitiesRegions
+          .where((e) => e['region'] == _selectedRegion)
+          .map((e) => e['municipality'] as String)
+          .toSet()
+          .toList();
+
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SizedBox(
@@ -95,6 +101,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                       builder: (context) => MultiFilterWidget(),
                     );
                   },
+                  behavior: HitTestBehavior.opaque,
                   child: Row(
                     children: [
                       Padding(
@@ -173,13 +180,13 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                   surfaceTintColor: ColorHelper.biege2,
                   buttonColor: ColorHelper.biege2,
                   color: ColorHelper.chipBorder,
-                  selectedItem: (municipalities != null && municipalities!.contains(_selectedMunicipality)) ? _selectedMunicipality : null,
+                  selectedItem: ((_selectedMunicipality??"").isNotEmpty) ? _selectedMunicipality : null,
                   hint: 'Commune',
-                  items: municipalities ?? [],
+                  items: municipalities ,
                   onChanged: (value) {
                     setState(() {
                       _selectedMunicipality = value ?? '';
-                      getCtx()!.read<SurveyCubit>().state.currentFilter = [];
+                      // getCtx()!.read<SurveyCubit>().state.currentFilter = [];
                       getCtx()!.read<SurveyCubit>().state.filterOn = false;
                       getCtx()!.read<SurveyCubit>().getCadastralParcels();
                     });

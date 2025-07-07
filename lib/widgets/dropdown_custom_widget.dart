@@ -14,11 +14,12 @@ class LinkDropdown extends StatefulWidget {
   final Fields field;
   final SurveyState provider;
   final int enterPriseIndex;
+  final int formIndex;
   const LinkDropdown(
       {required this.field,
       required this.provider,
       required this.enterPriseIndex,
-      super.key});
+      super.key, required this.formIndex});
 
   @override
   State<LinkDropdown> createState() => _LinkDropdownState();
@@ -35,6 +36,7 @@ class _LinkDropdownState extends State<LinkDropdown> {
         field: widget.field,
         provider: widget.provider,
         enterPriseIndex: widget.enterPriseIndex,
+        formIndex:widget.formIndex
       );
     });
   }

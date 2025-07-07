@@ -458,6 +458,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                             ],
                           ),
                         ),
+
                         SizedBox(width: Responsive.boxW(context, 4)),
                         Expanded(
                           child: Column(
@@ -483,12 +484,40 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                             ],
                           ),
                         ),
+
                       ],
                     ),
                     SizedBox(height: Responsive.boxH(context, 4)),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                tr("SAID"),
+                                style: getTextTheme(context)
+                                    .bodyMedium
+                                    ?.copyWith(
+                                  color: Colors.black,
+                                  fontSize: Responsive.fontSize(context, 3),
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(widget.cadastralData.said ??"",
+                                  style: FontHelper.captionStyle(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.bold)),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: Responsive.boxW(context, 4)),
+                      ],
+                    ),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+
                         Text(
                           "Médias liés",
                           style: FontHelper.bodyStyle(color: Colors.black)

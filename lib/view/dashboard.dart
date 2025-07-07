@@ -40,6 +40,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void _onTabTapped(int index) async {
     setState(() {
       _currentIndex = index;
+      getCtx()!.read<SurveyCubit>().state.currentFilter = [];
+      getCtx()!.read<SurveyCubit>().state.filterOn = false;
+      getCtx()!.read<SurveyCubit>().getCadastralParcels();
     });
 
     if (index == 1) {

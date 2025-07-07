@@ -299,23 +299,34 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                               color: ColorHelper.textTitle,
                             ),
                           ),
-                          Text(
-                            'Section: ${widget.cadastralData.section ?? ""}',
-                            style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Section: ${widget.cadastralData.section ?? ""}',
+                                style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                              ),
+                              Text(
+                                'LOTS: ${widget.cadastralData.lots ?? ""}',
+                                style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                              ),
+                              Text(
+                                'ILOTS: ${widget.cadastralData.ilots ?? ""}',
+                                style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                              ),
+                              Text(
+                                'SAID: ${widget.cadastralData.said ?? ""}',
+                                style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                              ),
+                            ],
                           ),
-                          Text(
-                            'LOTS: ${widget.cadastralData.lots ?? ""}',
-                            style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
-                          ),
-                          Text(
-                            'ILOTS: ${widget.cadastralData.ilots ?? ":-"}',
-                            style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
-                          ),
+
+                          SizedBox(height: 5,),
                           Text.rich(
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'Parcelle cadastrale:\n',
+                                  text: 'Parcelle cadastrale: ',
                                   style: FontHelper.smallStyle(
                                     color: ColorHelper.textTitle,
                                     fontWeight: FontWeight.bold, // Optional: make value bold
@@ -335,7 +346,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'Date de création :\n',
+                                  text: 'Date de création : ',
                                   style: FontHelper.smallStyle(
                                     fontWeight: FontWeight.bold,
                                     color: ColorHelper.textTitle,
@@ -357,7 +368,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'Date de modification :\n',
+                                  text: 'Date de modification : ',
                                   style: FontHelper.smallStyle(
                                     fontWeight: FontWeight.bold,
                                     color: ColorHelper.textTitle,
@@ -701,7 +712,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                     );
 
                                     if (access == 'write') {
-                                      var newIndex=data.list?.indexWhere((e)=>(e.formPostData['detail']["name_or_business_name"] == item.companyName)||  (e.identifyFormPostData['detail']["name_or_trade_name"] == item.companyName));
+                                      var newIndex=data.list?.indexWhere((e)=>(e.formPostData['detail']["name_or_business_name"] == item.companyName)||  (e.identifyFormPostData['detail']["name_or_trade_name"] == item.companyName) ||   (e.companyName== item.companyName));
                                       print(newIndex);
                                       openScreen(enterpriseDetails, args: LinkedHashMap.from({"enterPriseData": item, "data": widget.cadastralData, "index": newIndex, "status": status, "polygons": polygons, "selectedPolygon": selectedPolygon}));
                                     } else if (access == 'read') {

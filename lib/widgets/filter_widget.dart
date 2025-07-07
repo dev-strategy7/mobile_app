@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:REPAE/helper/font_helper.dart';
 import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/view/common_selected_filter.dart';
+import 'package:REPAE/widgets/chip_widget.dart';
 import 'package:REPAE/widgets/elevated_button.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -98,23 +99,26 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                 commonSelectedFilter,
                                 args: LinkedHashMap.from({
                                   "data": FilterType.sort,
+                                  "initialSelection": state.selectedSortOption,
+
                                 }),
                               );
                             },
+                            behavior: HitTestBehavior.opaque,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [Text("Sort By", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
+                              children: [Text("Trier par", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
                             ),
                           ),
                           Padding(
                             padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
-                            // child: Text(
-                            //   // getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
-                            //   style: TextStyle(
-                            //     fontSize: MediaQuery.of(context).size.width * 0.03,
-                            //     color: ColorHelper.text,
-                            //   ),
-                            // ),
+                            child: Text(
+                              state.selectedSortOption??"",
+                              style: TextStyle(
+                                fontSize: MediaQuery.of(context).size.width * 0.03,
+                                color: ColorHelper.text,
+                              ),
+                            ),
                           ),
                           Divider(color: ColorHelper.containerBorder),
                         ],
@@ -139,15 +143,17 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                 }),
                               );
                             },
+                            behavior: HitTestBehavior.opaque,
+
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [Text("Region", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
+                              children: [Text("Région", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
                             ),
                           ),
                           Padding(
                             padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                             child: Text(
-                              getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
+      getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
                               style: TextStyle(
                                 fontSize: MediaQuery.of(context).size.width * 0.03,
                                 color: ColorHelper.text,
@@ -170,6 +176,8 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                           }),
                         );
                       },
+                      behavior: HitTestBehavior.opaque,
+
                       child: Padding(
                         padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
                         child: Column(
@@ -178,7 +186,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text("Municipality", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
+                                Text("Commune", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
                                 Icon(Icons.arrow_forward_ios_outlined),
                               ],
                             ),
@@ -213,6 +221,8 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                 }),
                               );
                             },
+                            behavior: HitTestBehavior.opaque,
+
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [Text("Section", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
@@ -291,9 +301,11 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                 }),
                               );
                             },
+                            behavior: HitTestBehavior.opaque,
+
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [Text("Date Range", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
+                              children: [Text("Filtrer par date", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
                             ),
                           ),
                           // if (creationDateFilter != null)
@@ -337,7 +349,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                       //     ? const CircularProgressIndicator(
                       //         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       //       )
-                      Text('Afficher +{xxx} résultats', style: FontHelper.titleStyle(color: ColorHelper.white)),
+                      Text('Afficher les résultats', style: FontHelper.titleStyle(color: ColorHelper.white)),
                 ),
               ),
 
@@ -350,6 +362,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                     onPressed: () {
                       getCtx()!.read<SurveyCubit>().state.currentFilter = [];
                       getCtx()!.read<SurveyCubit>().state.filterOn=false;
+                      getCtx()!.read<SurveyCubit>().state.selectedSortOption=null;
                       getCtx()!.read<SurveyCubit>().getCadastralParcels();
                       Navigator.pop(context);
                     },

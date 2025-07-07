@@ -90,6 +90,8 @@ class CadastralData {
   @HiveField(9)
   String? lots;
 
+  String? said;
+
   @HiveField(10)
   String? cadastralParcel;
 
@@ -132,6 +134,7 @@ class CadastralData {
 
   List? attachments;
 
+
   CadastralData(
       {this.name,
       this.owner,
@@ -141,6 +144,7 @@ class CadastralData {
       this.docstatus,
       this.idx,
       this.section,
+        this.said,
       this.ilots,
       this.lots,
       this.cadastralParcel,
@@ -169,6 +173,7 @@ class CadastralData {
     modifiedBy = json['modified_by'];
     docstatus = json['docstatus'];
     idx = json['idx'];
+    said=json['said'];
     section = json['section'];
     ilots = json['ilots'];
     lots = json['lots'];
@@ -198,6 +203,7 @@ class CadastralData {
     data['modified'] = modified;
     data['modified_by'] = modifiedBy;
     data['docstatus'] = docstatus;
+    data['said']=said;
     data['idx'] = idx;
     data['section'] = section;
     data['ilots'] = ilots;

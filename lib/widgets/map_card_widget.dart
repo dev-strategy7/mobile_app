@@ -11,6 +11,7 @@ class MapCardWidget extends StatelessWidget {
   final String? section;
   final String? lots;
   final String? ilots;
+  final String? said;
   final String? cadastral;
   final String? createDate;
   final String? modifiedDate;
@@ -33,14 +34,14 @@ class MapCardWidget extends StatelessWidget {
     this.modifiedDate,
     this.coordinates,
     this.isCadastral = false,
-    this.onPropertiesPressed,
+    this.onPropertiesPressed, this.said,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 48),
-      height: Responsive.boxH(context, DeviceType.isMobile(context) ? 39 : 55),
+      height: Responsive.boxH(context, DeviceType.isMobile(context) ? 43 : 59),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
         border: Border.all(color: ColorHelper.containerBorder),
@@ -196,6 +197,17 @@ class MapCardWidget extends StatelessWidget {
                         SizedBox(height: 2),
                         Text(
                           ilots ?? "",
+                          style: FontHelper.smallStyle(
+                              color: ColorHelper.textTitle,
+                              fontWeight: FontWeight.w500),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                      if (said != null) ...[
+                        SizedBox(height: 2),
+                        Text(
+                           said ?? "",
                           style: FontHelper.smallStyle(
                               color: ColorHelper.textTitle,
                               fontWeight: FontWeight.w500),

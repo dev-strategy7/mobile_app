@@ -459,18 +459,7 @@
         "description": null,
         "depends_on": null
       },
-      {
-        "fieldname": "no_tf",
-        "label": "No. TF",
-        "fieldtype": "Int",
-        "hidden": 0,
-        "reqd": 0,
-        "read_only": 0,
-        "doctype": "DocField",
-        "options": null,
-        "description": null,
-        "depends_on": null
-      },
+
       {
         "fieldname": "acd_no",
         "label": "ACD No.",
@@ -551,6 +540,18 @@
         "description": null,
         "depends_on": null
       },
+        {
+          "fieldname": "no_tf",
+          "label": "No. TF",
+          "fieldtype": "Int",
+          "hidden": 0,
+          "reqd": 0,
+          "read_only": 0,
+          "doctype": "DocField",
+          "options": null,
+          "description": null,
+          "depends_on": null
+        },
       {
         "fieldname": "cie_contract_no",
         "label": "CIE Contract No.",

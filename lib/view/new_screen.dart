@@ -59,6 +59,8 @@ class _NewScreenState extends State<NewScreen> {
         _expandedIndex = null;
         _loading = false;
         _currentTabIndex = widget.tabIndex.value;
+
+        ///clear everything on tab change
         cadastralData.clear();
         getCtx()!.read<SurveyCubit>().state.currentFilter = [];
         getCtx()!.read<SurveyCubit>().state.filterOn = false;
@@ -324,7 +326,7 @@ class _NewScreenState extends State<NewScreen> {
                                             ),
                                           )
                                               : SizedBox(
-                                            height: Responsive.boxH(context, DeviceType.isMobile(context) ? 44 : 49),
+                                            height: Responsive.boxH(context, DeviceType.isMobile(context) ? 44 : 52),
                                             child: Row(
                                               children: [
                                                 Expanded(
@@ -377,6 +379,7 @@ class _NewScreenState extends State<NewScreen> {
                                                             child: MapCardWidget(
                                                               isVisited: ((cadastralData[index].enterpriseIdentificationCount ?? 0) > 0 || (cadastralData[index].enterpriseCount ?? 0) > 0 || (cadastralData[index].isAbsenceOfEconomicActivity!=null)),
                                                               enterprisesCount: cadastralData[index].enterpriseCount,
+                                                              said: cadastralData[index].said,
                                                               text:
                                                               '${cadastralData[index].name ?? cadastralData[index].cadastralParcel ?? ""} ${cadastralData[index].region != null ? '\n' : ''}${cadastralData[index].region ?? ""} ${(cadastralData[index].municipality != null && cadastralData[index].region != null) ? '-' : ''} ${cadastralData[index].municipality ?? ""} ',
                                                               section: 'Section : ${cadastralData[index].section ?? ' -'}',

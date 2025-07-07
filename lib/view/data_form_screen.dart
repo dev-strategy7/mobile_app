@@ -24,7 +24,7 @@ import 'package:REPAE/widgets/textfield_widget.dart';
 import 'package:http/http.dart';
 
 class DataFormScreen extends StatelessWidget {
-  int index = 0;
+  int formIndex = 0;
   int enterPriseIndex = 0;
   Map<String, TextEditingController> _controllers = {};
   String? countrycode;
@@ -35,7 +35,7 @@ class DataFormScreen extends StatelessWidget {
   DataFormScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
       if (args.containsKey("index")) {
-        index = args["index"];
+        formIndex = args["index"];
       }
       if (args.containsKey("enterPriseIndex")) {
         enterPriseIndex = args["enterPriseIndex"];
@@ -52,7 +52,7 @@ class DataFormScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<SurveyCubit, SurveyState>(builder: (context, provider) {
-      var formData = provider.templateData?.customTemplateData?[index];
+      var formData = provider.templateData?.customTemplateData?[formIndex];
 
       var filteredFields = (formData?.fields ?? []).where((data) {
         return !((data.fieldType ?? "").toLowerCase().contains("break")) &&
@@ -84,13 +84,13 @@ class DataFormScreen extends StatelessWidget {
                   formData?.fieldName == 'tax_payer'
                       ? buildAddressField(context,
                           address:
-                              provider.list![index]?.formPostData?['detail']
+                              provider.list![enterPriseIndex]?.formPostData?['detail']
                                       ['company_address'] ??
                                   "",
-                          latitude: provider.list![index]
+                          latitude: provider.list![enterPriseIndex]
                                   ?.formPostData?['detail']['latitude'] ??
                               "",
-                          longitude: provider.list![index]
+                          longitude: provider.list![enterPriseIndex]
                                   ?.formPostData?['detail']['longitude'] ??
                               "", onLocationTap: () async {
                           // Fetch the current location
@@ -102,9 +102,6 @@ class DataFormScreen extends StatelessWidget {
                           // Update all related fields
                           String? data = formatAddress(state);
 
-                          // state.list![index].formPostData?['detail']?['company_address'] = ;
-                          // state.list![index].formPostData?['detail']?["latitude"] = (state.currentLocation?.latitude)?.toString() ?? "";
-                          // state.list![index].formPostData?['detail']?['longitude'] = (state.currentLocation?.longitude)?.toString() ?? "";
 
                           // Notify the SurveyCubit to update form data
                           getCtx()?.read<SurveyCubit>().updateSurveyData(
@@ -208,7 +205,7 @@ class DataFormScreen extends StatelessWidget {
             bool isValid = true;
             String errorMessage = "";
 
-            var formData = provider.templateData?.customTemplateData![index];
+            var formData = provider.templateData?.customTemplateData![formIndex];
             for (Fields field in formData?.fields ?? []) {
               if (field.fieldName == 'name_or_business_name') continue;
 
@@ -423,6 +420,7 @@ class DataFormScreen extends StatelessWidget {
             field: field,
             provider: provider,
             enterPriseIndex: enterPriseIndex,
+            formIndex:formIndex,
           );
         }
 
@@ -619,13 +617,20 @@ class DataFormScreen extends StatelessWidget {
 
   Widget buildRadioBottomSheet(Fields field, SurveyState provider) {
     final selectedValue = provider.list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""];
-    if(field.fieldName=="are_you_the_owner" && selectedValue=="Oui"){
-      getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",false);
-    }
-    if(field.fieldName=="title_deed" && selectedValue=='Auter'){
-      getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false);
-
-    }
+    // if(field.fieldName=="are_you_the_owner" && selectedValue=="Oui"){
+    //   getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",false,formIndex,isUpdateUi: false);
+    // }
+    // else{
+    //   getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",true,formIndex,isUpdateUi: false);
+    //
+    // }
+    // if(field.fieldName=="title_deed" && selectedValue=='Autre'){
+    //   getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isUpdateUi: false);
+    // }
+    // else{
+    //   getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true,formIndex,isUpdateUi: false);
+    //
+    // }
 
     return InkWell(
       onTap: () {
@@ -782,13 +787,13 @@ class DataFormScreen extends StatelessWidget {
                                     ?.read<SurveyCubit>()
                                     .setMandatoryField(
                                         "rccm_trade_and_personal_property_credit_register",
-                                        true);
+                                        true,index: formIndex);
                               } else {
                                 await getCtx()
                                     ?.read<SurveyCubit>()
                                     .setMandatoryField(
                                         "rccm_trade_and_personal_property_credit_register",
-                                        false);
+                                        false,index: formIndex);
                               }
                             }
 
@@ -797,33 +802,33 @@ class DataFormScreen extends StatelessWidget {
                                 await getCtx()
                                     ?.read<SurveyCubit>()
                                     .setMandatoryField(
-                                        "annual_rental_value", false);
+                                        "annual_rental_value", false,index:formIndex);
                               } else {
                                 await getCtx()
                                     ?.read<SurveyCubit>()
                                     .setMandatoryField(
-                                        "annual_rental_value", true);
+                                        "annual_rental_value", true,index: formIndex);
                               }
                               if(value=="Yes" || value=="Oui"){
-                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",false);
+                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",false,formIndex,isUpdateUi: true);
                                 if( provider.list![enterPriseIndex].formPostData?['detail']["title_deed"]=="Autre"){
-                                  getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false);
+                                  getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isUpdateUi: true);
                                 }
 
                               }
                               else{
-                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",true);
-                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true);
+                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",true,formIndex,isUpdateUi: true);
+                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true,formIndex,isUpdateUi: true);
 
                               }
                             }
 
                             if(field.fieldName=="title_deed" ){
                               if( value=="Autre"){
-                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false);
+                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isUpdateUi: true);
                               }
                               else{
-                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true);
+                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true,formIndex,isUpdateUi: true);
 
                               }
                             }

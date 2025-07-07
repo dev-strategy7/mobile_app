@@ -69,8 +69,9 @@ class SurveyCubit extends Cubit<SurveyState> {
     emit(state.copyWith(connectionStatus: internet));
   }
 
-  updateFilter({filter}) {
-    emit(state.copyWith(currentFilter: state.currentFilter));
+  updateFilter({filter,sort}) {
+
+    emit(state.copyWith(currentFilter: state.currentFilter,selectedSortOption: sort));
   }
 
   showSelectedRegionFilter() {
@@ -79,7 +80,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             orElse: () => null)?[2] ??
         "";
     return selectedRegion != ""
-        ? '${tr('selectedRegion')}: $selectedRegion'
+        ? selectedRegion
         : '';
   }
 
@@ -89,7 +90,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             orElse: () => null)?[2] ??
         "";
     return selectedMunicipality != ""
-        ? '${tr('selectedMunicipality')}: $selectedMunicipality'
+        ? selectedMunicipality
         : '';
   }
 
@@ -100,7 +101,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             ?.join(" ${tr("to")} ") ??
         "";
     return selectedDateRange != ""
-        ? '${tr('selectedDate')}: $selectedDateRange'
+        ? selectedDateRange
         : "";
   }
 
@@ -416,8 +417,8 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
-  setMandatoryField(String fieldName, bool isRequired) {
-    state.templateData?.data?.docs![0].fields?.forEach((element) {
+  setMandatoryField(String fieldName, bool isRequired, {required int index}) {
+    state.templateData?.customTemplateData?[index].fields?.forEach((element) {
       if (element.fieldName == fieldName) {
         element.required = isRequired ? 1 : 0;
       }
@@ -435,8 +436,8 @@ class SurveyCubit extends Cubit<SurveyState> {
         identificationTemplateData: state.identificationTemplateData));
   }
 
-  disableEnterpriseFields(String fieldName, bool isDisabled) {
-    state.templateData?.data?.docs![0].fields?.forEach((element) {
+  disableEnterpriseFields(String fieldName, bool isDisabled,int index,{isUpdateUi}) {
+    state.templateData?.customTemplateData?[index].fields?.forEach((element) {
       if (element.fieldName == fieldName) {
         if(isDisabled){
           element.hidden=1;
@@ -449,8 +450,10 @@ class SurveyCubit extends Cubit<SurveyState> {
 
       }
     });
-    emit(state.copyWith(
+    if(isUpdateUi) {
+      emit(state.copyWith(
         templateData: state.templateData));
+    }
   }
 
   Future<List> getRegionCount(user) async {
@@ -908,7 +911,7 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
   Future<CadestralSurveyData?> getCadastralParcelsWithFilters(
-      {sortType,limitStart}) async {
+      {limitStart}) async {
     try {
       emit(state.copyWith(cadState: ProcessState.loading));
       List<ConnectivityResult> connectivityStatus =
@@ -949,8 +952,7 @@ class SurveyCubit extends Cubit<SurveyState> {
           'user': user,
           'limit_start': limitStart??'0',
           'limit_page_length': '5',
-          'order_by':
-              sortType == "ascending" ? 'creation asc' : 'creation desc',
+          'order_by': state.selectedSortOption == "ascending" ? 'creation asc' : 'creation desc',
           // Add the filters to query parameters
         };
         if (state.isVisited != null) {
@@ -964,7 +966,7 @@ class SurveyCubit extends Cubit<SurveyState> {
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 401) {
         await getCtx()!.read<AuthCubit>().refreshToken();
-        getCadastralParcelsWithFilters(sortType: sortType);
+        getCadastralParcelsWithFilters(limitStart: limitStart);
       } else if (e.code == 403) {
         toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
@@ -1844,7 +1846,7 @@ class SurveyCubit extends Cubit<SurveyState> {
                               .trim() ??
                           "") ??
                       0
-                  : null;
+                  : 0;
         }
 
         if (enterprise?.formPostData?['detail']['isModified'] == true) {
@@ -1858,7 +1860,6 @@ class SurveyCubit extends Cubit<SurveyState> {
                 cadastral.name ?? "", enterprise?.formPostData ?? {});
           }
         }
-        // You can now access both `index` and `enterprise` here
 
         emit(state.copyWith(createSurveyProcessState: ProcessState.done));
 
@@ -1868,37 +1869,15 @@ class SurveyCubit extends Cubit<SurveyState> {
         var response;
 
         // for (EnterPriseData e in state.list?.whereType<EnterPriseData>() ?? []) {
-        if ((enterprise?.formPostData?['detail'] ?? {}).isNotEmpty &&
-            enterprise?.formPostData?['detail']["name_or_business_name"] !=
-                null) {
+        if ((enterprise?.formPostData?['detail'] ?? {}).isNotEmpty && enterprise?.formPostData?['detail']["name_or_business_name"] != null) {
           // Assign current location
           enterprise?.formPostData?['detail']["latitude"] = cadastral.latitude;
-          enterprise?.formPostData?['detail']["longitude"] =
-              cadastral.longitude;
-          enterprise?.formPostData?['detail']["cadastral_parent"] =
-              cadastral.name;
+          enterprise?.formPostData?['detail']["longitude"] = cadastral.longitude;
+          enterprise?.formPostData?['detail']["cadastral_parent"] = cadastral.name;
 
-          enterprise?.formPostData?['detail']['share_capital'] =
-              enterprise.formPostData?['detail']['share_capital'] != null
-                  ? int.tryParse(enterprise.formPostData?['detail']
-                                  ['share_capital']
-                              .toString()
-                              .replaceAll(',', '')
-                              .trim() ??
-                          "") ??
-                      0
-                  : null;
+          enterprise?.formPostData?['detail']['share_capital'] = enterprise.formPostData?['detail']['share_capital'] != null ? int.tryParse(enterprise.formPostData?['detail']['share_capital'].toString().replaceAll(',', '').trim() ?? "") ?? 0 : null;
 
-          enterprise?.formPostData?['detail']["annual_rental_value"] =
-              enterprise.formPostData?['detail']["annual_rental_value"] != null
-                  ? int.tryParse(enterprise.formPostData?['detail']
-                                  ["annual_rental_value"]
-                              .toString()
-                              .replaceAll(',', '')
-                              .trim() ??
-                          "") ??
-                      0
-                  : null;
+          enterprise?.formPostData?['detail']["annual_rental_value"] = enterprise.formPostData?['detail']["annual_rental_value"] != null ? int.tryParse(enterprise.formPostData?['detail']["annual_rental_value"].toString().replaceAll(',', '').trim() ?? "") ?? 0 : 0;
         }
 
         if (enterprise?.formPostData?['detail']['name'] != null &&
@@ -2684,6 +2663,7 @@ enum MarkerLoading { loading, done, none }
 class SurveyState {
   final double startupProgress;
   int? conductedCadastralsCount;
+  String? selectedSortOption;
   RTree<CadastralData>spatialTree;
   AbsentOfActivity? absentOfActivity;
   bool? isVisited;
@@ -2742,6 +2722,7 @@ class SurveyState {
       this.expandedIndex,
         this.absentOfActivity,
       this.enterprisePoints,
+        this.selectedSortOption,
       this.unseenCadastralsCount,
        required this.spatialTree,
       this.seenCadastralsCount,
@@ -2793,6 +2774,7 @@ class SurveyState {
             AbsentOfActivity? absentOfActivity,
           double? startupProgress,
           bool? isVisited,
+            String? selectedSortOption,
           Set<Polygon>? polygonsWithAssignedParcels,
           List<LatLng>? enterprisePoints,
           Map? reportData,
@@ -2844,6 +2826,7 @@ class SurveyState {
         spatialTree: spatialTree ?? this.spatialTree,
         seenCadastralsCount: seenCadastralsCount ?? this.seenCadastralsCount,
         absentOfActivity: absentOfActivity ?? this.absentOfActivity,
+        selectedSortOption: selectedSortOption ?? this.selectedSortOption,
         markerCadastralDetails:
             markerCadastralDetails ?? this.markerCadastralDetails,
         unseenCadastralsCount:
