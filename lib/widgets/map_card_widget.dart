@@ -41,7 +41,7 @@ class MapCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 48),
-      height: Responsive.boxH(context, DeviceType.isMobile(context) ? 43 : 59),
+      height: Responsive.boxH(context, DeviceType.isMobile(context) ? 46 : 60),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
         border: Border.all(color: ColorHelper.containerBorder),
@@ -93,12 +93,10 @@ class MapCardWidget extends StatelessWidget {
                             TileLayer(
                               urlTemplate:
                                   'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                              userAgentPackageName: 'com.example.app',
-                              // tileProvider: CachedTileProvider(
-                              //   store: HiveCacheStore(
-                              //     cacheDirectory,
-                              //   ), // Cache duration (optional)
-                              // ),
+                              userAgentPackageName: "com.example.REPAE",
+                              additionalOptions: {
+                                'User-Agent': 'com.example.REPAE/1.0 (phanindra.softsuave@gmail.com)',
+                              },
                             ),
                           ],
                         ),

@@ -26,14 +26,12 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
   bool isLoading = false;
   var municipalitiesRegions = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions ?? [];
 
-  // @override
-  // void initState() {}
+
 
   Future<void> applyFilters() async {
     setState(() {
       getCtx()!.read<SurveyCubit>().state.filterOn = true;
       getCtx()!.read<SurveyCubit>().getCadastralParcelsWithFilters();
-      // getCtx()!.read<SurveyCubit>().getEnterpriseMapData();
       Navigator.of(context).pop();
     });
   }
@@ -153,7 +151,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                           Padding(
                             padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                             child: Text(
-      getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
+                              getCtx()!.read<SurveyCubit>().showSelectedRegionFilter(),
                               style: TextStyle(
                                 fontSize: MediaQuery.of(context).size.width * 0.03,
                                 color: ColorHelper.text,

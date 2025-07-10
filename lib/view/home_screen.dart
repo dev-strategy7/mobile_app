@@ -520,8 +520,10 @@ class MyMapState extends State<MyMap> {
                           // Base tile layer
                           TileLayer(
                             urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                            // subdomains: ['a', 'b', 'c'],
-                            userAgentPackageName: 'com.example.app',
+                            userAgentPackageName: "com.example.REPAE",
+                            additionalOptions: {
+                              'User-Agent': 'com.example.REPAE/1.0 (phanindra.softsuave@gmail.com)',
+                            },
                             tileProvider: CachedTileProvider(
                               store: HiveCacheStore(
                                 cacheDirectory,
@@ -1037,7 +1039,7 @@ class MyMapState extends State<MyMap> {
     vm.showAllCount(user);
     await getCtx()!.read<SurveyCubit>().showReportMenu(user, "", DateFormat('yyyy-MM-dd').format(DateTime.now()));
 
-    vm.state.currentFilter = [];
+    // vm.state.currentFilter = [];
     if ((vm.state.mapCadastralParcel?.data ?? []).isEmpty || (vm.state.mapEnterpriseData?.message ?? []).isEmpty) {
       vm.showMarkersLoading(MarkerLoading.loading);
       await getCtx()!.read<SurveyCubit>().getCadastralParcelsForMapView();

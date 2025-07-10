@@ -172,7 +172,10 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 children: [
                                   TileLayer(
                                     urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                    userAgentPackageName: 'com.example.app',
+                                    userAgentPackageName: "com.example.REPAE",
+                                    additionalOptions: {
+                                      'User-Agent': 'com.example.REPAE/1.0 (phanindra.softsuave@gmail.com)',
+                                    },
                                     tileProvider: CachedTileProvider(
                                       store: HiveCacheStore(
                                         cacheDirectory,
@@ -266,7 +269,8 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 color: ColorHelper.biege, // Replace with your soft pink/biege
                                 borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
                               ),
-                              child: Text((widget.cadastralData.enterpriseIdentificationCount ?? 0) > 0 || (widget.cadastralData.enterpriseCount ?? 0) > 0 || (widget.cadastralData.isAbsenceOfEconomicActivity!=null) ? tr("visited"):tr("toVisit"), style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                              child: Text((widget.cadastralData.enterpriseIdentificationCount ?? 0) > 0 || (widget.cadastralData.enterpriseCount ?? 0) > 0 || (widget.cadastralData.isAbsenceOfEconomicActivity != null) ? tr("visited") : tr("toVisit"),
+                                  style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                             ),
                             SizedBox(width: Responsive.boxW(context, 1)),
                             Container(
@@ -275,7 +279,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 color: Colors.white, // White background for the second tag
                                 borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
                               ),
-                              child: Text('${(data.list ?? []).whereType<EnterPriseData>().length.toString()} Enterprises', style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                              child: Text('${(data.list ?? []).where((item)=> item.formPostData['detail'].isNotEmpty).length.toString()} Enterprises', style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                             ),
                           ],
                         ),
@@ -320,8 +324,9 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                               ),
                             ],
                           ),
-
-                          SizedBox(height: 5,),
+                          SizedBox(
+                            height: 5,
+                          ),
                           Text.rich(
                             TextSpan(
                               children: [
@@ -399,8 +404,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                         "location": locationParts,
                                         "selectedPolygon": selectedPolygon,
                                         "polygons": polygons,
-                                        "files":widget.cadastralData.attachments,
-
+                                        "files": widget.cadastralData.attachments,
                                       }));
                                 },
                                 child: Text(
@@ -409,45 +413,56 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                   style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
                                 )),
                           ),
-                        (  widget.cadastralData.isAbsenceOfEconomicActivity==null)? Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: MyButton(
-                                height: Responsive.boxH(context, 5),
-                                width: Responsive.boxW(context, 90),
-                                gradient: LinearGradient(colors: [ColorHelper.biege,ColorHelper.biege]),
-                                // borderColor: ColorHelper.borderButton,
-                                onPressed: () {
-
-                                  openScreen(absentOfParcel,
-                                      args: LinkedHashMap.from({
-                                        "data": widget.cadastralData,
-                                        "selectedPolygon":selectedPolygon,
-                                        "polygons": polygons,
-                                      }));
-
-                                },
-                                child:  Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.cancel_outlined,color: ColorHelper.editIcon,size: Responsive.padding(context, 4),),
-                                    SizedBox(width: 5,),
-                                    Text(tr("absentOfActivity"),
-                                      overflow: TextOverflow.ellipsis,
-                                      style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),),
-                                  ],
+                          (widget.cadastralData.isAbsenceOfEconomicActivity == null)
+                              ? Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: MyButton(
+                                      height: Responsive.boxH(context, 5),
+                                      width: Responsive.boxW(context, 90),
+                                      gradient: LinearGradient(colors: [ColorHelper.biege, ColorHelper.biege]),
+                                      // borderColor: ColorHelper.borderButton,
+                                      onPressed: () {
+                                        openScreen(absentOfParcel,
+                                            args: LinkedHashMap.from({
+                                              "data": widget.cadastralData,
+                                              "selectedPolygon": selectedPolygon,
+                                              "polygons": polygons,
+                                            }));
+                                      },
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.cancel_outlined,
+                                            color: ColorHelper.editIcon,
+                                            size: Responsive.padding(context, 4),
+                                          ),
+                                          SizedBox(
+                                            width: 5,
+                                          ),
+                                          Text(
+                                            tr("absentOfActivity"),
+                                            overflow: TextOverflow.ellipsis,
+                                            style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
+                                          ),
+                                        ],
+                                      )),
                                 )
-                            ),
-                          ):SizedBox.shrink(),
+                              : SizedBox.shrink(),
                         ],
                       ),
                     ),
-                    (widget.cadastralData.isAbsenceOfEconomicActivity!=null)?
-                     Padding(
-                       padding: EdgeInsets.all(Responsive.padding(context, 3)),
-                       child: AbsenceCardWidget(imageUrls: widget.cadastralData.attachments??[], comment: widget.cadastralData.details??"", creationDate: widget.cadastralData.creation??"", modificationDate: widget.cadastralData.modified??"",),
-                     )
-                    :detailsWidget(context),
-
+                    (widget.cadastralData.isAbsenceOfEconomicActivity != null)
+                        ? Padding(
+                            padding: EdgeInsets.all(Responsive.padding(context, 3)),
+                            child: AbsenceCardWidget(
+                              imageUrls: widget.cadastralData.attachments ?? [],
+                              comment: widget.cadastralData.details ?? "",
+                              creationDate: widget.cadastralData.creation ?? "",
+                              modificationDate: widget.cadastralData.modified ?? "",
+                            ),
+                          )
+                        : detailsWidget(context),
                   ],
                 );
               }),
@@ -459,8 +474,9 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
   detailsWidget(BuildContext context) {
     return BlocBuilder<SurveyCubit, SurveyState>(
       builder: (context, data) {
-        final nonEnterpriseItems = (data.list ?? []).where((item) => item is! EnterPriseData).toList();
-        final enterpriseItems = (data.list ?? []).whereType<EnterPriseData>().toList();
+        final nonEnterpriseItems = (data.list ?? []).where((item) => item.identifyFormPostData['detail'].isNotEmpty).toList();
+        final enterpriseItems = (data.list ?? []).where((item)=> item.formPostData['detail'].isNotEmpty).toList();
+
 
         return ListView(
           shrinkWrap: true,
@@ -607,13 +623,12 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                       child: hasName
                                           ? InkWell(
                                               onTap: () {
+                                                print(data.identificationEnterPriseData?.data);
+                                                print(IdentificationEnterPrise.fromJson(item.identifyFormPostData['detail']));
                                                 openScreen(
                                                   verifiedEnterprise,
                                                   args: LinkedHashMap.from({
-                                                    "data": data.identificationEnterPriseData?.data?.firstWhere(
-                                                      (entry) => entry.nameOrTradeName == item.companyName,
-                                                      orElse: () => IdentificationEnterPrise(),
-                                                    ),
+                                                    "data": IdentificationEnterPrise.fromJson(item.identifyFormPostData['detail']),
                                                     "cadastralData": widget.cadastralData,
                                                     "selectedPolygon": selectedPolygon,
                                                     "polygons": polygons,
@@ -629,7 +644,42 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                                 validated: true,
                                               ),
                                             )
-                                          : Container(),
+                                          : InkWell(
+                                              onTap: () {
+                                                var newIndex = data.list?.indexWhere((e) => (e.identifyFormPostData['detail']["name_or_trade_name"] == item.companyName) || (e.companyName == item.companyName));
+
+                                                EnterPriseData enterprise=getCtx()!.read<SurveyCubit>().convertFromIdentificationToEnterprise(item);
+                                                data.list?[newIndex??-1]=enterprise;
+                                                openScreen(enterpriseDetails,
+                                                    args: LinkedHashMap.from({"enterPriseData": enterprise,
+                                                      "data": widget.cadastralData, "index": newIndex,
+                                                       "polygons": polygons,
+                                                      "selectedPolygon": selectedPolygon}));
+                                              },
+                                              child: CustomContainerWidget(
+                                                color: ColorHelper.white,
+                                                // enterpriseName: detail?['name'],
+                                                // status: detail?['status'] ?? 'Pending Verification',
+                                                enterpriseCreateDate: formatDateTime(detail?['creation'] != null ? DateTime.parse(detail?['creation']) : DateTime.now()),
+                                                enterpriseModifyDate: formatDateTime(detail?['modified'] != null ? DateTime.parse(detail?['modified']) : DateTime.now()),
+                                                enterpriseID: item.companyName ?? "",
+                                                unSaved: item.identifyFormPostData?['detail']?['unsaved'] ?? item.formPostData?['detail']?['unsaved'],
+                                                validated: item.identifyFormPostData?['detail']?['name'] != null,
+                                                child: Container(
+                                                  margin: const EdgeInsets.only(right: 8),
+                                                  // decoration: BoxDecoration(
+                                                  //   color: getSurveyStatusColor(status ?? SurveyStatus.issue),
+                                                  //   borderRadius: BorderRadius.circular(Responsive.boxW(context, 5)),
+                                                  //   border: Border.all(
+                                                  //     color: (status == SurveyStatus.supervisorRejected || status == SurveyStatus.saidCheifRejected) ? Colors.red : Colors.transparent,
+                                                  //     width: 2,
+                                                  //   ),
+                                                  // ),
+                                                  height: Responsive.boxH(context, 5),
+                                                  width: Responsive.boxW(context, 5),
+                                                ),
+                                              ),
+                                            ),
                                     );
                                   },
                                 ),
@@ -712,7 +762,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                     );
 
                                     if (access == 'write') {
-                                      var newIndex=data.list?.indexWhere((e)=>(e.formPostData['detail']["name_or_business_name"] == item.companyName)||  (e.identifyFormPostData['detail']["name_or_trade_name"] == item.companyName) ||   (e.companyName== item.companyName));
+                                      var newIndex = data.list?.indexWhere((e) => (e.formPostData['detail']["name_or_business_name"] == item.companyName) || (e.identifyFormPostData['detail']["name_or_trade_name"] == item.companyName) || (e.companyName == item.companyName));
                                       print(newIndex);
                                       openScreen(enterpriseDetails, args: LinkedHashMap.from({"enterPriseData": item, "data": widget.cadastralData, "index": newIndex, "status": status, "polygons": polygons, "selectedPolygon": selectedPolygon}));
                                     } else if (access == 'read') {

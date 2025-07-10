@@ -56,7 +56,8 @@ class _ReportingScreenState extends State<ReportingScreen> {
       });
       String formattedStartDate = DateFormat('yyyy-MM-dd').format(_selectedDateRange?.start ?? DateTime.now());
       String formattedEndDate = DateFormat('yyyy-MM-dd').format(_selectedDateRange?.end ?? DateTime.now());
-      await getCtx()!.read<SurveyCubit>().showReportMenu(getCtx()?.read<AuthCubit>().state.userData?.data?.email, formattedStartDate, formattedEndDate);
+      var user = getCtx()?.read<AuthCubit>().state.userData?.data?.name == 'Administrator' ? getCtx()?.read<AuthCubit>().state.userData?.data?.name : getCtx()?.read<AuthCubit>().state.userData?.data?.email;
+      await getCtx()!.read<SurveyCubit>().showReportMenu(user, formattedStartDate, formattedEndDate);
     }
   }
 

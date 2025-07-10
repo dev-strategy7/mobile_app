@@ -256,17 +256,41 @@ class PolygonManager {
   Future<List<Polygon>> _fetchPolygonsForTiles(
       String regionPrefix, List<_Tile> tiles) async {
     final List<Polygon> allPolygons = [];
-
+    var key;
+    var points;
     for (final tile in tiles) {
-      final key = '$regionPrefix-${tile.zoom}-${tile.x}-${tile.y}';
+      var regionFilter = getCtx()!.read<SurveyCubit>().state.currentFilter?.firstWhere(
+            (filter) => filter[0].contains('municipality'),
+            orElse: () => null,
+          );
+      if(regionFilter!=null) {
+        key = regionFilter[2].toString().toLowerCase().contains(regionPrefix)?'$regionPrefix-${tile.zoom}-${tile.x}-${tile.y}':'';
+      }
+      else{
+        key='$regionPrefix-${tile.zoom}-${tile.x}-${tile.y}';
+      }
+
+
 
       if (!_tileBox.containsKey(key)) continue;
 
       final tileData = _tileBox.get(key) as PolygonTile;
 
       for (final labeledPolygon in tileData.polygons) {
-        final points =
-            labeledPolygon.points.map((pt) => pt.toLatLng()).toList();
+        var sectionFilter = getCtx()!.read<SurveyCubit>().state.currentFilter?.firstWhere(
+              (filter) => filter[0].contains('section'),
+          orElse: () => null,
+        );
+
+      if(sectionFilter!=null){
+         points =
+        sectionFilter[2].any((f)=>labeledPolygon.label.toLowerCase().contains(f.toString().toLowerCase()))?
+        labeledPolygon.points.map((pt) => pt.toLatLng()).toList():<LatLng>[];
+      }
+      else{
+        points=labeledPolygon.points.map((pt) => pt.toLatLng()).toList();
+      }
+
         if (points.length < 3) continue; // Skip invalid polygons
 
         // Compute bounding box

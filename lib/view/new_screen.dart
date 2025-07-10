@@ -97,13 +97,13 @@ class _NewScreenState extends State<NewScreen> {
     double currentScrollOffset = controller.offset;
 
     await Future.delayed(const Duration(seconds: 2));
-    if (getCtx()!.read<SurveyCubit>().state.filterOn ?? false) {
-      fetchedCount += 5;
-      await getCtx()!.read<SurveyCubit>().getCadastralParcelsWithFilters(limitStart: fetchedCount.toString());
-    } else {
+    // if (getCtx()!.read<SurveyCubit>().state.filterOn ?? false) {
+    //   fetchedCount += 5;
+    //   await getCtx()!.read<SurveyCubit>().getCadastralParcelsWithFilters(limitStart: fetchedCount.toString());
+    // } else {
       fetchedCount += 5;
       await getCtx()!.read<SurveyCubit>().getCadastralParcelsWithPagination(fetchedCount.toString(), region);
-    }
+    // }
 
     setState(() {
       _isLoading = false;
@@ -142,14 +142,19 @@ class _NewScreenState extends State<NewScreen> {
       setState(() {
         _expandedIndex = null;
         _loading = false;
-        fetchedCount = 0;
+        if(cadastralData.length<=5){
+          fetchedCount = 0;
+        }
+
       });
       context.read<SurveyCubit>().setExpandedIndex(null);
     } else {
       // Expand new and collapse others
       setState(() {
         _expandedIndex = index;
-        fetchedCount = 0;
+        if(cadastralData.length<=5){
+          fetchedCount = 0;
+        }
       });
       context.read<SurveyCubit>().setExpandedIndex(index);
 
@@ -174,6 +179,10 @@ class _NewScreenState extends State<NewScreen> {
           for (var parcel in data.cadastralParcel?.data ?? []) {
             cadastralData.add(parcel);
           }
+          if(cadastralData.length==5 && !_isLoading){
+            fetchedCount=0;
+          }
+
         } else {
           cadastralData.clear();
         }
@@ -303,11 +312,11 @@ class _NewScreenState extends State<NewScreen> {
                                         // Animated expansion content
                                         AnimatedContainer(
                                           duration: Duration(milliseconds: 300),
-                                          height: isExpanded ? Responsive.boxH(context, DeviceType.isMobile(context) ? 44 : 49) : 0,
+                                          height: isExpanded ? Responsive.boxH(context, DeviceType.isMobile(context) ? 50 : 60) : 0,
                                           child: isExpanded
                                               ? (_loading && _expandedIndex == index
                                               ? SizedBox(
-                                            height: Responsive.boxH(context, DeviceType.isMobile(context) ? 44 : 49),
+                                            height: Responsive.boxH(context, DeviceType.isMobile(context) ? 44 : 50),
                                             child: ListView.builder(
                                               scrollDirection: Axis.horizontal,
                                               controller: ScrollController(),
@@ -318,7 +327,7 @@ class _NewScreenState extends State<NewScreen> {
                                                   horizontal: Responsive.padding(context, 3),
                                                 ),
                                                 child: MapCardShimmerWidget(
-                                                  width: Responsive.boxW(context, 55),
+                                                  width: Responsive.boxW(context, 50),
                                                   height: Responsive.boxH(context, 15),
                                                   items: 8,
                                                 ),
@@ -326,7 +335,7 @@ class _NewScreenState extends State<NewScreen> {
                                             ),
                                           )
                                               : SizedBox(
-                                            height: Responsive.boxH(context, DeviceType.isMobile(context) ? 44 : 52),
+                                            // height: Responsive.boxH(context, DeviceType.isMobile(context) ? 44 : 52),
                                             child: Row(
                                               children: [
                                                 Expanded(
@@ -343,7 +352,7 @@ class _NewScreenState extends State<NewScreen> {
                                                             horizontal: Responsive.padding(context, 3),
                                                           ),
                                                           child: MapCardShimmerWidget(
-                                                            width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 48),
+                                                            width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 50),
                                                             height: Responsive.boxH(context, 15),
                                                             items: 8,
                                                           ),

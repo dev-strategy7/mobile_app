@@ -61,6 +61,25 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
+
+  ({String? companyName, Map<String, Object> formPostData, Map? identifyFormPostData})convertFromEnterpriseToIdentification(EnterPriseData? identifyFormPostData){
+    return (
+        companyName:identifyFormPostData?.companyName,
+        formPostData: {"doctype": "Enterprise", "detail": {}},
+        identifyFormPostData: identifyFormPostData?.identifyFormPostData
+  );
+
+  }
+
+  convertFromIdentificationToEnterprise(item){
+   return EnterPriseData.fromJson(
+       {
+      "companyName": item?.companyName,
+      "formPostData": {"doctype": "Enterprise", "detail": {}},
+      "identifyFormPostData": item?.identifyFormPostData
+    });
+  }
+
   disableScreen(processState) {
     emit(state.copyWith(getTemplateProcessState: processState));
   }
@@ -147,8 +166,16 @@ class SurveyCubit extends Cubit<SurveyState> {
     if (keys != null) {
       for (var key in keys) {
         if (key.contains("name_or_trade_name")) {
-          state.list![index].companyName = state.list![index]
+          var item=state.list![index];
+        if(item is EnterPriseData){
+        item.companyName = item
               .identifyFormPostData?['detail']["name_or_trade_name"];
+        }
+        else{
+         item?.companyName = item.identifyFormPostData?['detail']["name_or_trade_name"];
+          print(item.companyName);
+        }
+
         }
       }
     }
@@ -1444,7 +1471,7 @@ class SurveyCubit extends Cubit<SurveyState> {
                 }));
           }
           for (var el in unsavedIdentityEnterprise) {
-            state.list?.add(EnterPriseData(
+            state.list?.add((
               companyName: el['detail']['name_or_trade_name'],
               formPostData: {"doctype": "Enterprise", "detail": {}},
               identifyFormPostData: el,
@@ -1980,7 +2007,7 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
   Future saveIdentitySurvey(
-      CadastralData cadastral, EnterPriseData? identityEnterprise) async {
+      CadastralData cadastral,  identityEnterprise) async {
     final ctx = getCtx();
     if (ctx == null) return;
     List<ConnectivityResult> connectivityStatus =
@@ -2046,11 +2073,16 @@ class SurveyCubit extends Cubit<SurveyState> {
           if (response == null) {
             identityEnterprise?.identifyFormPostData?['detail']['unsaved'] =
                 true;
+            ///CONVERT FROM ENTERPRISE TO IDENTIFICATION TO SHOW FAILED ENTERPRISES IN IDENTIFICATION
+            var changedData=convertFromEnterpriseToIdentification(identityEnterprise);
+            // identityEnterprise
+            // state.list?.removeWhere((item)=>item.companyName==data.companyName);
+            // state.list?.add(data);
             await DbHelper().storeUnsavedEnterprises(
                 "unsavedIdentity",
-                identityEnterprise?.identifyFormPostData?['detail']
+                changedData.identifyFormPostData?['detail']
                     ['cadastral_parent'],
-                identityEnterprise?.identifyFormPostData ?? {});
+                changedData.identifyFormPostData??{});
             toast(getCtx()!,
                 "${identityEnterprise?.identifyFormPostData?['detail']['name_or_trade_name']} ${tr("failedToSave")}",
                 isError: true);
@@ -2092,6 +2124,7 @@ class SurveyCubit extends Cubit<SurveyState> {
               "message": [response]
             };
             data = updateData(object);
+            print(data);
           }
         }
 

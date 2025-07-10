@@ -467,7 +467,9 @@ String cleanErrorMessage(String errorMessage, {isPhone = false}) {
     cleanedMessage = errorMessage.replaceAll(
         RegExp(r"rappe\.exceptions\.InvalidPhoneNumberError:\s*"), "");
   } else {
-    cleanedMessage = errorMessage.replaceAll(RegExp(r"^.*?:\s*"), "");
+     cleanedMessage = errorMessage
+        .replaceAll(RegExp(r"^.*?:\s*"), "")     // remove the leading part before colon
+        .replaceAll("_", " ");                   // replace underscores with spaces
   }
 
   // Remove any HTML tags (anything inside <>)

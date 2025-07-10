@@ -40,17 +40,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void _onTabTapped(int index) async {
     setState(() {
       _currentIndex = index;
-      getCtx()!.read<SurveyCubit>().state.currentFilter = [];
-      getCtx()!.read<SurveyCubit>().state.filterOn = false;
-      getCtx()!.read<SurveyCubit>().getCadastralParcels();
+      // getCtx()!.read<SurveyCubit>().state.currentFilter = [];
+      // getCtx()!.read<SurveyCubit>().state.filterOn = false;
+      // getCtx()!.read<SurveyCubit>().getCadastralParcels();
     });
 
     if (index == 1) {
       String formattedStartDate ="";
       String formattedEndDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
-
+      var user = getCtx()?.read<AuthCubit>().state.userData?.data?.name == 'Administrator' ? getCtx()?.read<AuthCubit>().state.userData?.data?.name : getCtx()?.read<AuthCubit>().state.userData?.data?.email;
       await getCtx()!.read<SurveyCubit>().showReportMenu(
-          getCtx()?.read<AuthCubit>().state.userData?.data?.email,
+          user,
           formattedStartDate,
           formattedEndDate);
     }
