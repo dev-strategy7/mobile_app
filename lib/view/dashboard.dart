@@ -1,4 +1,3 @@
-import 'package:REPAE/view/polygon_test_screen.dart';
 import 'package:REPAE/view/reporting_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
