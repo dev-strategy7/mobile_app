@@ -455,18 +455,40 @@ class AbsentOfParcelScreen extends StatelessWidget {
                          children: [
                            SizedBox(height: Responsive.boxH(context, 1),),
                            TextFieldBox(
+                             isRequired:true,
                              labelText: "Ajouter un commentaire",maxLines: 6,
                              controller: commentController,
                              onChange: (value){
                                 commentController.text=value;
                            },),
 
-                           buildAttachmentSection(
-                               files: context.read<SurveyCubit>().state.absentOfActivity?.files,
+                           Row(
+                             crossAxisAlignment: CrossAxisAlignment.start, // Optional: align top
+                             children: [
+                               Expanded( // Let the attachment section take remaining space
+                                 child: buildAttachmentSection(
+                                   files: context.read<SurveyCubit>().state.absentOfActivity?.files,
+                                   onRemove: (index) {
+                                     getCtx()!.read<SurveyCubit>().removeAbsentOfActivityFiles(index);
+                                   },
+                                 ),
+                               ),
+                               Padding(
+                                 padding: EdgeInsets.only(
+                                   left: Responsive.padding(context, 1),
+                                   top: 8.0, // Optional: adjust vertical alignment
+                                 ),
+                                 child: Text(
+                                   '*',
+                                   style: TextStyle(
+                                     color: Colors.red,
+                                     fontSize: Responsive.fontSize(context, 5),
+                                   ),
+                                 ),
+                               ),
+                             ],
+                           ),
 
-                               onRemove: (index) {
-                             getCtx()!.read<SurveyCubit>().removeAbsentOfActivityFiles(index);
-                           }),
 
                            BottomSheetActionWidget(
                              onCancel: () {
@@ -527,13 +549,14 @@ class AbsentOfParcelScreen extends StatelessWidget {
                              onSave: () async {
                                bool isValid = true;
                                String errorMessage = "";
-                             if((state.absentOfActivity?.files??[]).isEmpty){
-                               errorMessage="please add files";
+                             if((state.absentOfActivity?.files??[]).isEmpty && (state.absentOfActivity?.detail?.details ??"").isEmpty){
+                               errorMessage="${tr("pleaseAddAllRequiredField")}/${tr("files")}";
                                isValid=false;
                              }
 
                              if(!isValid){
                                toast(context, errorMessage,isError: true);
+                               return;
                              }
 
                                getCtx()!.read<SurveyCubit>().addAbsentOfActivity(name: parcelCadastral.name??"",text:commentController.text );

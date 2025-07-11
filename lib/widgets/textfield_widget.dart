@@ -203,6 +203,7 @@ class TextFieldBox extends StatelessWidget {
   final FloatingLabelBehavior? floating;
   final FocusNode? focusNode;
   final int? maxLines;
+  final bool?isRequired;
 
   const TextFieldBox({
     super.key,
@@ -221,7 +222,7 @@ class TextFieldBox extends StatelessWidget {
     this.focusNode,
     this.color,
     this.fontWeight,
-    this.maxLines,
+    this.maxLines, this.isRequired,
   });
 
   @override
@@ -230,12 +231,29 @@ class TextFieldBox extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (labelText.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(
-              labelText,
-              style:  FontHelper.captionStyle(color: Colors.black)
-            ),
+          Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                  labelText,
+                  style:  FontHelper.captionStyle(color: Colors.black)
+                ),
+              ),
+              isRequired==true ?
+              Padding(
+                padding: EdgeInsets.only(
+                    left: Responsive.padding(context, 1)),
+                child: Text(
+                  '*',
+                  style: TextStyle(
+                    color: Colors.red,
+                    fontSize:
+                    Responsive.fontSize(context, 5),
+                  ),
+                ),
+              ):SizedBox.shrink(),
+            ],
           ),
         Container(
           decoration: BoxDecoration(
