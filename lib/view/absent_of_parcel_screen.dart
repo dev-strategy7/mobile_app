@@ -460,7 +460,9 @@ class AbsentOfParcelScreen extends StatelessWidget {
                              controller: commentController,
                              onChange: (value){
                                 commentController.text=value;
-                           },),
+                                 getCtx()!.read<SurveyCubit>().addAbsentOfActivity(name: parcelCadastral.name??"",text:value );
+
+                             },),
 
                            Row(
                              crossAxisAlignment: CrossAxisAlignment.start, // Optional: align top
@@ -549,7 +551,10 @@ class AbsentOfParcelScreen extends StatelessWidget {
                              onSave: () async {
                                bool isValid = true;
                                String errorMessage = "";
-                             if((state.absentOfActivity?.files??[]).isEmpty && (state.absentOfActivity?.detail?.details ??"").isEmpty){
+
+                               await getCtx()!.read<SurveyCubit>().addAbsentOfActivity();
+
+                               if((state.absentOfActivity?.files??[]).isEmpty || (state.absentOfActivity?.detail?.details ??"").isEmpty){
                                errorMessage="${tr("pleaseAddAllRequiredField")}/${tr("files")}";
                                isValid=false;
                              }
@@ -559,7 +564,6 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                return;
                              }
 
-                               getCtx()!.read<SurveyCubit>().addAbsentOfActivity(name: parcelCadastral.name??"",text:commentController.text );
 
                                var res=await getCtx()!.read<SurveyCubit>().createAbsentOfActivityDetails(parcelCadastral);
                                if(res!=null){
