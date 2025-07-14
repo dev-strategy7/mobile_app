@@ -269,7 +269,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 color: ColorHelper.biege, // Replace with your soft pink/biege
                                 borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
                               ),
-                              child: Text((widget.cadastralData.enterpriseIdentificationCount ?? 0) > 0 || (widget.cadastralData.enterpriseCount ?? 0) > 0 || (widget.cadastralData.isAbsenceOfEconomicActivity != null) ? tr("visited") : tr("toVisit"),
+                              child: Text((widget.cadastralData.enterpriseIdentificationCount ?? 0) > 0 || (widget.cadastralData.enterpriseCount ?? 0) > 0 || (widget.cadastralData.isAbsenceOfEconomicActivity?.toLowerCase() =="yes") || (widget.cadastralData.isAbsenceOfEconomicActivity?.toLowerCase() =="no") ? tr("visited") : tr("toVisit"),
                                   style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                             ),
                             SizedBox(width: Responsive.boxW(context, 1)),
@@ -413,7 +413,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                   style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
                                 )),
                           ),
-                          (widget.cadastralData.isAbsenceOfEconomicActivity == null)
+                          ((widget.cadastralData.isAbsenceOfEconomicActivity??"").isEmpty)
                               ? Padding(
                                   padding: const EdgeInsets.all(8.0),
                                   child: MyButton(
@@ -452,7 +452,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                         ],
                       ),
                     ),
-                    (widget.cadastralData.isAbsenceOfEconomicActivity != null)
+                    (widget.cadastralData.isAbsenceOfEconomicActivity?.toLowerCase() == "yes" || widget.cadastralData.isAbsenceOfEconomicActivity?.toLowerCase() == "oui")
                         ? Padding(
                             padding: EdgeInsets.all(Responsive.padding(context, 3)),
                             child: AbsenceCardWidget(

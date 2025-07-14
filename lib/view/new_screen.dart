@@ -386,7 +386,7 @@ class _NewScreenState extends State<NewScreen> {
                                                               }
                                                             },
                                                             child: MapCardWidget(
-                                                              isVisited: ((cadastralData[index].enterpriseIdentificationCount ?? 0) > 0 || (cadastralData[index].enterpriseCount ?? 0) > 0 || (cadastralData[index].isAbsenceOfEconomicActivity!=null)),
+                                                              isVisited: ((cadastralData[index].enterpriseIdentificationCount ?? 0) > 0 || (cadastralData[index].enterpriseCount ?? 0) > 0 || (cadastralData[index].isAbsenceOfEconomicActivity?.toLowerCase()=="yes") || (cadastralData[index].isAbsenceOfEconomicActivity?.toLowerCase()=="no")),
                                                               enterprisesCount: cadastralData[index].enterpriseCount,
                                                               said: cadastralData[index].said,
                                                               text:

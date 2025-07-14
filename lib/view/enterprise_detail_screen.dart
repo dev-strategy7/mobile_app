@@ -26,6 +26,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../bloc/auth_cubit.dart';
+import '../model/absent_of_activity_model.dart';
 import '../widgets/elevated_button.dart';
 import '../widgets/new_card_widget.dart';
 
@@ -1011,6 +1012,10 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                           var saveRes = await context.read<SurveyCubit>().saveIdentitySurvey(widget.parcelCadastral, data.list?[widget.index]);
 
                                           if (saveRes != null && saveRes != false) {
+                                             getCtx()!.read<SurveyCubit>().addAbsentOfActivity(name:widget.parcelCadastral.name ,text: "",isAbsentOfEconomicActivity: "No");
+
+                                            getCtx()!.read<SurveyCubit>().createAbsentOfActivityDetails(widget.parcelCadastral);
+
                                             back();
                                             toast(getCtx()!, tr("surveyIdentificationSavedSuccessfully"), isError: false);
                                           }
@@ -1056,6 +1061,9 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                             var saveRes = await context.read<SurveyCubit>().saveSurvey(widget.parcelCadastral, data.list?[widget.index]);
 
                                             if (saveRes != null) {
+                                              getCtx()!.read<SurveyCubit>().addAbsentOfActivity(name:widget.parcelCadastral.name,text: "",isAbsentOfEconomicActivity: "No");
+                                              getCtx()!.read<SurveyCubit>().createAbsentOfActivityDetails(widget.parcelCadastral);
+
                                               back();
                                               toast(getCtx()!, tr("surveySavedSuccessfully"), isError: false);
                                             }

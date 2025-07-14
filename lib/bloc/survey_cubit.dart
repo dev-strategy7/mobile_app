@@ -381,14 +381,14 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
 
-   addAbsentOfActivity({name,text,}){
+   addAbsentOfActivity({name,text,String? isAbsentOfEconomicActivity}){
     final data = state.absentOfActivity;
 
     final newDetail = (data?.detail ?? ParcelDetail(
       isAbsenceOfEconomicActivity: "",
       details: "",
     )).copyWith(
-      isAbsenceOfEconomicActivity: "Yes",
+      isAbsenceOfEconomicActivity: isAbsentOfEconomicActivity,
       details: text,
     );
 

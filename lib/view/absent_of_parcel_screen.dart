@@ -460,9 +460,9 @@ class AbsentOfParcelScreen extends StatelessWidget {
                              controller: commentController,
                              onChange: (value){
                                 commentController.text=value;
-                                 getCtx()!.read<SurveyCubit>().addAbsentOfActivity(name: parcelCadastral.name??"",text:value );
+                                 getCtx()!.read<SurveyCubit>().addAbsentOfActivity(name: parcelCadastral.name??"",text:value ,isAbsentOfEconomicActivity: "Yes");
 
-                             },),
+                             }),
 
                            Row(
                              crossAxisAlignment: CrossAxisAlignment.start, // Optional: align top
