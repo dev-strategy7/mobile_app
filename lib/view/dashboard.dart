@@ -1,3 +1,4 @@
+import 'package:REPAE/helper/theme_helper.dart';
 import 'package:REPAE/view/polygon_test_screen.dart';
 import 'package:REPAE/view/reporting_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -58,34 +59,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return SafeArea(
       bottom: true,
       top: false,
-      minimum: EdgeInsets.only(bottom: Responsive.padding(context, 3)),
+      minimum: EdgeInsets.only(bottom: 15),
       child: Scaffold(
         appBar: AppBar(
           // centerTitle: le,
           title: Wrap(
-            spacing: Responsive.padding(context, 5),
+            spacing: 10,
             children: [
               Image.asset(
                 'assets/images/logo2.png', // Path to your first image
                 fit: BoxFit.cover,
-                height: Responsive.boxH(context, 4),
+                height: 30,
               ),
               Image.asset(
                 'assets/images/logo1.png', // Path to your second image
                 fit: BoxFit.cover,
-                height: Responsive.boxH(context, 4),
+                height:30,
               ),
               Image.asset(
                 'assets/images/logo.png', // Path to your third image
                 fit: BoxFit.cover,
-                height: Responsive.boxH(context, 4),
+                height:30,
               ),
             ],
           ),
           actions: [
             Padding(
               padding: EdgeInsets.only(
-                right: Responsive.boxW(getCtx()!, 2),
+                right: 7,
               ),
               child: PopupMenuButton<Map<String, String>>(
                 onSelected: (Map<String, String> locale) {
@@ -117,38 +118,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
         body: _screens[_currentIndex],
 
         bottomNavigationBar: SizedBox(
-          height: MediaQuery.of(context).size.shortestSide > 600 ? 130 : 80,
+          height:  69,
           child: BottomNavigationBar(
             backgroundColor: ColorHelper.biege,
             type: BottomNavigationBarType.fixed,
             selectedItemColor: ColorHelper.editIcon,
             currentIndex: _currentIndex,
             onTap: _onTabTapped,
-            selectedLabelStyle: TextStyle(
-              fontSize: Responsive.fontSize(context, 3),
-              fontWeight: FontWeight.bold,
-            ),
+            selectedLabelStyle: TextStylesHelper.bodySmall(context).copyWith(fontWeight: FontWeight.bold),
             enableFeedback: false,
-            unselectedLabelStyle: TextStyle(
-              fontSize: Responsive.fontSize(context, 3),
-              fontWeight: FontWeight.bold,
-            ),
+            unselectedLabelStyle:  TextStylesHelper.bodySmall(context).copyWith(fontWeight: FontWeight.bold),
             items: [
               BottomNavigationBarItem(
                 activeIcon: Container(
                     padding:
-                        EdgeInsets.symmetric(horizontal: 25.sp, vertical: 5.sp),
+                        EdgeInsets.symmetric(horizontal: 25, vertical: 5),
                     decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30.r),
+                        borderRadius: BorderRadius.circular(30),
                         color: ColorHelper.biege3),
                     child: Icon(
                       Icons.location_pin,
-                      size: Responsive.boxH(context, 3.5),
+                      size: 20,
                       color: ColorHelper.editIcon,
                     )),
                 icon: Icon(
                   Icons.location_pin,
-                  size: Responsive.boxH(context, 3.5),
+                  size: 20,
                   color: ColorHelper.editIcon,
                 ),
                 label: tr("surveys"),
@@ -156,18 +151,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
               BottomNavigationBarItem(
                 activeIcon: Container(
                     padding:
-                        EdgeInsets.symmetric(horizontal: 25.sp, vertical: 5.sp),
+                        EdgeInsets.symmetric(horizontal: 25, vertical: 5),
                     decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30.r),
+                        borderRadius: BorderRadius.circular(30),
                         color: ColorHelper.biege3),
                     child: Icon(
                       Icons.edit_outlined,
-                      size: Responsive.boxH(context, 3.5),
+                      size: 20,
                       color: ColorHelper.editIcon,
                     )),
                 icon: Icon(
                   Icons.edit_outlined,
-                  size: Responsive.boxH(context, 3.5),
+                  size: 20,
                   color: ColorHelper.editIcon,
                 ),
                 label: tr("reports"),
@@ -175,18 +170,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
               BottomNavigationBarItem(
                 activeIcon: Container(
                     padding:
-                        EdgeInsets.symmetric(horizontal: 25.sp, vertical: 5.sp),
+                        EdgeInsets.symmetric(horizontal: 25, vertical: 5),
                     decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30.r),
+                        borderRadius: BorderRadius.circular(30),
                         color: ColorHelper.biege3),
                     child: Icon(
                       Icons.person_outline_rounded,
-                      size: Responsive.boxH(context, 3.5),
+                      size:20,
                       color: ColorHelper.editIcon,
                     )),
                 icon: Icon(
                   Icons.person_outline_rounded,
-                  size: Responsive.boxH(context, 3.5),
+                  size: 20,
                   color: ColorHelper.editIcon,
                 ),
                 label: tr("profile"),

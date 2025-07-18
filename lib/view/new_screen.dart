@@ -188,7 +188,7 @@ class _NewScreenState extends State<NewScreen> {
                 child: Column(
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 3), vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 1 : 1.5)),
+                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                       child: CommonSortFilterWidget(filter: []),
                     ),
                     Divider(
@@ -204,7 +204,7 @@ class _NewScreenState extends State<NewScreen> {
                                   child: Text(
                                     tr('noCadastralParcelFound'),
                                     textAlign: TextAlign.center,
-                                    style: getTextTheme(context).bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 3)),
+                                    style: TextStylesHelper.bodyMedium(context),
                                   ),
                                 )
                                     : ListView.builder(
@@ -302,7 +302,7 @@ class _NewScreenState extends State<NewScreen> {
                                         // Animated expansion content
                                         AnimatedContainer(
                                           duration: Duration(milliseconds: 300),
-                                          height: isExpanded ? 400 : 0,
+                                          height: isExpanded ? 330 : 0,
                                           child: isExpanded
                                               ? (_loading && _expandedIndex == index
                                               ? SizedBox(
@@ -314,11 +314,11 @@ class _NewScreenState extends State<NewScreen> {
                                               itemBuilder: (_, index) => Padding(
                                                 padding: EdgeInsets.symmetric(
                                                   vertical: 3,
-                                                  horizontal: 6,
+                                                  horizontal: 3,
                                                 ),
                                                 child: MapCardShimmerWidget(
-                                                  width: 230,
-                                                  height: 140,
+                                                  width: 200,
+                                                  height: 170,
                                                   items: 8,
                                                 ),
                                               ),
@@ -338,20 +338,20 @@ class _NewScreenState extends State<NewScreen> {
                                                         return (index >= cadastralData.length)
                                                             ? Padding(
                                                           padding: EdgeInsets.symmetric(
-                                                            vertical: Responsive.padding(context, 3),
-                                                            horizontal: Responsive.padding(context, 3),
+                                                            vertical: 3,
+                                                            horizontal:3,
                                                           ),
                                                           child: MapCardShimmerWidget(
-                                                            width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 48),
-                                                            height: Responsive.boxH(context, 15),
+                                                            width: 200,
+                                                            height: 170,
                                                             items: 8,
                                                           ),
                                                         )
                                                             : Container(
                                                           // width: Responsive.boxW(context, 55),
-                                                          padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 1)),
+                                                          padding: EdgeInsets.all(10),
                                                           decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(Responsive.boxH(context, 12)),
+                                                            borderRadius: BorderRadius.circular(10),
                                                           ),
                                                           alignment: Alignment.center,
                                                           child: InkWell(

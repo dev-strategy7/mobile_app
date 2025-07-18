@@ -46,11 +46,9 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
           builder: (context, child) {
             return Container(
               width: widget.width,
-              // height: Responsive.boxH(
-              //     context, DeviceType.isMobile(context) ? 39 : 45),
               decoration: BoxDecoration(
                 borderRadius:
-                    BorderRadius.circular(Responsive.boxH(context, 2)),
+                    BorderRadius.circular(8),
                 border: Border.all(color: ColorHelper.containerBorder),
                 color: ColorHelper.white,
               ),
@@ -59,7 +57,7 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
                   Container(
                     decoration: BoxDecoration(
                       borderRadius:
-                          BorderRadius.circular(Responsive.boxH(context, 2)),
+                          BorderRadius.circular(8),
                       color: ColorHelper.biege2,
                     ),
                     child: Column(
@@ -67,7 +65,7 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
                       children: [
                         // Map Placeholder
                         Container(
-                          height: widget.height,
+                          height: 120,
                           decoration: BoxDecoration(
                             color: Colors.grey.shade300,
                             borderRadius: BorderRadius.only(
@@ -92,7 +90,7 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
                               children: List.generate(widget.items ?? 2, (index) {
                                 return Padding(
                                   padding: EdgeInsets.symmetric(
-                                      vertical: 8),
+                                      vertical: 5),
                                   child: Container(
                                     height: 10,
                                     width: double.infinity,

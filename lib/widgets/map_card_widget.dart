@@ -2,8 +2,7 @@ import 'package:REPAE/helper/theme_helper.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:REPAE/helper/color_helper.dart';
-import 'package:REPAE/helper/responsive_helper.dart';
-import 'package:REPAE/helper/font_helper.dart';
+
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -40,7 +39,7 @@ class MapCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 230,
+      width: 200,
       // height: 600,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
@@ -65,7 +64,7 @@ class MapCardWidget extends StatelessWidget {
                             BorderRadius.circular(10),
                         color: ColorHelper.white,
                       ),
-                      height: 140,
+                      height: 120,
                       // width: Responsive.boxW(context, 20),
                       child: ClipRRect(
                         borderRadius: BorderRadius.only(
@@ -92,7 +91,10 @@ class MapCardWidget extends StatelessWidget {
                             TileLayer(
                               urlTemplate:
                                   'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                              userAgentPackageName: 'com.example.app',
+                              userAgentPackageName: "com.example.REPAE",
+                              additionalOptions: {
+                                'User-Agent': 'com.example.REPAE/1.0 (phanindra.softsuave@gmail.com)',
+                              },
                               // tileProvider: CachedTileProvider(
                               //   store: HiveCacheStore(
                               //     cacheDirectory,
@@ -104,45 +106,42 @@ class MapCardWidget extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                      padding: EdgeInsets.all(8),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
                             padding: EdgeInsets.symmetric(
-                                horizontal: Responsive.padding(context, 2),
-                                vertical: Responsive.padding(context, 1.5)),
+                                horizontal: 10,
+                                vertical: 4),
                             decoration: BoxDecoration(
                               color: ColorHelper
                                   .biege, // Replace with your soft pink/biege
                               borderRadius: BorderRadius.circular(
-                                  Responsive.boxH(context, 1)),
+                                  5),
                             ),
                             child: Text(
                                 isVisited == true ?tr("visited"):tr("toVisit"),
-                                style: FontHelper.smallStyle(
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.bold)),
+                                style:TextStylesHelper.bodyMedium(context)
+                                    .copyWith(fontWeight: FontWeight.bold)),
                           ),
-                          SizedBox(width: Responsive.boxW(context, 1)),
+                          SizedBox(width: 4),
                           enterprisesCount != 0
                               ? Container(
                                   padding: EdgeInsets.symmetric(
                                       horizontal:
-                                          Responsive.padding(context, 2),
+                                          10,
                                       vertical:
-                                          Responsive.padding(context, 1.5)),
+                                          4),
                                   decoration: BoxDecoration(
                                     color: Colors
                                         .white, // White background for the second tag
                                     borderRadius: BorderRadius.circular(
-                                        Responsive.fontSize(context, 2)),
+                                        5),
                                   ),
                                   child: Text(
                                       "${enterprisesCount.toString()} Enterprises",
-                                      style: FontHelper.smallStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.bold)))
+                                      style:TextStylesHelper.labelMedium(context)))
                               : SizedBox.shrink(),
                         ],
                       ),
@@ -153,8 +152,7 @@ class MapCardWidget extends StatelessWidget {
                 // Main title (bold)
 
                 Container(
-                  padding: EdgeInsets.all(Responsive.padding(
-                      context, DeviceType.isMobile(context) ? 3 : 2)),
+                  padding: EdgeInsets.all(3),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

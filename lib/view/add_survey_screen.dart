@@ -173,7 +173,10 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 children: [
                                   TileLayer(
                                     urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                    userAgentPackageName: 'com.example.app',
+                                    userAgentPackageName: "com.example.REPAE",
+                                    additionalOptions: {
+                                      'User-Agent': 'com.example.REPAE/1.0 (phanindra.softsuave@gmail.com)',
+                                    },
                                     tileProvider: CachedTileProvider(
                                       store: HiveCacheStore(
                                         cacheDirectory,

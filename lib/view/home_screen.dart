@@ -349,7 +349,7 @@ class MyMapState extends State<MyMap> {
   void _swipeHideBottomSheet() {
     if (_controller.isAttached) {
       _controller.animateTo(
-        0.1, // Collapse to initial position
+        DeviceType.isMobile(context) ? 0.15 : 0.1, // Collapse to initial position
         duration: Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
@@ -521,8 +521,10 @@ class MyMapState extends State<MyMap> {
                           // Base tile layer
                           TileLayer(
                             urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                            // subdomains: ['a', 'b', 'c'],
-                            userAgentPackageName: 'com.example.app',
+                            userAgentPackageName: "com.example.REPAE",
+                            additionalOptions: {
+                              'User-Agent': 'com.example.REPAE/1.0 (phanindra.softsuave@gmail.com)',
+                            },
                             tileProvider: CachedTileProvider(
                               store: HiveCacheStore(
                                 cacheDirectory,
@@ -719,8 +721,8 @@ class MyMapState extends State<MyMap> {
                     controller: _controller,
                     snapAnimationDuration: Duration(milliseconds: 500),
                     snap: true,
-                    initialChildSize: DeviceType.isMobile(context) ? 0.16 : 0.14,
-                    minChildSize: DeviceType.isMobile(context) ? 0.16 : 0.14,
+                    initialChildSize: DeviceType.isMobile(context) ? 0.15 : 0.1,
+                    minChildSize: DeviceType.isMobile(context) ? 0.15 : 0.1,
                     maxChildSize: 0.8,
                     builder: (context, scrollController) {
                       return Container(
@@ -765,10 +767,10 @@ class MyMapState extends State<MyMap> {
                                     ),
                                   ),
                                   Padding(
-                                    padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 1)),
+                                    padding: EdgeInsets.symmetric(vertical: 4),
                                     child: Text(
                                       'Parcelle(s) cadastrale(s)',
-                                      style: FontHelper.bodyStyle(color: Colors.black),
+                                      style: TextStylesHelper.titleMedium(context),
                                     ),
                                   ),
                                   // Tab bar with fixed height
@@ -794,7 +796,7 @@ class MyMapState extends State<MyMap> {
                                   // Tab Views with Expanded
                                   Expanded(
                                     child: Padding(
-                                      padding: const EdgeInsets.all(8.0),
+                                      padding:  EdgeInsets.all(8.0),
                                       child: TabBarView(
                                         physics: const ClampingScrollPhysics(), // Explicitly set physics to ensure swipe works
                                         children: [
@@ -832,11 +834,11 @@ class MyMapState extends State<MyMap> {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    SizedBox(height: Responsive.boxH(context, 2)), // Spacing from top
+                    SizedBox(height: 4), // Spacing from top
                     Center(
                       child: SizedBox(
-                        height: Responsive.boxH(context, DeviceType.isMobile(context) ? 8 : 9),
-                        width: Responsive.boxW(context, 90),
+                        height: 70,
+                        width: 350,
                         child: Card(
                           color: Colors.white,
                           elevation: 4,
@@ -844,7 +846,7 @@ class MyMapState extends State<MyMap> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 5), vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 1)),
+                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                             child: Row(
                               mainAxisSize: MainAxisSize.max,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -856,19 +858,19 @@ class MyMapState extends State<MyMap> {
                                   children: [
                                     Row(
                                       children: [
-                                        Image.asset('assets/icon/Vector.png', height: Responsive.boxH(context, 3), width: Responsive.boxW(context, 3)),
-                                        SizedBox(width: Responsive.boxW(context, 1)),
+                                        Image.asset('assets/icon/Vector.png', height: 15, width: 15),
+                                        SizedBox(width: 10),
                                         Text(
                                           "Enquêtes réalisées",
-                                          style: FontHelper.smallStyle(color: Color(0xff625B71), fontWeight: FontWeight.bold),
+                                          style: TextStylesHelper.bodySmall(context).copyWith(color: Color(0xff625B71)).copyWith(fontWeight: FontWeight.bold),
                                         ),
                                       ],
                                     ),
                                     Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
+                                      padding: EdgeInsets.symmetric(horizontal: 26),
                                       child: Text(
                                         (context.read<SurveyCubit>().state.conductedCadastralsCount ?? 0).toString(),
-                                        style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                                        style: TextStylesHelper.bodySmall(context),
                                       ),
                                     ),
                                   ],
@@ -878,8 +880,8 @@ class MyMapState extends State<MyMap> {
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
                                     Padding(
-                                      padding: EdgeInsets.only(top: Responsive.padding(context, 5), bottom: DeviceType.isTablet(context) ? 12 : 0),
-                                      child: Icon(Icons.arrow_forward, size: Responsive.boxH(context, 2), color: Colors.orange),
+                                      padding: EdgeInsets.only(top: 10, bottom: 8),
+                                      child: Icon(Icons.arrow_forward, size: 20, color: Colors.orange),
                                     ),
                                   ],
                                 ),
@@ -890,27 +892,27 @@ class MyMapState extends State<MyMap> {
                                   children: [
                                     Row(
                                       children: [
-                                        Image.asset('assets/icon/Vector_flag.png', height: Responsive.boxH(context, 3), width: Responsive.boxW(context, 3)),
-                                        SizedBox(width: Responsive.boxW(context, 1)),
+                                        Image.asset('assets/icon/Vector_flag.png', height: 15, width: 15),
+                                        SizedBox(width: 10),
                                         Text(
                                           "Parcelles visitées",
-                                          style: FontHelper.smallStyle(color: Color(0xff625B71), fontWeight: FontWeight.bold),
+                                          style: TextStylesHelper.bodySmall(context).copyWith(color: Color(0xff625B71)).copyWith(fontWeight: FontWeight.bold),
                                         ),
                                       ],
                                     ),
                                     Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
+                                      padding: EdgeInsets.symmetric(horizontal: 26),
                                       child: Text(
                                         (context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0).toString(),
-                                        style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                                        style: TextStylesHelper.bodySmall(context),
                                       ),
                                     ),
                                   ],
                                 ),
                                 // Grid icon
                                 Padding(
-                                  padding: EdgeInsets.only(top: Responsive.padding(context, 5), bottom: DeviceType.isTablet(context) ? 12 : 0),
-                                  child: Image.asset('assets/icon/grid.png', height: Responsive.boxH(context, 3.3), width: Responsive.boxW(context, 3.3)),
+                                  padding: EdgeInsets.only(top: 19, bottom: 5),
+                                  child: Image.asset('assets/icon/grid.png', height: 15, width:15),
                                 ),
                               ],
                             ),
