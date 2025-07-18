@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import '../helper/font_helper.dart';
+import 'elevated_button.dart';
 
 class CustomContainerWidget extends StatelessWidget {
   final String? enterpriseID;
@@ -15,7 +16,7 @@ class CustomContainerWidget extends StatelessWidget {
   final String? cadastral;
   final String? enterpriseName;
   final bool isEnterprise;
-
+  final Function()? onPressed;
   final String? enterpriseCreateDate;
   final String? enterpriseModifyDate;
   final String? status;
@@ -23,6 +24,7 @@ class CustomContainerWidget extends StatelessWidget {
   final bool? unSaved;
   final bool? validated;
   final bool? isMap;
+  final bool? isConvertToEnterprise;
   final lat;
   final lon;
   final geoPolygons;
@@ -46,7 +48,7 @@ class CustomContainerWidget extends StatelessWidget {
       this.isMap,
       this.geoPolygons,
       this.lat,
-      this.lon});
+      this.lon,  this.onPressed,  this.isConvertToEnterprise});
 
   @override
   Widget build(BuildContext context) {
@@ -150,11 +152,40 @@ class CustomContainerWidget extends StatelessWidget {
                                 color: Color(0xFF4A3C32),
                                 fontWeight: FontWeight.w400),
                           ),
+
+
                         ],
                       ),
                     ),
                   ],
                 ),
+            isConvertToEnterprise==true?
+                MyButton(
+                  gradient: LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
+                  height: Responsive.boxH(context, 4),
+                  width: Responsive.boxW(context, 45),
+                  borderColor: ColorHelper.borderButton,
+                  onPressed: onPressed,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Icon(
+                        Icons.add,
+                        color: ColorHelper.white,
+                        size: Responsive.boxH(context, DeviceType.isMobile(context) ? 2 : 3),
+                      ),
+                      Flexible(
+                        child: Text(tr("Contrôler l'activité"),
+                            softWrap: true,
+                            textScaler: TextScaler.linear(0.8),
+                            maxLines: 2, // Allow wrapping into two lines
+                            style: FontHelper.captionStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      ),
+                    ],
+                  ),
+                ):Container(),
               ],
             )),
       ],

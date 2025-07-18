@@ -436,13 +436,7 @@ class DataFormScreen extends StatelessWidget {
         } else {
           return buildDatePicker(field, provider);
         }
-      // case FieldType.attach:
-      //   if (field.hidden == 1) {
-      //     return const SizedBox.shrink();
-      //   } else {
-      //     return buildAttachField(field, provider);
-      //   }
-      // Placeholder for attachment logic
+
       case FieldType.location:
         if (field.hidden == 1) {
           return const SizedBox.shrink();
@@ -617,20 +611,6 @@ class DataFormScreen extends StatelessWidget {
 
   Widget buildRadioBottomSheet(Fields field, SurveyState provider) {
     final selectedValue = provider.list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""];
-    // if(field.fieldName=="are_you_the_owner" && selectedValue=="Oui"){
-    //   getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",false,formIndex,isUpdateUi: false);
-    // }
-    // else{
-    //   getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",true,formIndex,isUpdateUi: false);
-    //
-    // }
-    // if(field.fieldName=="title_deed" && selectedValue=='Autre'){
-    //   getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isUpdateUi: false);
-    // }
-    // else{
-    //   getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true,formIndex,isUpdateUi: false);
-    //
-    // }
 
     return InkWell(
       onTap: () {

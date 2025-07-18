@@ -60,10 +60,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return SafeArea(
       bottom: true,
       top: false,
-      minimum: EdgeInsets.only(bottom: Responsive.padding(context, 3)),
+      minimum: EdgeInsets.only(bottom: Responsive.padding(context, 2)),
       child: Scaffold(
         appBar: AppBar(
-          // centerTitle: le,
           title: Wrap(
             spacing: Responsive.padding(context, 5),
             children: [
@@ -119,7 +118,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         body: _screens[_currentIndex],
 
         bottomNavigationBar: SizedBox(
-          height: MediaQuery.of(context).size.shortestSide > 600 ? 130 : 80,
+          height: MediaQuery.of(context).size.shortestSide > 600 ? 130 : 70,
           child: BottomNavigationBar(
             backgroundColor: ColorHelper.biege,
             type: BottomNavigationBarType.fixed,

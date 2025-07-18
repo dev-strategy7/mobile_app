@@ -305,7 +305,6 @@ class PolygonManager {
         );
 
         final candidateParcels = getCtx()!.read<SurveyCubit>().state.spatialTree?.search(searchRect);
-        debugPrint("Candidate parcels count${candidateParcels?.length}");
         // Filter parcels inside polygon
         final parcelsInPolygon = <CadastralData>[];
         for (final datum in candidateParcels??[]) {

@@ -29,6 +29,10 @@ class ColorHelper {
   static const successStatus = Color(0xffB2F1C0);
   static const pendingSupervisorValidation = Color(0xffFFEDE4);
   static const pendingSaidChiefApproval = Color(0xFFB3E5FC);
-  static const pendingVerification =
-      Color(0xFFBDBDBD); // equivalent to Colors.grey[400]
+  static const pendingVerification = Color(0xFFBDBDBD); // equivalent to Colors.grey[400]
+  static const darkGreen=Color(0xFF2FA36B);
+  static const mapRoute=Color(0xFF4285F4);
+  static const locationPin=Color(0xFFC41E3A);
+
+
 }

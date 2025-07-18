@@ -48,6 +48,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
     }
   }
 
+
   WebViewController getWebController() {
     return WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)

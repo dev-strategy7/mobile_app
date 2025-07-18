@@ -7,7 +7,6 @@ import 'package:REPAE/helper/font_helper.dart';
 import 'package:REPAE/model/enterprise_data_model.dart';
 import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:REPAE/service/polygon_manager.dart';
-import 'package:REPAE/view/absent_of_parcel_screen.dart';
 import 'package:REPAE/widgets/absence_card_widget.dart';
 import 'package:REPAE/widgets/elevated_button.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
@@ -17,7 +16,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:hive_flutter/adapters.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
@@ -30,9 +28,6 @@ import 'package:REPAE/widgets/custom_container_widget.dart';
 
 import '../model/template_model.dart';
 
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
-import 'package:proj4dart/proj4dart.dart' as proj4;
 
 class AddSurveyScreen extends StatefulWidget {
   AddSurveyScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
@@ -623,8 +618,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                       child: hasName
                                           ? InkWell(
                                               onTap: () {
-                                                print(data.identificationEnterPriseData?.data);
-                                                print(IdentificationEnterPrise.fromJson(item.identifyFormPostData['detail']));
+
                                                 openScreen(
                                                   verifiedEnterprise,
                                                   args: LinkedHashMap.from({
@@ -636,6 +630,19 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                                 );
                                               },
                                               child: CustomContainerWidget(
+                                                isConvertToEnterprise:true,
+                                                onPressed: ()async{
+                                                  context.read<SurveyCubit>().state.selectedForm=1;
+                                                  context.read<SurveyCubit>().addEnterPrise();
+
+                                                  final enterprise= await getCtx()!.read<SurveyCubit>().convertIdFormToControlForm(item);
+                                                  data.list?[0]=enterprise;
+                                                  openScreen(enterpriseDetails,
+                                                      args: LinkedHashMap.from({"enterPriseData": enterprise,
+                                                        "data": widget.cadastralData, "index": 0,
+                                                        "polygons": polygons,
+                                                        "selectedPolygon": selectedPolygon}));
+                                                },
                                                 enterpriseModifyDate: formatDateTime(DateTime.parse(item.identifyFormPostData['detail']['modified'])).toString(),
                                                 enterpriseCreateDate: formatDateTime(DateTime.parse(item.identifyFormPostData['detail']['creation'])).toString(),
                                                 color: ColorHelper.white,
@@ -645,6 +652,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                               ),
                                             )
                                           : InkWell(
+                                        /// unsaved or error enterprises
                                               onTap: () {
                                                 var newIndex = data.list?.indexWhere((e) => (e.identifyFormPostData['detail']["name_or_trade_name"] == item.companyName) || (e.companyName == item.companyName));
 

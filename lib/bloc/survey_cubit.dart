@@ -79,6 +79,72 @@ class SurveyCubit extends Cubit<SurveyState> {
       "identifyFormPostData": item?.identifyFormPostData
     });
   }
+  Future<List<Map<String, dynamic>>> convertFilesToBase64(List files) async {
+    const String baseUrl = 'https://portail.groupstrategy7.com';
+
+    return await Future.wait(files.map((file) async {
+      final fileMap = Map<String, dynamic>.from(file ?? {});
+      final fileUrl = fileMap['file_url'];
+
+      // Construct complete URL
+      final completeUrl = (fileUrl is String && !fileUrl.startsWith('http'))
+          ? '$baseUrl$fileUrl'
+          : fileUrl;
+
+      String? base64String;
+      try {
+        if (completeUrl != null) {
+          final response = await http.get(Uri.parse(completeUrl));
+          if (response.statusCode == 200) {
+            base64String = base64Encode(response.bodyBytes);
+          }
+        }
+      } catch (e) {
+        print('Failed to convert file to base64: $e');
+      }
+
+      return {
+        if (fileMap.containsKey('file_name')) 'file_name': fileMap['file_name'],
+        if (base64String != null) 'file_data': base64String,
+      };
+    }));
+  }
+
+   Future<EnterPriseData> convertIdFormToControlForm(item) async {
+    final detail = Map<String, dynamic>.from(item?.identifyFormPostData['detail'] ?? {});
+
+    // Rename the key: from 'name_or_trade_name' to 'name_or_business_name'
+    if (detail.containsKey('name_or_trade_name')) {
+      detail['name_or_business_name'] = detail.remove('name_or_trade_name');
+    }
+    if (detail.containsKey('name')) {
+      detail['identification_name'] = detail.remove('name');
+    }
+
+    // Keep only allowed keys
+    const allowedKeys = ['name_or_business_name', 'company_address', 'latitude','longitude','cadastral_parent','files','identification_name'];
+    final filteredDetail = {
+      for (var key in allowedKeys)
+        if (detail.containsKey(key)) key: detail[key],
+    };
+
+    if (filteredDetail.containsKey('files') && filteredDetail['files'] is List) {
+      filteredDetail['files'] = await convertFilesToBase64(filteredDetail['files']);
+
+    }
+
+
+    return EnterPriseData.fromJson(
+        {
+            "companyName": item?.companyName,
+            "formPostData": {
+              "doctype": "Enterprise",
+              "detail": filteredDetail,
+              "files":filteredDetail.remove('files')
+            },
+            "identifyFormPostData": {"doctype": "Enterprise Identification", "detail": {}},
+         });
+  }
 
   disableScreen(processState) {
     emit(state.copyWith(getTemplateProcessState: processState));

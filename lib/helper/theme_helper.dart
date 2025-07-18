@@ -12,17 +12,17 @@ final ThemeData lightTheme = ThemeData(
   appBarTheme: const AppBarTheme(
     backgroundColor: ColorHelper.white,
     titleTextStyle: TextStyle(
-      fontFamily: "Poppins",
+      fontFamily: "Roboto",
       color: Colors.white,
       fontSize: 20,
     ),
     iconTheme: IconThemeData(color: Colors.black),
   ),
   textTheme: const TextTheme(
-    titleLarge: TextStyle(fontFamily: "Poppins", fontWeight: FontWeight.bold),
-    bodySmall: TextStyle(fontFamily: "Poppins", color: ColorHelper.text),
-    bodyMedium: TextStyle(fontFamily: "Poppins", color: ColorHelper.text),
-    bodyLarge: TextStyle(fontFamily: "Poppins"),
+    titleLarge: TextStyle(fontFamily: "Roboto", fontWeight: FontWeight.bold),
+    bodySmall: TextStyle(fontFamily: "Roboto", color: ColorHelper.textTitle),
+    bodyMedium: TextStyle(fontFamily: "Roboto", color: ColorHelper.textTitle),
+    bodyLarge: TextStyle(fontFamily: "Roboto"),
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: ColorHelper.orangeButton,
@@ -43,17 +43,17 @@ final ThemeData darkTheme = ThemeData(
   appBarTheme: const AppBarTheme(
     // backgroundColor: Colors.teal,
     titleTextStyle: TextStyle(
-      fontFamily: "Poppins",
+      fontFamily: "Roboto",
       color: Colors.white,
       fontSize: 20,
     ),
     iconTheme: IconThemeData(color: Colors.white),
   ),
   textTheme: const TextTheme(
-    titleLarge: TextStyle(fontFamily: "Poppins", fontWeight: FontWeight.bold),
-    bodySmall: TextStyle(fontFamily: "Poppins", color: Colors.white),
-    bodyMedium: TextStyle(fontFamily: "Poppins", color: Colors.white),
-    bodyLarge: TextStyle(fontFamily: "Poppins", color: Colors.white),
+    titleLarge: TextStyle(fontFamily: "Roboto", fontWeight: FontWeight.bold),
+    bodySmall: TextStyle(fontFamily: "Roboto", color: Colors.white),
+    bodyMedium: TextStyle(fontFamily: "Roboto", color: Colors.white),
+    bodyLarge: TextStyle(fontFamily: "Roboto", color: Colors.white),
   ),
   floatingActionButtonTheme: const FloatingActionButtonThemeData(
     backgroundColor: ColorHelper.orangeButton,

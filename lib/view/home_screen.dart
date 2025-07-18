@@ -8,7 +8,10 @@ import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/font_helper.dart';
 import 'package:REPAE/model/cadestral_survey_model.dart';
+import 'package:REPAE/view/map_bottom_sheet.dart';
+import 'package:REPAE/view/map_route_planner_sheet.dart';
 import 'package:REPAE/view/new_screen.dart';
+import 'package:REPAE/view/path_distance_time.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -19,6 +22,7 @@ import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:flutter_map_compass/flutter_map_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hive_flutter/adapters.dart';
+import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
@@ -83,7 +87,9 @@ class MyMapState extends State<MyMap> {
 
   bool hasInternet = false;
   DraggableScrollableController _controller = DraggableScrollableController();
-
+  DraggableScrollableController routeController = DraggableScrollableController();
+  ScrollController innerScrollController=ScrollController();
+  bool? isRouteBottomSheetVisible=false;
   Map<String, List<Polygon>> polygonGrid = {}; // Spatial grid for polygons
   bool isProcessingPolygons = false;
   bool isAssignedParcelsLoaded = false; // Track if assigned parcels are loaded
@@ -92,6 +98,11 @@ class MyMapState extends State<MyMap> {
   Timer? _debounce;
   double _lastZoom = 6.0; // Track the last zoom level
   bool _isZooming = false; // Track if we're currently zooming
+  Position? myLocation;
+  LatLng? _destination;
+  List<LatLng> _routePoints = [];
+  String? destinationDuration;
+  String? destinationDistance;
 
   @override
   void initState() {
@@ -182,7 +193,8 @@ class MyMapState extends State<MyMap> {
   void dispose() {
     _debounce?.cancel();
     _polygonManager?.dispose();
-    _mapEvents.close(); // ✅ Dispose stream to prevent memory leaks
+    _mapEvents.close(); // ✅ Dispose stream to preven// t memory leaks
+    innerScrollController.dispose();
 
     super.dispose();
   }
@@ -345,19 +357,19 @@ class MyMapState extends State<MyMap> {
     return (intersectCount % 2) == 1;
   }
 
-  void _swipeHideBottomSheet() {
-    if (_controller.isAttached) {
-      _controller.animateTo(
-        0.1, // Collapse to initial position
+  void _swipeHideBottomSheet(controller) {
+    if (controller.isAttached) {
+      controller.animateTo(
+        0.16, // Collapse to initial position
         duration: Duration(milliseconds: 300),
         curve: Curves.easeOut,
       );
     }
   }
 
-  void _showBottomSheet() {
-    if (_controller.isAttached) {
-      _controller.animateTo(
+  void _showBottomSheet(controller) {
+    if (controller.isAttached) {
+      controller.animateTo(
         0.8, // Expand to max height
         duration: Duration(milliseconds: 300),
         curve: Curves.easeOut,
@@ -378,6 +390,24 @@ class MyMapState extends State<MyMap> {
         break;
     }
   }
+  Future<void> getRoute(Position start, LatLng end) async {
+    final apiKey = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjlkYzhlMGIyM2E3ZTRlZDE5YmIwYjc1ZWJkODk1M2MwIiwiaCI6Im11cm11cjY0In0=';
+    final url = 'https://api.openrouteservice.org/v2/directions/driving-car?api_key=$apiKey&start=${start.longitude},${start.latitude}&end=${end.longitude},${end.latitude}';
+    debugPrint(url);
+    final res = await http.get(Uri.parse(url));
+    final json = jsonDecode(res.body);
+    debugPrint(json.toString());
+    final coords = json['features']?[0]['geometry']['coordinates'];
+    final summary = json['features']?[0]['properties']['summary'];
+
+    if(coords == null)return;
+    setState(() {
+      _routePoints = coords?.map<LatLng>((c) => LatLng(c[1], c[0])).toList();
+      destinationDuration=(summary['duration'].round()).toString();
+      destinationDistance=(summary['distance']/1000).ceil().toString();
+    });
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -400,53 +430,62 @@ class MyMapState extends State<MyMap> {
                       return FlutterMap(
                         mapController: _mapController,
                         options: MapOptions(
-                          onTap: (tapPosition, latlng) async {
+                          onTap: (tapPosition, latlng)  async {
+
                             if (_isLongPressInProgress) return;
                             // Check if a polygon was tapped
-
                             Polygon? tappedPolygon = findTappedPolygon(latlng);
                             if (tappedPolygon != null) {
                               setState(() {
                                 selectedPolygon = tappedPolygon;
+                                isRouteBottomSheetVisible = false;
+                                _destination=null;
+                                _routePoints=[];
                               });
                               // Show a toast with the polygon label
                               toast(context, "${tr("cadastral")} : ${tappedPolygon.label}");
                               // You can add additional handling here
                             }
-
+                            else{
+                              debugPrint("NO POLYGONS FOUNDS IN THIS LOCATION");
+                              return;
+                            }
                             setState(() {
                               _isLongPressInProgress = true;
                             });
                             var body = {"long": latlng.longitude.toString(), "lat": latlng.latitude.toString()};
-                            print(DateTime.now());
                             var res = await context.read<SurveyCubit>().getTouchCadastralData(body);
                             if (res?.message?.cadastralParcel == null) {
                               setState(() {
                                 _isLongPressInProgress = false; // Mark the long press action as in progress
+                                isRouteBottomSheetVisible = false;
                               });
+                              toast(context, tr("noCadastralParcelFound"));
+
                               return;
                             }
-                            print(DateTime.now());
+                            if( getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull==null)
+                             {
 
-                            var cadData = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull;
-                            if (cadData == null) {
+                               setState(() {
+                                 _isLongPressInProgress = false; // Mark the long press action as in progress
+                                 isRouteBottomSheetVisible = false;
+
+                               });
+                               toast(context, tr("noCadastralParcelFound"));
+
+                             }
+                            else{
                               setState(() {
                                 _isLongPressInProgress = false; // Mark the long press action as in progress
+                                isRouteBottomSheetVisible = true;
+                                _destination=latlng;
+
+                                myLocation= position;
                               });
-                              return;
                             }
-                            await getCtx()!.read<SurveyCubit>().emptyData();
-                            getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!, cadData.name);
 
-                            getCtx()!.read<SurveyCubit>().getCurrentLocation();
-                            getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(getCtx()!);
 
-                            await openScreen(addSurvey, args: LinkedHashMap.from({"data": cadData, "selectedPolygon": selectedPolygon, "polygonManager": _polygonManager}));
-                            Future.delayed(const Duration(seconds: 0), () {
-                              setState(() {
-                                _isLongPressInProgress = false; // Mark the long press action as in progress
-                              });
-                            });
                           },
                           onMapEvent: (MapEvent event) {
                             event.camera.center;
@@ -517,8 +556,10 @@ class MyMapState extends State<MyMap> {
                               : null,
                         ),
                         children: [
+
                           // Base tile layer
                           TileLayer(
+                            retinaMode: false,
                             urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                             userAgentPackageName: "com.example.REPAE",
                             additionalOptions: {
@@ -530,8 +571,6 @@ class MyMapState extends State<MyMap> {
                               ),
                             ),
                             keepBuffer: 5,
-                            // Keep more tiles in memory (default is 2)
-                            panBuffer: 2,
                             tileDisplay: TileDisplay.fadeIn(
                               duration: Duration(milliseconds: 200),
                               // startOpacity: 1.0,
@@ -576,7 +615,22 @@ class MyMapState extends State<MyMap> {
                                 );
                               },
                             ),
-
+                          if (_routePoints.isNotEmpty)
+                            PolylineLayer(
+                              polylines: [
+                                Polyline(
+                                  points: _routePoints,
+                                  color: ColorHelper.mapRoute,
+                                  strokeWidth: 8,
+                                ),
+                                Polyline(
+                                  points: [_routePoints.last, _destination??LatLng(0.0, 0.0)], // your two LatLng points
+                                  strokeWidth: 5.0,
+                                  color: Colors.black45,
+                                  pattern: StrokePattern.dotted(), // this enables dotted line
+                                ),
+                              ],
+                            ),
                           // Current location marker
                           MarkerLayer(markers: [
                             Marker(
@@ -585,6 +639,81 @@ class MyMapState extends State<MyMap> {
                               height: 80,
                               child: const Icon(Icons.location_pin, color: Colors.red),
                             ),
+                            if(_routePoints.isNotEmpty)
+                              Marker(
+                                point: _routePoints.last,
+                                width: 20,
+                                height: 20,
+                                child: Container(
+                                  width: 15,
+                                  height: 15,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha:1),
+                                        blurRadius: 6,
+                                        offset: Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+                            if(_destination!=null)
+                              Marker(
+                                point: _destination ?? LatLng(0.0, 0.0),
+                                width: 60,
+                                height: 60,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Material(
+                                      elevation: 6,
+                                      shape: CircleBorder(),
+                                      color: Colors.transparent,
+                                      shadowColor: Colors.black54,
+                                      child: Icon(
+                                        Icons.location_pin,
+                                        color: ColorHelper.locationPin,
+                                        size: 40,
+                                      ),
+                                    ),
+                                    Container(
+                                      width: 8,
+                                      height: 8,
+                                      decoration: BoxDecoration(
+                                        color: Colors.black26,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            if(_routePoints.isNotEmpty)
+                              Marker(
+                                point: _routePoints.first,
+                                width: 20,
+                                height: 20,
+                                child: Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: Colors.grey,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha:1),
+                                        blurRadius: 6,
+                                        offset: Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+
+
                             ...finalMarkers
                           ]),
                           // Enterprise markers with clustering
@@ -675,7 +804,42 @@ class MyMapState extends State<MyMap> {
                               ),
                             ),
                           ),
+                          isRouteBottomSheetVisible==true ?
+                          Positioned(
+                            top: DeviceType.isMobile(context) ? 100 : 170,
+                            left: 30,
+                            child: Container(
+                              // padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 1)),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              child: Column(
+                                children: [
+                                  FloatingActionButton(
+                                    elevation: 0,
+                                    heroTag: 'back_button',
+                                    backgroundColor: Colors.transparent,
+                                    // <-- Change this to any color you want
+                                    mini: true,
+                                    child: Icon(
+                                      Icons.arrow_back,
+                                      color: Colors.black,
+                                    ),
+                                    onPressed: () {
+                                      setState(() {
+                                        selectedPolygon=null;
+                                        _routePoints=[];
+                                        isRouteBottomSheetVisible=false;
+                                        _destination=null;
+                                      });
+                                    },
+                                  ),
 
+                                ],
+                              ),
+                            ),
+                          ):SizedBox.shrink( ),
                           Visibility(
                             visible: !isMapLoaded,
                             child: Center(child: LogoWaveFillTransparent()),
@@ -711,9 +875,9 @@ class MyMapState extends State<MyMap> {
                 GestureDetector(
                   onVerticalDragUpdate: (details) {
                     if (details.primaryDelta! < -5) {
-                      _showBottomSheet(); // Detect swipe up
+                      _showBottomSheet(_controller); // Detect swipe up
                     } else if (details.primaryDelta! > 5) {
-                      _swipeHideBottomSheet(); // Detect swipe down
+                      _swipeHideBottomSheet(_controller); // Detect swipe down
                     }
                   },
                   child: DraggableScrollableSheet(
@@ -821,7 +985,73 @@ class MyMapState extends State<MyMap> {
                     },
                   ),
                 ),
+        if(isRouteBottomSheetVisible==true)
+        DraggableScrollableSheet(
+            controller: routeController,
+            snapAnimationDuration: Duration(milliseconds: 500),
+            snap: true,
+            initialChildSize: 0.5,
+            minChildSize: 0.16,
+            maxChildSize: 0.6,
+            builder: (context, scrollController) {
+              return Container(
+                decoration: const BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 5,
+                      offset: Offset(0, -2),
+                    ),
+                  ],
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+                ),
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  child:
+                  LocationDetailsSheet(
+                    isRoute: _routePoints.isNotEmpty,
+                      duration:destinationDuration,
+                    distance: destinationDistance,
+                    cadastralData: getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull,
+                    position: _destination??LatLng(0.0, 0.0),
+                    onViewCadastralParcelClick: (position) async {
+                      var cadData = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull;
+                      if (cadData == null) {
+                        setState(() {
+                          _isLongPressInProgress = false; // Mark the long press action as in progress
+                        });
+                        return;
+                      }
+                      await getCtx()!.read<SurveyCubit>().emptyData();
+                      getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!, cadData.name);
+                      getCtx()!.read<SurveyCubit>().getCurrentLocation();
+                      getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(getCtx()!);
+                      await openScreen(addSurvey, args: LinkedHashMap.from({"data": cadData, "selectedPolygon": selectedPolygon, "polygonManager": _polygonManager}));
+                      Future.delayed(const Duration(seconds: 0), () {
+                        setState(() {
+                          _isLongPressInProgress = false; // Mark the long press action as in progress
+                        });
+                      });
+                    },
+                    onGetRouteMapClick: (latlng) {
+                      getRoute(myLocation!, latlng);
+                      _swipeHideBottomSheet(routeController);
 
+                      setState(() {
+                        scrollController.animateTo(0.0, duration: Duration(milliseconds: 500), curve: Curves.easeIn);
+
+                        _mapController.move(LatLng((myLocation?.latitude??0.0),(myLocation?.longitude??0.0)), 17);
+                        _mapController.rotate(0);
+                      });
+
+                    },
+                  )
+
+                ),
+
+              );
+            }),
                 /// Floating button positioned at the bottom right
                 Column(
                   mainAxisAlignment: MainAxisAlignment.start,
@@ -913,6 +1143,7 @@ class MyMapState extends State<MyMap> {
                         ),
                       ),
                     ),
+
                   ],
                 )
               ],
