@@ -1070,7 +1070,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
             snapAnimationDuration: Duration(milliseconds: 500),
             snap: true,
             initialChildSize: 0.5,
-            minChildSize: 0.16,
+            minChildSize: DeviceType.isMobile(context)?0.16:0.14,
             maxChildSize: 0.6,
             builder: (context, scrollController) {
               return Container(

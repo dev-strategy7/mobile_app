@@ -113,7 +113,7 @@ class FontHelper {
 
   static TextStyle smallStyle({
     required Color color,
-    FontWeight fontWeight = FontWeight.w300,
+    FontWeight fontWeight = FontWeight.w400,
     double letterSpacing = 0.0,
   }) {
     return TextStyle(

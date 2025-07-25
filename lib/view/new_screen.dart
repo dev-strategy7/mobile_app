@@ -198,7 +198,7 @@ class _NewScreenState extends State<NewScreen> {
                 child: Column(
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 3), vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 1 : 1.5)),
+                      padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 3), vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 1 : 2)),
                       child: CommonSortFilterWidget(filter: []),
                     ),
                     Divider(
@@ -312,7 +312,7 @@ class _NewScreenState extends State<NewScreen> {
                                         // Animated expansion content
                                         AnimatedContainer(
                                           duration: Duration(milliseconds: 300),
-                                          height: isExpanded ? Responsive.boxH(context, DeviceType.isMobile(context) ? 50 : 60) : 0,
+                                          height: isExpanded ? Responsive.boxH(context, DeviceType.isMobile(context) ? 45 : 54) : 0,
                                           child: isExpanded
                                               ? (_loading && _expandedIndex == index
                                               ? SizedBox(

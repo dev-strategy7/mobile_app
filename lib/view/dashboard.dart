@@ -60,7 +60,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return SafeArea(
       bottom: true,
       top: false,
-      minimum: EdgeInsets.only(bottom: Responsive.padding(context, 2)),
+      minimum: EdgeInsets.only(bottom: Responsive.padding(context, 3)),
       child: Scaffold(
         appBar: AppBar(
           title: Wrap(

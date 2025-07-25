@@ -47,7 +47,7 @@ class _MapCardShimmerWidgetState extends State<MapCardShimmerWidget>
             return Container(
               width: widget.width,
               height: Responsive.boxH(
-                  context, DeviceType.isMobile(context) ? 39 : 45),
+                  context, DeviceType.isMobile(context) ? 44 : 50),
               decoration: BoxDecoration(
                 borderRadius:
                     BorderRadius.circular(Responsive.boxH(context, 2)),

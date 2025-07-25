@@ -1,4 +1,5 @@
 import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/model/cadestral_survey_model.dart';
 import 'package:REPAE/view/map_route_planner_sheet.dart';
 import 'package:REPAE/view/path_distance_time.dart';
@@ -10,6 +11,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../bloc/survey_cubit.dart';
 import '../helper/dependency.dart';
+import '../helper/font_helper.dart';
 
 class LocationDetailsSheet extends StatelessWidget {
    final LatLng position;
@@ -54,9 +56,9 @@ class LocationDetailsSheet extends StatelessWidget {
          ) :Container(),
 
 
-          Text('Parcelle cadastrale', style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.bold)),
+          Text('Parcelle cadastrale', style: FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold)),
 
-          Text(cadastralData?.cadastralParcel??""),
+          Text(cadastralData?.cadastralParcel??"",style: FontHelper.captionStyle(color: Colors.black)),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -70,7 +72,7 @@ class LocationDetailsSheet extends StatelessWidget {
                     color: ColorHelper.biege, // Replace with your soft pink/biege
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(isVisited?tr("visited"):tr("toVisit"),style: getTextTheme(context).bodySmall?.copyWith(fontWeight: FontWeight.bold))),
+                  child: Text(isVisited?tr("visited"):tr("toVisit"),style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold))),
               Container(
                   padding: EdgeInsets.symmetric(
                       horizontal: 10,
@@ -79,7 +81,7 @@ class LocationDetailsSheet extends StatelessWidget {
                     color: ColorHelper.cyan, // White background for the second tag
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(("${cadastralData?.enterpriseCount.toString()??"0"} Enterprises"),style: getTextTheme(context).bodySmall?.copyWith(fontWeight: FontWeight.bold))),
+                  child: Text(("${cadastralData?.enterpriseCount.toString()??"0"} Enterprises"),style:FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold))),
             ],
           ),
           Divider(),
@@ -90,7 +92,7 @@ class LocationDetailsSheet extends StatelessWidget {
 
             children: [
 
-              Text(cadastralData?.name??""),
+              Text(cadastralData?.name??"",style: FontHelper.smallStyle(color: Colors.black)),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -99,11 +101,11 @@ class LocationDetailsSheet extends StatelessWidget {
                             children:[
                               TextSpan(
                                   text: "Section:",
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)
+                                  style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
                                   text: cadastralData?.section,
-                                  style: Theme.of(context).textTheme.bodySmall
+                                  style: FontHelper.smallStyle(color: Colors.black)
                               ),
                             ]
                         )
@@ -113,11 +115,11 @@ class LocationDetailsSheet extends StatelessWidget {
                             children:[
                               TextSpan(
                                   text: "LOTS:",
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)
+                                  style:FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
                                   text: cadastralData?.lots,
-                                  style: Theme.of(context).textTheme.bodySmall
+                                  style: FontHelper.smallStyle(color: Colors.black)
                               ),
                             ]
                         )
@@ -127,11 +129,11 @@ class LocationDetailsSheet extends StatelessWidget {
                             children:[
                               TextSpan(
                                   text: "ILOTS:",
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)
+                                  style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
                                   text: cadastralData?.ilots,
-                                  style: Theme.of(context).textTheme.bodySmall
+                                  style: FontHelper.smallStyle(color: Colors.black)
                               ),
                             ]
                         )
@@ -141,11 +143,11 @@ class LocationDetailsSheet extends StatelessWidget {
                             children:[
                               TextSpan(
                                   text: "SAID:",
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)
+                                  style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
                                   text: cadastralData?.said,
-                                  style: Theme.of(context).textTheme.bodySmall
+                                  style: FontHelper.smallStyle(color: Colors.black)
                               ),
                             ]
                         )
@@ -158,11 +160,11 @@ class LocationDetailsSheet extends StatelessWidget {
                       children:[
                         TextSpan(
                             text: "${tr("creation")}: ",
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)
+                            style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
                         ),
                         TextSpan(
                             text: formatDateTime(DateTime.parse(cadastralData?.creation??"")),
-                            style: Theme.of(context).textTheme.bodySmall
+                            style: FontHelper.smallStyle(color: Colors.black)
                         ),
                       ]
                   )
@@ -172,11 +174,11 @@ class LocationDetailsSheet extends StatelessWidget {
                       children:[
                         TextSpan(
                             text: "${tr("modified")}: ",
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)
+                            style:FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
                         ),
                         TextSpan(
                             text: formatDateTime(DateTime.parse(cadastralData?.modified ??"")),
-                            style: Theme.of(context).textTheme.bodySmall
+                            style: FontHelper.smallStyle(color: Colors.black)
                         ),
                       ]
                   )
@@ -187,15 +189,15 @@ class LocationDetailsSheet extends StatelessWidget {
               Row(
                 children: [
                   Icon(Icons.location_pin,color: ColorHelper.darkGreen,),
-                  Text(tr("addressCadastral"),style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
+                  Text(tr("addressCadastral"),style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)),
                 ],
               ),
-              Text(cadastralData?.cadastralParcelAddress??"",style: Theme.of(context).textTheme.bodySmall),
+              Text(cadastralData?.cadastralParcelAddress??"",style: FontHelper.smallStyle(color: Colors.black)),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("latitude: ${double.parse(cadastralData?.latitude??"").toStringAsFixed(4)}"),
-                  Text("longitude: ${double.parse(cadastralData?.longitude??"").toStringAsFixed(4)}")
+                  Text("latitude: ${double.parse(cadastralData?.latitude??"").toStringAsFixed(4)}",style: FontHelper.smallStyle(color: Colors.black)),
+                  Text("longitude: ${double.parse(cadastralData?.longitude??"").toStringAsFixed(4)}",style: FontHelper.smallStyle(color: Colors.black))
                 ],
               ),
 
@@ -204,19 +206,19 @@ class LocationDetailsSheet extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   MyButton(
-                    height: 40,
+                    height: DeviceType.isMobile(context)?40:49,
                       gradient: LinearGradient(colors: [ColorHelper.biege,ColorHelper.biege]),
                       borderColor: ColorHelper.text ,
                       onPressed:()=> onViewCadastralParcelClick(position),
-                      child: Text("Voir la parcelle cadastrale")),
+                      child: Text("Voir la parcelle cadastrale",style: FontHelper.smallStyle(color: Colors.black))),
                   MyButton(
-                    height: 40,
+                    height: DeviceType.isMobile(context)?40:49,
                       gradient: LinearGradient(colors: [ColorHelper.darkGreen,ColorHelper.darkGreen]),
                       onPressed:()=> onGetRouteMapClick(position,"driving-car"),
                       child: Row(
                         children: [
                           Icon(Icons.turn_slight_right,color: Colors.white,),
-                          Text("S'y rendre",style: getTextTheme(context).bodySmall?.copyWith(color:Colors.white),),
+                          Text("S'y rendre",style: FontHelper.smallStyle(color: Colors.white)),
                         ],
                       )
                   ),

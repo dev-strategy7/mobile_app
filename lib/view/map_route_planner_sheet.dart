@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../helper/dependency.dart';
+import '../helper/font_helper.dart';
 
 class RouteSummaryCard extends StatefulWidget {
   final String duration;
@@ -63,12 +64,11 @@ class _RouteSummaryCardState extends State<RouteSummaryCard> {
                 Row(
                   children: [
                     Text(widget.duration,
-                        style: getTextTheme(context).bodyLarge?.copyWith(
-                            color: const Color(0xFF1EC38B),
+                        style: FontHelper.bodyStyle(color: Color(0xFF1EC38B),
                             fontWeight: FontWeight.bold)),
                     const SizedBox(width: 8),
                     Text(widget.distance,
-                        style: getTextTheme(context).bodyLarge),
+                        style: FontHelper.bodyStyle(color: Colors.black)),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -80,12 +80,13 @@ class _RouteSummaryCardState extends State<RouteSummaryCard> {
                           ? Icons.directions_car
                           : Icons.directions_walk,
                       color: Colors.grey,
+                      size: 40,
                     ),
                     Text(
                       isCarSelected
                           ? "Itinéraire le plus rapide"
                           : "Itinéraire à pied",
-                      style: TextStyle(color: Colors.grey[600]),
+                      style: FontHelper.smallStyle(color: Colors.grey[600]??Colors.grey),
                     ),
                     const SizedBox(width: 12),
                     ToggleButtons(
