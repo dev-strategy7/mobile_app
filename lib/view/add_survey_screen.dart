@@ -137,9 +137,9 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             stream: data.currentPosition,
                             builder: (context, snapshot) {
                               final Position? position = snapshot.hasData ? snapshot.data : null;
-                              if (!snapshot.hasData) {
-                                // toast(context, 'Location not available');
-                              } else {}
+                              // if (!snapshot.hasData) {
+                              //   // toast(context, 'Location not available');
+                              // } else {}
 
                               return FlutterMap(
                                 mapController: _mapController,
@@ -150,7 +150,6 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                       // Give it one more microtask turn to stabilize the camera
                                       Future.delayed(Duration(milliseconds: 20), () async {
                                         final bounds = _mapController.camera.visibleBounds;
-
                                         widget._polygonManager?.updateVisibleRegion(bounds, 20);
                                       });
                                     });
@@ -178,7 +177,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                     ),
                                   ),
                                   StreamBuilder<List<Polygon>>(
-                                    stream: widget._polygonManager!.polygonsStream,
+                                    stream: widget._polygonManager?.polygonsStream,
                                     builder: (context, snapshot) {
                                       // Always provide a default empty list
                                       polygons = snapshot.data ?? [];
@@ -354,7 +353,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 ),
                                 TextSpan(
                                   text: formatDateTime(
-                                    (widget.cadastralData.creation != null && widget.cadastralData.creation!.isNotEmpty) ? DateTime.parse(widget.cadastralData.creation!) : DateTime.now(),
+                                    (widget.cadastralData.creation != null && (widget.cadastralData.creation??"").isNotEmpty) ? DateTime.parse(widget.cadastralData.creation??"") : DateTime.now(),
                                   ),
                                   style: FontHelper.smallStyle(
                                     fontWeight: FontWeight.w400,
@@ -376,7 +375,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 ),
                                 TextSpan(
                                   text: formatDateTime(
-                                    (widget.cadastralData.modified != null && widget.cadastralData.modified!.isNotEmpty) ? DateTime.parse(widget.cadastralData.modified!) : DateTime.now(),
+                                    (widget.cadastralData.modified != null && (widget.cadastralData.modified??"").isNotEmpty) ? DateTime.parse(widget.cadastralData.modified??"") : DateTime.now(),
                                   ),
                                   style: FontHelper.smallStyle(
                                     fontWeight: FontWeight.w400,
@@ -631,12 +630,14 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                               },
                                               child: CustomContainerWidget(
                                                 isConvertToEnterprise:true,
+                                                convertedToEnterprise: (item.identifyFormPostData['detail']?['converted_to_enterprise']??""),
                                                 onPressed: ()async{
                                                   context.read<SurveyCubit>().state.selectedForm=1;
                                                   context.read<SurveyCubit>().addEnterPrise();
 
                                                   final enterprise= await getCtx()!.read<SurveyCubit>().convertIdFormToControlForm(item);
                                                   data.list?[0]=enterprise;
+                                                  item.identifyFormPostData['detail']?['converted_to_enterprise']='Oui';
                                                   openScreen(enterpriseDetails,
                                                       args: LinkedHashMap.from({"enterPriseData": enterprise,
                                                         "data": widget.cadastralData, "index": 0,
@@ -675,14 +676,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                                 validated: item.identifyFormPostData?['detail']?['name'] != null,
                                                 child: Container(
                                                   margin: const EdgeInsets.only(right: 8),
-                                                  // decoration: BoxDecoration(
-                                                  //   color: getSurveyStatusColor(status ?? SurveyStatus.issue),
-                                                  //   borderRadius: BorderRadius.circular(Responsive.boxW(context, 5)),
-                                                  //   border: Border.all(
-                                                  //     color: (status == SurveyStatus.supervisorRejected || status == SurveyStatus.saidCheifRejected) ? Colors.red : Colors.transparent,
-                                                  //     width: 2,
-                                                  //   ),
-                                                  // ),
+
                                                   height: Responsive.boxH(context, 5),
                                                   width: Responsive.boxW(context, 5),
                                                 ),

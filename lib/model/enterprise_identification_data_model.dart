@@ -60,7 +60,7 @@ class IdentificationEnterPrise {
   String? dateAndTimeOfTheAppointment;
   String? respondentsPhoneNumber;
   String? managersPhoneNumber;
-
+  String? convertedToEnterprise;
   String? doctype;
   List<dynamic>? files;
 
@@ -98,6 +98,7 @@ class IdentificationEnterPrise {
       this.respondentsPhoneNumber,
       this.managersPhoneNumber,
       this.doctype,
+        this.convertedToEnterprise,
       this.files});
 
   IdentificationEnterPrise.fromJson(Map<String, dynamic> json) {
@@ -136,6 +137,7 @@ class IdentificationEnterPrise {
     managersPhoneNumber = json['managers_phone_number'];
     doctype = json['doctype'];
     files = json['files'];
+    convertedToEnterprise=json['converted_to_enterprise'];
   }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
@@ -144,6 +146,7 @@ class IdentificationEnterPrise {
     data['creation'] = this.creation;
     data['modified'] = this.modified;
     data['modified_by'] = this.modifiedBy;
+    data['converted_to_enterprise']=this.convertedToEnterprise;
     data['docstatus'] = this.docstatus;
     data['idx'] = this.idx;
     data['workflow_state'] = this.workflowState;

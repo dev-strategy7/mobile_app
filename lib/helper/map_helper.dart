@@ -23,10 +23,12 @@ class MapHelper {
         permission == LocationPermission.always;
   }
 
-  Future<LatLng> getCurrentLocation() async {
+  Future<LatLng>getCurrentLocation() async {
     Position position = await Geolocator.getCurrentPosition(
+
         locationSettings:
             const LocationSettings(accuracy: LocationAccuracy.high));
+    print(position);
     return LatLng(position.latitude, position.longitude);
     // print(position);
     // return GeoPoint(latitude: position.latitude, longitude: position.longitude);

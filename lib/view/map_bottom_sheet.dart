@@ -1,17 +1,20 @@
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/model/cadestral_survey_model.dart';
+import 'package:REPAE/view/map_route_planner_sheet.dart';
 import 'package:REPAE/view/path_distance_time.dart';
 import 'package:REPAE/widgets/elevated_button.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../bloc/survey_cubit.dart';
 import '../helper/dependency.dart';
 
 class LocationDetailsSheet extends StatelessWidget {
    final LatLng position;
    Function(LatLng position) onViewCadastralParcelClick;
-   Function(LatLng position) onGetRouteMapClick;
+   Function(LatLng position,String profile) onGetRouteMapClick;
    final CadastralData? cadastralData;
    bool? isRoute;
    String? distance;
@@ -24,7 +27,7 @@ class LocationDetailsSheet extends StatelessWidget {
     bool isVisited=((cadastralData?.enterpriseIdentificationCount ?? 0) > 0 || (cadastralData?.enterpriseCount ?? 0) > 0 || (cadastralData?.isAbsenceOfEconomicActivity?.toLowerCase()=="yes") || (cadastralData?.isAbsenceOfEconomicActivity?.toLowerCase()=="no"));
 
     return Container(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.symmetric(horizontal: 18,vertical: 5),
       child:
 
       cadastralData!=null?
@@ -42,7 +45,10 @@ class LocationDetailsSheet extends StatelessWidget {
           isRoute==true?
          Column(
            children: [
-             RouteSummaryCard(duration: duration??"", distance: distance??""),
+             RouteSummaryCard(duration: duration??"", distance: distance??"",profile: getCtx()!.read<SurveyCubit>().state.routesResponses?.metadata?.query.profile,
+
+               onChangeRoute:(profile)=> onGetRouteMapClick(position,profile),
+             ),
              Divider()
            ],
          ) :Container(),
@@ -206,7 +212,7 @@ class LocationDetailsSheet extends StatelessWidget {
                   MyButton(
                     height: 40,
                       gradient: LinearGradient(colors: [ColorHelper.darkGreen,ColorHelper.darkGreen]),
-                      onPressed:()=> onGetRouteMapClick(position),
+                      onPressed:()=> onGetRouteMapClick(position,"driving-car"),
                       child: Row(
                         children: [
                           Icon(Icons.turn_slight_right,color: Colors.white,),

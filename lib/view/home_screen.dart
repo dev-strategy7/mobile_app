@@ -38,6 +38,7 @@ import '../model/enterprise_data_model.dart';
 import '../model/marker_model.dart';
 import '../service/markers_manager.dart';
 import '../service/polygon_manager.dart';
+import '../widgets/follow_location_map.dart';
 import '../widgets/logo_wave_loader.dart';
 import '../widgets/marker_widget.dart';
 
@@ -64,7 +65,7 @@ class MyMap extends StatefulWidget {
   MyMapState createState() => MyMapState();
 }
 
-class MyMapState extends State<MyMap> {
+class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   late final _mapController = MapController();
   var zoom;
   LatLng? currentLocation = const LatLng(0, 0);
@@ -103,6 +104,10 @@ class MyMapState extends State<MyMap> {
   List<LatLng> _routePoints = [];
   String? destinationDuration;
   String? destinationDistance;
+  bool routeAlreadyUpdated=false;
+  LatLng? _lastPosition;
+  late MapCameraAnimator _cameraAnimator;
+
 
   @override
   void initState() {
@@ -157,6 +162,10 @@ class MyMapState extends State<MyMap> {
         });
       }
     });
+    _cameraAnimator = MapCameraAnimator(
+      mapController: _mapController,
+      vsync: this,
+    );
   }
 
   showRegionscount() async {
@@ -390,23 +399,81 @@ class MyMapState extends State<MyMap> {
         break;
     }
   }
-  Future<void> getRoute(Position start, LatLng end) async {
-    final apiKey = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjlkYzhlMGIyM2E3ZTRlZDE5YmIwYjc1ZWJkODk1M2MwIiwiaCI6Im11cm11cjY0In0=';
-    final url = 'https://api.openrouteservice.org/v2/directions/driving-car?api_key=$apiKey&start=${start.longitude},${start.latitude}&end=${end.longitude},${end.latitude}';
-    debugPrint(url);
-    final res = await http.get(Uri.parse(url));
-    final json = jsonDecode(res.body);
-    debugPrint(json.toString());
-    final coords = json['features']?[0]['geometry']['coordinates'];
-    final summary = json['features']?[0]['properties']['summary'];
+
+  bool isUserOnRoute(LatLng current, List<LatLng> route, {double threshold = 20}) {
+    for (int i = 0; i < route.length - 1; i++) {
+      final start = route[i];
+      final end = route[i + 1];
+
+      // Check distance from current location to the route segment
+      double distance = _distanceToSegment(current, start, end);
+      if (distance <= threshold) return true;
+    }
+    return false;
+  }
+
+  double _distanceToSegment(LatLng p, LatLng v, LatLng w) {
+    double l2 = _distanceSquared(v, w);
+    if (l2 == 0) return Geolocator.distanceBetween(p.latitude, p.longitude, v.latitude, v.longitude);
+    double t = ((p.latitude - v.latitude) * (w.latitude - v.latitude) +
+        (p.longitude - v.longitude) * (w.longitude - v.longitude)) / l2;
+    t = max(0, min(1, t));
+    double latProj = v.latitude + t * (w.latitude - v.latitude);
+    double lonProj = v.longitude + t * (w.longitude - v.longitude);
+    return Geolocator.distanceBetween(p.latitude, p.longitude, latProj, lonProj);
+  }
+
+  double _distanceSquared(LatLng v, LatLng w) {
+    double dLat = v.latitude - w.latitude;
+    double dLon = v.longitude - w.longitude;
+    return dLat * dLat + dLon * dLon;
+  }
+
+
+
+  Future<void> getRoute(Position start, LatLng end,String profile,isUpdateCamera) async {
+
+    await getCtx()!.read<SurveyCubit>().getRouteForMap(profile, start, end);
+    final coords = getCtx()!.read<SurveyCubit>().state.routesResponses?.features[0].geometry.coordinates;
+    final summary = getCtx()!.read<SurveyCubit>().state.routesResponses?.features[0].properties.summary;
 
     if(coords == null)return;
     setState(() {
-      _routePoints = coords?.map<LatLng>((c) => LatLng(c[1], c[0])).toList();
-      destinationDuration=(summary['duration'].round()).toString();
-      destinationDistance=(summary['distance']/1000).ceil().toString();
+      _routePoints = coords.map<LatLng>((c) => LatLng(c[1], c[0])).toList();
+      final durationSeconds = summary?.duration.round() ?? 0;
+
+      if (durationSeconds >= 3600) {
+        final hours = durationSeconds ~/ 3600;
+        final minutes = (durationSeconds % 3600) ~/ 60;
+        destinationDuration = "${hours}h ${minutes}min";
+      } else {
+        final minutes = durationSeconds ~/ 60;
+        destinationDuration = "${minutes}min";
+      }
+
+      final distanceMeters = summary?.distance ?? 0.0;
+
+      if (distanceMeters >= 1000) {
+        destinationDistance = "${(distanceMeters / 1000).toStringAsFixed(1)} km";
+      } else {
+        destinationDistance = "${distanceMeters.round()} m";
+      }
+      if(isUpdateCamera){
+        final coordinates = _routePoints; // List<LatLng>
+        final cameraFit = CameraFit.coordinates(
+          coordinates: coordinates,
+          padding: EdgeInsets.all(100),  // Optional: for spacing around the route
+          maxZoom: 17,                  // Optional: prevent zooming in too much
+        );
+
+        _mapController.fitCamera(cameraFit);
+
+      }
+
     });
   }
+
+
 
 
   @override
@@ -423,9 +490,21 @@ class MyMapState extends State<MyMap> {
                     stream: positionStream,
                     builder: (context, snapshot) {
                       final Position? position = snapshot.hasData ? snapshot.data : null;
+                      // currentLocation=(LatLng((position?.latitude??0.0),(position?.longitude??0.0)));
 
-                      if (!snapshot.hasData) {
-                      } else {}
+                      bool onPath = isUserOnRoute(LatLng((position?.latitude??0.0), (position?.longitude??0.0)), _routePoints, threshold: 25); // 25 meters tolerance
+                      if (!onPath) {
+                        // Trigger route recalculation only once when off path
+                        if (!routeAlreadyUpdated) {
+                          routeAlreadyUpdated = true;
+                          if(position!=null) {
+                            getRoute(position,_destination??LatLng(0.0, 0.0), state.routesResponses?.metadata?.query.profile??"",false);
+                          }
+                        }
+                      } else {
+                        routeAlreadyUpdated = false; // Reset for future detection
+                      }
+
 
                       return FlutterMap(
                         mapController: _mapController,
@@ -503,7 +582,6 @@ class MyMapState extends State<MyMap> {
                           interactionOptions: const InteractionOptions(rotationThreshold: 100),
 
                           initialCenter: LatLng(position?.latitude ?? currentLocation!.latitude, position?.longitude ?? currentLocation!.longitude),
-                          //    initialCenter:   LatLng(5.27024, -4.00193),
 
                           // Set fallback if initialPosition is null
                           initialZoom: 9,
@@ -622,6 +700,7 @@ class MyMapState extends State<MyMap> {
                                   points: _routePoints,
                                   color: ColorHelper.mapRoute,
                                   strokeWidth: 8,
+                                  pattern: state.routesResponses?.metadata?.query.profile=="driving-car"?StrokePattern.solid():StrokePattern.dotted(),
                                 ),
                                 Polyline(
                                   points: [_routePoints.last, _destination??LatLng(0.0, 0.0)], // your two LatLng points
@@ -806,7 +885,7 @@ class MyMapState extends State<MyMap> {
                           ),
                           isRouteBottomSheetVisible==true ?
                           Positioned(
-                            top: DeviceType.isMobile(context) ? 100 : 170,
+                            top: DeviceType.isMobile(context) ? 20 : 35,
                             left: 30,
                             child: Container(
                               // padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 1)),
@@ -852,9 +931,9 @@ class MyMapState extends State<MyMap> {
                   bottom: Responsive.boxH(context, 13), // Adjust to place it above the draggable sheet
                   right: Responsive.boxW(context, 3), // Adjust for right-side placement
                   child: IconButton(
-                    onPressed: () {
+                    onPressed: () async {
                       if (currentLocation != null) {
-                        initMapLoad();
+                        await initMapLoad();
                         _mapController.move(currentLocation!, 18);
                         _mapController.rotate(0);
                       } else {
@@ -1034,9 +1113,10 @@ class MyMapState extends State<MyMap> {
                         });
                       });
                     },
-                    onGetRouteMapClick: (latlng) {
-                      getRoute(myLocation!, latlng);
+                    onGetRouteMapClick: (latlng,profile) {
+                      getRoute(myLocation!, latlng,profile,true);
                       _swipeHideBottomSheet(routeController);
+
 
                       setState(() {
                         scrollController.animateTo(0.0, duration: Duration(milliseconds: 500), curve: Curves.easeIn);
@@ -1053,6 +1133,7 @@ class MyMapState extends State<MyMap> {
               );
             }),
                 /// Floating button positioned at the bottom right
+                if(isRouteBottomSheetVisible!=true)
                 Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -1060,7 +1141,7 @@ class MyMapState extends State<MyMap> {
                     SizedBox(height: Responsive.boxH(context, 2)), // Spacing from top
                     Center(
                       child: SizedBox(
-                        height: Responsive.boxH(context, DeviceType.isMobile(context) ? 8 : 9),
+                        height: Responsive.boxH(context, DeviceType.isMobile(context) ? 9 : 9),
                         width: Responsive.boxW(context, 90),
                         child: Card(
                           color: Colors.white,
@@ -1103,7 +1184,7 @@ class MyMapState extends State<MyMap> {
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
                                     Padding(
-                                      padding: EdgeInsets.only(top: Responsive.padding(context, 5), bottom: DeviceType.isTablet(context) ? 12 : 0),
+                                      padding: EdgeInsets.only(top: Responsive.padding(context, 5), bottom: DeviceType.isTablet(context) ? 12 : 4 ),
                                       child: Icon(Icons.arrow_forward, size: Responsive.boxH(context, 2), color: Colors.orange),
                                     ),
                                   ],
@@ -1229,7 +1310,7 @@ class MyMapState extends State<MyMap> {
     });
   }
 
-  void initMapLoad() async {
+  Future<void> initMapLoad() async {
     MapHelper().checkLocationPermission().then((_) async {
       LatLng? currentPosition = await MapHelper().getCurrentLocation();
       print(currentPosition);
@@ -1239,8 +1320,7 @@ class MyMapState extends State<MyMap> {
         setState(() {
           currentLocation = LatLng(currentPosition.latitude, currentPosition.longitude);
           _mapController.move(currentLocation!, 17);
-          // currentLocation =
-          //     const LatLng(5.295562, -3.976833);
+
           _mapController.move(currentLocation!, 19);
         });
       } else {
@@ -1256,7 +1336,11 @@ class MyMapState extends State<MyMap> {
       );
       positionStream?.listen((Position position) {
         // Update current location here
+        // _mapController.move(LatLng((position.latitude??0.0),(position.longitude??0.0)),_mapController.camera.zoom);
+        if(_routePoints.isNotEmpty) {
+          _cameraAnimator.animatedMove(LatLng(position.latitude, position.longitude), _mapController.camera.zoom);
 
+        }
         print("New Position: ${position.latitude}, ${position.longitude}"); // Debugging
       });
       getCtx()!.read<SurveyCubit>().changeCurrentLocation(positionStream!);

@@ -7,6 +7,7 @@ import 'package:REPAE/model/absent_of_activity_model.dart';
 import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:REPAE/model/enterprise_map_model.dart';
 import 'package:REPAE/model/identification_template_model.dart';
+import 'package:REPAE/model/route_response_model.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
@@ -422,6 +423,15 @@ class SurveyCubit extends Cubit<SurveyState> {
 
   String getFileName(String filePath) {
     return filePath.split('/').last;
+  }
+
+  getRouteForMap(profile,Position start,LatLng end) async {
+    if(state.connectionStatus==ConnectivityStatus.online){
+      RouteResponse responseRoute=await ApiHelper().getRouteMaps(profile, start, end);
+      emit(state.copyWith(routesResponses: responseRoute));
+
+    }
+
   }
 
   removeAbsentOfActivityFiles(index){
@@ -2044,6 +2054,8 @@ class SurveyCubit extends Cubit<SurveyState> {
             print(existingIndex);
             state.list![existingIndex]?.formPostData?['detail']["name"] =
                 response['name'];
+            state.list![existingIndex]?.formPostData?['detail']?['name_or_business_name'] = response['name_or_business_name'];
+            state.list![existingIndex]?.companyName = response['name_or_business_name'];
             var responseWithImg = await processFilesWithImages(response);
 
             await DbHelper().saveEnterprise(
@@ -2812,6 +2824,7 @@ class SurveyState {
   ConnectivityStatus? connectionStatus;
   MarkerLoading? status;
   Map? reportData;
+  RouteResponse? routesResponses;
 
   SurveyState(
       {this.list,
@@ -2865,6 +2878,7 @@ class SurveyState {
       this.connectionStatus,
       this.isVisited,
       this.status,
+        this.routesResponses,
       this.cadCount});
 
   SurveyState copyWith(
@@ -2919,6 +2933,7 @@ class SurveyState {
           ProcessState? getTemplateProcessState,
           ConnectivityStatus? connectionStatus,
           MarkerLoading? status,
+            RouteResponse? routesResponses,
           ProcessState? createSurveyProcessState}) =>
       SurveyState(
         list: list ?? this.list,
@@ -2935,6 +2950,7 @@ class SurveyState {
         allCadastralsCount: allCadastralsCount ?? this.allCadastralsCount,
         conductedCadastralsCount:
             conductedCadastralsCount ?? this.conductedCadastralsCount,
+        routesResponses: routesResponses?? this.routesResponses,
         startupProgress: startupProgress ?? this.startupProgress,
         expandedIndex: expandedIndex ?? this.expandedIndex,
         status: status ?? this.status,

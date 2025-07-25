@@ -118,7 +118,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         body: _screens[_currentIndex],
 
         bottomNavigationBar: SizedBox(
-          height: MediaQuery.of(context).size.shortestSide > 600 ? 130 : 70,
+          height: MediaQuery.of(context).size.shortestSide > 600 ? 130 : 80,
           child: BottomNavigationBar(
             backgroundColor: ColorHelper.biege,
             type: BottomNavigationBarType.fixed,

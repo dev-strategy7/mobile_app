@@ -1,139 +1,125 @@
+import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-class RoutePlannerSheet extends StatelessWidget {
+import '../helper/dependency.dart';
+
+class RouteSummaryCard extends StatefulWidget {
+  final String duration;
+  final String distance;
+  final String? profile;
+  final ValueChanged<String> onChangeRoute;
+
+  const RouteSummaryCard({
+    super.key,
+    required this.duration,
+    required this.distance,
+    required this.onChangeRoute,
+    this.profile,
+  });
+
+  @override
+  State<RouteSummaryCard> createState() => _RouteSummaryCardState();
+}
+
+class _RouteSummaryCardState extends State<RouteSummaryCard> {
+  late List<bool> isSelected;
+
+  @override
+  void initState() {
+    super.initState();
+    isSelected = [
+      widget.profile == "driving-car",
+      widget.profile == "foot-walking"
+    ];
+  }
+
+  @override
+  void didUpdateWidget(covariant RouteSummaryCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Re-sync when profile updates from parent
+    if (oldWidget.profile != widget.profile) {
+      isSelected = [
+        widget.profile == "driving-car",
+        widget.profile == "foot-walking"
+      ];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    final isCarSelected = isSelected[0];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      child: Row(
         children: [
-          // Drag Handle
-          Container(
-            width: 40,
-            height: 4,
-            margin: EdgeInsets.only(bottom: 16),
-            decoration: BoxDecoration(
-              color: Colors.grey[400],
-              borderRadius: BorderRadius.circular(4),
-            ),
-          ),
-
-          // Transport Selector
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildModeButton(Icons.directions_walk, "À pied", true),
-              SizedBox(width: 8),
-              _buildModeButton(Icons.directions_car, "Véhicule", false),
-            ],
-          ),
-
-          SizedBox(height: 16),
-
-          // Origin Input
-          _buildLocationField(Icons.my_location, "Ma position"),
-
-          SizedBox(height: 12),
-
-          // Destination Input
-          _buildLocationField(Icons.location_on, "31 Avenue Louis Wallé, 94470 Boissy-Saint-Léger"),
-
-          SizedBox(height: 8),
-
-          // Add step
-          Row(
-            children: [
-              Icon(Icons.add_circle_outline, color: Colors.grey),
-              SizedBox(width: 8),
-              Text("Ajouter une étape", style: TextStyle(color: Colors.grey[700])),
-            ],
-          ),
-
-          SizedBox(height: 16),
-
-          // Route type selector
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _buildChoiceChip("Plus rapide", true),
-              _buildChoiceChip("Plus court", false),
-            ],
-          ),
-
-          SizedBox(height: 16),
-
-          // Calculate button
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                backgroundColor: Color(0xFF1EC38B), // green shade
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(32),
+          // Route Info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Time and Distance
+                Row(
+                  children: [
+                    Text(widget.duration,
+                        style: getTextTheme(context).bodyLarge?.copyWith(
+                            color: const Color(0xFF1EC38B),
+                            fontWeight: FontWeight.bold)),
+                    const SizedBox(width: 8),
+                    Text(widget.distance,
+                        style: getTextTheme(context).bodyLarge),
+                  ],
                 ),
-              ),
-              child: Text("Calculer", style: TextStyle(fontSize: 16)),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Icon(
+                      isCarSelected
+                          ? Icons.directions_car
+                          : Icons.directions_walk,
+                      color: Colors.grey,
+                    ),
+                    Text(
+                      isCarSelected
+                          ? "Itinéraire le plus rapide"
+                          : "Itinéraire à pied",
+                      style: TextStyle(color: Colors.grey[600]),
+                    ),
+                    const SizedBox(width: 12),
+                    ToggleButtons(
+                      borderRadius: BorderRadius.circular(8),
+                      selectedColor: Colors.white,
+                      fillColor: Colors.blue,
+                      color: Colors.grey,
+                      isSelected: isSelected,
+                      onPressed: (int index) {
+                        setState(() {
+                          final newProfile =
+                          index == 0 ? "driving-car" : "foot-walking";
+                          widget.onChangeRoute(newProfile);
+                          isSelected = [index == 0, index == 1];
+                        });
+                      },
+                      children: const [
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Icon(Icons.directions_car),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Icon(Icons.directions_walk),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildModeButton(IconData icon, String label, bool selected) {
-    return Expanded(
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: selected ? Color(0xFF1EC38B) : Colors.grey[200],
-          borderRadius: BorderRadius.circular(32),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: selected ? Colors.white : Colors.black54),
-            SizedBox(width: 8),
-            Text(label, style: TextStyle(color: selected ? Colors.white : Colors.black54)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLocationField(IconData icon, String label) {
-    return TextField(
-      readOnly: true,
-      decoration: InputDecoration(
-        prefixIcon: Icon(icon),
-        suffixIcon: Icon(Icons.drag_handle, color: Colors.grey),
-        hintText: label,
-        filled: true,
-        fillColor: Color(0xFFF7F8FA),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-      ),
-    );
-  }
-
-  Widget _buildChoiceChip(String label, bool selected) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      backgroundColor: Colors.grey[200],
-      selectedColor: Color(0xFF1EC38B),
-      labelStyle: TextStyle(color: selected ? Colors.white : Colors.black),
-      shape: StadiumBorder(),
-      onSelected: (_) {},
     );
   }
 }

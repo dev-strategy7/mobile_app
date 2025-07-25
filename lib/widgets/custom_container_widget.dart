@@ -25,10 +25,11 @@ class CustomContainerWidget extends StatelessWidget {
   final bool? validated;
   final bool? isMap;
   final bool? isConvertToEnterprise;
-  final lat;
-  final lon;
-  final geoPolygons;
-  CustomContainerWidget(
+  // final lat;
+  // final lon;
+  final String? convertedToEnterprise;
+  // final geoPolygons;
+  const CustomContainerWidget(
       {super.key,
       this.enterpriseID,
       this.child,
@@ -46,9 +47,11 @@ class CustomContainerWidget extends StatelessWidget {
       this.enterpriseCreateDate,
       this.enterpriseModifyDate,
       this.isMap,
-      this.geoPolygons,
-      this.lat,
-      this.lon,  this.onPressed,  this.isConvertToEnterprise});
+      // this.geoPolygons,
+      // this.lat,
+        this.convertedToEnterprise,
+      // this.lon,
+        this.onPressed,  this.isConvertToEnterprise});
 
   @override
   Widget build(BuildContext context) {
@@ -153,14 +156,22 @@ class CustomContainerWidget extends StatelessWidget {
                                 fontWeight: FontWeight.w400),
                           ),
 
-
                         ],
                       ),
                     ),
                   ],
                 ),
             isConvertToEnterprise==true?
-                MyButton(
+               ( convertedToEnterprise=="Oui")?
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300, // Optional: background color
+                        borderRadius: BorderRadius.circular(20), // Rounded corners
+                      ),
+                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: Text("Contrôlé"),
+                    )
+                :MyButton(
                   gradient: LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
                   height: Responsive.boxH(context, 4),
                   width: Responsive.boxW(context, 45),

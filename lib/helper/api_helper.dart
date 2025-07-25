@@ -3,12 +3,14 @@ import 'dart:io';
 import 'package:REPAE/model/absent_of_activity_model.dart';
 import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:REPAE/model/enterprise_map_model.dart';
+import 'package:REPAE/model/route_response_model.dart';
 import 'package:REPAE/service/connectivity_service.dart';
 import 'package:REPAE/view/absent_of_parcel_screen.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:REPAE/bloc/auth_cubit.dart';
@@ -18,6 +20,7 @@ import 'package:REPAE/model/enterprise_data_model.dart';
 import 'package:REPAE/model/enterprise_legal_form_model.dart';
 import 'package:REPAE/model/geo_spatial_data.dart';
 import 'package:REPAE/model/user_model.dart';
+import 'package:latlong2/latlong.dart';
 import 'api_constant.dart';
 import 'dependency.dart';
 import 'dev_env.dart';
@@ -117,7 +120,16 @@ class ApiHelper {
       rethrow;
     }
   }
-
+  getRouteMaps(profile,Position start,LatLng end) async {
+    try {
+      var res = await ApiHelper.makeReq(
+          "${ApiConstant.getRoute}${'$profile?api_key=${ApiConstant.apiKey}&start=${start.longitude},${start.latitude}&end=${end.longitude},${end.latitude}'}",{},
+          method: Method.get);
+      return RouteResponse.fromJson(res);
+    } catch (e) {
+      rethrow;
+    }
+  }
   createSurvey(Map body) async {
     // Encode the body manual
     try {
