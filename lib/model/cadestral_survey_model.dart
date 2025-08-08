@@ -33,10 +33,10 @@ class CadestralSurveyData {
   }
 
   /// Append new data to the existing list
-  void appendData(newSurveyData) {
-    if (newSurveyData['data'] != null) {
+  void appendData(CadestralSurveyData newSurveyData) {
+    if (newSurveyData.data != null) {
       data ??= <CadastralData>[]; // Initialize the list if null
-      data!.addAll(newSurveyData['data']);
+      data!.addAll(newSurveyData.data??[]);
     }
   }
   // void appendData(dynamic newSurveyData) {

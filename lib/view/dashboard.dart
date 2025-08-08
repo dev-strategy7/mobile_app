@@ -23,36 +23,55 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   int _currentIndex = 0;
 
+  // Keep HomeScreen and ProfileScreen alive, but recreate ReportingScreen
+  late final Widget _homeScreen;
+  late final Widget _profileScreen;
+
+  // Use a key to force ReportingScreen to rebuild
+  Key _reportingScreenKey = UniqueKey();
+
   @override
   void initState() {
     super.initState();
+
+    // Initialize screens that should stay alive
+    _homeScreen = HomeScreen();
+    _profileScreen = const ProfileScreen();
+
+    print('DashboardScreen initialized');
   }
 
-  // List of widgets for each screen/tab
-  final List<Widget> _screens = [
-    HomeScreen(),
-    const ReportingScreen(),
-    const ProfileScreen(),
-  ];
+  // Method to rebuild ReportingScreen
+  void _rebuildReportingScreen() {
+    setState(() {
+      _reportingScreenKey = UniqueKey(); // Force rebuild with new key
+    });
+    print('ReportingScreen will be rebuilt');
+  }
 
   // Update the current index when tapping on a BottomNavigationBarItem
   void _onTabTapped(int index) async {
-    setState(() {
-      _currentIndex = index;
-      // getCtx()!.read<SurveyCubit>().state.currentFilter = [];
-      // getCtx()!.read<SurveyCubit>().state.filterOn = false;
-      // getCtx()!.read<SurveyCubit>().getCadastralParcels();
-    });
+    print('Tab tapped: $index (previous: $_currentIndex)');
 
+    // If switching to reports tab, rebuild it
     if (index == 1) {
-      String formattedStartDate ="";
+      _rebuildReportingScreen();
+
+      // Your existing report logic
+      String formattedStartDate = "";
       String formattedEndDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
-      var user = getCtx()?.read<AuthCubit>().state.userData?.data?.name == 'Administrator' ? getCtx()?.read<AuthCubit>().state.userData?.data?.name : getCtx()?.read<AuthCubit>().state.userData?.data?.email;
-      await getCtx()!.read<SurveyCubit>().showReportMenu(
+      var user = getCtx()?.read<AuthCubit>().state.userData?.data?.name == 'Administrator'
+          ? getCtx()?.read<AuthCubit>().state.userData?.data?.name
+          : getCtx()?.read<AuthCubit>().state.userData?.data?.email;
+       getCtx()!.read<SurveyCubit>().showReportMenu(
           user,
           formattedStartDate,
           formattedEndDate);
     }
+
+    setState(() {
+      _currentIndex = index;
+    });
   }
 
   @override
@@ -67,17 +86,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
             spacing: Responsive.padding(context, 5),
             children: [
               Image.asset(
-                'assets/images/logo2.png', // Path to your first image
+                'assets/images/logo2.png',
                 fit: BoxFit.cover,
                 height: Responsive.boxH(context, 4),
               ),
               Image.asset(
-                'assets/images/logo1.png', // Path to your second image
+                'assets/images/logo1.png',
                 fit: BoxFit.cover,
                 height: Responsive.boxH(context, 4),
               ),
               Image.asset(
-                'assets/images/logo.png', // Path to your third image
+                'assets/images/logo.png',
                 fit: BoxFit.cover,
                 height: Responsive.boxH(context, 4),
               ),
@@ -92,12 +111,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 onSelected: (Map<String, String> locale) {
                   context.setLocale(
                       Locale(locale['languageCode']!, locale['countryCode']!));
-                  // context
-                  //     .read<AuthCubit>()
-                  //     .changeLanguage(locale['languageCode']);
                 },
                 itemBuilder: (BuildContext context) =>
-                    const <PopupMenuEntry<Map<String, String>>>[
+                const <PopupMenuEntry<Map<String, String>>>[
                   PopupMenuItem<Map<String, String>>(
                     value: {'languageCode': 'en', 'countryCode': 'US'},
                     child: Text('English'),
@@ -115,7 +131,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ],
         ),
-        body: _screens[_currentIndex],
+
+        // IndexedStack with selective rebuilding
+        body: IndexedStack(
+          index: _currentIndex,
+          children: [
+            _homeScreen,      // Index 0 - Map screen (stays alive)
+            ReportingScreen(key: _reportingScreenKey), // Index 1 - Rebuilds every time
+            _profileScreen,   // Index 2 - Stays alive
+          ],
+        ),
 
         bottomNavigationBar: SizedBox(
           height: MediaQuery.of(context).size.shortestSide > 600 ? 130 : 80,
@@ -138,7 +163,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               BottomNavigationBarItem(
                 activeIcon: Container(
                     padding:
-                        EdgeInsets.symmetric(horizontal: 25.sp, vertical: 5.sp),
+                    EdgeInsets.symmetric(horizontal: 25.sp, vertical: 5.sp),
                     decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(30.r),
                         color: ColorHelper.biege3),
@@ -157,7 +182,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               BottomNavigationBarItem(
                 activeIcon: Container(
                     padding:
-                        EdgeInsets.symmetric(horizontal: 25.sp, vertical: 5.sp),
+                    EdgeInsets.symmetric(horizontal: 25.sp, vertical: 5.sp),
                     decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(30.r),
                         color: ColorHelper.biege3),
@@ -176,7 +201,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               BottomNavigationBarItem(
                 activeIcon: Container(
                     padding:
-                        EdgeInsets.symmetric(horizontal: 25.sp, vertical: 5.sp),
+                    EdgeInsets.symmetric(horizontal: 25.sp, vertical: 5.sp),
                     decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(30.r),
                         color: ColorHelper.biege3),
@@ -195,8 +220,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
         ),
-
-        // Display the current screen
       ),
     );
   }

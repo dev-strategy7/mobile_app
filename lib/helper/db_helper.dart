@@ -16,6 +16,7 @@ class DbHelper {
   static const String _saveSurveyData = "saveSurveyData";
   static const String _listOfCad = "listOfCad";
   static const String _listOfIdCad = "listOfIdCad";
+  static const String _absentOfActivity="AbsentOfActivity";
 
   // Set Template data to the local database
   setTemplateDataToLocal(data) async {
@@ -389,4 +390,43 @@ class DbHelper {
       await box.put(unsaved, data);
     }
   }
+
+
+  Future<void> saveAbsentOfEconomicActivity({
+    required String cadName,
+    required dynamic economicActivityBody,
+  }) async {
+    var box = Hive.box("economicActivity");
+
+    // Check for duplicate key
+    if (cadName.isNotEmpty && !box.containsKey(cadName) ) {
+      await box.put(cadName, economicActivityBody);
+    } else {
+      // You can log, throw, or ignore based on your app logic
+      print("Key '$cadName' already exists. Skipping insertion.");
+    }
+  }
+  
+    getAllAbsentOfEconomicActivity(){
+    var box = Hive.box("economicActivity");
+    List allValues =  box.values.toList();
+    print(allValues);
+    return allValues;
+
+    }
+  deleteAbsentOfEconomicActivity(key) async {
+    var box = Hive.box("economicActivity");
+     await box.delete(key);
+
+  }
+  getSingleAbsentOfEconomicActivity(key){
+    var box = Hive.box("economicActivity");
+      var data=box.get(key);
+      print("$key:$data");
+      return data;
+
+
+  }
+  
+
 }

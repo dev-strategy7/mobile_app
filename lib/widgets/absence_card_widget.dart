@@ -1,15 +1,21 @@
+
+import 'dart:convert';
+
 import 'package:REPAE/widgets/thumbnail_widget.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../helper/color_helper.dart';
 import '../helper/dependency.dart';
 import '../helper/font_helper.dart';
 import '../helper/responsive_helper.dart';
+import '../model/absent_of_activity_model.dart';
 
 class AbsenceCardWidget extends StatelessWidget {
   final List? imageUrls; // Contains both images and videos
   final String comment;
   final String creationDate;
   final String modificationDate;
+  final bool? isBase64;
 
   const AbsenceCardWidget({
     super.key,
@@ -17,6 +23,7 @@ class AbsenceCardWidget extends StatelessWidget {
     required this.comment,
     required this.creationDate,
     required this.modificationDate,
+    this.isBase64
   });
 
   bool _isVideoUrl(String url) {
@@ -28,7 +35,21 @@ class AbsenceCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final spacing = Responsive.padding(context, 3);
     final borderRadius = BorderRadius.circular(8);
-    final urls = (imageUrls ?? []).cast<String>();
+
+    // Collect all URLs
+    List<dynamic> urls = [];
+     urls = (imageUrls ?? []).map((e) {
+      if (e is FileAttachment) {
+        return e.fileData;
+      } else if (e is String) {
+        return e;
+      } else if (e is Map && e.containsKey('fileData')) {
+        return e['fileData'];
+      } else {
+        return '';
+      }
+    }).toList();
+
 
     return Container(
       padding: EdgeInsets.all(Responsive.padding(context, 2)),
@@ -41,21 +62,18 @@ class AbsenceCardWidget extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Title
             Text(
               "Absence d’activité économique",
               style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
 
-            // Count
             Text(
-              "${urls.where((e) => !_isVideoUrl(e)).length} photo(s) et ${urls.where(_isVideoUrl).length} vidéo(s)",
+              "${urls.where((e) => !_isVideoUrl(isBase64 == true ? "" : e)).length} photo(s) et ${urls.where((e) => _isVideoUrl(isBase64 == true ? "" : e)).length} vidéo(s)",
               style: TextStyle(fontSize: 14, color: Colors.grey[800]),
             ),
             const SizedBox(height: 12),
 
-            // Image + Video thumbnails
             SizedBox(
               height: 80,
               child: ListView.separated(
@@ -63,22 +81,30 @@ class AbsenceCardWidget extends StatelessWidget {
                 itemCount: urls.length,
                 separatorBuilder: (_, __) => SizedBox(width: spacing),
                 itemBuilder: (context, index) {
-                  final url = urls[index];
-                  final isVideo = _isVideoUrl(url);
-                  final fullUrl = "https://portail.groupstrategy7.com$url";
+                  final rawUrl = urls[index];
+                  final isVideo = _isVideoUrl(isBase64 == true ? "" : rawUrl);
+                  final fullUrl = isBase64 == true ? "" : "https://portail.groupstrategy7.com$rawUrl";
 
                   return ClipRRect(
                     borderRadius: borderRadius,
                     child: SizedBox(
                       width: 70,
                       height: 70,
-                      child: isVideo
-                          ? VideoThumbnailWidget(videoUrl: fullUrl,radius: borderRadius,)
+                      child: isBase64 == true
+                          ? (isVideo
+                          ? const Icon(Icons.videocam, size: 30) // Optional: handle video in base64 if needed
+                          : Image.memory(
+                        decodeBase64Image(rawUrl),
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const Icon(Icons.image, size: 30),
+                      ))
+                          : (isVideo
+                          ? VideoThumbnailWidget(videoUrl: fullUrl, radius: borderRadius)
                           : Image.network(
                         fullUrl,
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => const Icon(Icons.image, size: 30),
-                      ),
+                      )),
                     ),
                   );
                 },
@@ -87,7 +113,6 @@ class AbsenceCardWidget extends StatelessWidget {
 
             const SizedBox(height: 12),
 
-            // Comment
             Row(
               children: [
                 Container(
@@ -109,7 +134,6 @@ class AbsenceCardWidget extends StatelessWidget {
             ),
             const SizedBox(height: 12),
 
-            // Dates
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -123,6 +147,7 @@ class AbsenceCardWidget extends StatelessWidget {
     );
   }
 
+
   Widget _buildDateLabel(String title, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,4 +157,12 @@ class AbsenceCardWidget extends StatelessWidget {
       ],
     );
   }
+  Uint8List decodeBase64Image(String base64String) {
+    try {
+      return base64Decode(base64String.split(',').last); // in case it contains "data:image/...;base64,"
+    } catch (e) {
+      return Uint8List(0); // fallback on error
+    }
+  }
+
 }

@@ -26,6 +26,7 @@ import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/model/cadestral_survey_model.dart';
 import 'package:REPAE/widgets/custom_container_widget.dart';
 
+import '../model/absent_of_activity_model.dart';
 import '../model/template_model.dart';
 
 
@@ -454,6 +455,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                               comment: widget.cadastralData.details ?? "",
                               creationDate: widget.cadastralData.creation ?? "",
                               modificationDate: widget.cadastralData.modified ?? "",
+                              isBase64: widget.cadastralData.attachments?.any((e) => e is FileAttachment) ?? false,
                             ),
                           )
                         : detailsWidget(context),

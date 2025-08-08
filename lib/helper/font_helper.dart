@@ -11,6 +11,7 @@ class FontHelper {
   static double get body => 16.sp;
   static double get caption => 14.sp;
   static double get small => 12.sp;
+  static double get extraSmall=>10.sp;
 
   // TextStyle Getters
   static TextStyle heading1Style({
@@ -120,6 +121,19 @@ class FontHelper {
       fontFamily: 'Roboto',
       fontSize: small,
       color: color,
+      fontWeight: fontWeight,
+      letterSpacing: letterSpacing.sp,
+    );
+  }
+  static TextStyle extraSmallStyle({
+     Color? color,
+    FontWeight fontWeight = FontWeight.w400,
+    double letterSpacing = 0.0,
+  }) {
+    return TextStyle(
+      fontFamily: 'Roboto',
+      fontSize: extraSmall,
+      color: color??Colors.black,
       fontWeight: fontWeight,
       letterSpacing: letterSpacing.sp,
     );

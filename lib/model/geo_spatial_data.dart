@@ -29,6 +29,7 @@ class Message {
   String? ilots;
   String? section;
   String? number;
+  String? said;
 
   Message(
       {this.address,
@@ -38,6 +39,7 @@ class Message {
       this.lots,
       this.number,
       this.ilots,
+        this.said,
       this.section});
 
   Message.fromJson(Map<String, dynamic> json) {
@@ -49,6 +51,7 @@ class Message {
     ilots = json['ilots'];
     section = json['section'];
     number = json['cadastral_parcel_number'];
+    said=json['said'];
   }
 
   Map<String, dynamic> toJson() {
@@ -61,6 +64,7 @@ class Message {
     data['ilots'] = ilots;
     data['section'] = section;
     data['cadastral_parcel_number'] = number;
+    data['said']=said;
     return data;
   }
 }

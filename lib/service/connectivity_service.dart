@@ -81,12 +81,24 @@ class ConnectivityService {
 
       Map<dynamic, dynamic> identityEnterpriseData =
           await DbHelper().getIdentityEnterprise();
+
+      List<dynamic> absentOfEconomicActivityParcels=await DbHelper().getAllAbsentOfEconomicActivity();
+      print(absentOfEconomicActivityParcels);
+
+      if(absentOfEconomicActivityParcels.isNotEmpty){
+        for(var item in absentOfEconomicActivityParcels){
+          var res=await getCtx()?.read<SurveyCubit>().updateAbsentOfActivityToServer(item);
+          if(res!=null){
+            await DbHelper().deleteAbsentOfEconomicActivity(res['name']);
+          }
+
+        }
+      }
       if (identityEnterpriseData.isNotEmpty) {
         for (var key in identityEnterpriseData.keys) {
           var enterprises = identityEnterpriseData[key];
           for (var index = 0; index < enterprises.length; index++) {
             var enterprise = enterprises[index];
-
             if (enterprise['detail']['name'] == null) {
               await getCtx()
                   ?.read<SurveyCubit>()

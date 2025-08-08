@@ -345,7 +345,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                tr("region"),
+                               "Region",
                                 style: getTextTheme(context)
                                     .bodyMedium
                                     ?.copyWith(
@@ -367,7 +367,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                tr("municipality"),
+                                "Commune",
                                 style: getTextTheme(context)
                                     .bodyMedium
                                     ?.copyWith(

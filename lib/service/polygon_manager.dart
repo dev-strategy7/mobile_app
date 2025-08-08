@@ -26,8 +26,7 @@ class PolygonManager {
   bool _inFastZoomTransition = false;
   double _lastZoom = 0;
 
-  // Keep track of loaded simple polygons for smooth transitions
-  // List<Polygon> _lastSimplePolygons = [];
+
 
   final _polygonsController = StreamController<List<Polygon>>.broadcast();
   Stream<List<Polygon>> get polygonsStream => _polygonsController.stream;
@@ -50,7 +49,7 @@ class PolygonManager {
 
   /// Called whenever map viewport or zoom changes.
   void updateVisibleRegion(LatLngBounds bounds, double zoom) {
-    print("updatevisivleregin");
+    print("updatevisibleregion");
     // Detect fast zoom transitions
     bool isFastZoom = _currentZoom > 0 && (zoom - _currentZoom).abs() > 2;
 
@@ -94,7 +93,6 @@ class PolygonManager {
     for (final region in regions) {
       _fetchPolygonsForTiles(region, limitedTiles).then((polygons) {
         if (_inFastZoomTransition) {
-          // _lastSimplePolygons = polygons.take(50).toList();
           _polygonsController.add(polygons);
         }
       });
@@ -136,8 +134,6 @@ class PolygonManager {
       print("At zoom level $zoom - ${allPolygons.length}");
       _polygonsController.add(allPolygons);
 
-      // Update our simplified polygons cache with a subset
-      // _lastSimplePolygons = polygons.take(50).toList();
     }
   }
 
@@ -294,7 +290,7 @@ class PolygonManager {
         if (points.length < 3) continue; // Skip invalid polygons
 
         // Compute bounding box
-        final bounds = _getBoundingBox(points);
+        final bounds = getBoundingBox(points);
 
         // Search spatial index
         final searchRect = math.Rectangle<num>(
@@ -336,7 +332,7 @@ class PolygonManager {
     return allPolygons;
   }
 
-  math.Rectangle<double> _getBoundingBox(List<LatLng> points) {
+  math.Rectangle<num> getBoundingBox(List<LatLng> points) {
     double minLat = double.infinity, maxLat = double.negativeInfinity;
     double minLng = double.infinity, maxLng = double.negativeInfinity;
 
@@ -347,7 +343,7 @@ class PolygonManager {
       maxLng = math.max(maxLng, pt.longitude);
     }
 
-    return math.Rectangle<double>(
+    return math.Rectangle<num>(
       minLng,
       minLat,
       maxLng - minLng,
@@ -398,7 +394,6 @@ class PolygonManager {
 
   void refreshPolygons() {
     _polygonCache.clear();
-    // _lastSimplePolygons = [];
     if (_currentBounds != null) {
       updateVisibleRegion(_currentBounds!, _currentZoom);
     }

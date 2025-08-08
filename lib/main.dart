@@ -1,6 +1,8 @@
+import 'package:REPAE/model/absent_of_activity_model.dart';
 import 'package:REPAE/model/marker_model.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemChrome, DeviceOrientation;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -26,6 +28,11 @@ import 'model/polygon_tile.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
 
   SharedPreferenceHelper.init();
 
@@ -43,7 +50,6 @@ void main() async {
   Hive.registerAdapter(CadastralDataAdapter());
   Hive.registerAdapter(UserDataAdapter());
   Hive.registerAdapter(DataAdapter());
-  // Hive.registerAdapter(EnterPriseDataAdapter());
   Hive.registerAdapter(SurveyEntryModelAdapter());
   Hive.registerAdapter(EnterPriseAdapter());
   Hive.registerAdapter(RoleAdapter());
@@ -52,6 +58,9 @@ void main() async {
   Hive.registerAdapter(MapMarkerModelAdapter());
   Hive.registerAdapter(MarkerTileAdapter());
   Hive.registerAdapter(LabeledPolygonAdapter());
+  Hive.registerAdapter(AbsentOfActivityAdapter());
+  Hive.registerAdapter(ParcelDetailAdapter());
+  Hive.registerAdapter(FileAttachmentAdapter());
 
   await Future.wait([
     Hive.openBox("surveyAppData"),
@@ -64,7 +73,8 @@ void main() async {
     Hive.openBox("unsavedSurvey"),
     Hive.openBox("saveIdentitySurveyData"),
     Hive.openBox("polygon_tiles"),
-    Hive.openBox('marker_tiles')
+    Hive.openBox('marker_tiles'),
+    Hive.openBox("economicActivity")
   ]);
 
   isSyncInProgress = false;

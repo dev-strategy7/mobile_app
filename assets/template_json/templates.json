@@ -1131,8 +1131,8 @@
         {
           "fieldname": "turnover",
           "label": "Turnover",
-          "fieldtype": "Select",
-          "options": "De 0 à 5 000 000 (TC)\nDe 5 000 001 à 50 000 000 (TEE)\nDe 50 000 001 à 200 000 000 (RME)\nDe 200 000 001 à 500 000 000 (RSI)\nÀ partir de 500 000 001 (RNI)",
+          "fieldtype": "int",
+          "options": null,
           "hidden": 0,
           "reqd": 0,
           "read_only": 0,

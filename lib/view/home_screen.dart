@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:math' as math;
 
 import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
@@ -22,7 +23,6 @@ import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:flutter_map_compass/flutter_map_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hive_flutter/adapters.dart';
-import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
@@ -31,9 +31,7 @@ import 'package:REPAE/helper/dialog_helper.dart';
 import 'package:REPAE/helper/map_helper.dart';
 import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
-import 'package:r_tree/r_tree.dart';
 import 'package:rxdart/rxdart.dart';
-
 import '../model/enterprise_data_model.dart';
 import '../model/marker_model.dart';
 import '../service/markers_manager.dart';
@@ -85,7 +83,6 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
   // ✅ Use BehaviorSubject for reactive state management
   final _mapEvents = BehaviorSubject<MapEvent>();
-
   bool hasInternet = false;
   DraggableScrollableController _controller = DraggableScrollableController();
   DraggableScrollableController routeController = DraggableScrollableController();
@@ -105,7 +102,6 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   String? destinationDuration;
   String? destinationDistance;
   bool routeAlreadyUpdated=false;
-  LatLng? _lastPosition;
   late MapCameraAnimator _cameraAnimator;
 
 
@@ -510,6 +506,36 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                         mapController: _mapController,
                         options: MapOptions(
                           onTap: (tapPosition, latlng)  async {
+                            if(state.connectionStatus==ConnectivityStatus.offline){
+                              Polygon? tappedPolygon = findTappedPolygon(latlng);
+                              final minLat = tappedPolygon?.points.map((p) => p.latitude).reduce(math.min);
+                              final maxLat = tappedPolygon?.points.map((p) => p.latitude).reduce(math.max);
+                              final minLng = tappedPolygon?.points.map((p) => p.longitude).reduce(math.min);
+                              final maxLng = tappedPolygon?.points.map((p) => p.longitude).reduce(math.max);
+
+                              var bounds= math.Rectangle<num>(
+                                minLng??0, // x (left)
+                                minLat??0, // y (top)
+                                (maxLng??0) - (minLng??0), // width
+                                (maxLat??0) - (minLat??0), // height
+                              );
+
+                              var cadData=getCtx()!.read<SurveyCubit>().state.spatialTree.search(bounds);
+                              final filtered = cadData.where((candidate) {
+                                final cadData = candidate.value;
+                                final lat = double.tryParse(cadData.latitude ?? "") ?? 0.0;
+                                final lon = double.tryParse(cadData.longitude ?? "") ?? 0.0;
+
+                                return isPointInPolygon(LatLng(lat, lon), tappedPolygon?.points??[]);
+                              }).toList();
+                              print(filtered);
+                              await getCtx()!.read<SurveyCubit>().emptyData();
+                              getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!, filtered[0].value.name);
+                              getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(getCtx()!);
+                              await openScreen(addSurvey, args: LinkedHashMap.from({"data": filtered[0].value, "selectedPolygon": selectedPolygon, "polygonManager": _polygonManager}));
+
+                            }
+
 
                             if (_isLongPressInProgress) return;
                             // Check if a polygon was tapped
@@ -564,7 +590,6 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                               });
                             }
 
-
                           },
                           onMapEvent: (MapEvent event) {
                             event.camera.center;
@@ -583,13 +608,13 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
                           initialCenter: LatLng(position?.latitude ?? currentLocation!.latitude, position?.longitude ?? currentLocation!.longitude),
 
-                          // Set fallback if initialPosition is null
                           initialZoom: 9,
                           keepAlive: true,
                           minZoom: 2,
                           maxZoom: 21,
 
-                          onLongPress: getCtx()!.read<AuthCubit>().state.userData?.data?.name == 'Administrator'
+
+                          onLongPress: (getCtx()!.read<AuthCubit>().state.userData?.data?.name == 'Administrator' || ((getCtx()!.read<AuthCubit>().state.userData?.data?.roles??[]).any((r)=> r.role == "Investigator" || r.role == "Survey Admin") )  )
                               ? (position, latLong) async {
                                   if (_isLongPressInProgress) return;
                                   setState(() {
@@ -833,6 +858,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                               hideIfRotatedNorth: false,
                             ),
                           ),
+
                           Positioned(
                             top: DeviceType.isMobile(context) ? 150 : 220,
                             right: 30,
@@ -882,6 +908,42 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                 ],
                               ),
                             ),
+                          ),
+                          Positioned(
+                            top: DeviceType.isMobile(context) ? 270 : 370,
+                            right: 30,
+                            child: // use the default compass that is based on the cupertino compass icon
+
+                            InkWell(
+                              onTap: () async {
+                                if(state.cadState!=ProcessState.loading){
+                                  var time=DateFormat("yyyy-MM-dd HH:mm:ss").format(DateTime.parse(state.lastPolygonsUpdatedTime??""));
+                                  CadestralSurveyData? newPolygons=await getCtx()!.read<SurveyCubit>().getCadastralParcelsForMapView(filter: time);
+                                  _polygonManager?.buildParcelRTree(newPolygons?.data ?? []);
+                                  _updateVisibleBounds();
+                                }
+                              },
+                              child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black26,
+                                        blurRadius: 6,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                                  child: Icon(
+                                    Icons.refresh, // or use a custom compass icon
+                                    color: Colors.black,
+                                    size: 28,
+                                  ),
+                                ),
+                            ),
+
                           ),
                           isRouteBottomSheetVisible==true ?
                           Positioned(
@@ -1009,7 +1071,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                     ),
                                   ),
                                   Padding(
-                                    padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 1)),
+                                    padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 2)),
                                     child: Text(
                                       'Parcelle(s) cadastrale(s)',
                                       style: FontHelper.bodyStyle(color: Colors.black),
@@ -1069,8 +1131,8 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
             controller: routeController,
             snapAnimationDuration: Duration(milliseconds: 500),
             snap: true,
-            initialChildSize: 0.5,
-            minChildSize: DeviceType.isMobile(context)?0.16:0.14,
+            initialChildSize: 0.6,
+            minChildSize: 0.16,
             maxChildSize: 0.6,
             builder: (context, scrollController) {
               return Container(
@@ -1116,8 +1178,6 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                     onGetRouteMapClick: (latlng,profile) {
                       getRoute(myLocation!, latlng,profile,true);
                       _swipeHideBottomSheet(routeController);
-
-
                       setState(() {
                         scrollController.animateTo(0.0, duration: Duration(milliseconds: 500), curve: Curves.easeIn);
 
@@ -1321,7 +1381,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
           currentLocation = LatLng(currentPosition.latitude, currentPosition.longitude);
           _mapController.move(currentLocation!, 17);
 
-          _mapController.move(currentLocation!, 19);
+          // _mapController.move(currentLocation!, 19);
         });
       } else {
         // Handle case where location cannot be obtained (e.g., permission denied)
@@ -1336,7 +1396,6 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
       );
       positionStream?.listen((Position position) {
         // Update current location here
-        // _mapController.move(LatLng((position.latitude??0.0),(position.longitude??0.0)),_mapController.camera.zoom);
         if(_routePoints.isNotEmpty) {
           _cameraAnimator.animatedMove(LatLng(position.latitude, position.longitude), _mapController.camera.zoom);
 
@@ -1354,7 +1413,6 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
     vm.showAllCount(user);
     await getCtx()!.read<SurveyCubit>().showReportMenu(user, "", DateFormat('yyyy-MM-dd').format(DateTime.now()));
 
-    // vm.state.currentFilter = [];
     if ((vm.state.mapCadastralParcel?.data ?? []).isEmpty || (vm.state.mapEnterpriseData?.message ?? []).isEmpty) {
       vm.showMarkersLoading(MarkerLoading.loading);
       await getCtx()!.read<SurveyCubit>().getCadastralParcelsForMapView();

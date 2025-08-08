@@ -9,6 +9,7 @@ import '../helper/font_helper.dart';
 class TextFieldWidget extends StatelessWidget {
   final FocusNode? focusNode;
   final Function(String)? onFieldSubmitted;
+  final VoidCallback? onEditingComplete;
   final TextEditingController? controller;
   final TextCapitalization? textCapitalization;
   final bool? readOnly;
@@ -98,7 +99,7 @@ class TextFieldWidget extends StatelessWidget {
       this.autofillHints,
       this.contentPadding,
       this.errorStyle,
-      this.floating = FloatingLabelBehavior.auto});
+      this.floating = FloatingLabelBehavior.auto, this.onEditingComplete});
 
   @override
   Widget build(BuildContext context) {
@@ -107,6 +108,7 @@ class TextFieldWidget extends StatelessWidget {
       focusNode: focusNode,
       textCapitalization: textCapitalization ?? TextCapitalization.sentences,
       onFieldSubmitted: onFieldSubmitted,
+      onEditingComplete: onEditingComplete,
       scrollPadding: EdgeInsets.zero,
       enabled: enable ?? true,
       initialValue: initialValue,

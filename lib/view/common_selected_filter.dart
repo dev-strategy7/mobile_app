@@ -475,7 +475,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                     children: [
                       Text(
                         _fromDate != null
-                            ? '${_fromDate!.month.toString().padLeft(2, '0')}/${_fromDate!.day.toString().padLeft(2, '0')}/${_fromDate!.year}'
+                            ? '${_fromDate!.day.toString().padLeft(2, '0')}/${_fromDate!.month.toString().padLeft(2, '0')}/${_fromDate!.year}'
                             : 'Sélectionner une date',
                         style:
                             FontHelper.bodyStyle(color: ColorHelper.textTitle),
@@ -537,7 +537,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                     children: [
                       Text(
                         _toDate != null
-                            ? '${_toDate!.month.toString().padLeft(2, '0')}/${_toDate!.day.toString().padLeft(2, '0')}/${_toDate!.year}'
+                            ? '${_toDate!.day.toString().padLeft(2, '0')}/${_toDate!.month.toString().padLeft(2, '0')}/${_toDate!.year}'
                             : 'Sélectionner une date',
                         style:
                             FontHelper.bodyStyle(color: ColorHelper.textTitle),

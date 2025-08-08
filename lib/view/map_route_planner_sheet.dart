@@ -52,7 +52,7 @@ class _RouteSummaryCardState extends State<RouteSummaryCard> {
     final isCarSelected = isSelected[0];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         children: [
           // Route Info

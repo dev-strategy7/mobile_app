@@ -564,7 +564,6 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                return;
                              }
 
-
                                var res=await getCtx()!.read<SurveyCubit>().createAbsentOfActivityDetails(parcelCadastral);
                                if(res!=null){
                                  back();

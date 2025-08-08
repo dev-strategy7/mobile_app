@@ -56,9 +56,9 @@ class LocationDetailsSheet extends StatelessWidget {
          ) :Container(),
 
 
-          Text('Parcelle cadastrale', style: FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold)),
+          Text('Parcelle cadastrale', style: DeviceType.isMobile(context)?FontHelper.bodyStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.captionStyle(color:Colors.black,fontWeight: FontWeight.bold)),
 
-          Text(cadastralData?.cadastralParcel??"",style: FontHelper.captionStyle(color: Colors.black)),
+          Text(cadastralData?.cadastralParcel??"",style: DeviceType.isMobile(context)?FontHelper.captionStyle(color: Colors.black):FontHelper.smallStyle(color:Colors.black)),
 
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -72,7 +72,7 @@ class LocationDetailsSheet extends StatelessWidget {
                     color: ColorHelper.biege, // Replace with your soft pink/biege
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(isVisited?tr("visited"):tr("toVisit"),style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold))),
+                  child: Text(isVisited?tr("visited"):tr("toVisit"),style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold))),
               Container(
                   padding: EdgeInsets.symmetric(
                       horizontal: 10,
@@ -81,7 +81,7 @@ class LocationDetailsSheet extends StatelessWidget {
                     color: ColorHelper.cyan, // White background for the second tag
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(("${cadastralData?.enterpriseCount.toString()??"0"} Enterprises"),style:FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold))),
+                  child: Text(("${cadastralData?.enterpriseCount.toString()??"0"} Enterprises"),style:DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold))),
             ],
           ),
           Divider(),
@@ -92,7 +92,7 @@ class LocationDetailsSheet extends StatelessWidget {
 
             children: [
 
-              Text(cadastralData?.name??"",style: FontHelper.smallStyle(color: Colors.black)),
+              Text(cadastralData?.name??"",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -101,11 +101,11 @@ class LocationDetailsSheet extends StatelessWidget {
                             children:[
                               TextSpan(
                                   text: "Section:",
-                                  style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                                  style:DeviceType.isMobile(context)? FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
                                   text: cadastralData?.section,
-                                  style: FontHelper.smallStyle(color: Colors.black)
+                                  style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()
                               ),
                             ]
                         )
@@ -115,11 +115,11 @@ class LocationDetailsSheet extends StatelessWidget {
                             children:[
                               TextSpan(
                                   text: "LOTS:",
-                                  style:FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                                  style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
                                   text: cadastralData?.lots,
-                                  style: FontHelper.smallStyle(color: Colors.black)
+                                  style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()
                               ),
                             ]
                         )
@@ -129,11 +129,11 @@ class LocationDetailsSheet extends StatelessWidget {
                             children:[
                               TextSpan(
                                   text: "ILOTS:",
-                                  style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                                  style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
                                   text: cadastralData?.ilots,
-                                  style: FontHelper.smallStyle(color: Colors.black)
+                                  style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()
                               ),
                             ]
                         )
@@ -143,11 +143,11 @@ class LocationDetailsSheet extends StatelessWidget {
                             children:[
                               TextSpan(
                                   text: "SAID:",
-                                  style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                                  style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
                                   text: cadastralData?.said,
-                                  style: FontHelper.smallStyle(color: Colors.black)
+                                  style:DeviceType.isMobile(context)? FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()
                               ),
                             ]
                         )
@@ -160,11 +160,11 @@ class LocationDetailsSheet extends StatelessWidget {
                       children:[
                         TextSpan(
                             text: "${tr("creation")}: ",
-                            style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                            style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)
                         ),
                         TextSpan(
                             text: formatDateTime(DateTime.parse(cadastralData?.creation??"")),
-                            style: FontHelper.smallStyle(color: Colors.black)
+                            style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()
                         ),
                       ]
                   )
@@ -174,11 +174,11 @@ class LocationDetailsSheet extends StatelessWidget {
                       children:[
                         TextSpan(
                             text: "${tr("modified")}: ",
-                            style:FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)
+                            style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)
                         ),
                         TextSpan(
                             text: formatDateTime(DateTime.parse(cadastralData?.modified ??"")),
-                            style: FontHelper.smallStyle(color: Colors.black)
+                            style:DeviceType.isMobile(context)? FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()
                         ),
                       ]
                   )
@@ -189,40 +189,43 @@ class LocationDetailsSheet extends StatelessWidget {
               Row(
                 children: [
                   Icon(Icons.location_pin,color: ColorHelper.darkGreen,),
-                  Text(tr("addressCadastral"),style: FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold)),
+                  Text(tr("addressCadastral"),style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)),
                 ],
               ),
-              Text(cadastralData?.cadastralParcelAddress??"",style: FontHelper.smallStyle(color: Colors.black)),
+              Text(cadastralData?.cadastralParcelAddress??"",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("latitude: ${double.parse(cadastralData?.latitude??"").toStringAsFixed(4)}",style: FontHelper.smallStyle(color: Colors.black)),
-                  Text("longitude: ${double.parse(cadastralData?.longitude??"").toStringAsFixed(4)}",style: FontHelper.smallStyle(color: Colors.black))
+                  Text("latitude: ${double.parse(cadastralData?.latitude??"").toStringAsFixed(4)}",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()),
+                  Text("longitude: ${double.parse(cadastralData?.longitude??"").toStringAsFixed(4)}",style: DeviceType.isMobile(context)? FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle())
                 ],
               ),
 
               Divider(),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  MyButton(
-                    height: DeviceType.isMobile(context)?40:49,
-                      gradient: LinearGradient(colors: [ColorHelper.biege,ColorHelper.biege]),
-                      borderColor: ColorHelper.text ,
-                      onPressed:()=> onViewCadastralParcelClick(position),
-                      child: Text("Voir la parcelle cadastrale",style: FontHelper.smallStyle(color: Colors.black))),
-                  MyButton(
-                    height: DeviceType.isMobile(context)?40:49,
-                      gradient: LinearGradient(colors: [ColorHelper.darkGreen,ColorHelper.darkGreen]),
-                      onPressed:()=> onGetRouteMapClick(position,"driving-car"),
-                      child: Row(
-                        children: [
-                          Icon(Icons.turn_slight_right,color: Colors.white,),
-                          Text("S'y rendre",style: FontHelper.smallStyle(color: Colors.white)),
-                        ],
-                      )
-                  ),
-                ],
+              Padding(
+                padding:  EdgeInsets.only( bottom: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    MyButton(
+                      height: DeviceType.isMobile(context)?40:49,
+                        gradient: LinearGradient(colors: [ColorHelper.biege,ColorHelper.biege]),
+                        borderColor: ColorHelper.text ,
+                        onPressed:()=> onViewCadastralParcelClick(position),
+                        child: Text("Voir la parcelle cadastrale",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle())),
+                    MyButton(
+                      height: DeviceType.isMobile(context)?40:49,
+                        gradient: LinearGradient(colors: [ColorHelper.darkGreen,ColorHelper.darkGreen]),
+                        onPressed:()=> onGetRouteMapClick(position,"driving-car"),
+                        child: Row(
+                          children: [
+                            Icon(Icons.turn_slight_right,color: Colors.white,),
+                            Text("S'y rendre",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.white):FontHelper.extraSmallStyle(color: Colors.white)),
+                          ],
+                        )
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

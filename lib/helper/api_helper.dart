@@ -30,7 +30,7 @@ import 'shared_preference_helper.dart';
 
 enum Method { post, get, put, patch, delete }
 
-Env environment = DevEnv();
+Env environment = ProdEnv();
 
 final baseUrl = environment.hostUrl;
 
@@ -401,16 +401,16 @@ class ApiHelper {
     }
   }
 
-  cadastralUserSeenCount(body) async {
-    try {
-      var res = await ApiHelper.makeReq(
-          "$baseUrl${ApiConstant.cadastralUserSeen}", body,
-          method: Method.get);
-      return res['message'];
-    } catch (e) {
-      rethrow;
-    }
-  }
+  // cadastralUserSeenCount(body) async {
+  //   try {
+  //     var res = await ApiHelper.makeReq(
+  //         "$baseUrl${ApiConstant.cadastralUserSeen}", body,
+  //         method: Method.get);
+  //     return res['message'];
+  //   } catch (e) {
+  //     rethrow;
+  //   }
+  // }
 
   getEnterPrise(queryString) async {
     try {

@@ -8,6 +8,7 @@ import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:REPAE/model/enterprise_map_model.dart';
 import 'package:REPAE/model/identification_template_model.dart';
 import 'package:REPAE/model/route_response_model.dart';
+import 'package:REPAE/model/user_model.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:file_picker/file_picker.dart';
@@ -679,7 +680,7 @@ class SurveyCubit extends Cubit<SurveyState> {
 
       if (res != null) {
         if (res.message?.cadastralParcel?.isNotEmpty ?? false) {
-          await createGeoCadPlot(data: res, lat: lat, long: long);
+          await createGeoCadPlot(data: res, lat: lat, long: long, getCtx()!.read<AuthCubit>().state.userData?.data?.email ??"", getCtx()!.read<AuthCubit>().state.userData?.data?.roles??[] );
         }
       }
       return res;
@@ -727,7 +728,6 @@ class SurveyCubit extends Cubit<SurveyState> {
               ]),
               'user': user,
 
-              // Add the filters to query parameters
             };
           } else {
             queryParameters = {
@@ -737,7 +737,6 @@ class SurveyCubit extends Cubit<SurveyState> {
               ]),
               'user': user,
 
-              // Add the filters to query parameters
             };
           }
 
@@ -792,7 +791,28 @@ class SurveyCubit extends Cubit<SurveyState> {
   createAbsentOfActivityDetails(CadastralData cadastralParcel) async {
     try {
 
-      if (state.connectionStatus == ConnectivityStatus.online) {
+      if(state.connectionStatus == ConnectivityStatus.offline){
+        emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
+
+        var body=AbsentOfActivity(
+          doctype:  state.absentOfActivity?.doctype??"",
+          name: state.absentOfActivity?.name??"",
+          detail: state.absentOfActivity?.detail,
+          files: state.absentOfActivity?.files??[],
+        );
+        print(body);
+        await DbHelper().saveAbsentOfEconomicActivity(cadName: cadastralParcel.name??"",economicActivityBody: body);
+
+        cadastralParcel.isAbsenceOfEconomicActivity=state.absentOfActivity?.detail?.isAbsenceOfEconomicActivity;
+        cadastralParcel.details=state.absentOfActivity?.detail?.details;
+        cadastralParcel.attachments=state.absentOfActivity?.files??[];
+        state.absentOfActivity=null;
+        emit(state.copyWith(absentOfActivity: state.absentOfActivity,getTemplateProcessState: ProcessState.done,cadastralParcel: state.cadastralParcel));
+        return true;
+
+
+      }
+      else if (state.connectionStatus == ConnectivityStatus.online) {
         emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
 
         var body=AbsentOfActivity(
@@ -813,6 +833,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         emit(state.copyWith(absentOfActivity: state.absentOfActivity,getTemplateProcessState: ProcessState.done,cadastralParcel: state.cadastralParcel));
         return res;
       }
+
     }
       on ApiFailure catch (e) {
       emit(state.copyWith(cadState: ProcessState.error));
@@ -834,6 +855,33 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
+  updateAbsentOfActivityToServer(body) async {
+    try{
+      emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
+      var json=body.toJson();
+      var res= await ApiHelper().createAbsentOfActivity(json);
+      emit(state.copyWith(getTemplateProcessState: ProcessState.done));
+      return res;
+
+    }on ApiFailure catch(e){
+      emit(state.copyWith(cadState: ProcessState.error));
+      if (e.code == 401) {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        updateAbsentOfActivityToServer(body);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
+        debugPrint("User do not have permission to access this api");
+      } else {
+        getCtx();
+      }
+    } catch (e) {
+      emit(state.copyWith(cadState: ProcessState.error));
+
+      print(e.toString());
+    }
+
+
+  }
 
   getEnterpriseMapData({String? name}) async {
     emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
@@ -895,7 +943,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
-  Future<CadestralSurveyData?> getCadastralParcelsForMapView() async {
+  Future<CadestralSurveyData?> getCadastralParcelsForMapView({filter}) async {
     try {
       emit(state.copyWith(cadState: ProcessState.loading));
       List<ConnectivityResult> connectivityStatus =
@@ -924,22 +972,33 @@ class SurveyCubit extends Cubit<SurveyState> {
         Map<String, String>? queryParameters;
 
         queryParameters = {
-          'fields': jsonEncode(['latitude', 'longitude']),
+          'fields': jsonEncode(['*']),
           // 'filters': jsonEncode(state.currentFilter),
           'limit_start': '0',
           'limit_page_length': '*',
           'order_by': 'creation desc',
         };
+        if(filter!=null){
+          queryParameters['filters']=jsonEncode([["modified", ">=", filter.toString()]]);
+        }
         var res = await ApiHelper().getSurveyDataForMap(queryParameters);
+        final updatedList = state.mapCadastralParcel?.data ?? [];
+          updatedList.addAll(res.data ?? []);
+
         emit(state.copyWith(
-            cadState: ProcessState.done, mapCadastralParcel: res));
+          cadState: ProcessState.done,
+          mapCadastralParcel: CadestralSurveyData(data: updatedList),
+        ));
+
+        state.lastPolygonsUpdatedTime=DateTime.now().toUtc().toString();
+        return res;
       }
     } on ApiFailure catch (e) {
       emit(state.copyWith(cadState: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 401) {
         await getCtx()!.read<AuthCubit>().refreshToken();
-        getCadastralParcelsForMapView();
+        getCadastralParcelsForMapView(filter: filter);
       } else if (e.code == 403) {
         toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
@@ -2712,7 +2771,7 @@ class SurveyCubit extends Cubit<SurveyState> {
   //   }
   // }
 
-  Future<void> createGeoCadPlot({GeoSpatialData? data, lat, long}) async {
+  Future<void> createGeoCadPlot(String user,List<Role> roles,{GeoSpatialData? data, lat, long}) async {
     final ctx = getCtx();
     try {
       // Store the context once
@@ -2720,10 +2779,6 @@ class SurveyCubit extends Cubit<SurveyState> {
       var body = {
         "section": data?.message?.section ?? "",
         "ilots": data?.message?.ilots,
-        "said_chiefs": [],
-        "supervisors": [],
-        "plate_investigators": [],
-        "investigators": [],
         "lots": data?.message?.lots,
         "municipality": data?.message?.municipality,
         "cadastral_parcel": data?.message?.cadastralParcel,
@@ -2731,10 +2786,28 @@ class SurveyCubit extends Cubit<SurveyState> {
         "region": data?.message?.region,
         "latitude": lat,
         "longitude": long,
+        "said":data?.message?.said,
         "status": "À faire",
         "survey":
             "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[$long,$lat]}}]}"
       };
+
+      if(user!="admin@example.com"){
+
+        if(roles.any((r)=>r.role=="Investigator") ){
+          body["investigators"]= [ {
+            "doctype": "Cadastral Emails",
+            "email": user
+          }];
+        }
+        if(roles.any((r)=>r.role=="SurveyAdmin")){
+          body["said_chiefs"]=[{
+            "doctype": "Cadastral Emails",
+            "email": user
+          }];
+        }
+
+      }
 
       var res = await ApiHelper().createCadPlot(body);
       emit(state.copyWith(cadastralData: res));
@@ -2743,7 +2816,7 @@ class SurveyCubit extends Cubit<SurveyState> {
 
       if (e.code == 401) {
         await ctx?.read<AuthCubit>().refreshToken();
-        await createGeoCadPlot(data: data);
+        await createGeoCadPlot(user,roles,data: data);
       } else if (e.code == 403) {
         toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
@@ -2825,6 +2898,7 @@ class SurveyState {
   MarkerLoading? status;
   Map? reportData;
   RouteResponse? routesResponses;
+  String? lastPolygonsUpdatedTime;
 
   SurveyState(
       {this.list,
@@ -2833,6 +2907,7 @@ class SurveyState {
       this.markerCadastralDetails,
       this.expandedIndex,
         this.absentOfActivity,
+        this.lastPolygonsUpdatedTime,
       this.enterprisePoints,
         this.selectedSortOption,
       this.unseenCadastralsCount,
@@ -2890,6 +2965,7 @@ class SurveyState {
             String? selectedSortOption,
           Set<Polygon>? polygonsWithAssignedParcels,
           List<LatLng>? enterprisePoints,
+            String? lastPolygonsUpdatedTime,
           Map? reportData,
           CadastralData? markerCadastralDetails,
           int? conductedCadastralsCount,
@@ -2950,6 +3026,7 @@ class SurveyState {
         allCadastralsCount: allCadastralsCount ?? this.allCadastralsCount,
         conductedCadastralsCount:
             conductedCadastralsCount ?? this.conductedCadastralsCount,
+        lastPolygonsUpdatedTime: lastPolygonsUpdatedTime ?? this.lastPolygonsUpdatedTime,
         routesResponses: routesResponses?? this.routesResponses,
         startupProgress: startupProgress ?? this.startupProgress,
         expandedIndex: expandedIndex ?? this.expandedIndex,

@@ -20,9 +20,12 @@ class EnterPriseAdapter extends TypeAdapter<EnterPrise> {
       name: fields[0] as String?,
       owner: fields[1] as String?,
       creation: fields[2] as String?,
+      titleDeed: fields[53] as String?,
       modified: fields[3] as String?,
       modifiedBy: fields[4] as String?,
+      toSpecify: fields[54] as String?,
       docstatus: fields[5] as String?,
+      areYouTheOwner: fields[52] as String?,
       idx: fields[6] as String?,
       nameOrBusinessName: fields[7] as String?,
       acronym: fields[8] as String?,
@@ -76,7 +79,7 @@ class EnterPriseAdapter extends TypeAdapter<EnterPrise> {
   @override
   void write(BinaryWriter writer, EnterPrise obj) {
     writer
-      ..writeByte(52)
+      ..writeByte(55)
       ..writeByte(0)
       ..write(obj.name)
       ..writeByte(1)
@@ -180,7 +183,13 @@ class EnterPriseAdapter extends TypeAdapter<EnterPrise> {
       ..writeByte(50)
       ..write(obj.establishments)
       ..writeByte(51)
-      ..write(obj.files);
+      ..write(obj.files)
+      ..writeByte(52)
+      ..write(obj.areYouTheOwner)
+      ..writeByte(53)
+      ..write(obj.titleDeed)
+      ..writeByte(54)
+      ..write(obj.toSpecify);
   }
 
   @override

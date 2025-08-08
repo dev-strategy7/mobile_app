@@ -468,6 +468,7 @@ class DataFormScreen extends StatelessWidget {
 
   Widget buildTextField(Fields field, SurveyState provider,
       {bool isNumber = false, bool isPhone = false, bool isCurrency = false}) {
+
     if (isPhone) {
       String phoneNumberData = provider.list![enterPriseIndex]
               .formPostData?['detail'][field.fieldName ?? ""] ??
@@ -535,8 +536,10 @@ class DataFormScreen extends StatelessWidget {
       inputFormatters.add(FilteringTextInputFormatter.allow(RegExp(r'[0-9+]')));
       inputFormatters.add(LengthLimitingTextInputFormatter(10));
       // Optionally, limit the length of the phone number
-      // inputFormatters.add(LengthLimitingTextInputFormatter(10));
+
     }
+
+
     if (field.fieldType?.toLowerCase() == "int") {
       inputFormatters.add(FilteringTextInputFormatter.digitsOnly);
     }
@@ -580,7 +583,61 @@ class DataFormScreen extends StatelessWidget {
             inputType: isNumber
                 ? TextInputType.number
                 : (isPhone ? TextInputType.phone : TextInputType.text),
+
+            onFieldSubmitted: (value){
+              if(field.fieldName=='turnover'){
+
+                final turnover = int.tryParse(value.replaceAll(',', ''));
+
+                if (turnover != null) {
+                  String? regime;
+
+                  if (turnover <= 5000000) {
+                    regime = "10";
+                  } else if (turnover <= 50000000) {
+                    regime = "7";
+                  } else if (turnover <= 200000000) {
+                    regime = "12";
+                  } else if (turnover <= 500000000) {
+                    regime = "13";
+                  } else {
+                    regime = "14";
+                  }
+                  getCtx()?.read<SurveyCubit>().updateSurveyData(
+                      enterPriseIndex,
+                      "tax_regime",
+                      regime,
+                      isUpdateUI: true
+                  );
+                }
+
+              }
+            },
             onChange: (value) {
+
+              if (field.fieldName == "turnover") {
+                final turnover = int.tryParse(value.replaceAll(',', ''));
+
+                if (turnover != null) {
+                  String? regime;
+
+                  if (turnover <= 5000000) {
+                    regime = "10";
+                  } else if (turnover <= 50000000) {
+                    regime = "7";
+                  } else if (turnover <= 200000000) {
+                    regime = "12";
+                  } else if (turnover <= 500000000) {
+                    regime = "13";
+                  } else {
+                    regime = "14";
+                  }
+                  // _controllers[field.fieldName]?.text=regime;
+
+                }
+              }
+
+
               if (isPhone) {
                 if (value.isEmpty) {
                   getCtx()?.read<SurveyCubit>().updateSurveyData(
@@ -717,35 +774,35 @@ class DataFormScreen extends StatelessWidget {
                                   isUpdateUI: true);
                             }
 
-                            if (field.fieldName == "turnover") {
-
-                             if(value=="De 0 à 5 000 000 (TC)"){
-                               getCtx()?.read<SurveyCubit>().updateSurveyData(
-                                   enterPriseIndex, "tax_regime","10",
-                                   isUpdateUI: true);
-                             }
-                             if(value=="De 5 000 001 à 50 000 000 (TEE)"){
-                               getCtx()?.read<SurveyCubit>().updateSurveyData(
-                                   enterPriseIndex, "tax_regime","7",
-                                   isUpdateUI: true);
-                             }
-                             if(value=="De 50 000 001 à 200 000 000 (RME)"){
-                               getCtx()?.read<SurveyCubit>().updateSurveyData(
-                                   enterPriseIndex, "tax_regime","12",
-                                   isUpdateUI: true);
-                             }
-                             if(value=="De 200 000 001 à 500 000 000 (RSI)"){
-                               getCtx()?.read<SurveyCubit>().updateSurveyData(
-                                   enterPriseIndex, "tax_regime","13",
-                                   isUpdateUI: true);
-                             }
-                             if(value=="À partir de 500 000 001 (RNI)"){
-                               getCtx()?.read<SurveyCubit>().updateSurveyData(
-                                   enterPriseIndex, "tax_regime","14",
-                                   isUpdateUI: true);
-                             }
-
-                            }
+                            // if (field.fieldName == "turnover") {
+                            //
+                            //  if(value=="De 0 à 5 000 000 (TC)"){
+                            //    getCtx()?.read<SurveyCubit>().updateSurveyData(
+                            //        enterPriseIndex, "tax_regime","10",
+                            //        isUpdateUI: true);
+                            //  }
+                            //  if(value=="De 5 000 001 à 50 000 000 (TEE)"){
+                            //    getCtx()?.read<SurveyCubit>().updateSurveyData(
+                            //        enterPriseIndex, "tax_regime","7",
+                            //        isUpdateUI: true);
+                            //  }
+                            //  if(value=="De 50 000 001 à 200 000 000 (RME)"){
+                            //    getCtx()?.read<SurveyCubit>().updateSurveyData(
+                            //        enterPriseIndex, "tax_regime","12",
+                            //        isUpdateUI: true);
+                            //  }
+                            //  if(value=="De 200 000 001 à 500 000 000 (RSI)"){
+                            //    getCtx()?.read<SurveyCubit>().updateSurveyData(
+                            //        enterPriseIndex, "tax_regime","13",
+                            //        isUpdateUI: true);
+                            //  }
+                            //  if(value=="À partir de 500 000 001 (RNI)"){
+                            //    getCtx()?.read<SurveyCubit>().updateSurveyData(
+                            //        enterPriseIndex, "tax_regime","14",
+                            //        isUpdateUI: true);
+                            //  }
+                            //
+                            // }
 
                             if (field.fieldName == "taxpayer_type") {
                               var taxValue =
