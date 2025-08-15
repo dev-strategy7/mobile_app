@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
@@ -23,6 +24,7 @@ import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:flutter_map_compass/flutter_map_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hive_flutter/adapters.dart';
+import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:REPAE/bloc/survey_cubit.dart';
@@ -74,6 +76,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   Polygon? selectedPolygon; // Track the currently selected polygon
   List<Polygon>? currentPolygons = [];
 
+
   // late StreamSubscription<Position> positionStream;
   List<Marker> finalMarkers = [];
   Stream<Position>? positionStream;
@@ -108,7 +111,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-
+    getSectionLayers();
     getDataFromServer();
     getCacheDirectory();
     initMapLoad();
@@ -162,6 +165,63 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
       mapController: _mapController,
       vsync: this,
     );
+  }
+
+  getSectionLayers() async {
+    var data= [
+      "https://geoserver.groupstrategy7.com/geoserver/aboisso_31_07_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=aboisso_31_07_25%3Aaboisso_31_07_25_mobile_sections&bbox=-3.234541758932181%2C5.440428854646875%2C-3.1763260936140765%2C5.492220636324138&width=768&height=683&srs=EPSG%3A4326&styles=&format=geojson",
+      "http://geoserver.groupstrategy7.com/geoserver/dabou_07_07_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=dabou_07_07_25%3Adabou_07_07_25_mobile_sections&bbox=-4.404918829933076%2C5.307492822223735%2C-4.34685235236303%2C5.343196803390676&width=768&height=472&srs=EPSG%3A4326&styles=&format=geojson",
+      "https://geoserver.groupstrategy7.com/geoserver/korhogo_07_07_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=korhogo_07_07_25%3Akorhogo_07_07_25_mobile_sections&bbox=-5.726025922469238%2C9.378387323120359%2C-5.537406305129311%2C9.545130216643564&width=768&height=678&srs=EPSG%3A4326&styles=&format=geojson",
+      "https://geoserver.groupstrategy7.com/geoserver/marcory_07_07_25/wms?service=WMS&version=1.1.0&request=GetMap&layers=marcory_07_07_25%3Amarcory_07_07_25_mobile_sections&bbox=-3.998893050288066%2C5.269779511350837%2C-3.952643378102213%2C5.319460655688514&width=714&height=768&srs=EPSG%3A4326&styles=&format=geojson"
+    ];
+    if(getCtx()!.read<SurveyCubit>().state.connectionStatus==ConnectivityStatus.online && getCtx()!.read<SurveyCubit>().state.sectionLayerPolygons.isEmpty) {
+      try{
+      for(var url in data){
+        var parsedUrl=Uri.parse(url);
+        var response = await http.get(parsedUrl);
+        if (response.statusCode == 200) {
+          var geoJsonData=json.decode(response.body);
+          final features = geoJsonData['features'];
+
+          for (var feature in features) {
+            final geometry = feature['geometry'];
+            final type = geometry['type'];
+            final coordinates = geometry['coordinates'];
+            final numParcel=feature['properties']['SECTIONS']??feature['properties']['SECTION'];
+
+            if ( type == 'Polygon') {
+              // Convert Polyline coordinates into LatLng points
+              List<LatLng> polygonPoints = coordinates[0]
+                  .map<LatLng>((coord) => LatLng(double.parse(coord[1].toString()), double.parse(coord[0].toString()))) // LatLng(lat, lng)
+                  .toList();
+
+              print(polygonPoints);
+
+
+              getCtx()!.read<SurveyCubit>().state.sectionLayerPolygons.add(
+                Polygon(
+                  points: polygonPoints,
+                  label: numParcel,
+                  color: Colors.purpleAccent.withValues(alpha: 0.3),
+                  borderColor: Colors.black,
+                  borderStrokeWidth: 2,
+                ),
+              );
+            }
+          }
+          print("✅ Success: $url");
+          print(  getCtx()!.read<SurveyCubit>().state.sectionLayerPolygons.length);
+        } else {
+          print("❌ Failed (${response.statusCode}): $url");
+        }
+
+      }
+
+    }
+    catch(e){
+      print(e);
+        }
+    }
   }
 
   showRegionscount() async {
@@ -680,7 +740,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                               // reloadStartOpacity: 1.0
                             ),
                           ),
-                          // Main polygons layer
+
 
                           if (_isManagerReady)
                             StreamBuilder<List<Polygon>>(
@@ -714,10 +774,14 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                           )
                                         ],
                                       ),
+                                    if(_mapController.camera.zoom<16)
+                                      PolygonLayer(polygons:   getCtx()!.read<SurveyCubit>().state.sectionLayerPolygons)
                                   ],
                                 );
+
                               },
                             ),
+
                           if (_routePoints.isNotEmpty)
                             PolylineLayer(
                               polylines: [
@@ -856,6 +920,31 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                 ),
                               ),
                               hideIfRotatedNorth: false,
+                            ),
+                          ),
+                          // Option 6: Material Design with Elevation
+                          Positioned(
+                            bottom: DeviceType.isMobile(context)?130:180,
+                            left:10,
+
+                            child: Material(
+                              elevation: 4,
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Scalebar(
+                                  lineColor: Colors.black87,
+                                  textStyle: TextStyle(
+                                    color: Colors.black87,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                ),
+                              ),
                             ),
                           ),
 

@@ -138,9 +138,6 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             stream: data.currentPosition,
                             builder: (context, snapshot) {
                               final Position? position = snapshot.hasData ? snapshot.data : null;
-                              // if (!snapshot.hasData) {
-                              //   // toast(context, 'Location not available');
-                              // } else {}
 
                               return FlutterMap(
                                 mapController: _mapController,
@@ -274,7 +271,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 color: Colors.white, // White background for the second tag
                                 borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
                               ),
-                              child: Text('${(data.list ?? []).where((item)=> item.formPostData['detail'].isNotEmpty).length.toString()} Enterprises', style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                              child: Text('${(data.list ?? []).where((item)=> item.formPostData['detail'].isNotEmpty).length.toString()} Enterprise(s)', style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                             ),
                           ],
                         ),
@@ -710,7 +707,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                         collapsedBackgroundColor: Colors.white,
                         onExpansionChanged: (expanded) {
                           setState(() {
-                            _expandedIndex = expanded ? 1 : null;
+                            _expandedIndex = expanded ? 1 :null;
                           });
                         },
                         trailing: Row(

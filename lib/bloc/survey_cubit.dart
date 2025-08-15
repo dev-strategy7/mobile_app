@@ -37,7 +37,7 @@ import 'package:http/http.dart' as http;
 import 'package:r_tree/r_tree.dart';
 
 class SurveyCubit extends Cubit<SurveyState> {
-  SurveyCubit() : super(SurveyState(spatialTree: RTree<CadastralData>()));
+  SurveyCubit() : super(SurveyState(spatialTree: RTree<CadastralData>(), sectionLayerPolygons: []));
   List<EnterPriseLegalFormData>? dataRes;
   int? dropDownCount;
   List<EnterPriseLegalFormData>? mainActivityRes;
@@ -2068,8 +2068,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         } else {
           if (enterprise?.formPostData?['detail']['name'] == null) {
             if (enterprise?.formPostData?['detail']['isPending'] != true) {
-              response = await ApiHelper()
-                  .createSurvey(enterprise?.formPostData ?? {});
+              response = await ApiHelper().createSurvey(enterprise?.formPostData ?? {});
 
               if (response == null) {
                 print("response wtih null saving in unsaved == $response");
@@ -2899,9 +2898,11 @@ class SurveyState {
   Map? reportData;
   RouteResponse? routesResponses;
   String? lastPolygonsUpdatedTime;
+  List<Polygon> sectionLayerPolygons=[];
 
   SurveyState(
       {this.list,
+         required this.sectionLayerPolygons,
       this.startupProgress = 0.0,
       this.polygonsWithAssignedParcels,
       this.markerCadastralDetails,
@@ -3010,6 +3011,7 @@ class SurveyState {
           ConnectivityStatus? connectionStatus,
           MarkerLoading? status,
             RouteResponse? routesResponses,
+              List<Polygon>? sectionLayerPolygons,
           ProcessState? createSurveyProcessState}) =>
       SurveyState(
         list: list ?? this.list,
@@ -3078,6 +3080,7 @@ class SurveyState {
         currentPosition: currentPosition ?? this.currentPosition,
         getTemplateProcessState:
             getTemplateProcessState ?? this.getTemplateProcessState,
+        sectionLayerPolygons: sectionLayerPolygons?? this.sectionLayerPolygons,
         createSurveyProcessState:
             createSurveyProcessState ?? this.createSurveyProcessState,
       );

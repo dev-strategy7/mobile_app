@@ -15,6 +15,7 @@ import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../helper/dialog_helper.dart';
 import '../model/cadestral_survey_model.dart';
 
 class CadastralPage extends StatelessWidget {
@@ -86,8 +87,8 @@ class CadastralPage extends StatelessWidget {
                           builder: (context, snapshot) {
                             final Position? position =
                                 snapshot.hasData ? snapshot.data : null;
-                            if (!snapshot.hasData) {
-                              // toast(context, 'Location not available');
+                            if (position ==null) {
+                              toast(context, 'Location not available');
                             } else {}
                             return FlutterMap(
                               options: MapOptions(

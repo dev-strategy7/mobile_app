@@ -40,10 +40,10 @@ buildAddressField(
                   fontWeight: FontWeight.bold,
                 ),
             children: [
-              TextSpan(
-                text: "*",
-                style: TextStyle(color: Colors.red),
-              ),
+              // TextSpan(
+              //   text: "*",
+              //   style: TextStyle(color: Colors.red),
+              // ),
             ],
           ),
         ),
