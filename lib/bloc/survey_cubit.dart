@@ -830,6 +830,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         cadastralParcel.isAbsenceOfEconomicActivity=res['is_absence_of_economic_activity'];
         cadastralParcel.details=res['details'];
         cadastralParcel.attachments=res['files'].map((f)=> f['file_url']).toList();
+        cadastralParcel.modified=res['modified'];
         emit(state.copyWith(absentOfActivity: state.absentOfActivity,getTemplateProcessState: ProcessState.done,cadastralParcel: state.cadastralParcel));
         return res;
       }
@@ -2078,7 +2079,7 @@ class SurveyCubit extends Cubit<SurveyState> {
                     enterprise?.formPostData?['detail']['cadastral_parent'],
                     enterprise?.formPostData ?? {});
                 toast(getCtx()!,
-                    "${enterprise?.formPostData?['detail']['name_or_business_name']} ${tr("failedToSave")}",
+                    "${enterprise?.formPostData?['detail']['name_or_business_name']}:${enterprise?.formPostData?['detail']['cadastral_parent']} ${tr("failedToSave")}",
                     isError: true);
               } else {
                 enterprise?.formPostData?['detail'].remove('unsaved');
@@ -2220,7 +2221,7 @@ class SurveyCubit extends Cubit<SurveyState> {
                     ['cadastral_parent'],
                 changedData.identifyFormPostData??{});
             toast(getCtx()!,
-                "${identityEnterprise?.identifyFormPostData?['detail']['name_or_trade_name']} ${tr("failedToSave")}",
+                "${identityEnterprise?.identifyFormPostData?['detail']['name_or_trade_name']}-${identityEnterprise?.identifyFormPostData?['detail']['cadastral_parent']} ${tr("failedToSave")}",
                 isError: true);
           } else {
             identityEnterprise?.identifyFormPostData?['detail']
@@ -2346,7 +2347,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             "unsavedIdentity", data['detail']['cadastral_parent'], data);
 
         toast(getCtx()!,
-            "${data['detail']['name_or_trade_name']} ${tr("failedToSave")}",
+            "${data['detail']['name_or_trade_name']}-${data['detail']['cadastral_parent']} ${tr("failedToSave")}",
             isError: true);
       } else {
         data['detail'].remove('unsaved');
@@ -2406,7 +2407,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         await DbHelper().storeUnsavedEnterprises(
             "unsaved", data['detail']['cadastral_parent'], data);
         toast(getCtx()!,
-            "${data['detail']['name_or_business_name']} ${tr("failedToSave")}",
+            "${data['detail']['name_or_business_name']}-${data['detail']['cadastral_parent']} ${tr("failedToSave")}",
             isError: true);
       } else {
         data['detail'].remove('unsaved');
@@ -2432,7 +2433,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             key, {"doctype": "Enterprise", "detail": responseWithImg});
       } else {
         toast(getCtx()!,
-            "${data['detail']['name_or_business_name']} ${tr("failedToSave")}",
+            "${data['detail']['name_or_business_name']}-${data['detail']['cadastral_parent']} ${tr("failedToSave")}",
             isError: true);
       }
     } on ApiFailure catch (e) {
@@ -2694,7 +2695,7 @@ class SurveyCubit extends Cubit<SurveyState> {
       await DbHelper().storeUnsavedEnterprises(
           "unsaved", data['detail']['cadastral_parent'], data);
       toast(getCtx()!,
-          "${data['detail']['name_or_business_name']} ${tr("failedToSave")}",
+          "${data['detail']['name_or_business_name']}-${data['detail']['cadastral_parent']} ${tr("failedToSave")}",
           isError: true);
     } else {
       data['detail'].remove('unsaved');

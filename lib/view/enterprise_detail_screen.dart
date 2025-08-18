@@ -26,7 +26,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../bloc/auth_cubit.dart';
-import '../model/absent_of_activity_model.dart';
 import '../widgets/elevated_button.dart';
 import '../widgets/new_card_widget.dart';
 
@@ -1031,7 +1030,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                       for (Fields field in formData.fields ?? []) {
                                         if (data.list![widget.index].formPostData?['detail']["name_or_business_name"] == null || data.list![widget.index].formPostData?['detail']["name_or_business_name"].toString().isEmpty == true) {
                                           isValid = false;
-                                          errorMessage = "Enterprise name is required";
+                                          errorMessage = "Le nom de l’entreprise est obligatoire";
                                           break;
                                         }
                                         if (field.required == 1 && (data.list![widget.index].formPostData?['detail'][field.fieldName ?? ""] == null || data.list![widget.index].formPostData?['detail'][field.fieldName ?? ""].toString().isEmpty == true)) {

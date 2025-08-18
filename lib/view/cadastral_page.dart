@@ -225,46 +225,41 @@ class CadastralPage extends StatelessWidget {
                     ),
                     Padding(
                       padding: EdgeInsets.all(Responsive.padding(context, 3)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          (status ?? "").isNotEmpty
-                              ? IntrinsicWidth(
-                                child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal:
-                                            Responsive.padding(context, 1)),
-                                    height: Responsive.boxH(context, 4),
-                                    width: Responsive.boxW(context, 40),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(
-                                          Responsive.padding(context, 1.5)),
-                                      color: getSurveyStatusColor(
-                                          getSurveyStatus(status ?? "")),
-                                      border: Border.all(
-                                        color: getSurveyStatusColor(
-                                                    getSurveyStatus(
-                                                        status ?? "")) ==
-                                                ColorHelper.rejectedStatus
-                                            ? Color(0xffBA1A1A)
-                                            : Colors
-                                                .transparent, // 🔹 Set your desired border color here
-                                        width: 1.0, // Optional: border width
-                                      ),
-                                    ),
-                                    child: Center(
-                                        child: Text(tr(status ?? ""),
-                                            style: FontHelper.smallStyle(
-                                                color: getStatusTextColor(
-                                                    getSurveyStatus(
-                                                        status ?? "")),
-                                                fontWeight: FontWeight.bold),
-                                            textAlign: TextAlign.center)),
+                      child: (status ?? "").isNotEmpty
+                          ? IntrinsicWidth(
+                            child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal:
+                                        Responsive.padding(context, 1)),
+                                height: Responsive.boxH(context, 4),
+                                width: Responsive.boxW(context, 40),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(
+                                      Responsive.padding(context, 1.5)),
+                                  color: getSurveyStatusColor(
+                                      getSurveyStatus(status ?? "")),
+                                  border: Border.all(
+                                    color: getSurveyStatusColor(
+                                                getSurveyStatus(
+                                                    status ?? "")) ==
+                                            ColorHelper.rejectedStatus
+                                        ? Color(0xffBA1A1A)
+                                        : Colors
+                                            .transparent, // 🔹 Set your desired border color here
+                                    width: 1.0, // Optional: border width
                                   ),
-                              )
-                              : SizedBox.shrink(),
-                        ],
-                      ),
+                                ),
+                                child: Center(
+                                    child: Text(tr(status ?? ""),
+                                        style: FontHelper.smallStyle(
+                                            color: getStatusTextColor(
+                                                getSurveyStatus(
+                                                    status ?? "")),
+                                            fontWeight: FontWeight.bold),
+                                        textAlign: TextAlign.center)),
+                              ),
+                          )
+                          : SizedBox.shrink(),
                     )
                   ],
                 ),
@@ -274,6 +269,8 @@ class CadastralPage extends StatelessWidget {
                     "Nom ou raison sociale", enterPrise.nameOrBusinessName),
 
                 _buildKeyValueRow("Acronyme", enterPrise.acronym),
+                  _buildKeyValueRow("Latitude", cadastralData.latitude),
+                  _buildKeyValueRow("Longitude", cadastralData.longitude),
 
                 _buildKeyValueRow('enterprise_creation_time',
                     enterPrise.enterpriseCreationTime ?? ""),

@@ -138,7 +138,7 @@ class MapCardWidget extends StatelessWidget {
                                         Responsive.fontSize(context, 2)),
                                   ),
                                   child: Text(
-                                      "${enterprisesCount.toString()} Enterprises",
+                                      "${enterprisesCount.toString()} Enterprise(s)",
                                       style: FontHelper.smallStyle(
                                           color: Colors.black,
                                           fontWeight: FontWeight.bold)))

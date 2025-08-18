@@ -303,10 +303,12 @@ class PolygonManager {
         final candidateParcels = getCtx()!.read<SurveyCubit>().state.spatialTree?.search(searchRect);
         // Filter parcels inside polygon
         final parcelsInPolygon = <CadastralData>[];
+        bool? isAbsentOfActivity;
         for (final datum in candidateParcels??[]) {
           final data = datum.value;
           final lat = double.tryParse(data.latitude ?? "");
           final lon = double.tryParse(data.longitude ?? "");
+          isAbsentOfActivity= data.isAbsenceOfEconomicActivity=="Yes";
           if (lat == null || lon == null) continue;
 
           final point = LatLng(lat, lon);
@@ -319,7 +321,7 @@ class PolygonManager {
         final polygon = Polygon(
           points: points,
           color:
-              parcelsInPolygon.isEmpty ? defaultFillColor : Color(0xff87eaa2),
+           parcelsInPolygon.isEmpty ? defaultFillColor : isAbsentOfActivity??false?ColorHelper.text: Color(0xff87eaa2),
           borderColor: defaultBorderColor,
           borderStrokeWidth: defaultStrokeWidth,
           label: labeledPolygon.label,
