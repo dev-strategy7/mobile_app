@@ -73,7 +73,7 @@ class ConnectivityService {
       return; // Prevent multiple syncs if one is already in progress
     }
     isSyncInProgress = true;
-    await getCtx()!.read<SurveyCubit>().disableScreen(ProcessState.loading);
+    // await getCtx()!.read<SurveyCubit>().disableScreen(ProcessState.loading);
     // Set sync flag to true to indicate sync is in progress
     try {
       Map<dynamic, dynamic> enterpriseData =

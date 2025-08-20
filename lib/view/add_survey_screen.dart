@@ -265,6 +265,15 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                   style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                             ),
                             SizedBox(width: Responsive.boxW(context, 1)),
+                            widget.cadastralData.isAbsenceOfEconomicActivity=="Yes"?
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5)),
+                              decoration: BoxDecoration(
+                                color: Colors.white, // White background for the second tag
+                                borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
+                              ),
+                              child: Text('Absence d’activité économique', style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                            ):
                             Container(
                               padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5)),
                               decoration: BoxDecoration(

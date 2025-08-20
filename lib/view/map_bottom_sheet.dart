@@ -82,7 +82,7 @@ class LocationDetailsSheet extends StatelessWidget {
                   color: ColorHelper.cyan, // White background for the second tag
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text("Absent of Economic Activity",style:DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold))):
+                child: Text("Absence d’activité économique",style:DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold))):
             Container(
                   padding: EdgeInsets.symmetric(
                       horizontal: 10,

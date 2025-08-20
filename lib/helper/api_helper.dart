@@ -1,11 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:REPAE/model/absent_of_activity_model.dart';
 import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:REPAE/model/enterprise_map_model.dart';
 import 'package:REPAE/model/route_response_model.dart';
 import 'package:REPAE/service/connectivity_service.dart';
-import 'package:REPAE/view/absent_of_parcel_screen.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -30,7 +28,7 @@ import 'shared_preference_helper.dart';
 
 enum Method { post, get, put, patch, delete }
 
-Env environment = DevEnv();
+Env environment = ProdEnv();
 
 final baseUrl = environment.hostUrl;
 

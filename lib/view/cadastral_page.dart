@@ -300,9 +300,9 @@ class CadastralPage extends StatelessWidget {
                     "PADA (Projet d'Adressage des Voiries et des Espaces Publics du District d'Abidjan)",
                     enterPrise.pada),
                   _buildKeyValueRow(
-                    "Titre de propriété","Autre"),
+                    "Titre de propriété",enterPrise.titleDeed),
                   _buildKeyValueRow(
-                    "Préciser","Non spécifié"),
+                    "Préciser",enterPrise.toSpecify),
                 _buildKeyValueRow(
                     'Nature du local', enterPrise.natureOfPremises),
                 _buildKeyValueRow(

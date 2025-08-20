@@ -858,10 +858,10 @@ class SurveyCubit extends Cubit<SurveyState> {
 
   updateAbsentOfActivityToServer(body) async {
     try{
-      emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
+      // emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
       var json=body.toJson();
       var res= await ApiHelper().createAbsentOfActivity(json);
-      emit(state.copyWith(getTemplateProcessState: ProcessState.done));
+      // emit(state.copyWith(getTemplateProcessState: ProcessState.done));
       return res;
 
     }on ApiFailure catch(e){
@@ -2345,7 +2345,8 @@ class SurveyCubit extends Cubit<SurveyState> {
         data['detail']['unsaved'] = true;
         await DbHelper().storeUnsavedEnterprises(
             "unsavedIdentity", data['detail']['cadastral_parent'], data);
-
+        DbHelper().deleteIdentityEnterprise(
+            cadName, data['detail']['name_or_trade_name']);
         toast(getCtx()!,
             "${data['detail']['name_or_trade_name']}-${data['detail']['cadastral_parent']} ${tr("failedToSave")}",
             isError: true);

@@ -1114,8 +1114,8 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                     controller: _controller,
                     snapAnimationDuration: Duration(milliseconds: 500),
                     snap: true,
-                    initialChildSize: DeviceType.isMobile(context) ? 0.16 : 0.14,
-                    minChildSize: DeviceType.isMobile(context) ? 0.16 : 0.14,
+                    initialChildSize: getBottomSheetFraction(context),
+                    minChildSize: getBottomSheetFraction(context),
                     maxChildSize: 0.8,
                     builder: (context, scrollController) {
                       return Container(
@@ -1221,7 +1221,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
             snapAnimationDuration: Duration(milliseconds: 500),
             snap: true,
             initialChildSize: 0.6,
-            minChildSize: 0.16,
+            minChildSize: getBottomSheetFraction(context),
             maxChildSize: 0.6,
             builder: (context, scrollController) {
               return Container(

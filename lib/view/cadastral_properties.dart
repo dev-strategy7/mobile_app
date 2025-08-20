@@ -525,6 +525,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                           "Médias liés",
                           style: FontHelper.bodyStyle(color: Colors.black)
                         ),
+                        if(getCtx()!.read<SurveyCubit>().state.connectionStatus==ConnectivityStatus.online)
                         GridView.builder(
                           physics: const NeverScrollableScrollPhysics(),
                           shrinkWrap: true,

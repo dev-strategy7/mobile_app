@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/model/marker_model.dart';
 import 'package:REPAE/service/markers_manager.dart';
 import 'package:archive/archive_io.dart';
@@ -444,7 +445,21 @@ String? getPermission(
       return "read"; // Default to read if no condition matches
   }
 }
+// Calculate the exact height you want in pixels
+double getBottomSheetHeight(BuildContext context) {
+  // Define your desired heights in pixels
+  const double mobileHeight = 142.0; // Adjust this value
+  const double tabletHeight = 194.0;  // Adjust this value
 
+  return DeviceType.isMobile(context) ? mobileHeight : tabletHeight;
+}
+
+// Convert pixel height to fraction of screen height
+double getBottomSheetFraction(BuildContext context) {
+  final screenHeight = MediaQuery.of(context).size.height;
+  final desiredHeight = getBottomSheetHeight(context);
+  return desiredHeight / screenHeight;
+}
 /// Function to format a DateTime object into a string representing just the date.
 String formatDate(DateTime dateTime) {
   return DateFormat('dd-MM-yyyy').format(dateTime); // Adjust format as needed

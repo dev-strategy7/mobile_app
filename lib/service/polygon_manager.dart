@@ -308,7 +308,6 @@ class PolygonManager {
           final data = datum.value;
           final lat = double.tryParse(data.latitude ?? "");
           final lon = double.tryParse(data.longitude ?? "");
-          isAbsentOfActivity= data.isAbsenceOfEconomicActivity=="Yes";
           if (lat == null || lon == null) continue;
 
           final point = LatLng(lat, lon);
@@ -316,12 +315,27 @@ class PolygonManager {
             parcelsInPolygon.add(data);
           }
         }
+        // Determine polygon color
+        Color polygonColor;
+
+        if (parcelsInPolygon.isEmpty) {
+          // No parcels inside - use default color
+          polygonColor = defaultFillColor;
+        } else {
+          // Parcels exist inside - check absence of economic activity
+          // Check if ALL parcels have absence of economic activity as "Yes"
+          bool allAbsentOfActivity = parcelsInPolygon.any(
+                  (parcel) => parcel.isAbsenceOfEconomicActivity == "Yes"
+          );
+
+          polygonColor = allAbsentOfActivity ? ColorHelper.text : Color(0xff87eaa2);
+        }
+
 
         // Step 4: Create polygon with color based on whether it contains parcels
         final polygon = Polygon(
           points: points,
-          color:
-           parcelsInPolygon.isEmpty ? defaultFillColor : isAbsentOfActivity??false?ColorHelper.text: Color(0xff87eaa2),
+          color: polygonColor,
           borderColor: defaultBorderColor,
           borderStrokeWidth: defaultStrokeWidth,
           label: labeledPolygon.label,
