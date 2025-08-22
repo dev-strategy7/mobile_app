@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/font_helper.dart';
+import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/model/template_model.dart';
 import 'package:REPAE/widgets/network_video_player.dart';
 import 'package:REPAE/widgets/thumbnail_widget.dart';

@@ -434,11 +434,22 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
 
   }
+  void removeAbsentOfActivityFiles(int index) {
+    final currentFiles = List<FileAttachment>.from(state.absentOfActivity?.files ?? []);
 
-  removeAbsentOfActivityFiles(index){
-    state.absentOfActivity?.files.removeAt(index);
-    emit(state.copyWith(absentOfActivity: state.absentOfActivity));
+    if (index >= 0 && index < currentFiles.length) {
+      currentFiles.removeAt(index);
+
+      emit(
+        state.copyWith(
+          absentOfActivity: state.absentOfActivity?.copyWith(
+            files: currentFiles,
+          ),
+        ),
+      );
+    }
   }
+
   void addFileToAbsentOfActivity(FileAttachment file) {
     final current = state.absentOfActivity;
 
@@ -792,7 +803,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     try {
 
       if(state.connectionStatus == ConnectivityStatus.offline){
-        emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
+        emit(state.copyWith(createAbsentOfActivityState: ProcessState.loading));
 
         var body=AbsentOfActivity(
           doctype:  state.absentOfActivity?.doctype??"",
@@ -807,13 +818,13 @@ class SurveyCubit extends Cubit<SurveyState> {
         cadastralParcel.details=state.absentOfActivity?.detail?.details;
         cadastralParcel.attachments=state.absentOfActivity?.files??[];
         state.absentOfActivity=null;
-        emit(state.copyWith(absentOfActivity: state.absentOfActivity,getTemplateProcessState: ProcessState.done,cadastralParcel: state.cadastralParcel));
+        emit(state.copyWith(absentOfActivity: state.absentOfActivity,createAbsentOfActivityState: ProcessState.done,cadastralParcel: state.cadastralParcel));
         return true;
 
 
       }
       else if (state.connectionStatus == ConnectivityStatus.online) {
-        emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
+        emit(state.copyWith(createAbsentOfActivityState: ProcessState.loading));
 
         var body=AbsentOfActivity(
             doctype:  state.absentOfActivity?.doctype??"",
@@ -831,28 +842,32 @@ class SurveyCubit extends Cubit<SurveyState> {
         cadastralParcel.details=res['details'];
         cadastralParcel.attachments=res['files'].map((f)=> f['file_url']).toList();
         cadastralParcel.modified=res['modified'];
-        emit(state.copyWith(absentOfActivity: state.absentOfActivity,getTemplateProcessState: ProcessState.done,cadastralParcel: state.cadastralParcel));
+        emit(state.copyWith(absentOfActivity: state.absentOfActivity,createAbsentOfActivityState: ProcessState.done,cadastralParcel: state.cadastralParcel));
         return res;
       }
 
     }
       on ApiFailure catch (e) {
-      emit(state.copyWith(cadState: ProcessState.error));
-      if (e.code == 401) {
-        await getCtx()!.read<AuthCubit>().refreshToken();
-        createAbsentOfActivityDetails(cadastralParcel);
-      } else if (e.code == 403) {
-        toast(getCtx()!, tr("unauthorized"), isError: false);
-        debugPrint("User do not have permission to access this api");
-      } else {
-        getCtx();
-      }
-    } catch (e) {
-      emit(state.copyWith(cadState: ProcessState.error));
+        if (e.code == 401) {
+          // don’t emit error here
+          await getCtx()!.read<AuthCubit>().refreshToken();
+          // retry and await it
+          return await createAbsentOfActivityDetails(cadastralParcel);
+        } else if (e.code == 403) {
+          emit(state.copyWith(createAbsentOfActivityState: ProcessState.error));
+          toast(getCtx()!, tr("unauthorized"), isError: false);
+          debugPrint("User do not have permission to access this api");
+        } else {
+          emit(state.copyWith(createAbsentOfActivityState: ProcessState.error));
+          getCtx();
+        }
+    }
+    catch (e) {
+      emit(state.copyWith(createAbsentOfActivityState: ProcessState.error));
 
       print(e.toString());
     } finally {
-      emit(state.copyWith(getTemplateProcessState: ProcessState.none));
+      // emit(state.copyWith(getTemplateProcessState: ProcessState.none));
     }
   }
 
@@ -2901,6 +2916,7 @@ class SurveyState {
   RouteResponse? routesResponses;
   String? lastPolygonsUpdatedTime;
   List<Polygon> sectionLayerPolygons=[];
+  ProcessState? createAbsentOfActivityState;
 
   SurveyState(
       {this.list,
@@ -2938,6 +2954,7 @@ class SurveyState {
       this.enterPriseLoadingState = ProcessState.none,
       this.getTemplateProcessState = ProcessState.none,
       this.createSurveyProcessState = ProcessState.none,
+        this.createAbsentOfActivityState=ProcessState.none,
       this.currentLocation,
       this.identificationTemplateData,
       this.cadastralData,
@@ -3011,6 +3028,7 @@ class SurveyState {
           Stream<Position>? currentPosition,
           ProcessState? getTemplateProcessState,
           ConnectivityStatus? connectionStatus,
+          ProcessState? createAbsentOfActivityState,
           MarkerLoading? status,
             RouteResponse? routesResponses,
               List<Polygon>? sectionLayerPolygons,
@@ -3085,5 +3103,6 @@ class SurveyState {
         sectionLayerPolygons: sectionLayerPolygons?? this.sectionLayerPolygons,
         createSurveyProcessState:
             createSurveyProcessState ?? this.createSurveyProcessState,
+          createAbsentOfActivityState: createAbsentOfActivityState ?? this.createAbsentOfActivityState
       );
 }

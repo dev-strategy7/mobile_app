@@ -292,7 +292,10 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
             ),
             title: Text(tr("addPhotos"), style: FontHelper.captionStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.w400)),
             leading: const Icon(Icons.attach_file, color: ColorHelper.buttonBrown),
-            onTap: () => isIdForm ? _useCamera() : _useCamera2(ctx.read<SurveyCubit>().state, enterpriseIndex),
+            onTap: () =>
+            {
+              FocusManager.instance.primaryFocus?.unfocus(),
+              isIdForm ? _useCamera() : _useCamera2(ctx.read<SurveyCubit>().state, enterpriseIndex)},
           ),
 
           if (files.isNotEmpty)
@@ -1013,7 +1016,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                           if (saveRes != null && saveRes != false) {
                                              getCtx()!.read<SurveyCubit>().addAbsentOfActivity(name:widget.parcelCadastral.name ,text: "",isAbsentOfEconomicActivity: "No");
 
-                                            getCtx()!.read<SurveyCubit>().createAbsentOfActivityDetails(widget.parcelCadastral);
+                                             getCtx()!.read<SurveyCubit>().createAbsentOfActivityDetails(widget.parcelCadastral);
 
                                             back();
                                             toast(getCtx()!, tr("surveyIdentificationSavedSuccessfully"), isError: false);

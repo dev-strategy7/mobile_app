@@ -1079,7 +1079,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                     }),
 
                 Positioned(
-                  bottom: Responsive.boxH(context, 13), // Adjust to place it above the draggable sheet
+                  bottom: DeviceType.isMobile(context)?130:180,
                   right: Responsive.boxW(context, 3), // Adjust for right-side placement
                   child: IconButton(
                     onPressed: () async {

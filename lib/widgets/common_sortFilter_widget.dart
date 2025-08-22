@@ -157,7 +157,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                       _selectedRegion = value;
                       getCtx()!.read<SurveyCubit>().state.currentFilter = [];
                       getCtx()!.read<SurveyCubit>().state.filterOn = false;
-                      getCtx()!.read<SurveyCubit>().getCadastralParcels();
+                      // getCtx()!.read<SurveyCubit>().getCadastralParcels();
                     });
                     final filter = getCtx()!.read<SurveyCubit>().state.currentFilter;
                     filter?.removeWhere((condition) => condition is List && condition.isNotEmpty && condition[0] == 'region');
@@ -188,7 +188,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                       _selectedMunicipality = value ?? '';
                       // getCtx()!.read<SurveyCubit>().state.currentFilter = [];
                       getCtx()!.read<SurveyCubit>().state.filterOn = false;
-                      getCtx()!.read<SurveyCubit>().getCadastralParcels();
+                      // getCtx()!.read<SurveyCubit>().getCadastralParcels();
                     });
                     final filter = getCtx()!.read<SurveyCubit>().state.currentFilter;
                     filter?.removeWhere((condition) => condition is List && condition.isNotEmpty && condition[0] == 'municipality');

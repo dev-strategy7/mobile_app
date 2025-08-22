@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:REPAE/view/absent_of_parcel_screen.dart';
 import 'package:REPAE/view/common_selected_filter.dart';
+import 'package:REPAE/view/full_screen_image_slider.dart';
 import 'package:REPAE/view/identification_dataFormScreen.dart';
 import 'package:REPAE/view/verified_enterprise.dart';
 import 'package:REPAE/widgets/camera.dart';
@@ -36,6 +37,7 @@ const String properties = '/propertiesPage';
 const String verifiedEnterprise = '/verifiedEnterprise';
 const String commonSelectedFilter = '/commonSelectedFilter';
 const String absentOfParcel = '/absentOfParcel';
+const String fullScreenSlider = '/fullScreenSlider';
 
 // Custom transition builder function
 Route<Object?> _customPageRoute(Widget page, {required String name}) {
@@ -99,6 +101,8 @@ Route<Object?>? getRoute(String? name,
 
     case absentOfParcel:
       return _customPageRoute( AbsentOfParcelScreen(args), name: name!);
+      case fullScreenSlider:
+      return _customPageRoute( FullScreenImageSlider(args), name: name!);
   }
   return null;
 }

@@ -64,7 +64,7 @@ class _NewScreenState extends State<NewScreen> {
         cadastralData.clear();
         getCtx()!.read<SurveyCubit>().state.currentFilter = [];
         getCtx()!.read<SurveyCubit>().state.filterOn = false;
-        getCtx()!.read<SurveyCubit>().getCadastralParcels();
+        // getCtx()!.read<SurveyCubit>().getCadastralParcels();
       });
       // Clear cubit state as well
       context.read<SurveyCubit>().setExpandedIndex(null);
@@ -225,6 +225,7 @@ class _NewScreenState extends State<NewScreen> {
                                     ScrollController localHorizontalController = ScrollController();
                                     final currentFilters = getCtx()!.read<SurveyCubit>().state.currentFilter;
                                     String? region = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions?[index]['region'];
+                                    String? municipality = getCtx()!.read<SurveyCubit>().state.municipalitiesRegions?[index]['municipality'];
 
                                     localHorizontalController.addListener(() => _onHorizontalScroll(localHorizontalController, region));
 
@@ -312,7 +313,7 @@ class _NewScreenState extends State<NewScreen> {
                                         // Animated expansion content
                                         AnimatedContainer(
                                           duration: Duration(milliseconds: 300),
-                                          height: isExpanded ? Responsive.boxH(context, DeviceType.isMobile(context) ? 45 : 54) : 0,
+                                          height: isExpanded ? Responsive.boxH(context, DeviceType.isMobile(context) ? 50 : 59) : 0,
                                           child: isExpanded
                                               ? (_loading && _expandedIndex == index
                                               ? SizedBox(
@@ -334,80 +335,94 @@ class _NewScreenState extends State<NewScreen> {
                                               ),
                                             ),
                                           )
-                                              : SizedBox(
-                                            // height: Responsive.boxH(context, DeviceType.isMobile(context) ? 44 : 52),
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: Scrollbar(
-                                                    child: ListView.builder(
-                                                      scrollDirection: Axis.horizontal,
-                                                      controller: localHorizontalController,
-                                                      itemCount: _isLoading ? cadastralData.length + 2 : cadastralData.length,
-                                                      itemBuilder: (context, index) {
-                                                        return (index >= cadastralData.length)
-                                                            ? Padding(
-                                                          padding: EdgeInsets.symmetric(
-                                                            vertical: Responsive.padding(context, 3),
-                                                            horizontal: Responsive.padding(context, 3),
-                                                          ),
-                                                          child: MapCardShimmerWidget(
-                                                            width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 50),
-                                                            height: Responsive.boxH(context, 15),
-                                                            items: 8,
-                                                          ),
-                                                        )
-                                                            : Container(
-                                                          width: Responsive.boxW(context, 55),
-                                                          padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 1)),
-                                                          decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(Responsive.boxH(context, 12)),
-                                                          ),
-                                                          alignment: Alignment.center,
-                                                          child: InkWell(
-                                                            onTap: () async {
-                                                              try {
-                                                                await getCtx()?.read<SurveyCubit>().emptyData();
-                                                                var res = await getCtx()?.read<SurveyCubit>().getTemplateData(getCtx()!, cadastralData[index].name);
+                                              : Padding(
+                                                padding: const EdgeInsets.only(left: 16),
+                                                child: Column(
+                                                   crossAxisAlignment:CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      municipality??"",
+                                                      style: FontHelper.captionStyle(color: Colors.black,fontWeight: FontWeight.w400),
+                                                    ),
+                                                    const SizedBox(height: 8),
+                                                    SizedBox(
+                                                      height: Responsive.boxH(context, DeviceType.isMobile(context) ? 45 : 53),
 
-                                                                await getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(getCtx()!, cadastralData[index].name);
-                                                                await getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name: cadastralData[index].name);
+                                                      child: Row(
+                                                        children: [
+                                                          Expanded(
+                                                            child: Scrollbar(
+                                                              child: ListView.builder(
+                                                                scrollDirection: Axis.horizontal,
+                                                                controller: localHorizontalController,
+                                                                itemCount: _isLoading ? cadastralData.length + 2 : cadastralData.length,
+                                                                itemBuilder: (context, index) {
+                                                                  return (index >= cadastralData.length)
+                                                                      ? Padding(
+                                                                    padding: EdgeInsets.symmetric(
+                                                                      vertical: Responsive.padding(context, 3),
+                                                                      horizontal: Responsive.padding(context, 3),
+                                                                    ),
+                                                                    child: MapCardShimmerWidget(
+                                                                      width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 50),
+                                                                      height: Responsive.boxH(context, 15),
+                                                                      items: 8,
+                                                                    ),
+                                                                  )
+                                                                      : Container(
+                                                                    width: Responsive.boxW(context, 55),
+                                                                    padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 1)),
+                                                                    decoration: BoxDecoration(
+                                                                      borderRadius: BorderRadius.circular(Responsive.boxH(context, 12)),
+                                                                    ),
+                                                                    alignment: Alignment.center,
+                                                                    child: InkWell(
+                                                                      onTap: () async {
+                                                                        try {
+                                                                          await getCtx()?.read<SurveyCubit>().emptyData();
+                                                                          var res = await getCtx()?.read<SurveyCubit>().getTemplateData(getCtx()!, cadastralData[index].name);
 
-                                                                if (res != null) {
-                                                                  openScreen(addSurvey,
-                                                                      args: LinkedHashMap.from({
-                                                                        "data": cadastralData[index],
-                                                                        "polygonManager": widget.polygonManager,
-                                                                      }));
-                                                                  await getCtx()?.read<SurveyCubit>().getCurrentLocation();
-                                                                }
-                                                              } catch (e) {
-                                                                debugPrint("NewScreen error: ${e.toString()}");
-                                                              }
-                                                            },
-                                                            child: MapCardWidget(
-                                                              isVisited: ((cadastralData[index].enterpriseIdentificationCount ?? 0) > 0 || (cadastralData[index].enterpriseCount ?? 0) > 0 || (cadastralData[index].isAbsenceOfEconomicActivity?.toLowerCase()=="yes") || (cadastralData[index].isAbsenceOfEconomicActivity?.toLowerCase()=="no")),
-                                                              enterprisesCount: cadastralData[index].enterpriseCount,
-                                                              said: cadastralData[index].said,
-                                                              text:
-                                                              '${cadastralData[index].name ?? cadastralData[index].cadastralParcel ?? ""} ${cadastralData[index].region != null ? '\n' : ''}${cadastralData[index].region ?? ""} ${(cadastralData[index].municipality != null && cadastralData[index].region != null) ? '-' : ''} ${cadastralData[index].municipality ?? ""} ',
-                                                              section: 'Section : ${cadastralData[index].section ?? ' -'}',
-                                                              lots: 'LOTS : ${cadastralData[index].lots ?? ' -'}',
-                                                              coordinates: LatLng(double.parse((cadastralData[index].latitude ?? '0').toString()), double.parse((cadastralData[index].longitude ?? '0').toString())),
-                                                              ilots: '${tr('Ilots')} : ${(cadastralData[index].ilots?.isNotEmpty ?? false) ? cadastralData[index].ilots : ' -'}',
-                                                              cadastral: cadastralData[index].cadastralParcel ?? ' -',
-                                                              createDate: formatDateTime((cadastralData[index].creation != null) ? DateTime.parse(cadastralData[index].creation ?? "") : DateTime.now()),
-                                                              modifiedDate: formatDateTime((cadastralData[index].modified != null) ? DateTime.parse(cadastralData[index].modified ?? "") : DateTime.now()),
+                                                                          await getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(getCtx()!, cadastralData[index].name);
+                                                                          await getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name: cadastralData[index].name);
+
+                                                                          if (res != null) {
+                                                                            openScreen(addSurvey,
+                                                                                args: LinkedHashMap.from({
+                                                                                  "data": cadastralData[index],
+                                                                                  "polygonManager": widget.polygonManager,
+                                                                                }));
+                                                                            await getCtx()?.read<SurveyCubit>().getCurrentLocation();
+                                                                          }
+                                                                        } catch (e) {
+                                                                          debugPrint("NewScreen error: ${e.toString()}");
+                                                                        }
+                                                                      },
+                                                                      child: MapCardWidget(
+                                                                        isVisited: ((cadastralData[index].enterpriseIdentificationCount ?? 0) > 0 || (cadastralData[index].enterpriseCount ?? 0) > 0 || (cadastralData[index].isAbsenceOfEconomicActivity?.toLowerCase()=="yes") || (cadastralData[index].isAbsenceOfEconomicActivity?.toLowerCase()=="no")),
+                                                                        enterprisesCount: cadastralData[index].enterpriseCount,
+                                                                        said: cadastralData[index].said,
+                                                                        text:
+                                                                        '${cadastralData[index].name ?? cadastralData[index].cadastralParcel ?? ""} ${cadastralData[index].region != null ? '\n' : ''}${cadastralData[index].region ?? ""} ${(cadastralData[index].municipality != null && cadastralData[index].region != null) ? '-' : ''} ${cadastralData[index].municipality ?? ""} ',
+                                                                        section: 'Section : ${cadastralData[index].section ?? ' -'}',
+                                                                        lots: 'LOTS : ${cadastralData[index].lots ?? ' -'}',
+                                                                        coordinates: LatLng(double.parse((cadastralData[index].latitude ?? '0').toString()), double.parse((cadastralData[index].longitude ?? '0').toString())),
+                                                                        ilots: '${tr('Ilots')} : ${(cadastralData[index].ilots?.isNotEmpty ?? false) ? cadastralData[index].ilots : ' -'}',
+                                                                        cadastral: cadastralData[index].cadastralParcel ?? ' -',
+                                                                        createDate: formatDateTime((cadastralData[index].creation != null) ? DateTime.parse(cadastralData[index].creation ?? "") : DateTime.now()),
+                                                                        modifiedDate: formatDateTime((cadastralData[index].modified != null) ? DateTime.parse(cadastralData[index].modified ?? "") : DateTime.now()),
+                                                                      ),
+                                                                    ),
+                                                                  );
+                                                                },
+                                                              ),
                                                             ),
                                                           ),
-                                                        );
-                                                      },
+                                                        ],
+                                                      ),
                                                     ),
-                                                  ),
+                                                  ],
                                                 ),
-                                              ],
-                                            ),
-                                          ))
+                                              ))
                                               : null,
                                         ),
                                         Divider(

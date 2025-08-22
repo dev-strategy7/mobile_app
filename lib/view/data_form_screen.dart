@@ -865,6 +865,7 @@ class DataFormScreen extends StatelessWidget {
                                 getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isUpdateUi: true);
                               }
                               else{
+                                provider.list![enterPriseIndex].formPostData?['detail']['to_specify']="";
                                 getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true,formIndex,isUpdateUi: true);
 
                               }
