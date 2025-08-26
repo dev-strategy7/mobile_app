@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'package:REPAE/service/polygon_manager.dart';
+import 'package:REPAE/widgets/expansion_shimmer.dart';
 import 'package:REPAE/widgets/logo_wave_loader.dart';
 import 'package:REPAE/widgets/map_card_widget.dart';
 import 'package:REPAE/widgets/shimmer.dart';
@@ -53,6 +54,7 @@ class _NewScreenState extends State<NewScreen> {
   }
 
   void _onTabChanged() {
+    print("tab changed ${widget.tabIndex.value}");
     // Force close all expansions when tab changes
     if (mounted) {
       setState(() {
@@ -62,10 +64,14 @@ class _NewScreenState extends State<NewScreen> {
 
         ///clear everything on tab change
         cadastralData.clear();
-        getCtx()!.read<SurveyCubit>().state.currentFilter = [];
-        getCtx()!.read<SurveyCubit>().state.filterOn = false;
-        // getCtx()!.read<SurveyCubit>().getCadastralParcels();
+        // getCtx()!.read<SurveyCubit>().state.currentFilter = [];
+        if( getCtx()!.read<SurveyCubit>().state.filterOn ==true && getCtx()!.read<SurveyCubit>().state.cadState!=ProcessState.loading){
+          getCtx()!.read<SurveyCubit>().state.cadastralParcel?.data?.clear();
+          getCtx()!.read<SurveyCubit>().getCadastralParcels(filters:  getCtx()!.read<SurveyCubit>().state.currentFilter );
+        }
+
       });
+
       // Clear cubit state as well
       context.read<SurveyCubit>().setExpandedIndex(null);
     }
@@ -209,7 +215,7 @@ class _NewScreenState extends State<NewScreen> {
                             child: ValueListenableBuilder(
                               valueListenable: widget.tabIndex,
                               builder: (BuildContext context, tabIndex, Widget? child) {
-                                return ((data.filterOn??false) && cadastralData.isEmpty )
+                                return ((data.filterOn??false) && cadastralData.isEmpty && data.cadState ==ProcessState.done)
                                     ? Center(
                                   child: Text(
                                     tr('noCadastralParcelFound'),
@@ -272,14 +278,14 @@ class _NewScreenState extends State<NewScreen> {
                                     return Column(
                                       children: [
                                         // Custom header that looks like ExpansionTile
-                                        InkWell(
+                                        (data.filterOn==true && data.cadState==ProcessState.loading)?ShimmerRow(): InkWell(
                                           onTap: () => _toggleExpansion(index, data.filterOn),
                                           child: Padding(
                                             padding: EdgeInsets.symmetric(
                                               horizontal: 16.0,
                                               vertical: 12.0,
                                             ),
-                                            child: Row(
+                                            child:Row(
                                               children: [
                                                 Expanded(
                                                   child: Row(
@@ -398,7 +404,7 @@ class _NewScreenState extends State<NewScreen> {
                                                                         }
                                                                       },
                                                                       child: MapCardWidget(
-                                                                        isVisited: ((cadastralData[index].enterpriseIdentificationCount ?? 0) > 0 || (cadastralData[index].enterpriseCount ?? 0) > 0 || (cadastralData[index].isAbsenceOfEconomicActivity?.toLowerCase()=="yes") || (cadastralData[index].isAbsenceOfEconomicActivity?.toLowerCase()=="no")),
+                                                                        isVisited: ((cadastralData[index].enterpriseIdentificationCount ?? 0) > 0 || (cadastralData[index].enterpriseCount ?? 0) > 0 || (cadastralData[index].isAbsenceOfEconomicActivity?.toLowerCase()=="yes") ),
                                                                         enterprisesCount: cadastralData[index].enterpriseCount,
                                                                         said: cadastralData[index].said,
                                                                         text:
@@ -444,18 +450,7 @@ class _NewScreenState extends State<NewScreen> {
                               ),
                             ),
                           ),
-                    // Visibility(
-                    //   visible: !anyVisibleRegion,
-                    //   child: Expanded(
-                    //     child: Center(
-                    //       child: Text(
-                    //         tr('noCadastralParcelFound'),
-                    //         textAlign: TextAlign.center,
-                    //         style: getTextTheme(context).bodyMedium?.copyWith(fontSize: Responsive.fontSize(context, 3)),
-                    //       ),
-                    //     ),
-                    //   ),
-                    // )
+
                   ],
                 ),
               ),

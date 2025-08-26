@@ -28,7 +28,7 @@ import 'shared_preference_helper.dart';
 
 enum Method { post, get, put, patch, delete }
 
-Env environment = DevEnv();
+Env environment = ProdEnv();
 
 final baseUrl = environment.hostUrl;
 
@@ -92,7 +92,7 @@ class ApiHelper {
       var queryParameters = {
         'fields': jsonEncode(['cadastral_parcel_number']),
         'filters': jsonEncode([
-          ["section", "=", "$section"]
+          ["section", "in", "$section"]
         ]),
         'limit_start': '0',
         'limit_page_length': '*',

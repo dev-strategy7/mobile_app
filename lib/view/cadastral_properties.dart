@@ -229,7 +229,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                                 Responsive.fontSize(context, 2)),
                           ),
                           child: Text(
-                              (widget.cadastralData.enterpriseIdentificationCount ?? 0) > 0 || (widget.cadastralData.enterpriseCount ?? 0) > 0 || (widget.cadastralData.isAbsenceOfEconomicActivity?.toLowerCase() =="yes")||(widget.cadastralData.isAbsenceOfEconomicActivity?.toLowerCase() =="no") ?tr("visited"):tr("toVisit"),
+                              (widget.cadastralData.enterpriseIdentificationCount ?? 0) > 0 || (widget.cadastralData.enterpriseCount ?? 0) > 0 || (widget.cadastralData.isAbsenceOfEconomicActivity?.toLowerCase() =="yes") ?tr("visited"):tr("toVisit"),
                               style: FontHelper.smallStyle(
                                   color: Colors.black,
                                   fontWeight: FontWeight.bold)),

@@ -26,7 +26,7 @@ class LocationDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    bool isVisited=((cadastralData?.enterpriseIdentificationCount ?? 0) > 0 || (cadastralData?.enterpriseCount ?? 0) > 0 || (cadastralData?.isAbsenceOfEconomicActivity?.toLowerCase()=="yes") || (cadastralData?.isAbsenceOfEconomicActivity?.toLowerCase()=="no"));
+    bool isVisited=((cadastralData?.enterpriseIdentificationCount ?? 0) > 0 || (cadastralData?.enterpriseCount ?? 0) > 0 || (cadastralData?.isAbsenceOfEconomicActivity?.toLowerCase()=="yes"));
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18,vertical: 5),
@@ -101,6 +101,32 @@ class LocationDetailsSheet extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
 
             children: [
+              Padding(
+                padding:  EdgeInsets.only(top: 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    MyButton(
+                        height: DeviceType.isMobile(context)?40:49,
+                        gradient: LinearGradient(colors: [ColorHelper.biege,ColorHelper.biege]),
+                        borderColor: ColorHelper.text ,
+                        onPressed:()=> onViewCadastralParcelClick(position),
+                        child: Text("Voir la parcelle cadastrale",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle())),
+                    MyButton(
+                        height: DeviceType.isMobile(context)?40:49,
+                        gradient: LinearGradient(colors: [ColorHelper.darkGreen,ColorHelper.darkGreen]),
+                        onPressed:()=> onGetRouteMapClick(position,"driving-car"),
+                        child: Row(
+                          children: [
+                            Icon(Icons.turn_slight_right,color: Colors.white,),
+                            Text("S'y rendre",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.white):FontHelper.extraSmallStyle(color: Colors.white)),
+                          ],
+                        )
+                    ),
+                  ],
+                ),
+              ),
+              Divider(),
 
               Text(cadastralData?.name??"",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()),
               Row(
@@ -212,31 +238,7 @@ class LocationDetailsSheet extends StatelessWidget {
               ),
 
               Divider(),
-              Padding(
-                padding:  EdgeInsets.only( bottom: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    MyButton(
-                      height: DeviceType.isMobile(context)?40:49,
-                        gradient: LinearGradient(colors: [ColorHelper.biege,ColorHelper.biege]),
-                        borderColor: ColorHelper.text ,
-                        onPressed:()=> onViewCadastralParcelClick(position),
-                        child: Text("Voir la parcelle cadastrale",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle())),
-                    MyButton(
-                      height: DeviceType.isMobile(context)?40:49,
-                        gradient: LinearGradient(colors: [ColorHelper.darkGreen,ColorHelper.darkGreen]),
-                        onPressed:()=> onGetRouteMapClick(position,"driving-car"),
-                        child: Row(
-                          children: [
-                            Icon(Icons.turn_slight_right,color: Colors.white,),
-                            Text("S'y rendre",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.white):FontHelper.extraSmallStyle(color: Colors.white)),
-                          ],
-                        )
-                    ),
-                  ],
-                ),
-              ),
+
             ],
           ),
         ],

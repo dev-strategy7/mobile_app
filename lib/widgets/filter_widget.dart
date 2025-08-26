@@ -36,9 +36,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
     });
   }
 
-  showParcelNumbers(section) async {
-    await getCtx()!.read<SurveyCubit>().getParcelNumbers(section);
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -242,45 +240,50 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                     ),
 
                     // Parcel Number Filter
-                    // Padding(
-                    //   padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
-                    //   child: BlocBuilder<SurveyCubit, SurveyState>(
-                    //     builder: (context, state) {
-                    //       return Column(
-                    //         crossAxisAlignment: CrossAxisAlignment.start,
-                    //         children: [
-                    //           GestureDetector(
-                    //             onTap:(){
-                    //               openScreen(commonSelectedFilter,
-                    //               args: LinkedHashMap.from({
-                    //               "data": FilterType.parcelNumbers,
-                    //               }),
-                    //               );
-                    //             },
-                    //             child: Row(
-                    //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //               children: [
-                    //                 Text("Parcel Number",style: FontHelper.titleStyle(color: ColorHelper.textTitle)),
-                    //                 Icon(Icons.arrow_forward_ios_outlined)
-                    //               ],
-                    //             ),
-                    //           ),
-                    //           Padding(
-                    //             padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
-                    //             child: Text(
-                    //               parcelNumber ?? "",
-                    //               style: TextStyle(
-                    //                 fontSize: MediaQuery.of(context).size.width * 0.03,
-                    //                 color: ColorHelper.text,
-                    //               ),
-                    //             ),
-                    //           ),
-                    //           Divider(),
-                    //         ],
-                    //       );
-                    //     },
-                    //   ),
-                    // ),
+                    Padding(
+                      padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                      child: BlocBuilder<SurveyCubit, SurveyState>(
+                        builder: (context, state) {
+                          var parcelNumbers =getCtx()!.read<SurveyCubit>().showSelectedParcelNumberFilter();
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              GestureDetector(
+                                onTap:(){
+                                  openScreen(commonSelectedFilter,
+                                  args: LinkedHashMap.from({
+                                  "data": FilterType.parcelNumbers,
+                                    "initialSelection": parcelNumbers??[],
+                                  }),
+                                  );
+                                },
+                                behavior: HitTestBehavior.opaque,
+
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text("Parcel Number",style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
+                                    Icon(Icons.arrow_forward_ios_outlined)
+                                  ],
+                                ),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
+                                child: Text(
+                                  parcelNumbers.join(",")??"",
+                                  style: TextStyle(
+                                    fontSize: MediaQuery.of(context).size.width * 0.03,
+                                    color: ColorHelper.text,
+                                  ),
+                                ),
+                              ),
+                              Divider(),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
 
                     // Date Range Filter
                     Padding(

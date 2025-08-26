@@ -57,6 +57,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   String? _selectedSortOption;
   String? _selectedRegion;
   String? _selectedMunicipality;
+  List? _selectedParcelNumbers;
   List<String>? _selectedSections = [];
   DateTime? _fromDate;
   DateTime? _toDate;
@@ -76,6 +77,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
           break;
         case FilterType.sections:
           _selectedSections = widget.initialSelections;
+        case FilterType.parcelNumbers:
+          _selectedParcelNumbers=widget.initialSelections;
 
         case FilterType.regions:
           _selectedRegion = widget.initialSelections.split(':').last.trim();
@@ -414,6 +417,57 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
       ],
     );
   }
+  Widget _buildParcelNumbers() {
+    final parcelNumbers =
+        getCtx()!.read<SurveyCubit>().state.parcelNumbers ?? [];
+
+
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
+            child: Text(
+              "Sélectionner le numéro de parcelle",
+              style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+            ),
+          ),
+          ...parcelNumbers.map((number) {
+            return Column(
+              children: [
+                CheckboxListTile(
+                  activeColor: ColorHelper.buttonBrown,
+                  title: Text(number.toString()),
+                  value: _selectedParcelNumbers?.contains(number),
+                  onChanged: (bool? value) {
+                    setState(() {
+                      if (value == true) {
+                        _selectedParcelNumbers?.add(number);
+                      } else {
+                        _selectedParcelNumbers?.remove(number);
+                        if((_selectedParcelNumbers??[]).isEmpty){
+                          var filterData =
+                              getCtx()!.read<SurveyCubit>().state.currentFilter;
+                          filterData?.removeWhere(
+                                  (f) => f[0] == 'cadastral_parcel_number');
+                        }
+                      }
+                    });
+      
+                    // update cubit filter if you want to sync
+                  },
+                ),
+                const Divider(height: 1, thickness: 1),
+              ],
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+
 
   Widget _buildDateRangeFilter() {
     return Column(
@@ -565,13 +619,13 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         return _buildMunicipalitiesFilter();
       case FilterType.sections:
         return _buildSectionsFilter();
+      case FilterType.parcelNumbers:
+        return _buildParcelNumbers();
       case FilterType.dateRange:
         return _buildDateRangeFilter();
       case null:
         // TODO: Handle this case.
         throw UnimplementedError();
-      case FilterType.parcelNumbers:
-        return _buildMunicipalitiesFilter();
     }
   }
 
@@ -619,6 +673,18 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               ?.add(["section", "in", _selectedSections]);
         }
 
+      case FilterType.parcelNumbers:
+        getCtx()!
+            .read<SurveyCubit>()
+            .state
+            .currentFilter?.removeWhere((f) => f[0] == 'cadastral_parcel_number');
+        if ((_selectedParcelNumbers ?? []).isNotEmpty) {
+          getCtx()!
+              .read<SurveyCubit>()
+              .state
+              .currentFilter?.add(["cadastral_parcel_number", "in", _selectedParcelNumbers]);
+        }
+
       case FilterType.dateRange:
         if (currentFilters != null) {
           currentFilters.removeWhere((filter) =>
@@ -637,15 +703,9 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
       // return {'from': _fromDate, 'to': _toDate};
       case null:
         throw UnimplementedError();
-      case FilterType.parcelNumbers:
-        getCtx()!
-            .read<SurveyCubit>()
-            .state
-            .currentFilter
-            ?.add(["cadastral_parcel_number", "like"]);
-        ;
     }
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -693,8 +753,13 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                     ]),
                     width: Responsive.boxW(context, 45),
                     height: Responsive.boxH(context, 5),
-                    onPressed: () {
-                      _getSelectedValue();
+                    onPressed: () async {
+                     _getSelectedValue();
+                      if(widget.filterType==FilterType.sections){
+                        String? sections=_selectedSections?.join(",");
+                        await getCtx()!.read<SurveyCubit>().getParcelNumbers(sections);
+
+                      }
 
                       getCtx()!.read<SurveyCubit>().updateFilter(sort: _selectedSortOption);
                       print(getCtx()!.read<SurveyCubit>().state.currentFilter);

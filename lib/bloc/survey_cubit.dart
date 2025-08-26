@@ -201,10 +201,10 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
   showSelectedParcelNumberFilter() {
-    String selectedParcelNumber = state.currentFilter?.firstWhere(
+    List? selectedParcelNumber = state.currentFilter?.firstWhere(
             (filter) => filter.contains('cadastral_parcel_number'),
             orElse: () => null)?[2] ??
-        "";
+        [];
     return selectedParcelNumber;
   }
 
@@ -2883,7 +2883,7 @@ class SurveyState {
   List? parcelNumbers;
   List<PlatformFile>? userCameraData;
   List<PlatformFile>? identityUserCameraData;
-  List? currentFilter;
+  List? currentFilter=[];
   LatLng? currentLocation;
   List<dynamic>? list = [];
   ProcessState? cadState;
