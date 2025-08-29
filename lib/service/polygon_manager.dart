@@ -81,25 +81,25 @@ class PolygonManager {
       });
     }
   }
-
-  /// Show a simplified version of polygons during fast transitions
-  void _showSimplifiedPolygons(LatLngBounds bounds, double zoom) {
-    final simplifiedZoom = math.max(zoom.round() - 2, 6);
-    final tiles = _calculateVisibleTiles(bounds, simplifiedZoom);
-
-    // Limit to very few tiles during transition
-    final limitedTiles = tiles.take(4).toList();
-    final List<String> regions = ['korhogo', 'dabou', 'marcory', 'aboisso'];
-    for (final region in regions) {
-      _fetchPolygonsForTiles(region, limitedTiles).then((polygons) {
-        if (_inFastZoomTransition) {
-          _polygonsController.add(polygons);
-        }
-      });
-    }
-
-    // }
-  }
+  //
+  // /// Show a simplified version of polygons during fast transitions
+  // void _showSimplifiedPolygons(LatLngBounds bounds, double zoom) {
+  //   final simplifiedZoom = math.max(zoom.round() - 2, 6);
+  //   final tiles = _calculateVisibleTiles(bounds, simplifiedZoom);
+  //
+  //   // Limit to very few tiles during transition
+  //   final limitedTiles = tiles.take(4).toList();
+  //   final List<String> regions = ['korhogo', 'dabou', 'marcory', 'aboisso'];
+  //   for (final region in regions) {
+  //     _fetchPolygonsForTiles(region, limitedTiles).then((polygons) {
+  //       if (_inFastZoomTransition) {
+  //         _polygonsController.add(polygons);
+  //       }
+  //     });
+  //   }
+  //
+  //   // }
+  // }
 
   /// Load full polygons for the current bounds and zoom
   void _loadPolygonsForBounds(LatLngBounds bounds, double zoom) async {

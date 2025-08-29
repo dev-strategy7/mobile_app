@@ -847,9 +847,9 @@ class DataFormScreen extends StatelessWidget {
                                         "annual_rental_value", true,index: formIndex);
                               }
                               if(value=="Yes" || value=="Oui"){
-                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",false,formIndex,isUpdateUi: true);
+                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",false,formIndex,isUpdateUi: true,isRemoveMandatory: true);
                                 if( provider.list![enterPriseIndex].formPostData?['detail']["title_deed"]=="Autre"){
-                                  getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isUpdateUi: true);
+                                  getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isRemoveMandatory:true,isUpdateUi: true);
                                 }
 
                               }
@@ -862,7 +862,7 @@ class DataFormScreen extends StatelessWidget {
 
                             if(field.fieldName=="title_deed" ){
                               if( value=="Autre"){
-                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isUpdateUi: true);
+                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isUpdateUi: true,isRemoveMandatory: true);
                               }
                               else{
                                 provider.list![enterPriseIndex].formPostData?['detail']['to_specify']="";

@@ -15,6 +15,7 @@ class MapCardWidget extends StatelessWidget {
   final String? cadastral;
   final String? createDate;
   final String? modifiedDate;
+  final bool? isAbsentOfActivity;
   final bool isCadastral;
   final bool? isVisited;
   final int? enterprisesCount;
@@ -25,6 +26,7 @@ class MapCardWidget extends StatelessWidget {
     Key? key,
     required this.text,
     this.section,
+    this.isAbsentOfActivity,
     this.lots,
     this.ilots,
     this.cadastral,
@@ -65,7 +67,7 @@ class MapCardWidget extends StatelessWidget {
                             BorderRadius.circular(Responsive.boxH(context, 2)),
                         color: ColorHelper.white,
                       ),
-                      height: Responsive.boxH(context, 15),
+                      height: Responsive.boxH(context, 12),
                       // width: Responsive.boxW(context, 20),
                       child: ClipRRect(
                         borderRadius: BorderRadius.only(
@@ -124,6 +126,30 @@ class MapCardWidget extends StatelessWidget {
                                     fontWeight: FontWeight.bold)),
                           ),
                           SizedBox(width: Responsive.boxW(context, 1)),
+                          isAbsentOfActivity??false?
+                          Flexible(
+                            child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal:
+                                    Responsive.padding(context, 2),
+                                    vertical:
+                                    Responsive.padding(context, 1.5)),
+                                decoration: BoxDecoration(
+                                  color: Colors
+                                      .white, // White background for the second tag
+                                  borderRadius: BorderRadius.circular(
+                                      Responsive.fontSize(context, 2)),
+                                ),
+                                child: Text(
+                                    "Absence d’activité économique",
+                                    maxLines: 3,
+                                    softWrap: true,
+                                    overflow: TextOverflow.visible, // ✅ show all lines
+
+                                    style: FontHelper.extraSmallStyle(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.bold))),
+                          ):
                           enterprisesCount != 0
                               ? Container(
                                   padding: EdgeInsets.symmetric(

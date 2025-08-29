@@ -352,7 +352,7 @@ class _NewScreenState extends State<NewScreen> {
                                                     ),
                                                     const SizedBox(height: 8),
                                                     SizedBox(
-                                                      height: Responsive.boxH(context, DeviceType.isMobile(context) ? 45 : 53),
+                                                      height: Responsive.boxH(context, DeviceType.isMobile(context) ? 43 : 51),
 
                                                       child: Row(
                                                         children: [
@@ -406,6 +406,7 @@ class _NewScreenState extends State<NewScreen> {
                                                                       child: MapCardWidget(
                                                                         isVisited: ((cadastralData[index].enterpriseIdentificationCount ?? 0) > 0 || (cadastralData[index].enterpriseCount ?? 0) > 0 || (cadastralData[index].isAbsenceOfEconomicActivity?.toLowerCase()=="yes") ),
                                                                         enterprisesCount: cadastralData[index].enterpriseCount,
+                                                                        isAbsentOfActivity:(cadastralData[index].isAbsenceOfEconomicActivity?.toLowerCase()=="yes"),
                                                                         said: cadastralData[index].said,
                                                                         text:
                                                                         '${cadastralData[index].name ?? cadastralData[index].cadastralParcel ?? ""} ${cadastralData[index].region != null ? '\n' : ''}${cadastralData[index].region ?? ""} ${(cadastralData[index].municipality != null && cadastralData[index].region != null) ? '-' : ''} ${cadastralData[index].municipality ?? ""} ',

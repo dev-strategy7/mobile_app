@@ -551,16 +551,23 @@ class SurveyCubit extends Cubit<SurveyState> {
         identificationTemplateData: state.identificationTemplateData));
   }
 
-  disableEnterpriseFields(String fieldName, bool isDisabled,int index,{isUpdateUi}) {
+  disableEnterpriseFields(String fieldName, bool isDisabled,int index,{isUpdateUi,bool? isRemoveMandatory}) {
     state.templateData?.customTemplateData?[index].fields?.forEach((element) {
       if (element.fieldName == fieldName) {
+
         if(isDisabled){
           element.hidden=1;
           element.required=0;
         }
         else{
           element.hidden=0;
-          element.required=1;
+          if(isRemoveMandatory??false){
+            element.required=0;
+          }
+          else{
+            element.required=1;
+          }
+
         }
 
       }
