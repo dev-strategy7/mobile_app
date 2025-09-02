@@ -297,7 +297,7 @@ class _NewScreenState extends State<NewScreen> {
                                                       ),
                                                       if (regionCounts.isNotEmpty)
                                                         Text(
-                                                          displayCount,
+                                                          (data.filterOn??false ? data.cadastralParcel?.totalCount?.toString():displayCount)??"",
                                                           style: FontHelper.captionStyle(color: Colors.black, fontWeight: FontWeight.w400),
                                                         ),
                                                     ],

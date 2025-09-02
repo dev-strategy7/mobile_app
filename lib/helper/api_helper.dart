@@ -28,7 +28,7 @@ import 'shared_preference_helper.dart';
 
 enum Method { post, get, put, patch, delete }
 
-Env environment = DevEnv();
+Env environment = ProdEnv();
 
 final baseUrl = environment.hostUrl;
 
@@ -316,7 +316,7 @@ class ApiHelper {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.customCadastralParcelApi}", queryData,
           method: Method.get);
-      return CadestralSurveyData.fromJson(res);
+      return CadestralSurveyData.fromJson(res['message']);
     } catch (e) {
       rethrow;
     }

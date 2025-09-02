@@ -6,8 +6,9 @@ part 'cadestral_survey_model.g.dart'; // Ensure the .g.dart file is generated
 class CadestralSurveyData {
   @HiveField(0)
   List<CadastralData>? data;
+  dynamic? totalCount;
 
-  CadestralSurveyData({this.data});
+  CadestralSurveyData({this.data,this.totalCount});
 
   CadestralSurveyData.fromJson(json) {
     if (json['message'] != null) {
@@ -15,6 +16,9 @@ class CadestralSurveyData {
       json['message'].forEach((v) {
         data!.add(CadastralData.fromJson(v));
       });
+    }
+    if(json['total_count']!=null){
+      totalCount=json['total_count'];
     }
     if (json['data'] != null) {
       data = <CadastralData>[];
