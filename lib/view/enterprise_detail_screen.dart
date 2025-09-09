@@ -1051,12 +1051,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                       // Show error message using a SnackBar or any other way
                                       toast(context, errorMessage, isError: true);
                                     } else {
-                                      // if (data.list![widget.index].formPostData?['detail']["name"] != null) {
-                                      //   context.read<SurveyCubit>().addInEnterpriseName(widget.index, false);
-                                      // }
-                                      // else {
-                                      //   context.read<SurveyCubit>().addInEnterpriseName(widget.index, false);
-                                      // }
+
                                       if ((data.list ?? []).isNotEmpty) {
                                         try {
                                           if ((data.selectedForm != null) && (data.list?[widget.index]?.formPostData?['detail'] ?? {}).isNotEmpty) {

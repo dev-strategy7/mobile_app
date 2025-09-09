@@ -352,6 +352,12 @@ class DbHelper {
     return data[cadName] ?? [];
   }
 
+  getAllUnsavedEnterprises()async{
+    var box=Hive.box("unsavedSurvey");
+    var data=await box.get("unsaved",defaultValue: <dynamic,dynamic>{});
+    return data??[];
+  }
+
   Future<void> deleteUnsavedEnterprise(
       unsaved, String cadName, String name) async {
     var box = Hive.box("unsavedSurvey");

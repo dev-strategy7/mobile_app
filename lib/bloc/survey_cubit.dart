@@ -1514,6 +1514,80 @@ class SurveyCubit extends Cubit<SurveyState> {
     return null;
   }
 
+  getTemplatesForEnterprise()async{
+    // Read the file as a string
+    final jsonString =
+        await rootBundle.loadString('assets/template_json/templates.json');
+
+    // Parse the JSON string
+    final jsonData = json.decode(jsonString);
+    var res = Template.fromJson(jsonData);
+
+    emit(state.copyWith(templateData: res));
+
+    // Process each field asynchronously
+    for (var e in state.templateData?.data?.docs![0].fields ?? []) {
+      if (e.fieldType?.toLowerCase() == "link" &&
+          e.fieldName != "cadastral parent") {
+        // String filter = '';
+        var jsonString = '';
+        if (e.fieldName == "legal_form") {
+          jsonString = await rootBundle
+              .loadString('assets/template_json/legal_form_template.json');
+          var data = json.decode(jsonString);
+
+          var res = EnterPriseLegalForm.fromJson(data);
+          state.dataRes = res;
+        } else if (e.fieldName == "tax_regime") {
+          jsonString = await rootBundle
+              .loadString('assets/template_json/tax_regime_template.json');
+          var data = json.decode(jsonString);
+          var res = EnterPriseLegalForm.fromJson(data);
+          e.enterPriseLegalForm = res;
+        } else if (e.fieldName == "main_activity") {
+          jsonString = await rootBundle.loadString(
+              'assets/template_json/main_activity_template.json');
+          var data = json.decode(jsonString);
+          var res = EnterPriseLegalForm.fromJson(data);
+          state.mainActivityRes = res;
+        } else if (e.fieldName == "activity_type") {
+          jsonString = await rootBundle.loadString(
+              'assets/template_json/activity_type_template.json');
+          var data = json.decode(jsonString);
+          var res = EnterPriseLegalForm.fromJson(data);
+          e.enterPriseLegalForm = res;
+        }
+      } else if (e.fieldType?.toLowerCase() == "table") {
+        // Fetch secondary activities data from API
+        var jsonString = '';
+        if (e.options![0] == 'Main Customer') {
+          jsonString = await rootBundle.loadString(
+              'assets/template_json/main_customer_template.json');
+        }
+        if (e.options![0] == 'Main suppliers') {
+          jsonString = await rootBundle.loadString(
+              'assets/template_json/main_suppliers_template.json');
+        }
+        if (e.options![0] == 'Enterprise Secondary Activities') {
+          jsonString = await rootBundle.loadString(
+              'assets/template_json/enterprise_secondary_activities_template.json');
+        }
+        if (e.options![0] == 'Enterprise Establishment') {
+          jsonString = await rootBundle.loadString(
+              'assets/template_json/enterprise_establishment_template.json');
+        }
+        var tableData = json.decode(jsonString);
+        var res = Template.fromJson(tableData);
+        e.templateTableData = res.data;
+      }
+    }
+    emit(state.copyWith(
+        templateData: state.templateData,
+        dataRes: state.dataRes,
+        mainActivityRes: state.mainActivityRes,
+      ));
+  }
+
   getTemplateData(BuildContext context, [String? cadName]) async {
     try {
       emit(state.copyWith(getTemplateProcessState: ProcessState.loading));

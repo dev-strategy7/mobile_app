@@ -278,12 +278,34 @@ class PolygonManager {
           orElse: () => null,
         );
 
-      if(sectionFilter!=null){
-         points =
-        sectionFilter[2].any((f)=>labeledPolygon.label.toLowerCase().contains(f.toString().toLowerCase()))?
-        labeledPolygon.points.map((pt) => pt.toLatLng()).toList():<LatLng>[];
+        var parcelNumber=getCtx()!.read<SurveyCubit>().state.currentFilter?.firstWhere((filter)=>filter[0].contains("cadastral_parcel_number"),orElse: ()=>null);
+
+      if(sectionFilter!=null) {
+        points = sectionFilter[2].any((f) => labeledPolygon.label.toLowerCase().contains(f.toString().toLowerCase())) ?
+        labeledPolygon.points.map((pt) => pt.toLatLng()).toList() : <LatLng>[];
+        if ( parcelNumber != null) {
+          final parts = labeledPolygon.label.split('-'); // ["section", "number"]
+          print(parts);
+          if (parts.length == 2) {
+            final sectionPart = parts[0].toLowerCase();
+            final parcelPart = parts[1].toLowerCase();
+
+            final sectionMatch = sectionFilter[2].any(
+                    (f) => sectionPart.contains(f.toString().toLowerCase())
+            );
+            final parcelMatch = parcelNumber[2].any(
+                    (f) => parcelPart.contains(f.toString().toLowerCase())
+            );
+
+            points = (sectionMatch && parcelMatch)
+                ? labeledPolygon.points.map((pt) => pt.toLatLng()).toList()
+                : <LatLng>[];
+          } else {
+            points = <LatLng>[]; // if label format is invalid
+          }
+        }
       }
-      else{
+         else{
         points=labeledPolygon.points.map((pt) => pt.toLatLng()).toList();
       }
 

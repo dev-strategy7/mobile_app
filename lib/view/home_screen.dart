@@ -8,8 +8,10 @@ import 'dart:ui';
 
 import 'package:REPAE/bloc/auth_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/db_helper.dart';
 import 'package:REPAE/helper/font_helper.dart';
 import 'package:REPAE/model/cadestral_survey_model.dart';
+import 'package:REPAE/model/template_model.dart';
 import 'package:REPAE/view/map_bottom_sheet.dart';
 import 'package:REPAE/view/map_route_planner_sheet.dart';
 import 'package:REPAE/view/new_screen.dart';
@@ -79,6 +81,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
   // late StreamSubscription<Position> positionStream;
   List<Marker> finalMarkers = [];
+  List<Marker> errorMarkers=[];
   Stream<Position>? positionStream;
   String? cacheDirectory;
   bool _isLongPressInProgress = false;
@@ -112,6 +115,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     getSectionLayers();
+    // showUnsavedErrorMarkers();
     getDataFromServer();
     getCacheDirectory();
     initMapLoad();
@@ -165,6 +169,131 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
       mapController: _mapController,
       vsync: this,
     );
+  }
+  Future<void>_handleErrorMarkerTap(marker) async{
+    showLoader(getCtx()!);
+    print(DateTime.now());
+    var vm = getCtx()!.read<SurveyCubit>();
+
+    var cadastralName = marker['cadastral_parent']; // You'll need to add this to MapMarkerModel
+
+    await getCtx()!.read<SurveyCubit>().emptyData();
+    await getCtx()!.read<SurveyCubit>().getTemplatesForEnterprise();
+    getCtx()!.read<SurveyCubit>().getCurrentLocation();
+    getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(getCtx()!);
+
+    await getCtx()!.read<SurveyCubit>().getMarkerCadastralDetails(cadastralName);
+
+    // getCtx()!.read<SurveyCubit>().getEnterpriseMapData(name: cadastralName);
+
+    await Future.delayed(const Duration(seconds: 2));
+    hideLoading(getCtx()!);
+    //
+    // find index in the state list
+    // int index = vm.state.list?.indexWhere((item) {
+    //   final detail = item.formPostData?['detail'] as Map<String, dynamic>?;
+    //   return detail?['cadastral_parent'] == cadastralName;
+    // }) ?? -1;
+
+    // if (index == -1) {
+    //   return; // no match found
+    // }
+
+// get the enterprise data at that index
+    final enterpriseData = EnterPriseData(
+      companyName: marker['name_or_business_name'],
+      formPostData: {"doctype": "Enterprise", "detail": marker},
+       identifyFormPostData: {
+    "doctype": "Enterprise Identification",
+    "detail": {}
+    },
+    );
+    vm.state.list=[];
+    vm.state.list?.add(enterpriseData);
+
+// then open the screen
+    openScreen(
+        enterpriseDetails,
+        args: LinkedHashMap.from({
+        "enterPriseData": enterpriseData,
+        "data": vm.state.markerCadastralDetails,
+        "index": 0,
+        "status": SurveyStatus.pendingVerification,
+        }));
+    // } else if (access == 'read') {
+    //   openScreen(cadastralPage,
+    //       args: LinkedHashMap.from({
+    //         "cadastralData": vm.state.markerCadastralDetails,
+    //         "status": marker.status,
+    //         "data": vm.state.enterPriseData?.data?.firstWhere(
+    //               (item) => item.nameOrBusinessName == vm.state.list?[index].companyName,
+    //           orElse: () => EnterPrise(),
+    //         ),
+    //         "polygons": currentPolygons
+    //       }));
+    // } else {
+    //   debugPrint("NO ENTERPRISE DATA FOUND");
+    // }
+
+
+  }
+
+  Future<void> showUnsavedErrorMarkers() async {
+    final enterprise = await DbHelper().getAllUnsavedEnterprises();
+
+
+    // Flatten the Map into a single List of "detail"
+    final List<Map<String, dynamic>> details = [];
+    enterprise.forEach((_, entries) {
+      for (final entry in entries) {
+        final detail = Map<String, dynamic>.from(entry['detail']);
+        details.add(detail);
+      }
+    });
+    // Convert to models
+    final markerModels = details.map((detail) {
+      return detail;
+    }).toList();
+
+    // Step 2: Convert to Marker widgets
+    final markers = markerModels.map((marker) {
+      final position = LatLng(
+        double.parse(marker["latitude"]),
+        double.parse(marker["longitude"]),
+      );
+
+      return Marker(
+        point: position,
+        child: InkWell(
+          onTap: () async {
+            await _handleErrorMarkerTap(marker);
+          },
+          child: Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: Colors.red,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+            child: const Center(
+              child: Icon(
+                Icons.close,
+                color: Colors.white,
+                size: 24,
+              ),
+            ),
+          )
+
+
+        ),
+      );
+    }).toList();
+
+    // Step 3: Update state
+    setState(() {
+      errorMarkers = markers;
+    });
   }
 
   getSectionLayers() async {
@@ -250,6 +379,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
           bounds: bounds,
           zoomLevel: currentZoom,
         );
+        showUnsavedErrorMarkers();
       });
     });
   }
@@ -882,7 +1012,14 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                               ),
 
 
-                            ...finalMarkers
+                            ...finalMarkers,
+                            ...errorMarkers,
+                            Marker(
+                              point: LatLng(position?.latitude ?? currentLocation!.latitude, position?.longitude ?? currentLocation!.longitude),
+                              width: 80,
+                              height: 80,
+                              child: const Icon(Icons.location_pin, color: Colors.red),
+                            ),
                           ]),
                           // Enterprise markers with clustering
 
