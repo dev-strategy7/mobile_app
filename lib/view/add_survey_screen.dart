@@ -280,7 +280,18 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 color: Colors.white, // White background for the second tag
                                 borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
                               ),
-                              child: Text('${(data.list ?? []).where((item)=> item.formPostData['detail'].isNotEmpty).length.toString()} Enterprise(s)', style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                              child: Text(
+                                '${((data.list ?? [])
+                                    .where((item) => item.formPostData['detail'].isNotEmpty)
+                                    .length +
+                                    (data.list ?? [])
+                                        .where((item) => item.identifyFormPostData['detail'].isNotEmpty)
+                                        .length)} Enterprise(s)',
+                                style: FontHelper.smallStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           ],
                         ),

@@ -37,7 +37,7 @@ import 'package:http/http.dart' as http;
 import 'package:r_tree/r_tree.dart';
 
 class SurveyCubit extends Cubit<SurveyState> {
-  SurveyCubit() : super(SurveyState(spatialTree: RTree<CadastralData>(), sectionLayerPolygons: []));
+  SurveyCubit() : super(SurveyState(spatialTree: RTree<CadastralData>(), sectionLayerPolygons: [],currentFilter: []));
   List<EnterPriseLegalFormData>? dataRes;
   int? dropDownCount;
   List<EnterPriseLegalFormData>? mainActivityRes;
@@ -157,8 +157,12 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
   updateFilter({filter,sort}) {
-
-    emit(state.copyWith(currentFilter: state.currentFilter,selectedSortOption: sort));
+    var filterData;
+    if(filter!=null){
+      filterData=state.currentFilter;
+      filterData?.add(filter);
+    }
+    emit(state.copyWith(currentFilter: filterData??state.currentFilter,selectedSortOption: sort));
   }
 
   showSelectedRegionFilter() {
@@ -461,6 +465,7 @@ class SurveyCubit extends Cubit<SurveyState> {
       detail: ParcelDetail(
         isAbsenceOfEconomicActivity: "",
         details: "",
+        status: ""
       ),
       files: [],
     )).copyWith(files: updatedFiles);
@@ -469,15 +474,17 @@ class SurveyCubit extends Cubit<SurveyState> {
   }
 
 
-   addAbsentOfActivity({name,text,String? isAbsentOfEconomicActivity}){
+   addAbsentOfActivity({name,text,String? isAbsentOfEconomicActivity, String? status}){
     final data = state.absentOfActivity;
 
     final newDetail = (data?.detail ?? ParcelDetail(
       isAbsenceOfEconomicActivity: "",
       details: "",
+      status: ""
     )).copyWith(
       isAbsenceOfEconomicActivity: isAbsentOfEconomicActivity,
       details: text,
+      status: status
     );
 
     final List<FileAttachment> newFiles = [...?data?.files];
@@ -650,17 +657,20 @@ class SurveyCubit extends Cubit<SurveyState> {
         emit(state.copyWith(parcelNumbers: state.parcelNumbers));
 
         List<dynamic> res = await ApiHelper().parcelNumbersList(section);
-        List<String?> result = res
-            .map((e) =>
-                e['cadastral_parcel_number']?.toString()) // Convert to String
-            .where((cadastralParcelNumber) =>
-                cadastralParcelNumber != null &&
-                cadastralParcelNumber
-                    .isNotEmpty) // Remove null, empty, and invalid numbers
-            .toSet() // Remove duplicates
+
+        List<String> result = res
+            .map((e) {
+          final section = e['section']?.toString();
+          final parcel = e['cadastral_parcel_number']?.toString();
+          if (parcel != null && parcel.isNotEmpty) {
+            return "$section-$parcel";
+          }
+          return null; // skip invalid ones
+        })
+            .whereType<String>() // remove nulls
+            .toSet()             // remove duplicates
             .toList()
-          ..sort((a, b) => int.parse(a ?? '')
-              .compareTo(int.parse(b ?? ''))); // Sort numerically
+          ..sort();
 
         state.parcelNumbers = result;
         emit(state.copyWith(parcelNumbers: state.parcelNumbers));
@@ -842,6 +852,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         print(body);
         
         var json=body.toJson();
+        // json['status']="Visitée(s)";
 
         var res= await ApiHelper().createAbsentOfActivity(json);
         state.absentOfActivity=null;
@@ -2884,7 +2895,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         "latitude": lat,
         "longitude": long,
         "said":data?.message?.said,
-        "status": "À faire",
+        "status": "Visitée(s)",
         "survey":
             "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[$long,$lat]}}]}"
       };

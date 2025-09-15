@@ -55,26 +55,33 @@ class ParcelDetail {
   @HiveField(1)
   String details;
 
+  @HiveField(2)
+  String status;
+
   ParcelDetail({
     required this.isAbsenceOfEconomicActivity,
     required this.details,
+    required this.status
   });
 
   Map<String, dynamic> toJson() {
     return {
       "is_absence_of_economic_activity": isAbsenceOfEconomicActivity,
       "details": details,
+      "status":status
     };
   }
 
   ParcelDetail copyWith({
     String? isAbsenceOfEconomicActivity,
     String? details,
+    String? status
   }) {
     return ParcelDetail(
       isAbsenceOfEconomicActivity:
       isAbsenceOfEconomicActivity ?? this.isAbsenceOfEconomicActivity,
       details: details ?? this.details,
+      status: status ?? this.status
     );
   }
 }

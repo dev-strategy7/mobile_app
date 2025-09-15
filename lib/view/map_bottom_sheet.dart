@@ -91,8 +91,12 @@ class LocationDetailsSheet extends StatelessWidget {
                     color: ColorHelper.cyan, // White background for the second tag
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(("${cadastralData?.enterpriseCount.toString()??"0"} Enterprise(s)"),style:DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold))),
-            ],
+              child: Text(
+                '${(cadastralData?.enterpriseCount ?? 0) + (cadastralData?.enterpriseIdentificationCount ?? 0)} Enterprise(s)',
+                style: DeviceType.isMobile(context)
+                    ? FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)
+                    : FontHelper.extraSmallStyle(fontWeight: FontWeight.bold),
+              ))],
           ),
           Divider(),
 

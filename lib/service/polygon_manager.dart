@@ -3,6 +3,7 @@ import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/model/polygon_tile.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -279,31 +280,35 @@ class PolygonManager {
         );
 
         var parcelNumber=getCtx()!.read<SurveyCubit>().state.currentFilter?.firstWhere((filter)=>filter[0].contains("cadastral_parcel_number"),orElse: ()=>null);
-
       if(sectionFilter!=null) {
-        points = sectionFilter[2].any((f) => labeledPolygon.label.toLowerCase().contains(f.toString().toLowerCase())) ?
+        points = sectionFilter[2].any((f) =>
+            labeledPolygon.label.toLowerCase().contains(
+                f.toString().toLowerCase())) ?
         labeledPolygon.points.map((pt) => pt.toLatLng()).toList() : <LatLng>[];
-        if ( parcelNumber != null) {
-          final parts = labeledPolygon.label.split('-'); // ["section", "number"]
-          print(parts);
-          if (parts.length == 2) {
-            final sectionPart = parts[0].toLowerCase();
-            final parcelPart = parts[1].toLowerCase();
+        if (parcelNumber != null) {
+          final labelParts = labeledPolygon.label.split('-');
+          if (labelParts.length == 2) {
+            final section = labelParts[0];
+            final number = labelParts[1];
 
-            final sectionMatch = sectionFilter[2].any(
-                    (f) => sectionPart.contains(f.toString().toLowerCase())
-            );
-            final parcelMatch = parcelNumber[2].any(
-                    (f) => parcelPart.contains(f.toString().toLowerCase())
+            final matchesSection = sectionFilter[2].any(
+                  (f) => section.toLowerCase().trim() == f.toString().toLowerCase().trim(),
             );
 
-            points = (sectionMatch && parcelMatch)
+            final matchesNumber = parcelNumber[2].any(
+                  (n) => number.trim() == n.toString().toLowerCase().trim(),
+            );
+            if(matchesNumber && matchesSection){
+              print('$section,$number');
+            }
+
+            points = (matchesSection && matchesNumber)
                 ? labeledPolygon.points.map((pt) => pt.toLatLng()).toList()
                 : <LatLng>[];
-          } else {
-            points = <LatLng>[]; // if label format is invalid
+
           }
         }
+
       }
          else{
         points=labeledPolygon.points.map((pt) => pt.toLatLng()).toList();

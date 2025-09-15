@@ -439,13 +439,13 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                 CheckboxListTile(
                   activeColor: ColorHelper.buttonBrown,
                   title: Text(number.toString()),
-                  value: _selectedParcelNumbers?.contains(number),
+                  value: _selectedParcelNumbers?.contains(number.split("-")[1]),
                   onChanged: (bool? value) {
                     setState(() {
                       if (value == true) {
-                        _selectedParcelNumbers?.add(number);
+                        _selectedParcelNumbers?.add(number.split("-")[1]);
                       } else {
-                        _selectedParcelNumbers?.remove(number);
+                        _selectedParcelNumbers?.remove(number.split("-")[1]);
                         if((_selectedParcelNumbers??[]).isEmpty){
                           var filterData =
                               getCtx()!.read<SurveyCubit>().state.currentFilter;
@@ -639,13 +639,12 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
           currentFilters.removeWhere((filter) =>
               filter is List && filter.length >= 3 && filter[0] == 'region');
         }
-        getCtx()!
-            .read<SurveyCubit>()
-            .state
-            .currentFilter
-            ?.add(["region", "like", _selectedRegion]);
+        currentFilters?.add(["region", "like", _selectedRegion]);
+        // getCtx()!.read<SurveyCubit>().updateFilter(filter: ["region", "like", _selectedRegion]);
+
 
       case FilterType.municipalities:
+
         if (currentFilters != null) {
           currentFilters.removeWhere((filter) =>
               filter is List &&
@@ -653,11 +652,10 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               filter[0] == 'municipality');
         }
       if((_selectedMunicipality??"").isNotEmpty) {
-        getCtx()!
-            .read<SurveyCubit>()
-            .state
-            .currentFilter
-            ?.add(["municipality", "like", _selectedMunicipality]);
+        currentFilters?.add(["municipality", "like", _selectedMunicipality]);
+
+        // getCtx()!.read<SurveyCubit>().updateFilter(filter: ["municipality", "like", _selectedMunicipality]);
+
       }
       case FilterType.sections:
         if (currentFilters != null) {
@@ -666,11 +664,15 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         }
 
         if((_selectedSections??[]).isNotEmpty){
-          getCtx()!
-              .read<SurveyCubit>()
-              .state
-              .currentFilter
-              ?.add(["section", "in", _selectedSections]);
+          // getCtx()!
+          //     .read<SurveyCubit>()
+          //     .state
+          //     .currentFilter
+          //     ?.add(["section", "in", _selectedSections]);
+          currentFilters?.add( ["section", "in", _selectedSections]);
+
+          // getCtx()!.read<SurveyCubit>().updateFilter(filter: ["section", "in", _selectedSections]);
+
         }
 
       case FilterType.parcelNumbers:
@@ -679,10 +681,9 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             .state
             .currentFilter?.removeWhere((f) => f[0] == 'cadastral_parcel_number');
         if ((_selectedParcelNumbers ?? []).isNotEmpty) {
-          getCtx()!
-              .read<SurveyCubit>()
-              .state
-              .currentFilter?.add(["cadastral_parcel_number", "in", _selectedParcelNumbers]);
+          currentFilters?.add(  ["cadastral_parcel_number", "in", _selectedParcelNumbers]);
+
+
         }
 
       case FilterType.dateRange:
@@ -692,15 +693,17 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               filter.length >= 3 &&
               filter[0] == 'created_datetime');
         }
-        getCtx()!.read<SurveyCubit>().state.currentFilter?.add([
-          "created_datetime",
-          "Between",
-          [
-            formatDate(_fromDate ?? DateTime.now()).toString(),
-            formatDate(_toDate ?? DateTime.now()).toString()
-          ]
-        ]);
-      // return {'from': _fromDate, 'to': _toDate};
+        currentFilters?.add( [
+            "created_datetime",
+            "Between",
+            [
+              formatDate(_fromDate ?? DateTime.now()).toString(),
+              formatDate(_toDate ?? DateTime.now()).toString()
+            ]
+
+          ]);
+
+
       case null:
         throw UnimplementedError();
     }
@@ -758,7 +761,6 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                       if(widget.filterType==FilterType.sections){
                         String? sections=_selectedSections?.join(",");
                         await getCtx()!.read<SurveyCubit>().getParcelNumbers(sections);
-
                       }
 
                       getCtx()!.read<SurveyCubit>().updateFilter(sort: _selectedSortOption);

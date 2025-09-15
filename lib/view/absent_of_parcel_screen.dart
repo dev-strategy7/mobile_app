@@ -666,7 +666,9 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                         getCtx()!.read<SurveyCubit>().addAbsentOfActivity(
                                             name: parcelCadastral.name ?? "",
                                             text: value,
-                                            isAbsentOfEconomicActivity: "Yes"
+                                            isAbsentOfEconomicActivity: "Yes",
+                                          status: "Visitée(s)"
+
                                         );
                                       }
                                   ),

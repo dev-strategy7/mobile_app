@@ -90,7 +90,7 @@ class ApiHelper {
   parcelNumbersList(section) async {
     try {
       var queryParameters = {
-        'fields': jsonEncode(['cadastral_parcel_number']),
+        'fields': jsonEncode(['cadastral_parcel_number','section']),
         'filters': jsonEncode([
           ["section", "in", "$section"]
         ]),

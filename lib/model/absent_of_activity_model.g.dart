@@ -62,6 +62,7 @@ class ParcelDetailAdapter extends TypeAdapter<ParcelDetail> {
     return ParcelDetail(
       isAbsenceOfEconomicActivity: fields[0] as String,
       details: fields[1] as String,
+      status: fields[2] as String,
     );
   }
 
