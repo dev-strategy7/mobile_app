@@ -3,14 +3,32 @@ import 'package:flutter/material.dart';
 class CustomMarker extends StatelessWidget {
   final Color color;
   final bool? isRejected;
-  const CustomMarker({Key? key, required this.color, this.isRejected = false})
-      : super(key: key);
+  final bool showEye; // 👈 Option to show eye
+
+  const CustomMarker({
+    Key? key,
+    required this.color,
+    this.isRejected = false,
+    this.showEye = false,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: const Size(30, 30), // Optimized size
-      painter: MarkerPainter(color, isRejected),
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        CustomPaint(
+          size: const Size(30, 30),
+          // 👇 Pass showEye to painter so it knows when to draw grey bg
+          painter: MarkerPainter(color, isRejected, showEye),
+        ),
+        if (showEye)
+          const Icon(
+            Icons.remove_red_eye,
+            size: 14,
+            color: Colors.black,
+          ),
+      ],
     );
   }
 }
@@ -18,20 +36,25 @@ class CustomMarker extends StatelessWidget {
 class MarkerPainter extends CustomPainter {
   final Color color;
   final bool? isRejected;
-  MarkerPainter(this.color, this.isRejected);
+  final bool showEye;
+  MarkerPainter(this.color, this.isRejected, this.showEye);
 
   @override
   void paint(Canvas canvas, Size size) {
+    final double radius = size.width / 2;
+
+    // Outer circle
     final Paint paint = Paint()
       ..color = isRejected == true ? Colors.red : Colors.white
       ..style = PaintingStyle.fill;
 
+    canvas.drawCircle(Offset(radius, radius), radius, paint);
+
+    // Inner circle
     final Paint innerPaint = Paint()
       ..color = color
       ..style = PaintingStyle.fill;
 
-    final double radius = size.width / 2;
-    canvas.drawCircle(Offset(radius, radius), radius, paint);
     canvas.drawCircle(Offset(radius, radius), radius * 0.6, innerPaint);
   }
 

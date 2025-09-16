@@ -11,6 +11,7 @@ import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/db_helper.dart';
 import 'package:REPAE/helper/font_helper.dart';
 import 'package:REPAE/model/cadestral_survey_model.dart';
+import 'package:REPAE/model/enterprise_identification_data_model.dart';
 import 'package:REPAE/model/template_model.dart';
 import 'package:REPAE/view/map_bottom_sheet.dart';
 import 'package:REPAE/view/map_route_planner_sheet.dart';
@@ -400,7 +401,6 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
         .distinct((prev, next) => prev.camera.zoom == next.camera.zoom) // ✅ Avoid redundant updates
         .listen((event) {});
   }
-
   /// Handle marker tap with your original logic
   Future<void> _handleMarkerTap(MapMarkerModel marker) async {
     showLoader(getCtx()!);
@@ -424,7 +424,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
     int index = vm.state.enterPriseData?.data?.indexWhere(
           (item) => item.name == marker.name,
-        ) ??
+    ) ??
         -1;
 
     if (index == -1) {
@@ -441,7 +441,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
             "cadastralData": vm.state.markerCadastralDetails,
             "status": marker.status,
             "data": vm.state.enterPriseData?.data?.firstWhere(
-              (item) => item.nameOrBusinessName == vm.state.list?[index].companyName,
+                  (item) => item.nameOrBusinessName == vm.state.list?[index].companyName,
               orElse: () => EnterPrise(),
             ),
             "polygons": currentPolygons
@@ -449,6 +449,58 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
     } else {
       debugPrint("NO ENTERPRISE DATA FOUND");
     }
+
+    print(DateTime.now());
+  }
+
+  /// Handle marker tap with your original logic
+  Future<void> _handleIdentificationMarkerTap(MapMarkerModel marker) async {
+    showLoader(getCtx()!);
+    print(DateTime.now());
+    var vm = getCtx()!.read<SurveyCubit>();
+    var status = getSurveyStatus(marker.status);
+
+    var cadastralName = marker.cadastralParent; // You'll need to add this to MapMarkerModel
+
+    await getCtx()!.read<SurveyCubit>().emptyData();
+    await getCtx()!.read<SurveyCubit>().getTemplateData(getCtx()!, cadastralName);
+    getCtx()!.read<SurveyCubit>().getCurrentLocation();
+    getCtx()?.read<SurveyCubit>().getIdentificationTemplateData(getCtx()!);
+
+    await getCtx()!.read<SurveyCubit>().getMarkerCadastralDetails(cadastralName);
+
+    getCtx()!.read<SurveyCubit>().getEnterpriseIdentificationMapData(name: cadastralName);
+
+    await Future.delayed(const Duration(seconds: 2));
+    hideLoading(getCtx()!);
+
+    int index = vm.state.list?.indexWhere(
+          (item) => item.identifyFormPostData['detail']['name'] == marker.name,
+        ) ??
+        -1;
+
+    if (index == -1) {
+      return;
+    }
+
+    String? access = getPermission((getCtx()!.read<AuthCubit>().state.userData?.data?.name) ?? "", getCtx()!.read<AuthCubit>().state.userData?.data?.roles ?? [], status, vm.state.list?[index]?.identifyFormPostData?['detail']['name']);
+
+    // if (access == 'write') {
+      // openScreen(enterpriseDetails, args: LinkedHashMap.from({"enterPriseData": vm.state.list![index], "data": vm.state.markerCadastralDetails, "index": index, "status": status}));
+    // } else if (access == 'read') {
+      openScreen(verifiedEnterprise,
+          args: LinkedHashMap.from({
+            "cadastralData": vm.state.markerCadastralDetails,
+            // "status": marker.status,
+            "data": vm.state.identificationEnterPriseData?.data?.firstWhere(
+              (item) => item.nameOrTradeName == vm.state.list?[index].companyName,
+              orElse: () => IdentificationEnterPrise(),
+            ),
+            "polygons": currentPolygons
+          }));
+    // } else {
+    //   debugPrint("NO ENTERPRISE DATA FOUND");
+    // }
 
     print(DateTime.now());
   }
@@ -497,18 +549,32 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
       var status = getSurveyStatus((marker.status ?? ""));
       final position = LatLng(marker.latitude + latOffset, marker.longitude + lonOffset);
+      if(marker.name.contains("IDN")){
+        final markerWidget = Marker(
+          point: position,
+          child: InkWell(
+            onTap: () async {
+              await _handleIdentificationMarkerTap(marker);
+            },
+            child: CustomMarker(color:Colors.grey,showEye: true),
+          ),
+        );
+        finalMarkers.add(markerWidget);
+      }else{
+        final markerWidget = Marker(
+          point: position,
+          child: InkWell(
+            onTap: () async {
+              await _handleMarkerTap(marker);
+            },
+            child: CustomMarker(color: getSurveyStatusColor(status), isRejected: status == SurveyStatus.supervisorRejected || status == SurveyStatus.saidCheifRejected),
+          ),
 
-      final markerWidget = Marker(
-        point: position,
-        child: InkWell(
-          onTap: () async {
-            await _handleMarkerTap(marker);
-          },
-          child: CustomMarker(color: getSurveyStatusColor(status), isRejected: status == SurveyStatus.supervisorRejected || status == SurveyStatus.saidCheifRejected),
-        ),
-      );
+        );
+        finalMarkers.add(markerWidget);
+      }
 
-      finalMarkers.add(markerWidget);
+
     }
 
     setState(() {
@@ -1641,10 +1707,12 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
     if ((vm.state.mapCadastralParcel?.data ?? []).isEmpty || (vm.state.mapEnterpriseData?.message ?? []).isEmpty) {
       vm.showMarkersLoading(MarkerLoading.loading);
+
       await getCtx()!.read<SurveyCubit>().getCadastralParcelsForMapView();
 
       _polygonManager?.buildParcelRTree(vm.state.mapCadastralParcel?.data ?? []);
       await vm.getEnterpriseMapData();
+      await vm.getEnterpriseIdentificationMapData();
       await initializeMarkers(onProgress: (processed, total) {
         final progress = total == 0 ? 0.0 : processed / total;
         vm.updateMarkerProgress(progress); // NEW: Update BLoC state

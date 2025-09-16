@@ -852,7 +852,6 @@ class SurveyCubit extends Cubit<SurveyState> {
         print(body);
         
         var json=body.toJson();
-        // json['status']="Visitée(s)";
 
         var res= await ApiHelper().createAbsentOfActivity(json);
         state.absentOfActivity=null;
@@ -951,6 +950,68 @@ class SurveyCubit extends Cubit<SurveyState> {
           emit(state.copyWith(
               getTemplateProcessState: ProcessState.done,
               mapEnterpriseData: res));
+        } else {
+          emit(state.copyWith(
+              getTemplateProcessState: ProcessState.done,
+              cadastralMapEnterpriseData: res));
+        }
+      }
+    } on ApiFailure catch (e) {
+      emit(state.copyWith(cadState: ProcessState.error));
+      if (e.code == 401) {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        getEnterpriseMapData(name: name);
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
+        debugPrint("User do not have permission to access this api");
+      } else {
+        getCtx();
+      }
+    } catch (e) {
+      emit(state.copyWith(cadState: ProcessState.error));
+
+      print(e.toString());
+    } finally {
+      emit(state.copyWith(getTemplateProcessState: ProcessState.none));
+    }
+  }
+  getEnterpriseIdentificationMapData({String? name}) async {
+    emit(state.copyWith(getTemplateProcessState: ProcessState.loading));
+    try {
+      if (state.connectionStatus == ConnectivityStatus.online) {
+        List<List<dynamic>> filters = List.from(state.currentFilter ?? [])
+            .map((item) => List.from(item))
+            .toList();
+        for (var item in filters) {
+          item.insert(0, "Cadastral Parcel");
+        }
+
+        print(state.currentFilter);
+        print(filters);
+        var queryParameters = {
+          'doctype': "Enterprise Identification",
+          'fields': jsonEncode([
+            "status",
+            "name",
+            "section",
+            "latitude",
+            "longitude",
+            "cadastral_parent"
+          ]),
+          'filters': name != null
+              ? jsonEncode([
+            ["Cadastral Parcel", "name", '=', name]
+          ])
+              : jsonEncode(filters),
+        };
+        var res = await ApiHelper().getEnterpriseMapData(queryParameters);
+        var data=state.mapEnterpriseData;
+        data?.message?.addAll(res.message??[]);
+        // data
+        if (name == null) {
+          emit(state.copyWith(
+              getTemplateProcessState: ProcessState.done,
+              mapEnterpriseData: data));
         } else {
           emit(state.copyWith(
               getTemplateProcessState: ProcessState.done,
@@ -3094,6 +3155,7 @@ class SurveyState {
           int? selectedForm,
           List<Polygon>? geoPolygons,
           EnterpriseMapData? mapEnterpriseData,
+          // EnterpriseMapData? mapEnterpriseIdentificationData,
           EnterpriseMapData? cadastralMapEnterpriseData,
           List? currentFilter,
           List? parcelNumbers,
