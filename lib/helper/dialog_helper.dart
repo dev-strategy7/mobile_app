@@ -58,6 +58,37 @@ void toast(BuildContext context, String text, {bool isError = false}) {
   });
 }
 
+void showOverlayToast(BuildContext context, String message) {
+  final overlay = Overlay.of(context);
+  if (overlay == null) return;
+
+  final entry = OverlayEntry(
+    builder: (_) => Positioned(
+      bottom: 40,
+      left: 20,
+      right: 20,
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.black87,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            message,
+            style: const TextStyle(color: Colors.white),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  overlay.insert(entry);
+  Future.delayed(const Duration(seconds: 3), entry.remove);
+}
+
+
 void logout(BuildContext context) {
   // Implement your logout functionality here
   // For example, clear session or navigate to login screen

@@ -163,6 +163,16 @@ class ApiHelper {
       rethrow;
     }
   }
+  getSectionByUser() async {
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.getSectionByUser}",{},
+          method: Method.get);
+      return res['message'];
+    } catch (e) {
+      rethrow;
+    }
+  }
 
   updateSurvey(Map body) async {
     var modifiedBody = removeSpecificKeys(body, ["creation", "modified"]);

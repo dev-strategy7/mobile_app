@@ -42,6 +42,7 @@ class ApiConstant {
       '/api/method/strategy_custom_app.strategy_custom_app.api.custom.enterprise_with_cadastrals';
   static const cadastralConductedVisited =
       '/api/method/strategy_custom_app.strategy_custom_app.api.custom.get_cadastral_parcel_user_activity';
+  static const getSectionByUser='/api/method/strategy_custom_app.strategy_custom_app.api.custom.get_section_by_current_user';
 
   //MAPS
   static const getRoute="https://api.openrouteservice.org/v2/directions/";

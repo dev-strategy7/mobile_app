@@ -155,8 +155,8 @@ class IdentificationDataformscreen extends StatelessWidget {
                     itemBuilder: (context, index) {
                       var data = filteredFields[index];
                       for (var field in filteredFields) {
-                        _controllers[field.fieldName ?? ""] =
-                            TextEditingController();
+                        _controllers.putIfAbsent(field.fieldName ?? "",
+                                () => TextEditingController());
                       }
                       if ((data.dependsOn ?? "").contains("eval")) {
                         return const SizedBox.shrink();

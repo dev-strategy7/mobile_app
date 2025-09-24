@@ -3,7 +3,6 @@ import 'dart:collection';
 import 'package:REPAE/helper/font_helper.dart';
 import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/view/common_selected_filter.dart';
-import 'package:REPAE/widgets/chip_widget.dart';
 import 'package:REPAE/widgets/elevated_button.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/survey_cubit.dart';
 import '../helper/color_helper.dart';
 import '../helper/dependency.dart';
+import '../helper/dialog_helper.dart';
 import '../helper/responsive_helper.dart';
 
 class MultiFilterWidget extends StatefulWidget {
@@ -209,13 +209,20 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              openScreen(
-                                commonSelectedFilter,
-                                args: LinkedHashMap.from({
-                                  "data": FilterType.sections,
-                                  "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedSectionFilter(),
-                                }),
-                              );
+                             var data= getCtx()!.read<SurveyCubit>().showSelectedMunicipalityFilter();
+                              if(data.isNotEmpty){
+                                openScreen(
+                                  commonSelectedFilter,
+                                  args: LinkedHashMap.from({
+                                    "data": FilterType.sections,
+                                    "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedSectionFilter(),
+                                  }),
+                                );
+                              }
+                              else{
+                                showOverlayToast(context, "Veuillez sélectionner la municipalité d'abord");
+                              }
+
                             },
                             behavior: HitTestBehavior.opaque,
 

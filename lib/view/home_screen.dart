@@ -878,9 +878,10 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                   });
 
                                   var body = {"long": latLong.longitude.toString(), "lat": latLong.latitude.toString()};
+                                  getCtx(getCtx())?.read<SurveyCubit>().state.cadastralData=null;
                                   var geoRes = await context.read<SurveyCubit>().getGeoSpatialData(body);
 
-                                  if (geoRes?.message?.cadastralParcel == null) {
+                                  if (geoRes?.message?.cadastralParcel == null )  {
                                     toast(getCtx()!, tr("cadastralDataNotFound"), isError: true);
                                   } else {
                                     // showLoader(getCtx()!);

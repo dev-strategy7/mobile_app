@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:REPAE/helper/color_helper.dart';
+import 'package:REPAE/helper/dialog_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/widgets/custom_popupMenuButton.dart';
 import 'package:flutter/material.dart';
@@ -93,12 +94,12 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                   onTap: () {
                     showModalBottomSheet(
                       backgroundColor: Colors.white,
-                      context: context,
+                      context:context,
                       isScrollControlled: true,
                       constraints: BoxConstraints(
                         maxHeight: MediaQuery.of(context).size.height * 0.8,
                       ),
-                      builder: (context) => MultiFilterWidget(),
+                      builder: (sheetContext) => MultiFilterWidget(),
                     );
                   },
                   behavior: HitTestBehavior.opaque,
@@ -142,7 +143,6 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                 ),
               ),
               SizedBox(width: Responsive.boxW(context, 2)),
-
               SizedBox(
                 width: Responsive.boxW(context, DeviceType.isMobile(context) ? 30 : 25),
                 height: Responsive.boxH(context, 6),
@@ -209,14 +209,22 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                 ),
                 child: InkWell(
                   onTap: () {
-                    openScreen(
-                      commonSelectedFilter,
-                      args: LinkedHashMap.from({
-                        "data": FilterType.sections,
-                        "isFilterApply": true,
-                        "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedSectionFilter(),
-                      }),
-                    );
+                    var data= getCtx()!.read<SurveyCubit>().showSelectedMunicipalityFilter();
+                    if(data.isNotEmpty){
+                      openScreen(
+                        commonSelectedFilter,
+                        args: LinkedHashMap.from({
+                          "data": FilterType.sections,
+                          "isFilterApply": true,
+                          "initialSelection": getCtx()!.read<SurveyCubit>().showSelectedSectionFilter(),
+                        }),
+                      );
+                    }
+                    else{
+                      toast(context, "Veuillez sélectionner la municipalité d'abord");
+                    }
+
+
                   },
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 3), vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 2.5 : 1.5)),

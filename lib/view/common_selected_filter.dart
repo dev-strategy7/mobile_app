@@ -112,10 +112,10 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   //
   Future<void> _loadSectionsData() async {
     try {
-      var sectionJson =
-          await rootBundle.loadString('assets/sections/section.json');
+
+      await getCtx()!.read<SurveyCubit>().getUserSections();
       setState(() {
-        sectionsData = json.decode(sectionJson);
+        sectionsData=getCtx()!.read<SurveyCubit>().state.userSections;
       });
     } catch (e) {
       debugPrint('Error loading sections data: $e');

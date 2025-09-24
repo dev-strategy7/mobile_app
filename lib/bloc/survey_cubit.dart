@@ -416,6 +416,48 @@ class SurveyCubit extends Cubit<SurveyState> {
     return [];
   }
 
+
+  getUserSections() async {
+    try {
+      emit(state.copyWith(cadState: ProcessState.loading));
+
+      List<ConnectivityResult> connectivityStatus =
+      await ConnectivityService().getConnectivityStatus();
+
+      if (connectivityStatus.contains(ConnectivityResult.none)) {
+        var sectionJson = await rootBundle.loadString('assets/sections/section.json');
+       var sectionsData = json.decode(sectionJson);
+
+        emit(state.copyWith(userSections:sectionsData,cadState: ProcessState.done));
+      } else {
+        var res = await ApiHelper().getSectionByUser();
+        emit(state.copyWith(userSections: res, cadState: ProcessState.done));
+      }
+    } on ApiFailure catch (e) {
+      debugPrint("user sections error ${e.message.toString()}");
+      if (e.code == 401) {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        await getUserSections();
+        getCtx();
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
+        debugPrint("User do not have permission to access this api");
+        emit(state.copyWith( cadState: ProcessState.done));
+
+      } else {
+        debugPrint("user sections ${e.message.toString()}");
+        getCtx();
+        emit(state.copyWith( cadState: ProcessState.done));
+
+      }
+    } catch (error) {
+      debugPrint("user sections ${error.toString()}");
+      emit(state.copyWith( cadState: ProcessState.done));
+
+    }
+    return [];
+  }
+
   removeFiles(int index, value) {
     state.list![index].formPostData?['files'].remove(value);
     emit(state.copyWith(list: state.list));
@@ -2990,6 +3032,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
       } else {
+
         toast(getCtx()!, e.message, isError: true);
       }
     } catch (e) {
@@ -3065,6 +3108,7 @@ class SurveyState {
   List<Polygon> geoPolygons = [];
   ConnectivityStatus? connectionStatus;
   MarkerLoading? status;
+  Map<String,dynamic>? userSections;
   Map? reportData;
   RouteResponse? routesResponses;
   String? lastPolygonsUpdatedTime;
@@ -3077,6 +3121,7 @@ class SurveyState {
       this.startupProgress = 0.0,
       this.polygonsWithAssignedParcels,
       this.markerCadastralDetails,
+        this.userSections,
       this.expandedIndex,
         this.absentOfActivity,
         this.lastPolygonsUpdatedTime,
@@ -3134,6 +3179,7 @@ class SurveyState {
           bool? filterOn,
             AbsentOfActivity? absentOfActivity,
           double? startupProgress,
+            Map<String,dynamic>? userSections,
           bool? isVisited,
             String? selectedSortOption,
           Set<Polygon>? polygonsWithAssignedParcels,
@@ -3195,6 +3241,7 @@ class SurveyState {
         selectedSortOption: selectedSortOption ?? this.selectedSortOption,
         markerCadastralDetails:
             markerCadastralDetails ?? this.markerCadastralDetails,
+        userSections: userSections??this.userSections,
         unseenCadastralsCount:
             unseenCadastralsCount ?? this.unseenCadastralsCount,
         cadastralsVisitedCount:

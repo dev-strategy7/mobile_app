@@ -6,7 +6,7 @@ class DevEnv extends Env {
   // String hostUrl="https://51c129782aabee.lhr.life";
 
   @override
-  String clientId = "70a1960b52";
+  String clientId = "iohs2fvetd";
   //   String clientId="ur451rdh7p";
   @override
   String redirectUrl = "https://portail.groupstrategy7.com/callback";

@@ -135,7 +135,7 @@ class _ReportingScreenState extends State<ReportingScreen> {
                             itemCount: state.reportData?.entries.toList().length, // Total number of items
                             itemBuilder: (context, index) {
                               var entry = state.reportData?.entries.elementAt(index); // Get the key-value pair
-
+                               print(entry?.key);
                               return Container(
                                 decoration: BoxDecoration(
                                   shape: BoxShape.rectangle,
