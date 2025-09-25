@@ -1,6 +1,8 @@
 import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
+import 'package:REPAE/helper/font_helper.dart';
+import 'package:REPAE/widgets/list_row_shimmer.dart';
 import 'package:REPAE/widgets/shimmer.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -72,11 +74,11 @@ class _ReportingScreenState extends State<ReportingScreen> {
           children: [
             // Date Picker at the top
             Padding(
-              padding: EdgeInsets.all(Responsive.padding(context, 3)),
+              padding: EdgeInsets.all(16),
               child: GestureDetector(
                 onTap: () => _pickDateRange(context),
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: Responsive.padding(context, 5)),
+                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8),
@@ -88,7 +90,7 @@ class _ReportingScreenState extends State<ReportingScreen> {
                       Text(
                         _selectedDateRange == null ? tr('selectDateRange') : "${DateFormat('MMM dd, yyyy').format(_selectedDateRange!.start)} - ${DateFormat('MMM dd, yyyy').format(_selectedDateRange!.end)}",
                         style: TextStyle(
-                          fontSize: Responsive.fontSize(context, 3),
+                          fontSize: FontHelper.small,
                           color: Colors.black87,
                           fontWeight: FontWeight.bold,
                         ),
@@ -102,96 +104,83 @@ class _ReportingScreenState extends State<ReportingScreen> {
 
             Expanded(
               child: state.cadState == ProcessState.loading
-                  ? GridView.builder(
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2, // Number of columns
-                        crossAxisSpacing: 10, // Spacing between columns
-                        mainAxisSpacing: 10, // Spacing between rows
-                        childAspectRatio: 1, // Aspect ratio of each item
-                      ),
-                      shrinkWrap: true,
-                      itemCount: state.reportData?.entries.toList().length,
-                      itemBuilder: (_, index) => Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: Responsive.padding(context, 1),
-                          horizontal: Responsive.padding(context, 5),
+                  ? ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: state.reportData?.entries.length ?? 0,
+                itemBuilder: (_, index) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 16),
+                  child: ListRowSkeleton(),
+                ),
+              )
+                  : (state.reportData?.entries.isNotEmpty ?? false)
+                  ? ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: state.reportData?.entries.length ?? 0,
+                separatorBuilder: (_, __) => const SizedBox(height: 20),
+                itemBuilder: (context, index) {
+                  final entry = state.reportData?.entries.elementAt(index);
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: ColorHelper.containerBorder),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 2,
+                          offset: const Offset(0, 1),
                         ),
-                        child: MapCardShimmerWidget(
-                          width: Responsive.boxW(context, 95),
-                          height: Responsive.boxW(context, 20),
-                        ),
-                      ),
-                    )
-                  : state.reportData?.entries.toList() != null
-                      ? Padding(
-                          padding: EdgeInsets.all(Responsive.padding(context, 3)),
-                          child: GridView.builder(
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2, // Number of columns
-                              crossAxisSpacing: 10, // Spacing between columns
-                              mainAxisSpacing: 10, // Spacing between rows
-                              childAspectRatio: 1, // Aspect ratio of each item
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            tr(entry?.key.toString() ?? ""),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: FontHelper.small,
+                              color: Colors.black,
                             ),
-                            itemCount: state.reportData?.entries.toList().length, // Total number of items
-                            itemBuilder: (context, index) {
-                              var entry = state.reportData?.entries.elementAt(index); // Get the key-value pair
-                               print(entry?.key);
-                              return Container(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.rectangle,
-                                  border: Border.all(color: ColorHelper.containerBorder),
-                                  borderRadius: BorderRadius.circular(Responsive.boxW(context, 3)),
-                                  color: Colors.white, // Background color
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                  children: [
-                                    Padding(
-                                      padding: EdgeInsets.all(Responsive.padding(context, 1)),
-                                      child: Text(
-                                        tr(entry?.key.toString() ?? ""), // Key as heading
-                                        style: TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: Responsive.fontSize(context, 3.5),
-                                        ),
-                                        textAlign: TextAlign.start,
-                                      ),
-                                    ),
-                                    // Even Spacing
-                                    Spacer(),
-
-                                    // Divider (Always centered)
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: Divider(
-                                        color: ColorHelper.containerBorder,
-                                        thickness: 1,
-                                      ),
-                                    ),
-
-                                    // Even Spacing
-                                    Spacer(),
-
-                                    Padding(
-                                      padding: EdgeInsets.all(Responsive.padding(context, 2)),
-                                      child: Text(
-                                        entry?.value.toString() ?? "", // Value as body
-                                        style: TextStyle(
-                                          color: Colors.grey[700],
-                                          fontSize: Responsive.fontSize(context, 4),
-                                        ),
-                                        textAlign: TextAlign.start,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
+                            maxLines: 2,
+                            overflow: TextOverflow.visible,
+                            softWrap: true,
                           ),
-                        )
-                      : Container(),
-            ),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 4,
+                            horizontal: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: ColorHelper.biege2,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            entry?.value.toString() ?? "",
+                            style: TextStyle(
+                              fontSize: FontHelper.small,
+                              color: Colors.black45,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              )
+                  : Container(),
+            )
+
+
           ],
         );
       }),

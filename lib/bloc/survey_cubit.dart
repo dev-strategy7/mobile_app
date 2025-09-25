@@ -3032,8 +3032,8 @@ class SurveyCubit extends Cubit<SurveyState> {
         toast(getCtx()!, tr("unauthorized"), isError: false);
         debugPrint("User do not have permission to access this api");
       } else {
-
-        toast(getCtx()!, e.message, isError: true);
+        var cleanMsg = e.message.replaceAll("frappe.exceptions.ValidationError: ", "");
+        toast(getCtx()!, cleanMsg, isError: true);
       }
     } catch (e) {
       final ctx = getCtx();
