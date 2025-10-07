@@ -4,12 +4,13 @@ class CustomMarker extends StatelessWidget {
   final Color color;
   final bool? isRejected;
   final bool showEye; // 👈 Option to show eye
+  final int? markerNumber;
 
   const CustomMarker({
     Key? key,
     required this.color,
     this.isRejected = false,
-    this.showEye = false,
+    this.showEye = false, this.markerNumber,
   }) : super(key: key);
 
   @override
@@ -28,6 +29,7 @@ class CustomMarker extends StatelessWidget {
             size: 14,
             color: Colors.black,
           ),
+        Text(markerNumber.toString(),style: TextStyle(color:showEye?Colors.white: Colors.black87),)
       ],
     );
   }

@@ -542,9 +542,22 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
       double latOffset = 0.0;
       double lonOffset = 0.0;
 
-      if (cadastralParentCount[marker.cadastralParent]! > 1) {
-        latOffset = (random.nextDouble() - 1) * 0.000090; // ±5 meters in latitude
-        lonOffset = (random.nextDouble() - 1) * 0.000090; // ±5 meters in longitude
+      double baseOffset = 0.00005; // 5m
+      int count = cadastralParentCount[marker.cadastralParent] ?? 1;
+
+      if (zoomLevel > 20) {
+        double scaleFactor = 1.0;
+
+        if (count > 15 && count <= 50) {
+          scaleFactor = 2.0; // ~10m
+        } else if (count > 50 && count <= 100) {
+          scaleFactor = 4.0; // ~20m
+        } else if (count > 100) {
+          scaleFactor = 8.0; // ~40m
+        }
+
+        latOffset = (random.nextDouble() - 0.5) * 2 * baseOffset * scaleFactor;
+        lonOffset = (random.nextDouble() - 0.5) * 2 * baseOffset * scaleFactor;
       }
 
       var status = getSurveyStatus((marker.status ?? ""));
@@ -556,7 +569,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
             onTap: () async {
               await _handleIdentificationMarkerTap(marker);
             },
-            child: CustomMarker(color:Colors.grey,showEye: true),
+            child: CustomMarker(markerNumber:cadastralParentCount[marker.cadastralParent],color:Colors.grey,showEye: true),
           ),
         );
         finalMarkers.add(markerWidget);
@@ -567,7 +580,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
             onTap: () async {
               await _handleMarkerTap(marker);
             },
-            child: CustomMarker(color: getSurveyStatusColor(status), isRejected: status == SurveyStatus.supervisorRejected || status == SurveyStatus.saidCheifRejected),
+            child: CustomMarker(markerNumber:cadastralParentCount[marker.cadastralParent],color: getSurveyStatusColor(status), isRejected: status == SurveyStatus.supervisorRejected || status == SurveyStatus.saidCheifRejected),
           ),
 
         );
@@ -1089,7 +1102,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                             ),
                           ]),
                           // Enterprise markers with clustering
-
+                          //
                           // MarkerClusterLayerWidget(
                           //   options: MarkerClusterLayerOptions(
                           //     disableClusteringAtZoom: 20,
