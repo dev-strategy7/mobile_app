@@ -152,7 +152,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(label,
-                style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
+                style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),fontWeight: FontWeight.w400,color: ColorHelper.textTitle)),
             Radio<String>(
               activeColor: ColorHelper.buttonBrown,
               value: value,
@@ -181,7 +181,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
       children: [
         Text(
           "Sélectionnez la région à afficher",
-          style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+          style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
         ),
         Column(
           children: regions.map((region) {
@@ -195,12 +195,12 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
+                        horizontal: 16, vertical: 14),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(region,
-                            style: FontHelper.bodyStyle(
+                            style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),fontWeight: FontWeight.w400,
                                 color: ColorHelper.textTitle)),
                         Radio<String>(
                           value: region,
@@ -251,32 +251,36 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
           child: Text(
             "Sélectionnez la commune à afficher",
-            style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+            style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
           ),
         ),
         ...municipalities.map((municipality) {
           return Column(
             children: [
-              CheckboxListTile(
-                activeColor: ColorHelper.buttonBrown,
-                title: Text(municipality),
-                value: _selectedMunicipality == municipality,
-                onChanged: (bool? value) {
-                  var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
-                  filterData?.removeWhere((f) => f[0] == 'section');
-                  getCtx()!.read<SurveyCubit>().updateFilter();
+              Padding(
+                padding:  EdgeInsets.symmetric(vertical: DeviceType.isTablet(context)? 16 : 0),
+                child: CheckboxListTile(
+                  activeColor: ColorHelper.buttonBrown,
+                  title: Text(municipality,style:FontHelper.captionStyle(isTab: DeviceType.isTablet(context),fontWeight: FontWeight.w400,
+                      color: ColorHelper.textTitle),),
+                  value: _selectedMunicipality == municipality,
+                  onChanged: (bool? value) {
+                    var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
+                    filterData?.removeWhere((f) => f[0] == 'section');
+                    getCtx()!.read<SurveyCubit>().updateFilter();
 
-                  setState(() {
-                    if (value == true) {
-                      _selectedMunicipality = municipality;
-                    } else {
-                      _selectedMunicipality = '';
-                       var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
-                       filterData?.removeWhere((f) => f[0] == 'municipality');
-                      getCtx()!.read<SurveyCubit>().updateFilter();
-                    }
-                  });
-                },
+                    setState(() {
+                      if (value == true) {
+                        _selectedMunicipality = municipality;
+                      } else {
+                        _selectedMunicipality = '';
+                         var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
+                         filterData?.removeWhere((f) => f[0] == 'municipality');
+                        getCtx()!.read<SurveyCubit>().updateFilter();
+                      }
+                    });
+                  },
+                ),
               ),
               const Divider(height: 1, thickness: 1),
             ],
@@ -326,6 +330,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             child: Text(
               "Liste des sections",
               style: FontHelper.bodyStyle(
+                isTab: DeviceType.isTablet(context),
                 color: ColorHelper.textTitle,
                 fontWeight: FontWeight.bold,
               ),
@@ -339,7 +344,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             alignment: Alignment.centerLeft,
             child: Text(
               "Sélectionnez toutes les sections à afficher",
-              style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+              style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
               textAlign: TextAlign.left,
             ),
           ),
@@ -348,7 +353,9 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
           padding: const EdgeInsets.all(8.0),
           child: TextField(
             controller: _searchController,
+            style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
             decoration: InputDecoration(
+              hintStyle:  FontHelper.captionStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
               hintText: 'Search sections',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _searchController.text.isNotEmpty
@@ -401,13 +408,13 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                 title: Text(
                   municipality,
                   style:
-                  FontHelper.bodyStyle(color: ColorHelper.textTitle),
+                  FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
                 ),
                 children: filteredSections.map((section) {
                   return Column(
                     children: [
                       CheckboxListTile(
-                        title: Text(section),
+                        title: Text(section,style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),fontWeight: FontWeight.w400, color: ColorHelper.textTitle,)),
                         value: _selectedSections?.contains(section),
                         activeColor: ColorHelper.buttonBrown,
                         onChanged: (bool? value) {
@@ -438,7 +445,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               );
             },
           )
-              : const Center(child: Text("Aucune section disponible")),
+              :  Center(child: Text("Aucune section disponible",style:  FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),)),
         ),
       ],
     );
@@ -459,33 +466,36 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
             child: Text(
               "Sélectionner le numéro de parcelle",
-              style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+              style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
             ),
           ),
           ...parcelNumbers.map((number) {
             return Column(
               children: [
-                CheckboxListTile(
-                  activeColor: ColorHelper.buttonBrown,
-                  title: Text(number.toString()),
-                  value: _selectedParcelNumbers?.contains(number.split("-")[1]),
-                  onChanged: (bool? value) {
-                    setState(() {
-                      if (value == true) {
-                        _selectedParcelNumbers?.add(number.split("-")[1]);
-                      } else {
-                        _selectedParcelNumbers?.remove(number.split("-")[1]);
-                        if((_selectedParcelNumbers??[]).isEmpty){
-                          var filterData =
-                              getCtx()!.read<SurveyCubit>().state.currentFilter;
-                          filterData?.removeWhere(
-                                  (f) => f[0] == 'cadastral_parcel_number');
+                Padding(
+                  padding:  EdgeInsets.symmetric(vertical: DeviceType.isTablet(context)? 16 : 0),
+                  child: CheckboxListTile(
+                    activeColor: ColorHelper.buttonBrown,
+                    title: Text(number.toString(),style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),fontWeight:FontWeight.w400,color: ColorHelper.textTitle)),
+                    value: _selectedParcelNumbers?.contains(number.split("-")[1]),
+                    onChanged: (bool? value) {
+                      setState(() {
+                        if (value == true) {
+                          _selectedParcelNumbers?.add(number.split("-")[1]);
+                        } else {
+                          _selectedParcelNumbers?.remove(number.split("-")[1]);
+                          if((_selectedParcelNumbers??[]).isEmpty){
+                            var filterData =
+                                getCtx()!.read<SurveyCubit>().state.currentFilter;
+                            filterData?.removeWhere(
+                                    (f) => f[0] == 'cadastral_parcel_number');
+                          }
                         }
-                      }
-                    });
-      
-                    // update cubit filter if you want to sync
-                  },
+                      });
+
+                      // update cubit filter if you want to sync
+                    },
+                  ),
                 ),
                 const Divider(height: 1, thickness: 1),
               ],
@@ -509,7 +519,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             children: [
               Text(
                 "Date de début",
-                style: FontHelper.bodyStyle(
+                style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),
                   color: ColorHelper.textTitle,
                 ),
               ),
@@ -561,7 +571,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                             ? '${_fromDate!.day.toString().padLeft(2, '0')}/${_fromDate!.month.toString().padLeft(2, '0')}/${_fromDate!.year}'
                             : 'Sélectionner une date',
                         style:
-                            FontHelper.bodyStyle(color: ColorHelper.textTitle),
+                            FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
                       ),
                       Icon(Icons.calendar_today,
                           color: ColorHelper.buttonBrown),
@@ -572,7 +582,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               const SizedBox(height: 24),
               Text(
                 "Date de fin",
-                style: FontHelper.bodyStyle(
+                style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),
                   color: ColorHelper.textTitle,
                 ),
               ),
@@ -581,8 +591,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                 onTap: () async {
                   final date = await showDatePicker(
                     context: context,
-                    initialDate: _toDate ??  DateTime.now(),
-                    firstDate: _fromDate??DateTime(2020),
+                    initialDate: _toDate ?? DateTime.now(),
+                    firstDate: _fromDate ?? DateTime(2020),
                     lastDate: DateTime.now(),
                     builder: (context, child) {
                       return Theme(
@@ -623,7 +633,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                             ? '${_toDate!.day.toString().padLeft(2, '0')}/${_toDate!.month.toString().padLeft(2, '0')}/${_toDate!.year}'
                             : 'Sélectionner une date',
                         style:
-                            FontHelper.bodyStyle(color: ColorHelper.textTitle),
+                            FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
                       ),
                       Icon(Icons.calendar_today,
                           color: ColorHelper.buttonBrown),
@@ -749,7 +759,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         appBar: AppBar(
             title: Text(
           'Filter',
-          style: FontHelper.titleStyle(color: Colors.black),
+          style: FontHelper.subtitleStyle(color: Colors.black),
           textAlign: TextAlign.center,
         )),
         body: Column(
@@ -775,7 +785,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                     child: Text(
                       'Annuler',
                       style:
-                          FontHelper.titleStyle(color: ColorHelper.buttonBrown),
+                          FontHelper.subtitleStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.buttonBrown),
                     ),
                   ),
                   MyButton(
@@ -804,7 +814,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                       Navigator.pop(context); // Apply
                     },
                     child: Text('Appliquer',
-                        style: FontHelper.titleStyle(color: ColorHelper.white)),
+                        style: FontHelper.subtitleStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.white)),
                   ),
                 ],
               ),

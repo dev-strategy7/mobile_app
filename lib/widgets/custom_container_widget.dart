@@ -92,6 +92,7 @@ class CustomContainerWidget extends StatelessWidget {
                           child: Center(
                               child: Text(tr(status ?? ""),
                                   style: FontHelper.smallStyle(
+                                    isTab: DeviceType.isTablet(context),
                                       color: getStatusTextColor(
                                           getSurveyStatus(status ?? "")),
                                       fontWeight: FontWeight.bold),
@@ -109,12 +110,14 @@ class CustomContainerWidget extends StatelessWidget {
                 Text(
                   enterpriseName ?? "[Nom de l'entreprise]",
                   style: FontHelper.subtitleStyle(
+                    isTab: DeviceType.isTablet(context),
                       color: ColorHelper.textTitle,
                       fontWeight: FontWeight.bold),
                 ),
                 SizedBox(height: 4),
                 Text(enterpriseID ?? "",
                     style: FontHelper.captionStyle(
+                      isTab: DeviceType.isTablet(context),
                         color: ColorHelper.textTitle,
                         fontWeight: FontWeight.w500)),
                 SizedBox(height: 12),
@@ -127,12 +130,14 @@ class CustomContainerWidget extends StatelessWidget {
                           Text(
                             "Date de création :",
                             style: FontHelper.smallStyle(
+                              isTab: DeviceType.isTablet(context),
                                 color: ColorHelper.textTitle,
                                 fontWeight: FontWeight.bold),
                           ),
                           Text(
                             enterpriseCreateDate ?? "",
                             style: FontHelper.smallStyle(
+                              isTab: DeviceType.isTablet(context),
                                 color: Color(0xFF4A3C32),
                                 fontWeight: FontWeight.w400),
                           ),
@@ -146,12 +151,14 @@ class CustomContainerWidget extends StatelessWidget {
                           Text(
                             "Date de modification :",
                             style: FontHelper.smallStyle(
+                              isTab: DeviceType.isTablet(context),
                                 color: ColorHelper.textTitle,
                                 fontWeight: FontWeight.bold),
                           ),
                           Text(
                             enterpriseModifyDate ?? "",
                             style: FontHelper.smallStyle(
+                              isTab: DeviceType.isTablet(context),
                                 color: Color(0xFF4A3C32),
                                 fontWeight: FontWeight.w400),
                           ),
@@ -169,7 +176,7 @@ class CustomContainerWidget extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20), // Rounded corners
                       ),
                       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      child: Text("Contrôlé"),
+                      child: Text("Contrôlé",style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),color: Colors.white, fontWeight: FontWeight.bold)),
                     )
                 :MyButton(
                   gradient: LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
@@ -192,7 +199,7 @@ class CustomContainerWidget extends StatelessWidget {
                             softWrap: true,
                             textScaler: TextScaler.linear(0.8),
                             maxLines: 2, // Allow wrapping into two lines
-                            style: FontHelper.captionStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                            style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),color: Colors.white, fontWeight: FontWeight.bold)),
                       ),
                     ],
                   ),

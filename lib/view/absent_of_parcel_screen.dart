@@ -252,6 +252,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                 title: Text(
                   tr("captureMedia"),
                   style: FontHelper.captionStyle(
+                    isTab: DeviceType.isTablet(context),
                     color: ColorHelper.textTitle,
                     fontWeight: FontWeight.bold,
                   ),
@@ -284,6 +285,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                 title: Text(
                   tr("isValidSize"),
                   style: FontHelper.captionStyle(
+                    isTab: DeviceType.isTablet(context),
                     color: ColorHelper.textTitle,
                     fontWeight: FontWeight.bold,
                   ),
@@ -343,6 +345,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
   }
 
   Widget buildAttachmentSection({
+    bool isTab = false,
     required Function(int index) onRemove,
     List<FileAttachment>? files,
   }) {
@@ -360,7 +363,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
             selectedTileColor: ColorHelper.white,
             contentPadding: EdgeInsets.symmetric(
               horizontal: Responsive.padding(ctx, 7),
-              vertical: Responsive.padding(ctx, DeviceType.isMobile(ctx) ? 0 : 2),
+              vertical: Responsive.padding(ctx, DeviceType.isMobile(ctx) ? 0 : 1.5),
             ),
             shape: RoundedRectangleBorder(
               side: BorderSide(color: ColorHelper.buttonBrown),
@@ -368,13 +371,13 @@ class AbsentOfParcelScreen extends StatelessWidget {
             ),
             title: Text(
                 tr("addPhotos"),
-                style: FontHelper.captionStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.w400)
+                style: FontHelper.captionStyle(isTab: isTab,color: ColorHelper.buttonBrown, fontWeight: FontWeight.w400)
             ),
             subtitle: Text(
               "Max: $maxImages images, $maxVideos video",
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              style: TextStyle(fontSize: isTab ? 16 :12 , color: Colors.grey[600]),
             ),
-            leading: const Icon(Icons.attach_file, color: ColorHelper.buttonBrown),
+            leading:  Icon(Icons.attach_file, color: ColorHelper.buttonBrown, size: isTab ? 30 : null,),
             onTap: () => {
               FocusManager.instance.primaryFocus?.unfocus(),
               _useCamera()
@@ -450,7 +453,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
           title: Text(
             tr("absentOfActivity"),
             style: getTextTheme(context).bodyLarge?.copyWith(
-                fontSize: Responsive.fontSize(getCtx()!, 4),
+                fontSize: Responsive.fontSize(getCtx()!, DeviceType.isTablet(context)? 3.5 : 4),
                 color: ColorHelper.textTitle
             ),
           ),
@@ -484,8 +487,8 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(Responsive.boxW(context, 1.5)),
                                     child: SizedBox(
-                                      height: MediaQuery.of(context).size.height * 0.1,
-                                      width: MediaQuery.of(context).size.height * 0.1,
+                                      height: MediaQuery.of(context).size.height * (DeviceType.isTablet(context) ? 0.12 : 0.1),
+                                      width: MediaQuery.of(context).size.height * (DeviceType.isTablet(context) ?0.12 : 0.1),
                                       child: StreamBuilder<Position>(
                                           stream: state.currentPosition,
                                           builder: (context, snapshot) {
@@ -591,6 +594,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                               TextSpan(
                                                 text: 'Parcelle cadastrale:\n',
                                                 style: FontHelper.smallStyle(
+                                                  isTab: DeviceType.isTablet(context),
                                                   color: ColorHelper.textTitle,
                                                   fontWeight: FontWeight.bold,
                                                 ),
@@ -598,6 +602,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                               TextSpan(
                                                 text: parcelCadastral.cadastralParcel ?? "",
                                                 style: FontHelper.smallStyle(
+                                                  isTab: DeviceType.isTablet(context),
                                                   fontWeight: FontWeight.w400,
                                                   color: ColorHelper.editIcon,
                                                 ),
@@ -609,6 +614,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                         Text(
                                           parcelCadastral.name ?? "",
                                           style: FontHelper.smallStyle(
+                                            isTab: DeviceType.isTablet(context),
                                             fontWeight: FontWeight.bold,
                                             color: ColorHelper.textTitle,
                                           ),
@@ -619,6 +625,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                             Text(
                                               'Section: ${parcelCadastral.section ?? ""}',
                                               style: FontHelper.smallStyle(
+                                                isTab: DeviceType.isTablet(context),
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w400,
                                               ),
@@ -627,6 +634,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                             Text(
                                               'LOTS: ${parcelCadastral.lots ?? ""}',
                                               style: FontHelper.smallStyle(
+                                                isTab: DeviceType.isTablet(context),
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w400,
                                               ),
@@ -635,6 +643,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                             Text(
                                               'ILOTS: ${parcelCadastral.ilots ?? ":-"}',
                                               style: FontHelper.smallStyle(
+                                                isTab: DeviceType.isTablet(context),
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w400,
                                               ),
@@ -650,7 +659,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                             Padding(
                               padding: EdgeInsets.symmetric(
                                   horizontal: Responsive.padding(context, 4),
-                                  vertical: Responsive.padding(context, 5)
+                                  vertical: Responsive.padding(context, DeviceType.isTablet(context) ?3 : 5)
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -658,6 +667,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                   SizedBox(height: Responsive.boxH(context, 1)),
                                   TextFieldBox(
                                       isRequired: true,
+                                      isTab: DeviceType.isTablet(context),
                                       labelText: "Ajouter un commentaire",
                                       maxLines: 6,
                                       controller: commentController,
@@ -678,6 +688,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                     children: [
                                       Expanded(
                                         child: buildAttachmentSection(
+                                          isTab: DeviceType.isTablet(context),
                                           files: context.read<SurveyCubit>().state.absentOfActivity?.files,
                                           onRemove: (index) {
                                             getCtx()!.read<SurveyCubit>().removeAbsentOfActivityFiles(index);
@@ -708,7 +719,8 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                             return AlertDialog(
                                               contentPadding: EdgeInsets.all(Responsive.fontSize(context, 8)),
                                               backgroundColor: ColorHelper.white,
-                                              content: Text(tr("cancelWarningMessage")),
+                                              content: Text(tr("cancelWarningMessage"), style: getTextTheme(context).bodyLarge?.copyWith(
+                                                  fontSize: DeviceType.isTablet(context) ?22 : null)),
                                               actions: [
                                                 Row(
                                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -727,7 +739,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                                             tr("stayOnPage"),
                                                             style: getTextTheme(context).bodyLarge?.copyWith(
                                                                 color: ColorHelper.text,
-                                                                fontSize: Responsive.fontSize(context, 3)
+                                                                fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 2 : 3)
                                                             ),
                                                           ),
                                                         ),
@@ -749,7 +761,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                                             tr("discardChanges"),
                                                             style: getTextTheme(context).bodyLarge?.copyWith(
                                                                 color: ColorHelper.white,
-                                                                fontSize: Responsive.fontSize(context, 3)
+                                                                fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ?2 :3)
                                                             ),
                                                           ),
                                                         ),

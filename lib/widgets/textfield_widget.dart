@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../helper/font_helper.dart';
 
@@ -18,6 +19,7 @@ class TextFieldWidget extends StatelessWidget {
   final Function()? onTap;
   final String? Function(String?)? validate;
   final String labelText;
+  final bool isTab;
   final String? hintText;
   final bool centerLabel;
   final String? initialValue;
@@ -55,6 +57,7 @@ class TextFieldWidget extends StatelessWidget {
   final TextStyle? errorStyle;
   const TextFieldWidget(
       {super.key,
+        this.isTab = false,
       this.focusNode,
       this.onFieldSubmitted,
       this.suffix,
@@ -126,7 +129,7 @@ class TextFieldWidget extends StatelessWidget {
       inputFormatters: inputFormat,
       style: getTextTheme(context)
           .bodyMedium
-          ?.copyWith(fontSize: Responsive.fontSize(context, 3)),
+          ?.copyWith(fontSize: Responsive.fontSize(context, isTab ? 2.5:3)),
       decoration: InputDecoration(
         hoverColor: hoverColor,
         prefixIcon: prefix,
@@ -134,7 +137,7 @@ class TextFieldWidget extends StatelessWidget {
         suffixIconColor: isValid ? Theme.of(context).primaryColor : Colors.red,
         contentPadding: contentPadding ??
             EdgeInsets.symmetric(
-              vertical: Responsive.fontSize(context, 2),
+              vertical: Responsive.fontSize(context, isTab ?1.3: 2),
               horizontal: Responsive.boxW(context, 2),
             ),
         fillColor: fillColor,
@@ -157,7 +160,7 @@ class TextFieldWidget extends StatelessWidget {
           letterSpacing: letterSpace,
           fontFamily: labelFontFamily ?? "Roboto",
           color: color ?? Colors.grey,
-          fontSize: fontSize ?? Responsive.fontSize(context, 3),
+          fontSize: fontSize ?? Responsive.fontSize(context, isTab ? 2.5: 3),
           fontWeight: fontWeight ?? FontWeight.w400,
         ),
         hintText: hintText,
@@ -194,6 +197,7 @@ class TextFieldBox extends StatelessWidget {
   final Function(String)? onChange;
   final String? Function(String?)? validate;
   final String labelText;
+  final bool isTab;
   final Widget? suffix;
   final Widget? prefix;
   final Color? color;
@@ -209,6 +213,7 @@ class TextFieldBox extends StatelessWidget {
 
   const TextFieldBox({
     super.key,
+    this.isTab = false,
     this.prefix,
     this.suffix,
     this.inputFormat,
@@ -239,7 +244,7 @@ class TextFieldBox extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
                   labelText,
-                  style:  FontHelper.captionStyle(color: Colors.black)
+                  style:  FontHelper.captionStyle(isTab:isTab,color: Colors.black)
                 ),
               ),
               isRequired==true ?
@@ -285,7 +290,7 @@ class TextFieldBox extends StatelessWidget {
               hintText: labelText,
               hintStyle: TextStyle(
                 color: Colors.grey.shade700,
-                fontSize: fontSize ?? 16,
+                fontSize: fontSize ?? (isTab ?  18 : 12),
               ),
               contentPadding: const EdgeInsets.all(12),
               border: InputBorder.none,

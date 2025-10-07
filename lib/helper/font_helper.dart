@@ -7,7 +7,9 @@ class FontHelper {
   static double get heading2 => 28.sp;
   static double get heading3 => 24.sp;
   static double get title => 20.sp;
+  static double get tabTitle => 16.sp;
   static double get subtitle => 18.sp;
+  static double get tabSubtitle => 14.sp;
   static double get body => 16.sp;
   static double get tabBody => 14.sp;
   static double get caption => 14.sp;
@@ -59,13 +61,14 @@ class FontHelper {
   }
 
   static TextStyle titleStyle({
+    bool isTab = false,
     required Color color,
     FontWeight fontWeight = FontWeight.w500,
     double letterSpacing = 0.2,
   }) {
     return TextStyle(
       fontFamily: 'Roboto',
-      fontSize: title,
+      fontSize: isTab ? tabTitle : title,
       color: color,
       fontWeight: fontWeight,
       letterSpacing: letterSpacing.sp,
@@ -74,12 +77,13 @@ class FontHelper {
 
   static TextStyle subtitleStyle({
     required Color color,
+    bool isTab = false,
     FontWeight fontWeight = FontWeight.w400,
     double letterSpacing = 0.2,
   }) {
     return TextStyle(
       fontFamily: 'Roboto',
-      fontSize: subtitle,
+      fontSize: isTab ? tabSubtitle : subtitle,
       color: color,
       fontWeight: fontWeight,
       letterSpacing: letterSpacing.sp,

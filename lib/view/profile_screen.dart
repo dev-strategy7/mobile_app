@@ -35,14 +35,14 @@ class ProfileScreen extends StatelessWidget {
                       data?.fullName ?? "",
                       style: getTextTheme(context)
                           .bodyLarge
-                          ?.copyWith(fontSize: Responsive.fontSize(context, 6)),
+                          ?.copyWith(fontSize: Responsive.fontSize(context,DeviceType.isTablet(context)? 4 : 6)),
                     ),
                     SizedBox(height: Responsive.boxH(context, 1)),
                     Text(
                       data?.email ?? "",
                       style: getTextTheme(context)
                           .bodyLarge
-                          ?.copyWith(fontSize: Responsive.fontSize(context, 4)),
+                          ?.copyWith(fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 3.5 : 4)),
                     ),
                     // const Spacer(),
                     SizedBox(
@@ -63,13 +63,14 @@ class ProfileScreen extends StatelessWidget {
                           tr("logout"),
                           style: getTextTheme(context)
                               .titleMedium
-                              ?.copyWith(color: Colors.white),
+                              ?.copyWith(fontSize: DeviceType.isTablet(context) ? 30: null,color: Colors.white),
                         )),
                     // SizedBox(
                     //   height: Responsive.boxH(context, 35),
                     // ),
                     Expanded(child: Container()),
-                    Text(tr("Version 12.8"))
+                    Text(tr("Version 12.8"), style: TextStyle(
+                        fontSize: DeviceType.isTablet(context) ? 20: null,),)
                   ],
                 ),
               );

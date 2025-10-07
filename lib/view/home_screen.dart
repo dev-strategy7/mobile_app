@@ -1367,7 +1367,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                     padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 2)),
                                     child: Text(
                                       'Parcelle(s) cadastrale(s)',
-                                      style: FontHelper.bodyStyle(color: Colors.black),
+                                      style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: Colors.black),
                                     ),
                                   ),
                                   // Tab bar with fixed height
@@ -1376,8 +1376,8 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                     labelColor: ColorHelper.buttonBrown,
                                     indicatorColor: ColorHelper.buttonBrown,
                                     unselectedLabelColor: Colors.grey,
-                                    labelStyle: FontHelper.smallStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.bold),
-                                    unselectedLabelStyle: FontHelper.smallStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.bold),
+                                    labelStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.buttonBrown, fontWeight: FontWeight.bold),
+                                    unselectedLabelStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.buttonBrown, fontWeight: FontWeight.bold),
                                     tabs: [
                                       Tab(text: 'Toutes (${(context.read<SurveyCubit>().state.reportData?['cp_assigned'] ?? 0).toString()})'),
                                       Tab(text: 'Visitées (${(context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0).toString()})'),
@@ -1515,11 +1515,11 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                   children: [
                                     Row(
                                       children: [
-                                        Image.asset('assets/icon/Vector.png', height: Responsive.boxH(context, 3), width: Responsive.boxW(context, 3)),
+                                        Image.asset('assets/icon/Vector.png', height: Responsive.boxH(context, DeviceType.isTablet(context)?2.5: 3), width: Responsive.boxW(context, DeviceType.isTablet(context) ? 2.5:3)),
                                         SizedBox(width: Responsive.boxW(context, 1)),
                                         Text(
                                           "Enquêtes réalisées",
-                                          style: FontHelper.smallStyle(color: Color(0xff625B71), fontWeight: FontWeight.bold),
+                                          style: FontHelper.smallStyle(isTab:  DeviceType.isTablet(context),color: Color(0xff625B71), fontWeight: FontWeight.bold),
                                         ),
                                       ],
                                     ),
@@ -1527,7 +1527,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                       padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
                                       child: Text(
                                         (context.read<SurveyCubit>().state.conductedCadastralsCount ?? 0).toString(),
-                                        style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                                        style: FontHelper.smallStyle(isTab:  DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.bold),
                                       ),
                                     ),
                                   ],
@@ -1549,11 +1549,11 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                   children: [
                                     Row(
                                       children: [
-                                        Image.asset('assets/icon/Vector_flag.png', height: Responsive.boxH(context, 3), width: Responsive.boxW(context, 3)),
+                                        Image.asset('assets/icon/Vector_flag.png', height: Responsive.boxH(context, DeviceType.isTablet(context)? 2.5: 3), width: Responsive.boxW(context, DeviceType.isTablet(context)? 2.5:3)),
                                         SizedBox(width: Responsive.boxW(context, 1)),
                                         Text(
                                           "Parcelles visitées",
-                                          style: FontHelper.smallStyle(color: Color(0xff625B71), fontWeight: FontWeight.bold),
+                                          style: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Color(0xff625B71), fontWeight: FontWeight.bold),
                                         ),
                                       ],
                                     ),
@@ -1561,7 +1561,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                       padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 4)),
                                       child: Text(
                                         (context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0).toString(),
-                                        style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                                        style: FontHelper.smallStyle(isTab:  DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.bold),
                                       ),
                                     ),
                                   ],

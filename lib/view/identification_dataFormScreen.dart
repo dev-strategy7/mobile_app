@@ -73,7 +73,7 @@ class IdentificationDataformscreen extends StatelessWidget {
           title: Text(
             "${(formData?.fieldName ?? "").contains("general_information") ? tr("idForm1") : (formData?.fieldName ?? "").contains("activity_identification") ? tr("idForm2") : (formData?.fieldName ?? "").contains("schedule_an_appointment") ? tr("idForm3") : ""} ",
             style: getTextTheme(context).bodyLarge?.copyWith(
-                fontSize: Responsive.fontSize(getCtx()!, 4),
+                fontSize: Responsive.fontSize(getCtx()!, DeviceType.isTablet(context)? 3 :4),
                 color: ColorHelper.textTitle),
           ),
         ),
@@ -185,7 +185,7 @@ class IdentificationDataformscreen extends StatelessWidget {
                                   data.fieldName?.toLowerCase() !=
                                       "name_or_trade_name1",
                               child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Flexible(
                                     child: Text(
@@ -193,21 +193,22 @@ class IdentificationDataformscreen extends StatelessWidget {
                                       style: getTextTheme(context)
                                           .titleMedium
                                           ?.copyWith(
+                                        fontWeight: FontWeight.w400,
                                               fontSize: Responsive.fontSize(
-                                                  context, 3.5)),
+                                                  context, DeviceType.isTablet(context)? 2.5 : 3.5)),
                                     ),
                                   ),
                                   Visibility(
                                     visible: data.required == 1,
                                     child: Padding(
                                       padding: EdgeInsets.only(
-                                          left: Responsive.padding(context, 1)),
+                                          left: Responsive.padding(context, 1),  top: 4),
                                       child: Text(
                                         '*',
                                         style: TextStyle(
                                           color: Colors.red,
                                           fontSize:
-                                              Responsive.fontSize(context, 5),
+                                              Responsive.fontSize(context,  DeviceType.isTablet(context)  ? 4: 5),
                                         ),
                                       ),
                                     ),
@@ -218,7 +219,10 @@ class IdentificationDataformscreen extends StatelessWidget {
                             SizedBox(
                               height: Responsive.boxH(context, 1),
                             ),
-                            buildField(data, provider),
+                            buildField(data, provider, isTab: DeviceType.isTablet(context)),
+                            SizedBox(
+                              height: Responsive.boxH(context, 0.5),
+                            ),
                           ],
                         ),
                       );
@@ -323,33 +327,33 @@ class IdentificationDataformscreen extends StatelessWidget {
   }
 
 
-  buildField(IdentityFields field, SurveyState provider) {
+  buildField(IdentityFields field, SurveyState provider, {bool isTab = false}) {
     var fieldType = getFieldType((field.fieldType ?? "").toLowerCase().trim());
     switch (fieldType) {
       case FieldType.textField:
         if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
-          return buildTextField(field, provider);
+          return buildTextField(field, provider, isTab);
         }
       case FieldType.int:
         if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
-          return buildTextField(field, isNumber: true, provider);
+          return buildTextField(field, isNumber: true, provider, isTab);
         }
 
       case FieldType.phone:
         if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
-          return buildTextField(field, provider, isPhone: true);
+          return buildTextField(field, provider, isPhone: true, isTab);
         }
       case FieldType.currency:
         if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
-          return buildTextField(field, provider,
+          return buildTextField(field, provider,isTab,
               isCurrency: true, isNumber: true);
         }
 
@@ -360,7 +364,7 @@ class IdentificationDataformscreen extends StatelessWidget {
           if (field.disable == 1 && field.disable != null) {
             return const SizedBox.shrink();
           } else {
-            return buildDropdown(field, provider);
+            return buildDropdown(field, provider, );
           }
         }
 
@@ -385,7 +389,7 @@ class IdentificationDataformscreen extends StatelessWidget {
         if (field.hidden == 1) {
           return const SizedBox.shrink();
         } else {
-          return buildDatePicker(field, provider);
+          return buildDatePicker(field, provider, isTab);
         }
       // case FieldType.attach:
       //   if (field.hidden == 1) {
@@ -399,7 +403,7 @@ class IdentificationDataformscreen extends StatelessWidget {
     }
   }
 
-  Widget buildTextField(IdentityFields field, SurveyState provider,
+  Widget buildTextField(IdentityFields field, SurveyState provider, bool isTab,
       {bool isNumber = false, bool isPhone = false, bool isCurrency = false}) {
     if (isPhone) {
       String phoneNumberData = provider.list![enterPriseIndex]
@@ -571,6 +575,7 @@ class IdentificationDataformscreen extends StatelessWidget {
         ),
         Expanded(
           child: TextFieldWidget(
+            isTab: isTab,
             fillColor: ColorHelper.white,
             fill: field.disable == 1 ? false : true,
             enable: (field.disable == 1 || field.readOnly == 1) ? false : true,
@@ -826,7 +831,7 @@ class IdentificationDataformscreen extends StatelessWidget {
     );
   }
 
-  Widget buildDatePicker(IdentityFields field, SurveyState provider) {
+  Widget buildDatePicker(IdentityFields field, SurveyState provider, bool isTab) {
     String? dateString = provider.list![enterPriseIndex]
         .identifyFormPostData?['detail'][field.fieldName ?? ""];
     // Initialize the date to the current date and time if it's not set
@@ -844,7 +849,7 @@ class IdentificationDataformscreen extends StatelessWidget {
         title: Text(
           field.label ?? "",
           style: getTextTheme(getCtx()!).bodyLarge?.copyWith(
-              fontSize: Responsive.fontSize(getCtx()!, 3), color: Colors.grey),
+              fontSize: Responsive.fontSize(getCtx()!, isTab ? 2.5:3), color: Colors.grey),
         ),
         subtitle: Text(
           dateString != null && dateString.isNotEmpty
@@ -853,7 +858,7 @@ class IdentificationDataformscreen extends StatelessWidget {
               : tr("selectDate"),
           style: getTextTheme(getCtx()!)
               .bodyLarge
-              ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
+              ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, isTab ? 2.7 : 3)),
         ),
         trailing: const Icon(
           Icons.calendar_today,

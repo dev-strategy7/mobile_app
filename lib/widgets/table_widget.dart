@@ -13,10 +13,12 @@ import '../model/template_model.dart';
 class TableFieldWidget extends StatefulWidget {
   final Fields field;
   final SurveyState provider;
+  final bool isTab;
   final int enterPriseIndex;
 
   const TableFieldWidget({
     required this.field,
+    this.isTab = false,
     required this.provider,
     required this.enterPriseIndex,
     super.key,
@@ -281,17 +283,18 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(color: ColorHelper.buttonBrown),
                       padding: EdgeInsets.symmetric(
-                        vertical: Responsive.padding(context, 4),
+                        vertical: Responsive.padding(context, widget.isTab ? 3: 4),
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(25),
                       ),
                     ),
                     onPressed: () => addRow(data, newCount, parentName),
-                    icon: Icon(Icons.add, color: ColorHelper.buttonBrown),
+                    icon: Icon(Icons.add, color: ColorHelper.buttonBrown, size: widget.isTab? 20 : null,),
                     label: Text(
                       tr('ajouter_une_ligne'),
                       style: FontHelper.captionStyle(
+                        isTab: widget.isTab,
                           color: ColorHelper.buttonBrown),
                     ),
                   ),
@@ -423,7 +426,7 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
                         ),
                         padding: EdgeInsets.symmetric(
                             vertical: Responsive.padding(
-                                context, 5)), // Optional: adds height
+                                context, widget.isTab ? 3 :5)), // Optional: adds height
                       ),
                       onPressed: () {
                         context.read<SurveyCubit>().addTableData(
@@ -433,10 +436,11 @@ class _TableFieldWidgetState extends State<TableFieldWidget> {
                             );
                       },
                       icon:
-                          const Icon(Icons.add, color: ColorHelper.buttonBrown),
-                      label: const Text(
+                           Icon(Icons.add, color: ColorHelper.buttonBrown, size:  widget.isTab ? 20 : null,),
+                      label:  Text(
                         "Ajouter une ligne",
-                        style: TextStyle(color: ColorHelper.buttonBrown),
+                        style: TextStyle(color: ColorHelper.buttonBrown,
+                            fontSize: widget.isTab ? 18 : null, fontWeight: FontWeight.w400 ),
                       ),
                     ),
                   ),

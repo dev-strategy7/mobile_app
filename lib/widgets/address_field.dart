@@ -26,7 +26,7 @@ buildAddressField(
             Icon(Icons.store, color: Colors.black87),
             SizedBox(width: 8),
             Text("Localisation de l’entreprise",
-                style: FontHelper.smallStyle(color: Colors.black)),
+                style: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black)),
           ],
         ),
 
@@ -38,6 +38,7 @@ buildAddressField(
             text: "Adresse de l’entreprise ",
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.bold,
+              fontSize:DeviceType.isTablet(context) ?22 : null
                 ),
             children: [
               // TextSpan(
@@ -85,7 +86,8 @@ buildAddressField(
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Latitude", style: Theme.of(context).textTheme.bodySmall),
+                Text("Latitude", style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    fontSize: DeviceType.isTablet(context)? 16:null)),
                 SizedBox(height: 6),
                 Container(
                   width: Responsive.boxW(context, 25),
@@ -100,7 +102,7 @@ buildAddressField(
                   ),
                   child: Text(
                     latitude,
-                    style: FontHelper.smallStyle(color: ColorHelper.textTitle),
+                    style: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
                   ),
                 ),
               ],
@@ -109,7 +111,9 @@ buildAddressField(
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Longitude", style: Theme.of(context).textTheme.bodySmall),
+                Text("Longitude", style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  fontSize: DeviceType.isTablet(context)? 16:null
+                )),
                 SizedBox(height: 6),
                 Container(
                   width: Responsive.boxW(context, 25),
@@ -124,7 +128,7 @@ buildAddressField(
                   ),
                   child: Text(
                     longitude,
-                    style: FontHelper.smallStyle(color: ColorHelper.textTitle),
+                    style: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
                   ),
                 ),
               ],

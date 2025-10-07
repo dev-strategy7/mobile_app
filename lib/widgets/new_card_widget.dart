@@ -29,7 +29,7 @@ class NewCardWidget extends StatelessWidget {
           onTap: onTap,
           child: Container(
             padding: EdgeInsets.symmetric(
-              vertical: Responsive.padding(context, 3),
+              vertical: Responsive.padding(context, DeviceType.isTablet(context)? 2.5 : 3),
               horizontal: Responsive.padding(context, 4),
             ),
             decoration: BoxDecoration(
@@ -44,11 +44,13 @@ class NewCardWidget extends StatelessWidget {
                     children: [
                       Text(title,
                           style: FontHelper.captionStyle(
+                              isTab: DeviceType.isTablet(context),
                               color: ColorHelper.textTitle,
                               fontWeight: FontWeight.bold)),
                       SizedBox(height: 4),
                       Text(subtitle ?? 'À compléter',
                           style: FontHelper.smallStyle(
+                              isTab: DeviceType.isTablet(context),
                               color: ColorHelper.text,
                               fontWeight: FontWeight.w400)),
                     ],

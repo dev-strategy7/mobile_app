@@ -1,5 +1,6 @@
 import 'package:REPAE/helper/font_helper.dart';
 import 'package:flutter/material.dart';
+import 'package:REPAE/helper/responsive_helper.dart'as res;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../helper/color_helper.dart';
@@ -114,7 +115,7 @@ class _CustomPopupMenuButtonState<T> extends State<CustomPopupMenuButton<T>> {
             value: item,
             textStyle: FontHelper.bodyStyle(
                 color: ColorHelper.text, fontWeight: FontWeight.w400),
-            child: Text(_getDisplayText(item)),
+            child: SizedBox(width:res.DeviceType.isTablet(context) ? 100 : null,child: Text(_getDisplayText(item), style:TextStyle(fontSize: res.DeviceType.isTablet(context) ? 22 : null, fontWeight: FontWeight.w400),)),
           );
         }).toList();
       },
@@ -149,9 +150,9 @@ class _CustomPopupMenuButtonState<T> extends State<CustomPopupMenuButton<T>> {
                     ? _getDisplayText(widget.selectedItem as T)
                     : widget.hint ?? 'Select item',
                 style: FontHelper.captionStyle(
+                  isTab: res.DeviceType.isTablet(context),
                     color: ColorHelper.textTitle, fontWeight: FontWeight.w400)),
-            SizedBox(width: 8.w),
-            Icon(
+Spacer(),            Icon(
               Icons.arrow_drop_down,
               color: widget.iconColor ?? Colors.grey,
               size: widget.iconSize ?? 24,

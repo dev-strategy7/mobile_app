@@ -167,59 +167,67 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
         return SafeArea(
           bottom: true,
           top: false,
-          minimum: EdgeInsets.only(bottom: Responsive.padding(context, 8)),
-          child: Wrap(
-            children: [
-              ListTile(
-                leading: Icon(Icons.camera),
-                title: Text(
-                  tr("captureMedia"),
-                  style: FontHelper.captionStyle(
-                    color: ColorHelper.textTitle,
-                    fontWeight: FontWeight.bold,
+          minimum: EdgeInsets.only(bottom: Responsive.padding(context, 6),
+            top: DeviceType.isTablet(context) ? Responsive.padding(context, 3) : 0,
+          ),
+          child: IntrinsicHeight(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.camera, size: DeviceType.isTablet(context) ? 30: null,),
+                  title: Text(
+                    tr("captureMedia"),
+                    style: FontHelper.captionStyle(
+                      isTab: DeviceType.isTablet(context),
+                      color: ColorHelper.textTitle,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
+                  onTap: () async {
+                    Navigator.pop(context);
+                    if (openCamera != null) {
+                      await openCamera();
+                    }
+                    await processFilesCommon(
+                      platformFiles: getPlatformFiles(),
+                      enterPriseIndex: enterpriseIndex,
+                      existingFiles: getExistingFiles(),
+                      isIdFormFile: isIdFormFile,
+                      updateFileFn: updateFileFn,
+                    );
+                  },
                 ),
-                onTap: () async {
-                  Navigator.pop(context);
-                  if (openCamera != null) {
-                    await openCamera();
-                  }
-                  await processFilesCommon(
-                    platformFiles: getPlatformFiles(),
-                    enterPriseIndex: enterpriseIndex,
-                    existingFiles: getExistingFiles(),
-                    isIdFormFile: isIdFormFile,
-                    updateFileFn: updateFileFn,
-                  );
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.attach_file),
-                title: Text(
-                  tr("isValidSize"),
-                  style: FontHelper.captionStyle(
-                    color: ColorHelper.textTitle,
-                    fontWeight: FontWeight.bold,
+                if(DeviceType.isTablet(context))
+                  SizedBox(height: 20,),
+                ListTile(
+                  leading: Icon(Icons.attach_file, size: DeviceType.isTablet(context) ? 30: null,),
+                  title: Text(
+                    tr("isValidSize"),
+                    style: FontHelper.captionStyle(
+                      isTab: DeviceType.isTablet(context),
+                      color: ColorHelper.textTitle,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
+                  onTap: () async {
+                    Navigator.pop(context);
+                    FilePickerResult? result = await FilePicker.platform.pickFiles(
+                      allowMultiple: true,
+                      compressionQuality: 20,
+                      type: FileType.custom,
+                      allowedExtensions: ['jpg', 'png', 'jpeg', 'mp4', 'pdf', 'doc', 'docx'],
+                    );
+                    await processFilesCommon(
+                      platformFiles: result?.files ?? [],
+                      enterPriseIndex: enterpriseIndex,
+                      isIdFormFile: isIdFormFile,
+                      existingFiles: getExistingFiles(),
+                      updateFileFn: updateFileFn,
+                    );
+                  },
                 ),
-                onTap: () async {
-                  Navigator.pop(context);
-                  FilePickerResult? result = await FilePicker.platform.pickFiles(
-                    allowMultiple: true,
-                    compressionQuality: 20,
-                    type: FileType.custom,
-                    allowedExtensions: ['jpg', 'png', 'jpeg', 'mp4', 'pdf', 'doc', 'docx'],
-                  );
-                  await processFilesCommon(
-                    platformFiles: result?.files ?? [],
-                    enterPriseIndex: enterpriseIndex,
-                    isIdFormFile: isIdFormFile,
-                    existingFiles: getExistingFiles(),
-                    updateFileFn: updateFileFn,
-                  );
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -284,13 +292,13 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
             selectedTileColor: ColorHelper.white,
             contentPadding: EdgeInsets.symmetric(
               horizontal: Responsive.padding(ctx, 7),
-              vertical: Responsive.padding(ctx, DeviceType.isMobile(ctx) ? 0 : 2),
+              vertical: Responsive.padding(ctx, DeviceType.isMobile(ctx) ? 0 : 1.5),
             ),
             shape: RoundedRectangleBorder(
               side: BorderSide(color: ColorHelper.buttonBrown),
               borderRadius: BorderRadius.circular(Responsive.padding(ctx, 10)),
             ),
-            title: Text(tr("addPhotos"), style: FontHelper.captionStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.w400)),
+            title: Text(tr("addPhotos"), style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.buttonBrown, fontWeight: FontWeight.w400)),
             leading: const Icon(Icons.attach_file, color: ColorHelper.buttonBrown),
             onTap: () =>
             {
@@ -443,7 +451,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
           appBar: AppBar(
             title: Text(
               widget.enterPriseData.companyName ?? "",
-              style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 4), color: ColorHelper.textTitle),
+              style: getTextTheme(context).bodyLarge?.copyWith(fontSize: Responsive.fontSize(getCtx()!,  DeviceType.isTablet(context)? 3.5 : 4), color: ColorHelper.textTitle),
             ),
             centerTitle: true,
           ),
@@ -468,8 +476,8 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                           ClipRRect(
                             borderRadius: BorderRadius.circular(Responsive.boxW(context, 1.5)),
                             child: SizedBox(
-                              height: MediaQuery.of(context).size.height * 0.1,
-                              width: MediaQuery.of(context).size.height * 0.1,
+                              height: MediaQuery.of(context).size.height * (DeviceType.isTablet(context) ? 0.12 : 0.1),
+                              width: MediaQuery.of(context).size.height * (DeviceType.isTablet(context) ?0.12 : 0.1),
                               child: StreamBuilder<Position>(
                                   stream: data.currentPosition,
                                   builder: (context, snapshot) {
@@ -574,6 +582,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                       TextSpan(
                                         text: 'Parcelle cadastrale:\n',
                                         style: FontHelper.smallStyle(
+                                          isTab: DeviceType.isTablet(context),
                                           color: ColorHelper.textTitle,
                                           fontWeight: FontWeight.bold,
                                         ),
@@ -581,6 +590,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                       TextSpan(
                                         text: widget.parcelCadastral.cadastralParcel ?? "",
                                         style: FontHelper.smallStyle(
+                                          isTab: DeviceType.isTablet(context),
                                           fontWeight: FontWeight.w400,
                                           color: ColorHelper.editIcon,
                                         ),
@@ -592,6 +602,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                 Text(
                                   widget.parcelCadastral.name ?? "",
                                   style: FontHelper.smallStyle(
+                                    isTab: DeviceType.isTablet(context),
                                     fontWeight: FontWeight.bold,
                                     color: ColorHelper.textTitle,
                                   ),
@@ -602,6 +613,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                     Text(
                                       'Section: ${widget.parcelCadastral.section ?? ""}',
                                       style: FontHelper.smallStyle(
+                                        isTab: DeviceType.isTablet(context),
                                         color: Colors.black,
                                         fontWeight: FontWeight.w400,
                                       ),
@@ -611,6 +623,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                       'LOTS: ${widget.parcelCadastral.lots ?? ""}',
                                       style: FontHelper.smallStyle(
                                         color: Colors.black,
+                                        isTab: DeviceType.isTablet(context),
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),
@@ -619,6 +632,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                       'ILOTS: ${widget.parcelCadastral.ilots ?? ":-"}',
                                       style: FontHelper.smallStyle(
                                         color: Colors.black,
+                                        isTab: DeviceType.isTablet(context),
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),
@@ -644,7 +658,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                 unselectedLabelColor: Colors.grey,
                                 indicatorColor: ColorHelper.buttonBrown,
                                 indicatorWeight: 3,
-                                labelStyle: FontHelper.smallStyle(color: ColorHelper.buttonBrown, fontWeight: FontWeight.w400),
+                                labelStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context) ,color: ColorHelper.buttonBrown, fontWeight: FontWeight.w400),
                                 onTap: (index) {
                                   setState(() {
                                     data.selectedForm = index;
@@ -671,7 +685,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     Flexible(
-                                                      child: Text(tr("companyName"), style: FontHelper.captionStyle(color: ColorHelper.editIcon, fontWeight: FontWeight.w400)),
+                                                      child: Text(tr("companyName"), style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.editIcon, fontWeight: FontWeight.w400)),
                                                     ),
                                                     Visibility(
                                                       visible: true,
@@ -693,7 +707,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                                   controller: TextEditingController(text: data.list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"] ?? ""),
                                                   decoration: InputDecoration(
                                                     hintText: 'Nom ou raison sociale',
-                                                    hintStyle: FontHelper.smallStyle(color: Colors.black38, fontWeight: FontWeight.w400),
+                                                    hintStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black38, fontWeight: FontWeight.w400),
                                                     focusedBorder: OutlineInputBorder(
                                                       borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
                                                       borderRadius: BorderRadius.circular(8),
@@ -721,7 +735,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                                     if (fileCount > 0) fileCount--;
                                                   },
                                                 ),
-                                                SizedBox(height: Responsive.boxH(context, 2)),
+                                                // SizedBox(height: Responsive.boxH(context, 2)),
                                                 NewCardWidget(
                                                   title: "Informations générales",
                                                   subtitle: data.subtitle?["Informations générales"],
@@ -787,7 +801,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
                                               Flexible(
-                                                child: Text(tr("companyName"), style: FontHelper.captionStyle(color: ColorHelper.editIcon, fontWeight: FontWeight.w400)),
+                                                child: Text(tr("companyName"), style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.editIcon, fontWeight: FontWeight.w400)),
                                               ),
                                               Visibility(
                                                 visible: true,
@@ -811,7 +825,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                             autofocus: false,
                                             decoration: InputDecoration(
                                               hintText: 'Nom ou raison sociale',
-                                              hintStyle: FontHelper.smallStyle(color: Colors.black38, fontWeight: FontWeight.w400),
+                                              hintStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black38, fontWeight: FontWeight.w400),
                                               focusedBorder: OutlineInputBorder(
                                                 borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
                                                 borderRadius: BorderRadius.circular(8),
@@ -830,7 +844,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                             },
                                           ),
 
-                                          SizedBox(height: Responsive.boxH(context, 2)),
+                                          // SizedBox(height: Responsive.boxH(context, 2)),
                                           buildAttachmentSection(
                                             enterpriseIndex: widget.index,
                                             files: getCtx()!.read<SurveyCubit>().state.list![widget.index].formPostData?['files'] ?? [],
@@ -842,7 +856,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                             },
                                           ),
 
-                                          SizedBox(height: Responsive.boxH(context, 2)),
+                                          // SizedBox(height: Responsive.boxH(context, 2)),
                                           NewCardWidget(
                                             title: tr('form1'),
                                             subtitle: data.subtitle?['form1'],
@@ -930,7 +944,8 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                       return AlertDialog(
                                         contentPadding: EdgeInsets.all(Responsive.fontSize(context, 8)),
                                         backgroundColor: ColorHelper.white,
-                                        content: Text(tr("cancelWarningMessage")),
+                                        content: Text(tr("cancelWarningMessage"),style: getTextTheme(context).bodyLarge?.copyWith(
+                                            fontSize: DeviceType.isTablet(context) ?22 : null)),
                                         actions: [
                                           Row(
                                             mainAxisAlignment: MainAxisAlignment.spaceBetween, // Ensures buttons are on opposite sides
@@ -947,7 +962,8 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                                     padding: EdgeInsets.all(Responsive.fontSize(context, 1)),
                                                     child: Text(
                                                       tr("stayOnPage"),
-                                                      style: getTextTheme(context).bodyLarge?.copyWith(color: ColorHelper.text, fontSize: Responsive.fontSize(context, 3)),
+                                                      style: getTextTheme(context).bodyLarge?.copyWith(color: ColorHelper.text,
+                                                          fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 2 : 3)),
                                                     ),
                                                   ),
                                                 ),
@@ -966,7 +982,8 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                                     padding: EdgeInsets.all(Responsive.fontSize(context, 1)),
                                                     child: Text(
                                                       tr("discardChanges"),
-                                                      style: getTextTheme(context).bodyLarge?.copyWith(color: ColorHelper.white, fontSize: Responsive.fontSize(context, 3)),
+                                                      style: getTextTheme(context).bodyLarge?.copyWith(color: ColorHelper.white,
+                                                          fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 2 : 3)),
                                                     ),
                                                   ),
                                                 ),

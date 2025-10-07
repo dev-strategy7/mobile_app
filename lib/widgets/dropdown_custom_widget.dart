@@ -15,9 +15,11 @@ class LinkDropdown extends StatefulWidget {
   final SurveyState provider;
   final int enterPriseIndex;
   final int formIndex;
+  final bool isTab;
   const LinkDropdown(
       {required this.field,
       required this.provider,
+        this.isTab = false,
       required this.enterPriseIndex,
       super.key, required this.formIndex});
 
@@ -33,6 +35,7 @@ class _LinkDropdownState extends State<LinkDropdown> {
     return BlocBuilder<SurveyCubit, SurveyState>(builder: (context, data) {
       // Simply return the RadioBottomSheet for all cases
       return RadioBottomSheet(
+        isTab: widget.isTab,
         field: widget.field,
         provider: widget.provider,
         enterPriseIndex: widget.enterPriseIndex,

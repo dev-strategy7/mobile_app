@@ -69,7 +69,7 @@ class DataFormScreen extends StatelessWidget {
           title: Text(
             "${(formData?.fieldName ?? "").contains("tax") ? tr("form1") : (formData?.fieldName ?? "").contains("head") ? tr("form2") : (formData?.fieldName ?? "").contains("activity") ? tr("form3") : tr("form4")} ",
             style: getTextTheme(context).bodyLarge?.copyWith(
-                fontSize: Responsive.fontSize(getCtx()!, 4),
+                fontSize: Responsive.fontSize(getCtx()!, DeviceType.isTablet(context) ? 3.5 : 4),
                 color: ColorHelper.textTitle),
           ),
         ),
@@ -140,12 +140,12 @@ class DataFormScreen extends StatelessWidget {
 
                       }
                       if ((data.dependsOn ?? "").contains("eval")) {
-                        return const SizedBox.shrink();
+                        return  SizedBox.shrink();
                       }
 
                       return Padding(
                         padding: EdgeInsets.symmetric(
-                            vertical: Responsive.padding(context, 2)),
+                            vertical: Responsive.padding(context,data.hidden!=1? 2:0)),
                         child: Column(
                           children: [
                             Visibility(
@@ -159,7 +159,7 @@ class DataFormScreen extends StatelessWidget {
                                           "name_or_business_name" &&
                                       data.hidden!=1  ,
                               child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Flexible(
                                     child: Text(
@@ -167,21 +167,25 @@ class DataFormScreen extends StatelessWidget {
                                       style: getTextTheme(context)
                                           .titleMedium
                                           ?.copyWith(
+                                        fontWeight: FontWeight.w400,
                                               fontSize: Responsive.fontSize(
-                                                  context, 3)),
+                                                  context, DeviceType.isTablet(context)? 2.5 : 3 )),
                                     ),
                                   ),
                                   Visibility(
                                     visible: data.required == 1,
                                     child: Padding(
                                       padding: EdgeInsets.only(
-                                          left: Responsive.padding(context, 1)),
+                                          left: Responsive.padding(context, 1),
+                                        top: 4
+
+                                      ),
                                       child: Text(
                                         '*',
                                         style: TextStyle(
                                           color: Colors.red,
                                           fontSize:
-                                              Responsive.fontSize(context, 5),
+                                              Responsive.fontSize(context, DeviceType.isTablet(context)?4 : 5),
                                         ),
                                       ),
                                     ),
@@ -189,10 +193,11 @@ class DataFormScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
+                            if(data.required !=1)
                             SizedBox(
                               height: Responsive.boxH(context, 1),
                             ),
-                            buildField(data, provider),
+                            buildField(data, provider,isTab: DeviceType.isTablet(context) ),
                           ],
                         ),
                       );
@@ -372,53 +377,54 @@ class DataFormScreen extends StatelessWidget {
     });
   }
 
-  buildField(Fields field, SurveyState provider) {
+  buildField(Fields field, SurveyState provider,{bool isTab = false}) {
     var fieldType = getFieldType((field.fieldType ?? "").toLowerCase().trim());
     switch (fieldType) {
       case FieldType.textField:
         if (field.hidden == 1) {
-          return const SizedBox.shrink();
+          return SizedBox.shrink();
         } else {
-          return buildTextField(field, provider);
+          return buildTextField(field, provider, isTab);
         }
       case FieldType.int:
         if (field.hidden == 1) {
-          return const SizedBox.shrink();
+          return  SizedBox.shrink();
         } else {
-          return buildTextField(field, isNumber: true, provider);
+          return buildTextField(field, isNumber: true, provider, isTab);
         }
       case FieldType.table:
         if (field.hidden == 1) {
-          return const SizedBox.shrink();
+          return  SizedBox.shrink();
         } else {
-          return buildTableField(field, provider);
+          return buildTableField(field, provider, isTab);
         }
       case FieldType.phone:
         if (field.hidden == 1) {
-          return const SizedBox.shrink();
+          return  SizedBox.shrink();
         } else {
-          return buildTextField(field, provider, isPhone: true);
+          return buildTextField(field, provider, isTab, isPhone: true);
         }
       case FieldType.currency:
         if (field.hidden == 1) {
-          return const SizedBox.shrink();
+          return  SizedBox.shrink();
         } else {
-          return buildTextField(field, provider,
+          return buildTextField(field, provider, isTab,
               isCurrency: true, isNumber: true);
         }
 
       case FieldType.dropdown:
         if ((field.fieldName == "occupation_type" && field.hidden == 1) || field.hidden==1) {
-          return const SizedBox.shrink();
+          return  SizedBox.shrink();
         } else {
-          return buildRadioBottomSheet(field, provider);
+          return buildRadioBottomSheet(field, provider, isTab);
         }
       case FieldType.link:
         if (field.hidden == 1) {
-          return const SizedBox.shrink();
+          return  SizedBox.shrink();
         } else {
           return LinkDropdown(
             field: field,
+            isTab: isTab,
             provider: provider,
             enterPriseIndex: enterPriseIndex,
             formIndex:formIndex,
@@ -427,29 +433,29 @@ class DataFormScreen extends StatelessWidget {
 
       case FieldType.check:
         if (field.hidden == 1) {
-          return const SizedBox.shrink();
+          return  SizedBox.shrink();
         } else {
           return buildCheckbox(field, provider);
         }
       case FieldType.date:
         if (field.hidden == 1) {
-          return const SizedBox.shrink();
+          return  SizedBox.shrink();
         } else {
-          return buildDatePicker(field, provider);
+          return buildDatePicker(field, provider, isTab);
         }
 
       case FieldType.location:
         if (field.hidden == 1) {
-          return const SizedBox.shrink();
+          return  SizedBox.shrink();
         } else {
           return buildLocationField(field); // Placeholder for location logic
         }
       default:
-        return const SizedBox.shrink();
+        return SizedBox.shrink();
     }
   }
 
-  Widget buildTableField(Fields field, SurveyState provider) {
+  Widget buildTableField(Fields field, SurveyState provider, bool isTab) {
     // Here, you can now build your DataTable or other UI elements
     return Container(
       padding: EdgeInsets.all(Responsive.padding(
@@ -460,6 +466,7 @@ class DataFormScreen extends StatelessWidget {
             Responsive.boxH(getCtx()!, 2)), // Optional: rounded corners
       ),
       child: TableFieldWidget(
+        isTab: isTab,
         field: field,
         provider: provider,
         enterPriseIndex: enterPriseIndex,
@@ -467,7 +474,7 @@ class DataFormScreen extends StatelessWidget {
     );
   }
 
-  Widget buildTextField(Fields field, SurveyState provider,
+  Widget buildTextField(Fields field, SurveyState provider, bool isTab,
       {bool isNumber = false, bool isPhone = false, bool isCurrency = false}) {
 
     if (isPhone) {
@@ -557,7 +564,7 @@ class DataFormScreen extends StatelessWidget {
                     BorderRadius.circular(Responsive.padding(getCtx()!, 3))),
             textStyle: getTextTheme(getCtx()!)
                 .bodyLarge
-                ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
+                ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, isTab ? 2.5 :  3)),
             onChanged: (country) {
               countrycode = country.dialCode;
             },
@@ -575,6 +582,7 @@ class DataFormScreen extends StatelessWidget {
         ),
         Expanded(
           child: TextFieldWidget(
+            isTab: isTab,
             fillColor: ColorHelper.white,
             fill: true,
             readOnly: field.readOnly == 1,
@@ -667,7 +675,7 @@ class DataFormScreen extends StatelessWidget {
     );
   }
 
-  Widget buildRadioBottomSheet(Fields field, SurveyState provider) {
+  Widget buildRadioBottomSheet(Fields field, SurveyState provider, isTab) {
     final selectedValue = provider.list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""];
 
     return InkWell(
@@ -710,7 +718,7 @@ class DataFormScreen extends StatelessWidget {
                                 .titleLarge
                                 ?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  fontSize: 16,
+                                  fontSize: isTab ?22 :16,
                                 ),
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
@@ -746,7 +754,8 @@ class DataFormScreen extends StatelessWidget {
                           value: option,
                           groupValue: selectedValue,
                           title: Text(option,
-                              style: FontHelper.bodyStyle(color: Colors.black)),
+                              style: isTab ?FontHelper.captionStyle(isTab: isTab,color: Colors.black)
+                          : FontHelper.captionStyle(isTab: isTab,color: Colors.black)),
                           activeColor: ColorHelper.buttonBrown,
                           controlAffinity: ListTileControlAffinity.leading,
                           contentPadding:
@@ -905,7 +914,7 @@ class DataFormScreen extends StatelessWidget {
       },
       child: Container(
         padding: EdgeInsets.symmetric(
-            vertical: Responsive.padding(getCtx()!, 3),
+            vertical: Responsive.padding(getCtx()!, isTab ? 2 :3),
             horizontal: Responsive.padding(getCtx()!, 2)),
         decoration: BoxDecoration(
           border: Border.all(color: Colors.black),
@@ -919,6 +928,7 @@ class DataFormScreen extends StatelessWidget {
               child: Text(
                 selectedValue?.toString() ?? field.label ?? '',
                 style: FontHelper.smallStyle(
+                  isTab: isTab,
                   color: selectedValue != null ? Colors.black : Colors.grey,
                 ),
                 overflow: TextOverflow.ellipsis,
@@ -958,7 +968,7 @@ class DataFormScreen extends StatelessWidget {
     );
   }
 
-  Widget buildDatePicker(Fields field, SurveyState provider) {
+  Widget buildDatePicker(Fields field, SurveyState provider, bool isTab) {
     String? dateString = provider.list![enterPriseIndex].formPostData?['detail']
         [field.fieldName ?? ""];
     // Initialize the date to the current date and time if it's not set
@@ -984,7 +994,7 @@ class DataFormScreen extends StatelessWidget {
         title: Text(
           field.label ?? "",
           style: getTextTheme(getCtx()!).bodyLarge?.copyWith(
-              fontSize: Responsive.fontSize(getCtx()!, 3), color: Colors.grey),
+              fontSize: Responsive.fontSize(getCtx()!, isTab? 2.5: 3), color: Colors.grey),
         ),
         subtitle: Text(
           dateString != null && dateString.isNotEmpty
@@ -996,7 +1006,7 @@ class DataFormScreen extends StatelessWidget {
               : tr("selectDate"),
           style: getTextTheme(getCtx()!)
               .bodyLarge
-              ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, 3)),
+              ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, isTab ? 2.7: 3)),
         ),
         trailing: const Icon(
           Icons.calendar_today,

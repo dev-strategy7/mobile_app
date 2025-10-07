@@ -43,6 +43,7 @@ class _ReportingScreenState extends State<ReportingScreen> {
             ),
             textButtonTheme: TextButtonThemeData(
               style: TextButton.styleFrom(
+                textStyle: TextStyle(fontSize: DeviceType.isTablet(context) ?  22 : null),
                 foregroundColor: ColorHelper.buttonBrown,
               ),
             ),
@@ -90,9 +91,9 @@ class _ReportingScreenState extends State<ReportingScreen> {
                       Text(
                         _selectedDateRange == null ? tr('selectDateRange') : "${DateFormat('MMM dd, yyyy').format(_selectedDateRange!.start)} - ${DateFormat('MMM dd, yyyy').format(_selectedDateRange!.end)}",
                         style: TextStyle(
-                          fontSize: FontHelper.small,
+                          fontSize: DeviceType.isTablet(context)? 22: FontHelper.small,
                           color: Colors.black87,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
                       Icon(Icons.calendar_today, color: ColorHelper.borderButton),
@@ -143,8 +144,8 @@ class _ReportingScreenState extends State<ReportingScreen> {
                           child: Text(
                             tr(entry?.key.toString() ?? ""),
                             style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: FontHelper.small,
+                              fontWeight: FontWeight.w400,
+                              fontSize: DeviceType.isTablet(context)? 22:FontHelper.small,
                               color: Colors.black,
                             ),
                             maxLines: 2,
@@ -165,9 +166,9 @@ class _ReportingScreenState extends State<ReportingScreen> {
                           child: Text(
                             entry?.value.toString() ?? "",
                             style: TextStyle(
-                              fontSize: FontHelper.small,
+                              fontSize:DeviceType.isTablet(context)? 22:  FontHelper.small,
                               color: Colors.black45,
-                              fontWeight: FontWeight.w500,
+                              fontWeight: FontWeight.w400,
                             ),
                             overflow: TextOverflow.ellipsis,
                           ),

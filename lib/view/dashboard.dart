@@ -2,7 +2,7 @@ import 'package:REPAE/view/reporting_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart' hide DeviceType;
 import 'package:hive_flutter/adapters.dart';
 import 'package:provider/provider.dart';
 import 'package:REPAE/bloc/auth_cubit.dart';
@@ -151,12 +151,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
             currentIndex: _currentIndex,
             onTap: _onTabTapped,
             selectedLabelStyle: TextStyle(
-              fontSize: Responsive.fontSize(context, 3),
+              fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 2.5 : 3),
               fontWeight: FontWeight.bold,
             ),
             enableFeedback: false,
             unselectedLabelStyle: TextStyle(
-              fontSize: Responsive.fontSize(context, 3),
+              fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 2.3 : 3),
               fontWeight: FontWeight.bold,
             ),
             items: [

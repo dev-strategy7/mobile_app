@@ -14,9 +14,11 @@ class RadioBottomSheet extends StatefulWidget {
   final SurveyState provider;
   final int enterPriseIndex;
   final int formIndex;
+  final bool isTab;
 
   const RadioBottomSheet(
       {required this.field,
+        this.isTab = false,
       required this.provider,
       required this.enterPriseIndex,
       super.key, required this.formIndex});
@@ -74,7 +76,7 @@ class _RadioBottomSheetState extends State<RadioBottomSheet> {
           child: Container(
             padding: EdgeInsets.symmetric(
               horizontal: Responsive.padding(context, 3),
-              vertical: Responsive.padding(context, 3),
+              vertical: Responsive.padding(context, widget.isTab ? 2 : 3),
             ),
             decoration: BoxDecoration(
               border: Border.all(color: Colors.black),
@@ -88,7 +90,7 @@ class _RadioBottomSheetState extends State<RadioBottomSheet> {
                     displayText,
                     style: TextStyle(
                       color: selectedValue == null ? Colors.grey : Colors.black,
-                      fontSize: Responsive.fontSize(context, 3),
+                      fontSize: Responsive.fontSize(context, widget.isTab ? 2.5:3),
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),

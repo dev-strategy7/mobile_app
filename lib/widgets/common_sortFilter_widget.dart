@@ -112,14 +112,14 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                             // Icon(Icons.filter_list_rounded, color: ColorHelper.textTitle),
                             Image.asset(
                               'assets/icon/mdi_mixer-settings.png', // Update the path if different
-                              width: Responsive.boxW(context, 5.8),
-                              height: Responsive.boxH(context, 5.8),
+                              width: Responsive.boxW(context, DeviceType.isTablet(context) ? 4.5 : 5.8),
+                              height: Responsive.boxH(context, DeviceType.isTablet(context) ? 4.5 : 5.8),
                               // fit: BoxFit.contain,
                             ),
-                            SizedBox(width: Responsive.boxW(context, 3)),
+                            SizedBox(width: Responsive.boxW(context, DeviceType.isTablet(context) ? 2.5 :3)),
                             Text(
                               'Filtre',
-                              style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w400),
+                              style: FontHelper.captionStyle(isTab:DeviceType.isTablet(context),color: ColorHelper.textTitle, fontWeight: FontWeight.w400),
                             ),
                             if (selectedFilterCount > 0) ...[
                               SizedBox(width: Responsive.boxW(context, 2)),
@@ -131,7 +131,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                                 ),
                                 child: Text(
                                   selectedFilterCount.toString(),
-                                  style: FontHelper.bodyStyle(color: Colors.white),
+                                  style: FontHelper.bodyStyle(isTab:DeviceType.isTablet(context),color: Colors.white),
                                 ),
                               ),
                             ],
@@ -144,8 +144,8 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
               ),
               SizedBox(width: Responsive.boxW(context, 2)),
               SizedBox(
-                width: Responsive.boxW(context, DeviceType.isMobile(context) ? 30 : 25),
-                height: Responsive.boxH(context, 6),
+                width: Responsive.boxW(context, DeviceType.isMobile(context) ? 30 : 20),
+                height: Responsive.boxH(context, DeviceType.isTablet(context) ? 4.8 : 6),
                 child: CustomPopupMenuButton(
                   color: ColorHelper.chipBorder,
                   surfaceTintColor: ColorHelper.biege2,
@@ -174,8 +174,8 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
 
               // Municipality Dropdown
               SizedBox(
-                width: Responsive.boxW(context, DeviceType.isMobile(context) ? 35 : 30),
-                height: Responsive.boxH(context, 5.5),
+                width: Responsive.boxW(context, DeviceType.isMobile(context) ? 35 : 25),
+                height: Responsive.boxH(context,DeviceType.isTablet(context) ? 4.8 : 5.5),
                 child: CustomPopupMenuButton(
                   surfaceTintColor: ColorHelper.biege2,
                   buttonColor: ColorHelper.biege2,
@@ -232,7 +232,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
                       children: [
                         Text(
                           'Section',
-                          style: FontHelper.captionStyle(color: ColorHelper.textTitle, fontWeight: FontWeight.w400),
+                          style: FontHelper.captionStyle(isTab:DeviceType.isTablet(context),color: ColorHelper.textTitle, fontWeight: FontWeight.w400),
                         ),
                         SizedBox(width: Responsive.boxW(context, 2)),
                         // Icon(Icons.arrow_right, color: ColorHelper.textTitle),

@@ -56,7 +56,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                   Center(
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: Text(tr('Filtrer et trier'), style: FontHelper.titleStyle(color: Colors.black)),
+                      child: Text(tr('Filtrer et trier'), style: FontHelper.titleStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.w400)),
                     ),
                   ),
                   Positioned(
@@ -87,7 +87,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("Trier les résultats", style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                          Text("Trier les résultats", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.bold)),
                           SizedBox(height: Responsive.padding(context, 1)),
                           GestureDetector(
                             onTap: () {
@@ -103,7 +103,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                             behavior: HitTestBehavior.opaque,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [Text("Trier par", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
+                              children: [Text("Trier par", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
                             ),
                           ),
                           Padding(
@@ -127,7 +127,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("Filtrer les résultats", style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                          Text("Filtrer les résultats", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.bold)),
                           SizedBox(height: Responsive.padding(context, 1)),
                           GestureDetector(
                             onTap: () {
@@ -143,7 +143,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
 
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [Text("Région", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
+                              children: [Text("Région", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
                             ),
                           ),
                           Padding(
@@ -182,7 +182,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text("Commune", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
+                                Text("Commune", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)),
                                 Icon(Icons.arrow_forward_ios_outlined),
                               ],
                             ),
@@ -228,7 +228,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
 
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [Text("Section", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
+                              children: [Text("Section", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
                             ),
                           ),
                           Padding(
@@ -270,7 +270,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text("Parcel Number",style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
+                                    Text("Parcel Number",style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)),
                                     Icon(Icons.arrow_forward_ios_outlined)
                                   ],
                                 ),
@@ -313,7 +313,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
 
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [Text("Filtrer par date", style: FontHelper.bodyStyle(color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
+                              children: [Text("Filtrer par date", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
                             ),
                           ),
                           // if (creationDateFilter != null)
@@ -357,12 +357,12 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                       //     ? const CircularProgressIndicator(
                       //         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       //       )
-                      Text('Afficher les résultats', style: FontHelper.titleStyle(color: ColorHelper.white)),
+                      Text('Afficher les résultats', style: FontHelper.titleStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.white)),
                 ),
               ),
 
               Padding(
-                padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isTablet(context)? 1 :2)),
                 child: MyButton(
                     width: Responsive.boxW(context, 90),
                     height: Responsive.boxH(context, 5),
@@ -379,7 +379,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                         //     ? const CircularProgressIndicator(
                         //         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                         //       )
-                        Text('Réinitialiser', style: FontHelper.titleStyle(color: ColorHelper.buttonBrown))),
+                        Text('Réinitialiser', style: FontHelper.titleStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.buttonBrown))),
               ),
             ],
           ),

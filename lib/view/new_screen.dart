@@ -293,12 +293,12 @@ class _NewScreenState extends State<NewScreen> {
                                                     children: [
                                                       Text(
                                                         region ?? "",
-                                                        style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                                                        style: FontHelper.bodyStyle(isTab:DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.bold),
                                                       ),
                                                       if (regionCounts.isNotEmpty)
                                                         Text(
                                                           (data.filterOn??false ? data.cadastralParcel?.totalCount?.toString():displayCount)??"",
-                                                          style: FontHelper.captionStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                                                          style: FontHelper.captionStyle(isTab:DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.w400),
                                                         ),
                                                     ],
                                                   ),
