@@ -122,6 +122,7 @@ class MapCardWidget extends StatelessWidget {
                             child: Text(
                                 isVisited == true ?tr("visited"):tr("toVisit"),
                                 style: FontHelper.smallStyle(
+                                  isTab: !DeviceType.isMobile(context),
                                     color: Colors.black,
                                     fontWeight: FontWeight.bold)),
                           ),

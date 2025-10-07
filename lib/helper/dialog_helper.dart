@@ -1,3 +1,4 @@
+import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/widgets/elevated_button.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -117,6 +118,7 @@ void logout(BuildContext context) {
             onPressed: () {
               // Add your logout logic here
               context.read<AuthCubit>().logout();
+              context.read<SurveyCubit>().clearDataOnLogout();
               openScreen(loginScreen, requiresAsInitial: true);
             },
             child: Text(

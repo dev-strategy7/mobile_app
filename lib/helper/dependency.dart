@@ -403,13 +403,13 @@ String? getPermission(
   //   return 'read';
   // }
 
-  if (status != SurveyStatus.pendingVerification &&
-      status != SurveyStatus.submitted &&
-      role.any((r) =>
-          r.role == "Investigator" ||
-          r.role == "Investigator Assessment Agent")) {
-    return null;
-  }
+  // if (status != SurveyStatus.pendingVerification &&
+  //     status != SurveyStatus.submitted &&
+  //     role.any((r) =>
+  //         r.role == "Investigator" ||
+  //         r.role == "Investigator Assessment Agent")) {
+  //   return null;
+  // }
   switch (status) {
     case SurveyStatus.pendingSaidChiefApproval:
       return role.any((r) => r.role == "Saidchief" || r.role == "SurveyAdmin")

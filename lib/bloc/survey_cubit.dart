@@ -742,6 +742,12 @@ class SurveyCubit extends Cubit<SurveyState> {
         list: state.list, createSurveyProcessState: ProcessState.none));
   }
 
+  clearDataOnLogout(){
+    state.mapCadastralParcel?.data?.clear();
+    state.mapEnterpriseData?.message?.clear();
+    emit(state.copyWith(mapCadastralParcel:state.mapCadastralParcel,mapEnterpriseData: state.mapEnterpriseData,spatialTree: RTree() ));
+  }
+
   Future<GeoSpatialData?> getGeoSpatialData(body) async {
     try {
       var long = body["long"];

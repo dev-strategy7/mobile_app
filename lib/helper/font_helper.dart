@@ -115,11 +115,12 @@ class FontHelper {
   static TextStyle smallStyle({
     required Color color,
     FontWeight fontWeight = FontWeight.w400,
+    bool isTab = false,
     double letterSpacing = 0.0,
   }) {
     return TextStyle(
       fontFamily: 'Roboto',
-      fontSize: small,
+      fontSize: isTab ? extraSmall : small,
       color: color,
       fontWeight: fontWeight,
       letterSpacing: letterSpacing.sp,

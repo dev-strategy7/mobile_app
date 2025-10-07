@@ -286,14 +286,18 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
     );
   }
 
-  _buildSectionsFilter() {
+  Widget _buildSectionsFilter() {
     if (sectionsData == null) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    final municipalities = sectionsData?.keys.toList();
+    // ✅ Make sure sectionsData is typed as Map<String, List<String>>?
+    // If not, explicitly cast when you read from it.
 
-    final currentFilters = getCtx()!.read<SurveyCubit>().state.currentFilter ?? [];
+    final municipalities = sectionsData!.keys.toList();
+
+    final currentFilters =
+        getCtx()!.read<SurveyCubit>().state.currentFilter ?? [];
 
     final selectedMunicipalities = currentFilters
         .where((f) => f[0] == 'municipality')
@@ -301,8 +305,17 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         .toSet();
 
     final filteredMunicipalities = selectedMunicipalities.isNotEmpty
-        ? municipalities?.where((m) => selectedMunicipalities.contains(m)).toList()
+        ? municipalities
+        .where((m) => selectedMunicipalities.contains(m))
+        .toList()
         : municipalities;
+
+    // ✅ Cast the inner lists to List<String> so the any/where callbacks receive String
+    final hasAnySection = (filteredMunicipalities).any((m) =>
+        List<String>.from(sectionsData![m] ?? [])
+            .any((s) => _searchController.text.isEmpty ||
+            s.toLowerCase()
+                .contains(_searchController.text.toLowerCase())));
 
     return Column(
       children: [
@@ -323,10 +336,13 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text("Sélectionnez toutes les sections à afficher",
-                  style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
-                  textAlign: TextAlign.left)),
+            alignment: Alignment.centerLeft,
+            child: Text(
+              "Sélectionnez toutes les sections à afficher",
+              style: FontHelper.bodyStyle(color: ColorHelper.textTitle),
+              textAlign: TextAlign.left,
+            ),
+          ),
         ),
         Padding(
           padding: const EdgeInsets.all(8.0),
@@ -334,15 +350,15 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             controller: _searchController,
             decoration: InputDecoration(
               hintText: 'Search sections',
-              prefixIcon: Icon(Icons.search),
+              prefixIcon: const Icon(Icons.search),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
-                      icon: Icon(Icons.clear),
-                      onPressed: () {
-                        _searchController.clear();
-                        setState(() {});
-                      },
-                    )
+                icon: const Icon(Icons.clear),
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() {});
+                },
+              )
                   : null,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -357,32 +373,36 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                 borderSide: BorderSide(color: ColorHelper.buttonBrown),
               ),
             ),
-            onChanged: (_) {
-              setState(() {}); // Refresh UI on search
-            },
+            onChanged: (_) => setState(() {}), // Refresh UI on search
           ),
         ),
 
         Expanded(
-          child: ListView.builder(
-            itemCount: filteredMunicipalities?.length ?? 0,
+          child: hasAnySection
+              ? ListView.builder(
+            itemCount: filteredMunicipalities.length,
             itemBuilder: (context, index) {
-              final municipality = filteredMunicipalities?[index];
+              final municipality = filteredMunicipalities[index];
+
+              // ✅ Cast here as well
               final allSections =
-                  List<String>.from(sectionsData?[municipality] ?? []);
+              List<String>.from(sectionsData![municipality] ?? []);
 
               final filteredSections = _searchController.text.isEmpty
                   ? allSections
                   : allSections
-                      .where((section) => section
-                          .toLowerCase()
-                          .contains(_searchController.text.toLowerCase()))
-                      .toList();
+                  .where((section) => section
+                  .toLowerCase()
+                  .contains(_searchController.text.toLowerCase()))
+                  .toList();
 
               return ExpansionTile(
-                initiallyExpanded: filteredMunicipalities.length==1,
-                title: Text(municipality,
-                    style: FontHelper.bodyStyle(color: ColorHelper.textTitle)),
+                initiallyExpanded: filteredMunicipalities.length == 1,
+                title: Text(
+                  municipality,
+                  style:
+                  FontHelper.bodyStyle(color: ColorHelper.textTitle),
+                ),
                 children: filteredSections.map((section) {
                   return Column(
                     children: [
@@ -396,12 +416,17 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                               _selectedSections?.add(section);
                             } else {
                               _selectedSections?.remove(section);
-                              if((_selectedSections??[]).isEmpty){
-                                var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
-                                filterData?.removeWhere((f) => f[0] == 'section');
-                                getCtx()!.read<SurveyCubit>().updateFilter();
+                              if ((_selectedSections ?? []).isEmpty) {
+                                var filterData = getCtx()!
+                                    .read<SurveyCubit>()
+                                    .state
+                                    .currentFilter;
+                                filterData?.removeWhere(
+                                        (f) => f[0] == 'section');
+                                getCtx()!
+                                    .read<SurveyCubit>()
+                                    .updateFilter();
                               }
-
                             }
                           });
                         },
@@ -412,11 +437,15 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                 }).toList(),
               );
             },
-          ),
+          )
+              : const Center(child: Text("Aucune section disponible")),
         ),
       ],
     );
   }
+
+
+
   Widget _buildParcelNumbers() {
     final parcelNumbers =
         getCtx()!.read<SurveyCubit>().state.parcelNumbers ?? [];
