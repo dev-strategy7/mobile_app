@@ -420,7 +420,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                           Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: MyButton(
-                                height: Responsive.boxH(context, 5),
+                                height: Responsive.boxH(context, DeviceType.isTablet(context) ?4.5 : 5),
                                 width: Responsive.boxW(context, 90),
                                 borderColor: ColorHelper.borderButton,
                                 onPressed: () {
@@ -443,7 +443,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                               ? Padding(
                                   padding: const EdgeInsets.all(8.0),
                                   child: MyButton(
-                                      height: Responsive.boxH(context, 5),
+                                      height: Responsive.boxH(context, DeviceType.isTablet(context) ?4.5 : 5),
                                       width: Responsive.boxW(context, 90),
                                       gradient: LinearGradient(colors: [ColorHelper.biege, ColorHelper.biege]),
                                       // borderColor: ColorHelper.borderButton,
@@ -523,7 +523,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                     children: [
                       MyButton(
                         gradient: LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
-                        height: Responsive.boxH(context, 5),
+                        height: Responsive.boxH(context, DeviceType.isTablet(context)? 4.5 : 5),
                         width: Responsive.boxW(context, 45),
                         borderColor: ColorHelper.borderButton,
                         onPressed: () {
@@ -542,17 +542,17 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             Icon(
                               Icons.add,
                               color: ColorHelper.white,
-                              size: Responsive.boxH(context, DeviceType.isMobile(context) ? 2 : 3),
+                              size: Responsive.boxH(context,  2),
                             ),
                             Flexible(
-                              child: Text(tr("addIdentification"), softWrap: true, maxLines: 2, textScaler: TextScaler.linear(0.8), style: FontHelper.captionStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                              child: Text(tr("addIdentification"), softWrap: true, maxLines: 2, textScaler: TextScaler.linear(0.8), style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),color: Colors.white, fontWeight: FontWeight.bold)),
                             ),
                           ],
                         ),
                       ),
                       MyButton(
                         gradient: LinearGradient(colors: [ColorHelper.buttonBrown, ColorHelper.buttonBrown]),
-                        height: Responsive.boxH(context, 5),
+                        height: Responsive.boxH(context, DeviceType.isTablet(context)? 4.5 : 5),
                         width: Responsive.boxW(context, 45),
                         borderColor: ColorHelper.borderButton,
                         onPressed: () {
@@ -571,14 +571,14 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             Icon(
                               Icons.add,
                               color: ColorHelper.white,
-                              size: Responsive.boxH(context, DeviceType.isMobile(context) ? 2 : 3),
+                              size: Responsive.boxH(context,2),
                             ),
                             Flexible(
                               child: Text(tr("addCompany"),
                                   softWrap: true,
                                   textScaler: TextScaler.linear(0.8),
                                   maxLines: 2, // Allow wrapping into two lines
-                                  style: FontHelper.captionStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                  style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context), color: Colors.white, fontWeight: FontWeight.bold)),
                             ),
                           ],
                         ),
@@ -588,7 +588,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
 
                   Container(
                       margin: EdgeInsets.symmetric(vertical: 20),
-                      padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 0 : 2)),
+                      padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 0 : 1)),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         border: Border.all(
@@ -610,19 +610,19 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                               collapsedBackgroundColor: Colors.white,
                               leading: Image.asset(
                                 'assets/icon/enterprise_eye.png', // Update the path if different
-                                width: Responsive.boxW(context, 8),
-                                height: Responsive.boxH(context, 8),
+                                width: Responsive.boxW(context, DeviceType.isTablet(context)? 5 : 8),
+                                height: Responsive.boxH(context,  DeviceType.isTablet(context)? 5: 8),
                                 fit: BoxFit.contain,
                               ),
                               title: Center(
-                                child: Text('Entreprise(s) identifiée(s)', style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                                child: Text('Entreprise(s) identifiée(s)', style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.bold)),
                               ),
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
                                     '${nonEnterpriseItems.length}',
-                                    style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                                    style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(width: 4),
                                   AnimatedRotation(
@@ -722,8 +722,8 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             ),
                           ))),
                   Container(
-                    margin: EdgeInsets.symmetric(vertical: DeviceType.isMobile(context) ? 7 : 12),
-                    padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 0 : 2)),
+                    margin: EdgeInsets.symmetric(vertical: DeviceType.isMobile(context) ? 7 : 8),
+                    padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, DeviceType.isMobile(context) ? 0 : 1)),
                     decoration: BoxDecoration(
                       border: Border.all(
                         color: ColorHelper.borderButton,
@@ -749,7 +749,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                           children: [
                             Text(
                               '${enterpriseItems.length}',
-                              style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                              style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.bold),
                             ),
                             SizedBox(width: 4),
                             AnimatedRotation(
@@ -764,12 +764,12 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                         ),
                         leading: Image.asset(
                           'assets/icon/enterprise_icon.png',
-                          width: Responsive.boxW(context, 8),
-                          height: Responsive.boxH(context, 8),
+                          width: Responsive.boxW(context, DeviceType.isTablet(context)? 5 : 8),
+                          height: Responsive.boxH(context,  DeviceType.isTablet(context)? 5: 8),
                           fit: BoxFit.contain,
                         ),
                         title: Center(
-                          child: Text('Entreprise(s) contrôlée(s)', style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                          child: Text('Entreprise(s) contrôlée(s)', style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context), color: Colors.black, fontWeight: FontWeight.bold)),
                         ),
                         children: [
                           ListView.builder(

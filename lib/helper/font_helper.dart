@@ -121,7 +121,6 @@ class FontHelper {
     FontWeight fontWeight = FontWeight.w400,
     bool isTab = false,
     double letterSpacing = 0.0,
-    bool isTab = false
   }) {
     return TextStyle(
       fontFamily: 'Roboto',

@@ -61,7 +61,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
       return Scaffold(
         appBar: AppBar(
           title: Text(tr("cadastralProperties"),
-              style: FontHelper.bodyStyle(color: Colors.black)),
+              style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: Colors.black)),
           centerTitle: true,
         ),
         body: SingleChildScrollView(
@@ -70,7 +70,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
               Padding(
                 padding: EdgeInsets.all(Responsive.padding(context, 2)),
                 child: Text(widget.cadastralData.cadastralParcel ?? "",
-                    style: FontHelper.bodyStyle(color: Colors.black)),
+                    style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: Colors.black)),
               ),
               Stack(
                 children: [
@@ -220,8 +220,8 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                       children: [
                         Container(
                           padding: EdgeInsets.symmetric(
-                              horizontal: Responsive.padding(context, 2),
-                              vertical: Responsive.padding(context, 1.5)),
+                              horizontal: Responsive.padding(context, DeviceType.isTablet(context)? 1.7: 2),
+                              vertical: Responsive.padding(context, DeviceType.isTablet(context)? 1.3:1.5)),
                           decoration: BoxDecoration(
                             color: ColorHelper
                                 .biege,
@@ -231,6 +231,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                           child: Text(
                               (widget.cadastralData.enterpriseIdentificationCount ?? 0) > 0 || (widget.cadastralData.enterpriseCount ?? 0) > 0 || (widget.cadastralData.isAbsenceOfEconomicActivity?.toLowerCase() =="yes") ?tr("visited"):tr("toVisit"),
                               style: FontHelper.smallStyle(
+                                isTab: DeviceType.isTablet(context),
                                   color: Colors.black,
                                   fontWeight: FontWeight.bold)),
                         ),
@@ -253,6 +254,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                         SizedBox(width: 8),
                         Text(tr("addressCadastral"),
                             style: FontHelper.captionStyle(
+                              isTab: DeviceType.isTablet(context),
                                 color: Colors.black,
                                 fontWeight: FontWeight.bold)),
                       ],
@@ -269,7 +271,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                               tr("latitude"),
                               style: getTextTheme(context).bodyMedium?.copyWith(
                                     color: Colors.black,
-                                    fontSize: Responsive.fontSize(context, 3),
+                                    fontSize: Responsive.fontSize(context,DeviceType.isTablet(context) ? 2.7: 3),
                                   ),
                             ),
                             Text(
@@ -280,6 +282,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                                     .toStringAsFixed(4),
                                 textAlign: TextAlign.center,
                                 style: FontHelper.captionStyle(
+                                  isTab: DeviceType.isTablet(context),
                                     color: Colors.black,
                                     fontWeight: FontWeight.bold)),
                           ],
@@ -292,7 +295,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                               tr("longitude"),
                               style: getTextTheme(context).bodyMedium?.copyWith(
                                     color: Colors.black,
-                                    fontSize: Responsive.fontSize(context, 3),
+                                    fontSize: Responsive.fontSize(context,DeviceType.isTablet(context) ? 2.7 :3),
                                   ),
                             ),
                             Text(
@@ -303,6 +306,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                                     .toStringAsFixed(4),
                                 textAlign: TextAlign.center,
                                 style: FontHelper.captionStyle(
+                                  isTab: DeviceType.isTablet(context),
                                     color: Colors.black,
                                     fontWeight: FontWeight.bold)),
                           ],
@@ -310,7 +314,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                       ],
                     ),
 
-                    SizedBox(height: Responsive.boxH(context, 4)),
+                    SizedBox(height: Responsive.boxH(context,DeviceType.isTablet(context)? 2: 4)),
 
                     /// 📄 Parcel Info Section
                     Row(
@@ -319,6 +323,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                         SizedBox(width: 8),
                         Text("Informations de la parcelle Cadastrale",
                             style: FontHelper.captionStyle(
+                              isTab: DeviceType.isTablet(context),
                                 color: Colors.black,
                                 fontWeight: FontWeight.bold)),
                       ],
@@ -329,15 +334,16 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                       tr("cadastralParcel"),
                       style: getTextTheme(context).bodyMedium?.copyWith(
                             color: Colors.black,
-                            fontSize: Responsive.fontSize(context, 3),
+                            fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 2.7 :3),
                           ),
                     ),
                     SizedBox(height: 4),
                     Text(widget.cadastralData.cadastralParcel ?? "-",
                         style: FontHelper.captionStyle(
+                          isTab: DeviceType.isTablet(context),
                             color: Colors.black, fontWeight: FontWeight.bold)),
 
-                    SizedBox(height: Responsive.boxH(context, 3)),
+                    SizedBox(height: Responsive.boxH(context,DeviceType.isTablet(context)? 2.5: 3)),
 
                     Row(
                       children: [
@@ -351,12 +357,13 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                                     .bodyMedium
                                     ?.copyWith(
                                       color: Colors.black,
-                                      fontSize: Responsive.fontSize(context, 3),
+                                      fontSize: Responsive.fontSize(context,DeviceType.isTablet(context)? 2.7 : 3),
                                     ),
                               ),
                               SizedBox(height: 4),
                               Text(widget.cadastralData.region ?? "-",
                                   style: FontHelper.captionStyle(
+                                    isTab: DeviceType.isTablet(context),
                                       color: Colors.black,
                                       fontWeight: FontWeight.bold)),
                             ],
@@ -364,30 +371,34 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                         ),
                         SizedBox(width: Responsive.boxW(context, 4)),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                "Commune",
-                                style: getTextTheme(context)
-                                    .bodyMedium
-                                    ?.copyWith(
-                                      color: Colors.black,
-                                      fontSize: Responsive.fontSize(context, 3),
-                                    ),
-                              ),
-                              SizedBox(height: 4),
-                              Text(widget.cadastralData.municipality ?? "-",
-                                  style: FontHelper.captionStyle(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.bold)),
-                            ],
+                          child: Padding(
+                            padding: EdgeInsets.only(top: 4),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Commune",
+                                  style: getTextTheme(context)
+                                      .bodyMedium
+                                      ?.copyWith(
+                                        color: Colors.black,
+                                        fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 2.7: 3),
+                                      ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(widget.cadastralData.municipality ?? "-",
+                                    style: FontHelper.captionStyle(
+                                        isTab: DeviceType.isTablet(context),
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.bold)),
+                              ],
+                            ),
                           ),
                         ),
                       ],
                     ),
 
-                    SizedBox(height: Responsive.boxH(context, 3)),
+                    SizedBox(height: Responsive.boxH(context, DeviceType.isTablet(context) ? 2.5 : 3)),
 
                     Row(
                       children: [
@@ -401,12 +412,13 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                                     .bodyMedium
                                     ?.copyWith(
                                       color: Colors.black,
-                                      fontSize: Responsive.fontSize(context, 3),
+                                      fontSize: Responsive.fontSize(context,DeviceType.isTablet(context) ? 2.7 : 3),
                                     ),
                               ),
                               SizedBox(height: 4),
                               Text(widget.cadastralData.section ?? "-",
                                   style: FontHelper.captionStyle(
+                                    isTab: DeviceType.isTablet(context),
                                       color: Colors.black,
                                       fontWeight: FontWeight.bold)),
                             ],
@@ -423,12 +435,13 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                                     .bodyMedium
                                     ?.copyWith(
                                       color: Colors.black,
-                                      fontSize: Responsive.fontSize(context, 3),
+                                      fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 2.7 : 3),
                                     ),
                               ),
                               SizedBox(height: 4),
                               Text(widget.cadastralData.lots ?? "-",
                                   style: FontHelper.captionStyle(
+                                      isTab: DeviceType.isTablet(context),
                                       color: Colors.black,
                                       fontWeight: FontWeight.bold)),
                             ],
@@ -437,7 +450,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                       ],
                     ),
 
-                    SizedBox(height: Responsive.boxH(context, 3)),
+                    SizedBox(height: Responsive.boxH(context,DeviceType.isTablet(context) ? 2.5 : 3)),
 
                     Row(
                       children: [
@@ -451,12 +464,13 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                                     .bodyMedium
                                     ?.copyWith(
                                       color: Colors.black,
-                                      fontSize: Responsive.fontSize(context, 3),
+                                      fontSize: Responsive.fontSize(context,DeviceType.isTablet(context) ? 2.7 : 3),
                                     ),
                               ),
                               SizedBox(height: 4),
                               Text(widget.cadastralData.ilots ?? "-",
                                   style: FontHelper.captionStyle(
+                                    isTab: DeviceType.isTablet(context),
                                       color: Colors.black,
                                       fontWeight: FontWeight.bold)),
                             ],
@@ -474,7 +488,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                                     .bodyMedium
                                     ?.copyWith(
                                       color: Colors.black,
-                                      fontSize: Responsive.fontSize(context, 3),
+                                      fontSize: Responsive.fontSize(context,DeviceType.isTablet(context)? 2.7 : 3),
                                     ),
                               ),
                               SizedBox(height: 4),
@@ -483,6 +497,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                                           .cadastralData.creation ??
                                       "")), // replace if you want this dynamic
                                   style: FontHelper.captionStyle(
+                                    isTab: DeviceType.isTablet(context),
                                       color: Colors.black,
                                       fontWeight: FontWeight.bold)),
                             ],
@@ -491,7 +506,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
 
                       ],
                     ),
-                    SizedBox(height: Responsive.boxH(context, 4)),
+                    SizedBox(height: Responsive.boxH(context,DeviceType.isTablet(context)? 3: 4)),
                     Row(
                       children: [
                         Expanded(
@@ -504,12 +519,13 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                                     .bodyMedium
                                     ?.copyWith(
                                   color: Colors.black,
-                                  fontSize: Responsive.fontSize(context, 3),
+                                  fontSize: Responsive.fontSize(context,DeviceType.isTablet(context)? 2.7: 3),
                                 ),
                               ),
                               SizedBox(height: 4),
                               Text(widget.cadastralData.said ??"",
                                   style: FontHelper.captionStyle(
+                                    isTab: DeviceType.isTablet(context),
                                       color: Colors.black,
                                       fontWeight: FontWeight.bold)),
                             ],
@@ -524,7 +540,7 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
 
                         Text(
                           "Médias liés",
-                          style: FontHelper.bodyStyle(color: Colors.black)
+                          style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: Colors.black)
                         ),
                         if(getCtx()!.read<SurveyCubit>().state.connectionStatus==ConnectivityStatus.online)
                         GridView.builder(
