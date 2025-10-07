@@ -42,8 +42,8 @@ class MapCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 48),
-      height: Responsive.boxH(context, DeviceType.isMobile(context) ? 46 : 60),
+      width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 43),
+      height: Responsive.boxH(context,45),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Responsive.boxH(context, 2)),
         border: Border.all(color: ColorHelper.containerBorder),
@@ -111,8 +111,10 @@ class MapCardWidget extends StatelessWidget {
                         children: [
                           Container(
                             padding: EdgeInsets.symmetric(
-                                horizontal: Responsive.padding(context, 2),
-                                vertical: Responsive.padding(context, 1.5)),
+                                horizontal:
+                                Responsive.padding(context, DeviceType.isTablet(context)? 1.5 : 2),
+                                vertical:
+                                Responsive.padding(context, DeviceType.isTablet(context)? 1 : 1.5)),
                             decoration: BoxDecoration(
                               color: ColorHelper
                                   .biege, // Replace with your soft pink/biege
@@ -155,9 +157,9 @@ class MapCardWidget extends StatelessWidget {
                               ? Container(
                                   padding: EdgeInsets.symmetric(
                                       horizontal:
-                                          Responsive.padding(context, 2),
+                                          Responsive.padding(context, DeviceType.isTablet(context)? 1.5 : 2),
                                       vertical:
-                                          Responsive.padding(context, 1.5)),
+                                          Responsive.padding(context, DeviceType.isTablet(context)? 1 : 1.5)),
                                   decoration: BoxDecoration(
                                     color: Colors
                                         .white, // White background for the second tag
@@ -167,6 +169,7 @@ class MapCardWidget extends StatelessWidget {
                                   child: Text(
                                       "${enterprisesCount.toString()} Enterprise(s)",
                                       style: FontHelper.smallStyle(
+                                        isTab: !DeviceType.isMobile(context),
                                           color: Colors.black,
                                           fontWeight: FontWeight.bold)))
                               : SizedBox.shrink(),
@@ -187,6 +190,7 @@ class MapCardWidget extends StatelessWidget {
                       Text(
                         text,
                         style: FontHelper.captionStyle(
+                          isTab: DeviceType.isTablet(context),
                                 color: ColorHelper.textTitle)
                             .copyWith(fontWeight: FontWeight.bold),
                         maxLines: 1,
@@ -199,6 +203,7 @@ class MapCardWidget extends StatelessWidget {
                             Text(
                               section ?? "",
                               style: FontHelper.smallStyle(
+                                isTab: DeviceType.isTablet(context),
                                   color: ColorHelper.textTitle,
                                   fontWeight: FontWeight.w500),
                               maxLines: 1,
@@ -209,6 +214,7 @@ class MapCardWidget extends StatelessWidget {
                               Text(
                                 lots ?? "",
                                 style: FontHelper.smallStyle(
+                                  isTab: DeviceType.isTablet(context),
                                     color: ColorHelper.textTitle,
                                     fontWeight: FontWeight.w500),
                                 maxLines: 1,
@@ -223,6 +229,7 @@ class MapCardWidget extends StatelessWidget {
                         Text(
                           ilots ?? "",
                           style: FontHelper.smallStyle(
+                            isTab: DeviceType.isTablet(context),
                               color: ColorHelper.textTitle,
                               fontWeight: FontWeight.w500),
                           maxLines: 1,
@@ -234,6 +241,7 @@ class MapCardWidget extends StatelessWidget {
                         Text(
                            said ?? "",
                           style: FontHelper.smallStyle(
+                              isTab: DeviceType.isTablet(context),
                               color: ColorHelper.textTitle,
                               fontWeight: FontWeight.w500),
                           maxLines: 1,
@@ -247,6 +255,7 @@ class MapCardWidget extends StatelessWidget {
                               TextSpan(
                                 text: 'Parcelle cadastrale:\n',
                                 style: FontHelper.smallStyle(
+                                  isTab: DeviceType.isTablet(context),
                                   color: ColorHelper.textTitle,
                                   fontWeight: FontWeight
                                       .bold, // Optional: make value bold
@@ -255,6 +264,7 @@ class MapCardWidget extends StatelessWidget {
                               TextSpan(
                                 text: cadastral ?? "",
                                 style: FontHelper.smallStyle(
+                                  isTab: DeviceType.isTablet(context),
                                   fontWeight: FontWeight.w400,
                                   color: ColorHelper
                                       .editIcon, // Or another color/style for value
@@ -272,6 +282,7 @@ class MapCardWidget extends StatelessWidget {
                               TextSpan(
                                 text: 'Date de création :\n',
                                 style: FontHelper.smallStyle(
+                                  isTab: DeviceType.isTablet(context),
                                   fontWeight: FontWeight.bold,
                                   color: ColorHelper.textTitle,
                                 ),
@@ -279,6 +290,7 @@ class MapCardWidget extends StatelessWidget {
                               TextSpan(
                                 text: createDate,
                                 style: FontHelper.smallStyle(
+                                  isTab: DeviceType.isTablet(context),
                                   fontWeight: FontWeight.w400,
                                   color: ColorHelper
                                       .editIcon, // Different color for the date
@@ -295,6 +307,7 @@ class MapCardWidget extends StatelessWidget {
                               TextSpan(
                                 text: 'Date de modification :\n',
                                 style: FontHelper.smallStyle(
+                                  isTab: DeviceType.isTablet(context),
                                   fontWeight: FontWeight.bold,
                                   color: ColorHelper.textTitle,
                                 ),
@@ -302,6 +315,7 @@ class MapCardWidget extends StatelessWidget {
                               TextSpan(
                                 text: modifiedDate,
                                 style: FontHelper.smallStyle(
+                                  isTab: DeviceType.isTablet(context),
                                   fontWeight: FontWeight.w400,
                                   color: ColorHelper
                                       .editIcon, // Different color for the date

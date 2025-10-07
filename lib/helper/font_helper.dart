@@ -9,7 +9,9 @@ class FontHelper {
   static double get title => 20.sp;
   static double get subtitle => 18.sp;
   static double get body => 16.sp;
+  static double get tabBody => 14.sp;
   static double get caption => 14.sp;
+  static double get tabCaption => 12.sp;
   static double get small => 12.sp;
   static double get extraSmall=>10.sp;
 
@@ -88,10 +90,11 @@ class FontHelper {
     required Color color,
     FontWeight fontWeight = FontWeight.w400,
     double letterSpacing = 0.1,
+    bool isTab = false
   }) {
     return TextStyle(
       fontFamily: 'Roboto',
-      fontSize: body,
+      fontSize: isTab ? tabBody : body,
       color: color,
       fontWeight: fontWeight,
       letterSpacing: letterSpacing.sp,
@@ -102,10 +105,11 @@ class FontHelper {
     required Color color,
     FontWeight fontWeight = FontWeight.w300,
     double letterSpacing = 0.0,
+    bool isTab = false
   }) {
     return TextStyle(
       fontFamily: 'Roboto',
-      fontSize: caption,
+      fontSize: isTab ? tabCaption : caption,
       color: color,
       fontWeight: fontWeight,
       letterSpacing: letterSpacing.sp,
@@ -117,6 +121,7 @@ class FontHelper {
     FontWeight fontWeight = FontWeight.w400,
     bool isTab = false,
     double letterSpacing = 0.0,
+    bool isTab = false
   }) {
     return TextStyle(
       fontFamily: 'Roboto',

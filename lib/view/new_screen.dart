@@ -376,7 +376,7 @@ class _NewScreenState extends State<NewScreen> {
                                                                     ),
                                                                   )
                                                                       : Container(
-                                                                    width: Responsive.boxW(context, 55),
+                                                                    width: Responsive.boxW(context, DeviceType.isTablet(context) ? 40 : 55 ),
                                                                     padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 2 : 1)),
                                                                     decoration: BoxDecoration(
                                                                       borderRadius: BorderRadius.circular(Responsive.boxH(context, 12)),

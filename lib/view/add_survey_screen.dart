@@ -121,7 +121,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
               appBar: AppBar(
                 title: Text(
                   widget.cadastralData.cadastralParcel ?? "",
-                  style: getTextTheme(context).bodyLarge?.copyWith(fontWeight: FontWeight.bold, fontSize: Responsive.fontSize(context, 3)),
+                  style: getTextTheme(context).bodyLarge?.copyWith(fontWeight: FontWeight.bold, fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 2.5 : 3)),
                 ),
                 centerTitle: true,
               ),
@@ -256,13 +256,16 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5)),
+                              padding: EdgeInsets.symmetric( horizontal:
+                Responsive.padding(context, DeviceType.isTablet(context)? 1.5 : 2),
+                vertical:
+                Responsive.padding(context, DeviceType.isTablet(context)? 1 : 1.5)),
                               decoration: BoxDecoration(
                                 color: ColorHelper.biege, // Replace with your soft pink/biege
                                 borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
                               ),
                               child: Text((widget.cadastralData.enterpriseIdentificationCount ?? 0) > 0 || (widget.cadastralData.enterpriseCount ?? 0) > 0 || (widget.cadastralData.isAbsenceOfEconomicActivity?.toLowerCase() =="yes") ? tr("visited") : tr("toVisit"),
-                                  style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                                  style: FontHelper.smallStyle(color: Colors.black, isTab: DeviceType.isTablet(context), fontWeight: FontWeight.bold)),
                             ),
                             SizedBox(width: Responsive.boxW(context, 1)),
                             widget.cadastralData.isAbsenceOfEconomicActivity=="Yes"?
@@ -275,7 +278,10 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                               child: Text('Absence d’activité économique', style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                             ):
                             Container(
-                              padding: EdgeInsets.symmetric(horizontal: Responsive.padding(context, 2), vertical: Responsive.padding(context, 1.5)),
+                              padding: EdgeInsets.symmetric( horizontal:
+                Responsive.padding(context, DeviceType.isTablet(context)? 1.5 : 2),
+                vertical:
+                Responsive.padding(context, DeviceType.isTablet(context)? 1 : 1.5)),
                               decoration: BoxDecoration(
                                 color: Colors.white, // White background for the second tag
                                 borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
@@ -289,6 +295,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                         .length)} Enterprise(s)',
                                 style: FontHelper.smallStyle(
                                   color: Colors.black,
+                                  isTab: DeviceType.isTablet(context),
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -306,11 +313,12 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                         children: [
                           Text(
                             "Propriétés de la parcelle cadastrale",
-                            style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold),
+                            style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.bold),
                           ),
                           Text(
                             widget.cadastralData.name ?? "",
                             style: FontHelper.smallStyle(
+                              isTab: DeviceType.isTablet(context),
                               fontWeight: FontWeight.bold,
                               color: ColorHelper.textTitle,
                             ),
@@ -320,19 +328,19 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             children: [
                               Text(
                                 'Section: ${widget.cadastralData.section ?? ""}',
-                                style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                                style: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.w400),
                               ),
                               Text(
                                 'LOTS: ${widget.cadastralData.lots ?? ""}',
-                                style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                                style: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.w400),
                               ),
                               Text(
                                 'ILOTS: ${widget.cadastralData.ilots ?? ""}',
-                                style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                                style: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.w400),
                               ),
                               Text(
                                 'SAID: ${widget.cadastralData.said ?? ""}',
-                                style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                                style: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.w400),
                               ),
                             ],
                           ),
@@ -345,6 +353,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 TextSpan(
                                   text: 'Parcelle cadastrale: ',
                                   style: FontHelper.smallStyle(
+                                    isTab: DeviceType.isTablet(context),
                                     color: ColorHelper.textTitle,
                                     fontWeight: FontWeight.bold, // Optional: make value bold
                                   ),
@@ -352,6 +361,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 TextSpan(
                                   text: widget.cadastralData.cadastralParcel ?? "",
                                   style: FontHelper.smallStyle(
+                                    isTab: DeviceType.isTablet(context),
                                     fontWeight: FontWeight.w400,
                                     color: ColorHelper.editIcon, // Or another color/style for value
                                   ),
@@ -365,6 +375,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 TextSpan(
                                   text: 'Date de création : ',
                                   style: FontHelper.smallStyle(
+                                    isTab: DeviceType.isTablet(context),
                                     fontWeight: FontWeight.bold,
                                     color: ColorHelper.textTitle,
                                   ),
@@ -374,6 +385,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                     (widget.cadastralData.creation != null && (widget.cadastralData.creation??"").isNotEmpty) ? DateTime.parse(widget.cadastralData.creation??"") : DateTime.now(),
                                   ),
                                   style: FontHelper.smallStyle(
+                                    isTab: DeviceType.isTablet(context),
                                     fontWeight: FontWeight.w400,
                                     color: ColorHelper.editIcon, // Different color for the date
                                   ),
@@ -387,6 +399,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 TextSpan(
                                   text: 'Date de modification : ',
                                   style: FontHelper.smallStyle(
+                                    isTab: DeviceType.isTablet(context),
                                     fontWeight: FontWeight.bold,
                                     color: ColorHelper.textTitle,
                                   ),
@@ -396,6 +409,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                     (widget.cadastralData.modified != null && (widget.cadastralData.modified??"").isNotEmpty) ? DateTime.parse(widget.cadastralData.modified??"") : DateTime.now(),
                                   ),
                                   style: FontHelper.smallStyle(
+                                    isTab: DeviceType.isTablet(context),
                                     fontWeight: FontWeight.w400,
                                     color: ColorHelper.editIcon, // Different color for the date
                                   ),
@@ -422,7 +436,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                 child: Text(
                                   tr("cadastralProperties"),
                                   overflow: TextOverflow.ellipsis,
-                                  style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
+                                  style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.buttonBrown),
                                 )),
                           ),
                           ((widget.cadastralData.isAbsenceOfEconomicActivity??"").isEmpty)
@@ -455,7 +469,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                                           Text(
                                             tr("absentOfActivity"),
                                             overflow: TextOverflow.ellipsis,
-                                            style: FontHelper.bodyStyle(color: ColorHelper.buttonBrown),
+                                            style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.buttonBrown),
                                           ),
                                         ],
                                       )),
