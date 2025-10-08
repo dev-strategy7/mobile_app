@@ -270,7 +270,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text("Parcel Number",style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)),
+                                    Text("Numéro de parcelle",style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)),
                                     Icon(Icons.arrow_forward_ios_outlined)
                                   ],
                                 ),

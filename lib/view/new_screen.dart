@@ -366,7 +366,7 @@ class _NewScreenState extends State<NewScreen> {
                                                                   return (index >= cadastralData.length)
                                                                       ? Padding(
                                                                     padding: EdgeInsets.symmetric(
-                                                                      vertical: Responsive.padding(context, 3),
+                                                                      vertical: Responsive.padding(context, 2),
                                                                       horizontal: Responsive.padding(context, 3),
                                                                     ),
                                                                     child: MapCardShimmerWidget(

@@ -327,19 +327,19 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Section: ${widget.cadastralData.section ?? ""}',
+                                'Section : ${widget.cadastralData.section ?? ""}',
                                 style: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.w400),
                               ),
                               Text(
-                                'LOTS: ${widget.cadastralData.lots ?? ""}',
+                                'LOTS : ${widget.cadastralData.lots ?? ""}',
                                 style: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.w400),
                               ),
                               Text(
-                                'ILOTS: ${widget.cadastralData.ilots ?? ""}',
+                                'ILOTS : ${widget.cadastralData.ilots ?? ""}',
                                 style: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.w400),
                               ),
                               Text(
-                                'SAID: ${widget.cadastralData.said ?? ""}',
+                                'SAID : ${widget.cadastralData.said ?? ""}',
                                 style: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black, fontWeight: FontWeight.w400),
                               ),
                             ],
@@ -351,7 +351,7 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                             TextSpan(
                               children: [
                                 TextSpan(
-                                  text: 'Parcelle cadastrale: ',
+                                  text: 'Parcelle cadastrale : ',
                                   style: FontHelper.smallStyle(
                                     isTab: DeviceType.isTablet(context),
                                     color: ColorHelper.textTitle,

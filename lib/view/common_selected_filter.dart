@@ -356,7 +356,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
             decoration: InputDecoration(
               hintStyle:  FontHelper.captionStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
-              hintText: 'Search sections',
+              hintText: 'Rechercher des sections',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _searchController.text.isNotEmpty
                   ? IconButton(
@@ -758,7 +758,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
       child: Scaffold(
         appBar: AppBar(
             title: Text(
-          'Filter',
+          'Filtre',
           style: FontHelper.subtitleStyle(color: Colors.black),
           textAlign: TextAlign.center,
         )),

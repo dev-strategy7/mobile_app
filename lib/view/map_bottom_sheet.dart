@@ -140,7 +140,7 @@ class LocationDetailsSheet extends StatelessWidget {
                         TextSpan(
                             children:[
                               TextSpan(
-                                  text: "Section:",
+                                  text: "Section : ",
                                   style:DeviceType.isMobile(context)? FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
@@ -154,7 +154,7 @@ class LocationDetailsSheet extends StatelessWidget {
                         TextSpan(
                             children:[
                               TextSpan(
-                                  text: "LOTS:",
+                                  text: "LOTS : ",
                                   style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
@@ -168,7 +168,7 @@ class LocationDetailsSheet extends StatelessWidget {
                         TextSpan(
                             children:[
                               TextSpan(
-                                  text: "ILOTS:",
+                                  text: "ILOTS : ",
                                   style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
@@ -182,7 +182,7 @@ class LocationDetailsSheet extends StatelessWidget {
                         TextSpan(
                             children:[
                               TextSpan(
-                                  text: "SAID:",
+                                  text: "SAID : ",
                                   style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)
                               ),
                               TextSpan(
@@ -199,7 +199,7 @@ class LocationDetailsSheet extends StatelessWidget {
                   TextSpan(
                       children:[
                         TextSpan(
-                            text: "${tr("creation")}: ",
+                            text: "${tr("creation")} : ",
                             style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)
                         ),
                         TextSpan(
@@ -213,7 +213,7 @@ class LocationDetailsSheet extends StatelessWidget {
                   TextSpan(
                       children:[
                         TextSpan(
-                            text: "${tr("modified")}: ",
+                            text: "${tr("modified")} : ",
                             style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black,fontWeight: FontWeight.bold):FontHelper.extraSmallStyle(fontWeight: FontWeight.bold)
                         ),
                         TextSpan(
@@ -236,8 +236,8 @@ class LocationDetailsSheet extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("latitude: ${double.parse(cadastralData?.latitude??"").toStringAsFixed(4)}",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()),
-                  Text("longitude: ${double.parse(cadastralData?.longitude??"").toStringAsFixed(4)}",style: DeviceType.isMobile(context)? FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle())
+                  Text("latitude : ${double.parse(cadastralData?.latitude??"").toStringAsFixed(4)}",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()),
+                  Text("longitude : ${double.parse(cadastralData?.longitude??"").toStringAsFixed(4)}",style: DeviceType.isMobile(context)? FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle())
                 ],
               ),
 
