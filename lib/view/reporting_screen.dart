@@ -43,13 +43,15 @@ class _ReportingScreenState extends State<ReportingScreen> {
             ),
             textButtonTheme: TextButtonThemeData(
               style: TextButton.styleFrom(
-                textStyle: TextStyle(fontSize: DeviceType.isTablet(context) ?  22 : null),
+                // textStyle: TextStyle(fontSize: DeviceType.isTablet(context) ?  22 : null),
                 foregroundColor: ColorHelper.buttonBrown,
               ),
             ),
           ),
-          child: child!,
-        );
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(DeviceType.isTablet(context) ? 2 : 1),), child: child!,
+        ));
       },
     );
 

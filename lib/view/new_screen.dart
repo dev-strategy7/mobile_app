@@ -330,12 +330,12 @@ class _NewScreenState extends State<NewScreen> {
                                               itemCount: 10,
                                               itemBuilder: (_, index) => Padding(
                                                 padding: EdgeInsets.symmetric(
-                                                  vertical: Responsive.padding(context, 3),
-                                                  horizontal: Responsive.padding(context, 3),
+                                                  vertical: Responsive.padding(context, DeviceType.isTablet(context) ?4 : 2),
+                                                  horizontal: Responsive.padding(context, DeviceType.isTablet(context)? 1: 3),
                                                 ),
                                                 child: MapCardShimmerWidget(
-                                                  width: Responsive.boxW(context, 50),
-                                                  height: Responsive.boxH(context, 15),
+                                                  width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 40),
+                                                  height: Responsive.boxH(context, DeviceType.isTablet(context) ? 12 : 15),
                                                   items: 8,
                                                 ),
                                               ),
@@ -366,12 +366,12 @@ class _NewScreenState extends State<NewScreen> {
                                                                   return (index >= cadastralData.length)
                                                                       ? Padding(
                                                                     padding: EdgeInsets.symmetric(
-                                                                      vertical: Responsive.padding(context, 2),
+                                                                      vertical: Responsive.padding(context, DeviceType.isTablet(context) ?4 : 2),
                                                                       horizontal: Responsive.padding(context, 3),
                                                                     ),
                                                                     child: MapCardShimmerWidget(
-                                                                      width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 50),
-                                                                      height: Responsive.boxH(context, 15),
+                                                                      width: Responsive.boxW(context, DeviceType.isMobile(context) ? 52 : 40),
+                                                                      height: Responsive.boxH(context, DeviceType.isTablet(context) ? 12 : 15),
                                                                       items: 8,
                                                                     ),
                                                                   )
