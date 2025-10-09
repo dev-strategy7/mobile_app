@@ -916,7 +916,6 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                     // };
                                     // await getCtx()!.read<SurveyCubit>().getCadastralSurveyData(
                                     //     params: queryParameters,isMap: true);
-
                                     await openScreen(addSurvey, args: LinkedHashMap.from({"data": cadData, "polygonManager": _polygonManager}));
                                   }
 

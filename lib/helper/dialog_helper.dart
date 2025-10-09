@@ -44,7 +44,7 @@ void toast(BuildContext context, String text, {bool isError = false}) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: isError ? Colors.red : null,
         content: Text(
-          text,
+          ( text.contains("401 Unauthorized") && text.contains("Unexpected character")) ? "Le serveur est en panne. Veuillez réessayer plus tard.":text,
           style: getTextTheme(context).bodyLarge?.copyWith(
               color: isError ? Colors.white : Colors.white,
               fontSize: Responsive.fontSize(context, 3)),
