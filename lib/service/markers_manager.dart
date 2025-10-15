@@ -55,7 +55,7 @@ class MarkerTileStorage {
     print('Found ${validMarkers.length} valid markers');
 
     // Group markers by tiles for different zoom levels
-    final zoomLevels = [17, 18, 19, 20, 21];
+    final zoomLevels = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16, 17, 18, 19, 20, 21];
     Map<String, List<MapMarkerModel>> tileGroups = {};
 
     int processedMarkers = 0;
@@ -138,6 +138,7 @@ class MarkerTileStorage {
                 marker.longitude >= bounds.west &&
                 marker.longitude <= bounds.east) {
               allMarkers.add(marker);
+
             }
           }
         }

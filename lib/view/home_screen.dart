@@ -17,12 +17,14 @@ import 'package:REPAE/view/map_bottom_sheet.dart';
 import 'package:REPAE/view/map_route_planner_sheet.dart';
 import 'package:REPAE/view/new_screen.dart';
 import 'package:REPAE/view/path_distance_time.dart';
+import 'package:REPAE/widgets/cluster_marker.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:flutter_map_compass/flutter_map_compass.dart';
 import 'package:geolocator/geolocator.dart';
@@ -506,10 +508,10 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   }
 
   List<MapMarkerModel> reduceMarkersRandomly(List<MapMarkerModel> markers, int zoom) {
-    if (zoom != 17 && zoom != 18) return markers;
+    if (zoom >=19) return markers;
 
     final random = Random();
-    final reductionFactor = zoom == 17 ? 0.1 : 0.1; // Show 40% at zoom 17, 20% at zoom 18
+    final reductionFactor = 0.1 ; // Show 40% at zoom 17, 20% at zoom 18
 
     final countToKeep = (markers.length * reductionFactor).floor();
     markers.shuffle(random);
@@ -879,7 +881,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
                           initialZoom: 9,
                           keepAlive: true,
-                          minZoom: 2,
+                          minZoom: 1,
                           maxZoom: 21,
 
 
@@ -985,7 +987,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                       ),
                                     if(_mapController.camera.zoom<16)
                                       PolygonLayer(polygons:   getCtx()!.read<SurveyCubit>().state.sectionLayerPolygons)
-                                  ],
+                                  ]
                                 );
 
                               },
@@ -1091,8 +1093,8 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                               ),
 
 
-                            ...finalMarkers,
-                            ...errorMarkers,
+                            // ...finalMarkers,
+                            // ...errorMarkers,
                             Marker(
                               point: LatLng(position?.latitude ?? currentLocation!.latitude, position?.longitude ?? currentLocation!.longitude),
                               width: 80,
@@ -1102,15 +1104,21 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                           ]),
                           // Enterprise markers with clustering
                           //
-                          // MarkerClusterLayerWidget(
-                          //   options: MarkerClusterLayerOptions(
-                          //     disableClusteringAtZoom: 20,
-                          //     markers: finalMarkers,
-                          //     builder: (context, clusterMarkers) {
-                          //       return clusterMarkers.first.child;
-                          //     },
-                          //   ),
-                          // ),
+                          MarkerClusterLayerWidget(
+                            options: MarkerClusterLayerOptions(
+                              disableClusteringAtZoom: 20,
+                              maxClusterRadius: 150,
+                              size: const Size(40, 40),
+                              markers: [...finalMarkers, ...errorMarkers],
+                              builder: (context, clusterMarkers) {
+                                print("zoom --- level :${zoom}, cluster count : ${clusterMarkers.length}");
+                                return BlueClusterMarker(
+                                  label:  (zoom<18?clusterMarkers.length * 10:clusterMarkers.length).toString(),
+                                );
+                              },
+                            ),
+                          ),
+
                           Positioned(
                             top: DeviceType.isMobile(context) ? 90 : 140,
                             right: 20,

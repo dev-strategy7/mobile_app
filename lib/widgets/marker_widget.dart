@@ -29,7 +29,7 @@ class CustomMarker extends StatelessWidget {
             size: 14,
             color: Colors.black,
           ),
-        Text(markerNumber.toString(),style: TextStyle(color:showEye?Colors.white: Colors.black87),)
+        // Text(markerNumber.toString(),style: TextStyle(color:showEye?Colors.white: Colors.black87),)
       ],
     );
   }
