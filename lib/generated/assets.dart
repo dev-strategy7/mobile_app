@@ -3,5 +3,10 @@ class Assets {
   Assets._();
 
   static const String imagesProfileImage = 'assets/images/profile_image.png';
+  static const String defaultImage = 'assets/images/default.webp';
+  static const String hikingImage =  'assets/images/hiking.webp';
+  static const String satelliteImage =  'assets/images/satellite.webp';
+  static const String terrainImage =  'assets/images/terrain.webp';
+  static const String transportImage =  'assets/images/transport.webp';
   static const String languageEnUS = 'language/en-US.json';
 }

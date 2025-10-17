@@ -18,6 +18,7 @@ import 'package:REPAE/view/map_route_planner_sheet.dart';
 import 'package:REPAE/view/new_screen.dart';
 import 'package:REPAE/view/path_distance_time.dart';
 import 'package:REPAE/widgets/cluster_marker.dart';
+import 'package:REPAE/widgets/map_style_widget.dart';
 import 'package:dio_cache_interceptor_hive_store/dio_cache_interceptor_hive_store.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -27,6 +28,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:flutter_map_compass/flutter_map_compass.dart';
+import 'package:flutter_map_tile_caching/flutter_map_tile_caching.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hive_flutter/adapters.dart';
 import 'package:http/http.dart' as http;
@@ -39,6 +41,8 @@ import 'package:REPAE/helper/map_helper.dart';
 import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:rxdart/rxdart.dart';
+import '../generated/assets.dart';
+import '../helper/map_layer_constants.dart';
 import '../model/enterprise_data_model.dart';
 import '../model/marker_model.dart';
 import '../service/markers_manager.dart';
@@ -69,6 +73,7 @@ class MyMap extends StatefulWidget {
   @override
   MyMapState createState() => MyMapState();
 }
+
 
 class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   late final _mapController = MapController();
@@ -112,6 +117,24 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   String? destinationDistance;
   bool routeAlreadyUpdated=false;
   late MapCameraAnimator _cameraAnimator;
+  MapStyleType _currentMapStyle = MapStyleType.defaultMap;
+  MapStyleType? _previousMapStyle;
+  bool _isTransitioning = false;
+
+  Widget _buildBaseTileLayer() {
+    final layer = MapLayer.tileLayers[_currentMapStyle]!;
+    return TileLayer(
+      urlTemplate: layer['url'],
+      userAgentPackageName: 'com.example.REPAE',
+      // tileProvider: CachedTileProvider(
+      //   store: HiveCacheStore(cacheDirectory),
+      // ),
+      tileProvider: FMTCStore('mapStore').getTileProvider(),
+
+      keepBuffer: 5,
+      tileDisplay: TileDisplay.fadeIn(duration: const Duration(milliseconds: 200)),
+    );
+  }
 
 
   @override
@@ -172,6 +195,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
       mapController: _mapController,
       vsync: this,
     );
+
   }
   Future<void>_handleErrorMarkerTap(marker) async{
     showLoader(getCtx()!);
@@ -931,26 +955,8 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                         ),
                         children: [
 
-                          // Base tile layer
-                          TileLayer(
-                            retinaMode: false,
-                            urlTemplate: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-                            userAgentPackageName: "com.example.REPAE",
-                            additionalOptions: {
-                              'User-Agent': 'com.example.REPAE/1.0 (phanindra.softsuave@gmail.com)',
-                            },
-                            tileProvider: CachedTileProvider(
-                              store: HiveCacheStore(
-                                cacheDirectory,
-                              ),
-                            ),
-                            keepBuffer: 5,
-                            tileDisplay: TileDisplay.fadeIn(
-                              duration: Duration(milliseconds: 200),
-                              // startOpacity: 1.0,
-                              // reloadStartOpacity: 1.0
-                            ),
-                          ),
+                          // Base tile layer (switchable styles)
+                          _buildBaseTileLayer(),
 
 
                           if (_isManagerReady)
@@ -1107,7 +1113,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                           MarkerClusterLayerWidget(
                             options: MarkerClusterLayerOptions(
                               disableClusteringAtZoom: 20,
-                              maxClusterRadius: 150,
+                              maxClusterRadius:150,
                               size: const Size(40, 40),
                               markers: [...finalMarkers, ...errorMarkers],
                               builder: (context, clusterMarkers) {
@@ -1124,7 +1130,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                             right: 20,
                             child: // use the default compass that is based on the cupertino compass icon
                                 MapCompass(
-                              icon: Container(
+                                  icon: Container(
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   shape: BoxShape.circle,
@@ -1142,9 +1148,9 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                   color: Colors.black,
                                   size: 28,
                                 ),
-                              ),
-                              hideIfRotatedNorth: false,
-                            ),
+                                                              ),
+                                                              hideIfRotatedNorth: false,
+                                                            ),
                           ),
                           // Option 6: Material Design with Elevation
                           Positioned(
@@ -1167,6 +1173,79 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                     fontWeight: FontWeight.w500,
                                   ),
                                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                ),
+                              ),
+                            ),
+                          ),
+                          // Map style selector
+                          Positioned(
+                            top: 50,
+                            bottom: 0,
+                            right: 30,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black26,
+                                    blurRadius: 6,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                              child: GestureDetector(
+                                onTap: () async {
+                                  await showModalBottomSheet(
+                                    context: context,
+                                    backgroundColor: Colors.white,
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                                    ),
+                                    builder: (context) {
+                                      return SafeArea(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(20),
+                                          child: SizedBox(
+                                            width: double.infinity,
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const Text("Type de carte", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                                                const SizedBox(height: 20),
+                                                Wrap(
+                                                  spacing: 20,
+                                                  runSpacing: 14,
+                                                  children: MapLayer.tileLayers.entries.map((entry) {
+                                                    final type = entry.key;
+                                                    final data = entry.value;
+                                                    return MapStyleWidget(
+                                                      imagePath: data['image'],
+                                                      label: data['name'],
+                                                      isSelected: _currentMapStyle == type,
+                                                      onTap: () {
+                                                        setState(() => _currentMapStyle = type);
+                                                        Navigator.pop(context);
+                                                      },
+                                                    );
+                                                  }).toList(),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  );
+
+                                },
+
+                                child: const Icon(
+                                  Icons.layers,
+                                  color: Colors.black,
+                                  size: 28,
                                 ),
                               ),
                             ),
@@ -1309,7 +1388,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                     onPressed: () async {
                       if (currentLocation != null) {
                         await initMapLoad();
-                        _mapController.move(currentLocation!, 18);
+                        _mapController.move(currentLocation!, 1);
                         _mapController.rotate(0);
                       } else {
                         debugPrint('Map is still loading initial location');

@@ -38,16 +38,17 @@ class BlueClusterMarker extends StatelessWidget {
             color: Color(0xff3672E9),
           ),
           alignment: Alignment.center,
-          child: label != null
-              ? Text(
-            label!,
-            style: const TextStyle(
-              fontSize: 10,
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+          child:FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label ?? '',
+              style: const TextStyle(
+                fontSize: 10,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          )
-              : null,
+          ),
         ),
       ],
     );
