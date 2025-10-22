@@ -70,6 +70,7 @@ dependencies:
   archive: ^4.0.7
   video_player: ^2.10.0
   video_thumbnail: ^0.5.6
+  flutter_map_location_marker: any
 dev_dependencies:
   flutter_lints: ^5.0.0
 

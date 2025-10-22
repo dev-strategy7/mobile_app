@@ -25,6 +25,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_animations/flutter_map_animations.dart';
+import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
 import 'package:flutter_map_compass/flutter_map_compass.dart';
@@ -796,7 +798,6 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                         routeAlreadyUpdated = false; // Reset for future detection
                       }
 
-
                       return FlutterMap(
                         mapController: _mapController,
                         options: MapOptions(
@@ -957,8 +958,20 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
                           // Base tile layer (switchable styles)
                           _buildBaseTileLayer(),
-
-
+                          CurrentLocationLayer(
+                            // followOnLocationUpdate: FollowOnLocationUpdate.always,
+                            // turnOnHeadingUpdate: TurnOnHeadingUpdate.never,
+                            style: LocationMarkerStyle(
+                              marker: const DefaultLocationMarker(
+                                child: Icon(
+                                  Icons.navigation,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              markerSize: const Size(40, 40),
+                              markerDirection: MarkerDirection.heading,
+                            ),
+                          ),
                           if (_isManagerReady)
                             StreamBuilder<List<Polygon>>(
                               stream: _polygonManager!.polygonsStream,
@@ -1018,12 +1031,12 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                             ),
                           // Current location marker
                           MarkerLayer(markers: [
-                            Marker(
-                              point: LatLng(position?.latitude ?? currentLocation!.latitude, position?.longitude ?? currentLocation!.longitude),
-                              width: 80,
-                              height: 80,
-                              child: const Icon(Icons.location_pin, color: Colors.red),
-                            ),
+                            // Marker(
+                            //   point: LatLng(position?.latitude ?? currentLocation!.latitude, position?.longitude ?? currentLocation!.longitude),
+                            //   width: 80,
+                            //   height: 80,
+                            //   child: const Icon(Icons.location_pin, color: Colors.red),
+                            // ),
                             if(_routePoints.isNotEmpty)
                               Marker(
                                 point: _routePoints.last,
@@ -1101,12 +1114,14 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
                             // ...finalMarkers,
                             // ...errorMarkers,
-                            Marker(
-                              point: LatLng(position?.latitude ?? currentLocation!.latitude, position?.longitude ?? currentLocation!.longitude),
-                              width: 80,
-                              height: 80,
-                              child: const Icon(Icons.location_pin, color: Colors.red),
-                            ),
+                            // Marker(
+                            //   point: LatLng(position?.latitude ?? currentLocation!.latitude, position?.longitude ?? currentLocation!.longitude),
+                            //   width: 80,
+                            //   height: 80,
+                            //   child: const Icon(Icons.location_pin, color: Colors.red),
+                            // ),
+                            // In your MarkerLayer
+
                           ]),
                           // Enterprise markers with clustering
                           //
@@ -1782,8 +1797,10 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
       positionStream = Geolocator.getPositionStream(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.bestForNavigation,
+          distanceFilter: 0,                       // emit for every movement
           // Highest accuracy setting
-          distanceFilter: 1, // Minimum distance (in meters) to trigger location update
+            //intervalDuration : Duration(seconds:1)
+          // Minimum distance (in meters) to trigger location update
         ),
       );
       positionStream?.listen((Position position) {
