@@ -1019,35 +1019,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                           // Base tile layer (switchable styles)
                           _buildBaseTileLayer(),
                           // Custom animated location marker
-                          MarkerLayer(
-                            markers: [
-                              if (_currentAnimatedLocation != null)
-                                Marker(
-                                  point: _currentAnimatedLocation!,
-                                  width: 40,
-                                  height: 40,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: Colors.blue,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: Colors.white, width: 3),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.blue.withValues(alpha: 0.3),
-                                          blurRadius: 8,
-                                          spreadRadius: 2,
-                                        ),
-                                      ],
-                                    ),
-                                    child: const Icon(
-                                      Icons.navigation,
-                                      color: Colors.white,
-                                      size: 20,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
+
                           if (_isManagerReady)
                             StreamBuilder<List<Polygon>>(
                               stream: _polygonManager!.polygonsStream,
@@ -1190,12 +1162,31 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
                             // ...finalMarkers,
                             // ...errorMarkers,
-                            // Marker(
-                            //   point: LatLng(position?.latitude ?? currentLocation!.latitude, position?.longitude ?? currentLocation!.longitude),
-                            //   width: 80,
-                            //   height: 80,
-                            //   child: const Icon(Icons.location_pin, color: Colors.red),
-                            // ),
+                            if (_currentAnimatedLocation != null)
+                              Marker(
+                                point: _currentAnimatedLocation!,
+                                width: 25,
+                                height: 25,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: Colors.white, width: 3),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.blue.withValues(alpha: 0.3),
+                                        blurRadius: 8,
+                                        spreadRadius: 2,
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Icon(
+                                    Icons.circle_rounded,
+                                    color: Colors.blue,
+                                    size: 10,
+                                  ),
+                                ),
+                              ),
                             // In your MarkerLayer
 
                           ]),
@@ -1872,7 +1863,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
         debugPrint('Error: Could not get current location');
       }
       // Create a custom GPS update mechanism for real-time tracking
-      _gpsUpdateTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) async {
+      _gpsUpdateTimer = Timer.periodic(const Duration(milliseconds: 500), (timer) async {
         try {
           final position = await Geolocator.getCurrentPosition(
             locationSettings: const LocationSettings(
@@ -1892,7 +1883,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
           }
           
           if(_routePoints.isNotEmpty) {
-            _cameraAnimator.animatedMove(newPosition, _mapController.camera.zoom);
+            _mapController.move(newPosition, _mapController.camera.zoom);
           }
         } catch (e) {
           print("GPS Error: $e");
