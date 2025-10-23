@@ -25,7 +25,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:flutter_map_animations/flutter_map_animations.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
@@ -110,6 +109,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   PolygonManager? _polygonManager;
   bool _isManagerReady = false;
   Timer? _debounce;
+  Timer? _gpsUpdateTimer; // Timer for custom GPS updates
   double _lastZoom = 6.0; // Track the last zoom level
   bool _isZooming = false; // Track if we're currently zooming
   Position? myLocation;
@@ -122,6 +122,13 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   MapStyleType _currentMapStyle = MapStyleType.defaultMap;
   MapStyleType? _previousMapStyle;
   bool _isTransitioning = false;
+  
+  // Smooth marker animation variables
+  LatLng? _previousLocation;
+  LatLng? _currentAnimatedLocation;
+  Timer? _animationTimer;
+  double _animationProgress = 0.0;
+  static const Duration _animationDuration = Duration(milliseconds: 100); // Reduced to 100ms for more responsive movement
 
   Widget _buildBaseTileLayer() {
     final layer = MapLayer.tileLayers[_currentMapStyle]!;
@@ -416,6 +423,8 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   @override
   void dispose() {
     _debounce?.cancel();
+    _animationTimer?.cancel();
+    _gpsUpdateTimer?.cancel(); // Cancel GPS update timer
     _polygonManager?.dispose();
     _mapEvents.close(); // ✅ Dispose stream to preven// t memory leaks
     innerScrollController.dispose();
@@ -428,6 +437,57 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
         .debounceTime(const Duration(milliseconds: 500)) // ✅ Debounce rapid updates
         .distinct((prev, next) => prev.camera.zoom == next.camera.zoom) // ✅ Avoid redundant updates
         .listen((event) {});
+  }
+
+  /// Smoothly animate marker from previous position to new position
+  void _animateMarkerToNewPosition(LatLng newPosition) {
+    if (_previousLocation == null) {
+      _previousLocation = newPosition;
+      _currentAnimatedLocation = newPosition;
+      return;
+    }
+
+    // Calculate distance between previous and new position
+    final distance = Geolocator.distanceBetween(
+      _previousLocation!.latitude,
+      _previousLocation!.longitude,
+      newPosition.latitude,
+      newPosition.longitude
+    );
+
+    // Skip animation for very small movements (less than 0.1 meter) and update immediately
+    if (distance < 0.1) {
+      _currentAnimatedLocation = newPosition;
+      _previousLocation = newPosition;
+      setState(() {});
+      return;
+    }
+
+    // Cancel any existing animation
+    _animationTimer?.cancel();
+
+    final startPosition = _currentAnimatedLocation ?? _previousLocation!;
+    _animationProgress = 0.0;
+
+    // Use faster animation for better responsiveness
+    _animationTimer = Timer.periodic(const Duration(milliseconds: 8), (timer) {
+      _animationProgress += 8 / _animationDuration.inMilliseconds;
+
+      if (_animationProgress >= 1.0) {
+        _animationProgress = 1.0;
+        timer.cancel();
+      }
+
+      // Use linear interpolation for smoother, more responsive movement
+      _currentAnimatedLocation = LatLng(
+        startPosition.latitude + (newPosition.latitude - startPosition.latitude) * _animationProgress,
+        startPosition.longitude + (newPosition.longitude - startPosition.longitude) * _animationProgress,
+      );
+
+      setState(() {});
+    });
+
+    _previousLocation = newPosition;
   }
   /// Handle marker tap with your original logic
   Future<void> _handleMarkerTap(MapMarkerModel marker) async {
@@ -958,19 +1018,35 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
                           // Base tile layer (switchable styles)
                           _buildBaseTileLayer(),
-                          CurrentLocationLayer(
-                            // followOnLocationUpdate: FollowOnLocationUpdate.always,
-                            // turnOnHeadingUpdate: TurnOnHeadingUpdate.never,
-                            style: LocationMarkerStyle(
-                              marker: const DefaultLocationMarker(
-                                child: Icon(
-                                  Icons.navigation,
-                                  color: Colors.white,
+                          // Custom animated location marker
+                          MarkerLayer(
+                            markers: [
+                              if (_currentAnimatedLocation != null)
+                                Marker(
+                                  point: _currentAnimatedLocation!,
+                                  width: 40,
+                                  height: 40,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.blue,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: Colors.white, width: 3),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.blue.withValues(alpha: 0.3),
+                                          blurRadius: 8,
+                                          spreadRadius: 2,
+                                        ),
+                                      ],
+                                    ),
+                                    child: const Icon(
+                                      Icons.navigation,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              markerSize: const Size(40, 40),
-                              markerDirection: MarkerDirection.heading,
-                            ),
+                            ],
                           ),
                           if (_isManagerReady)
                             StreamBuilder<List<Polygon>>(
@@ -1786,6 +1862,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
         setState(() {
           currentLocation = LatLng(currentPosition.latitude, currentPosition.longitude);
+          _currentAnimatedLocation = currentLocation;
           _mapController.move(currentLocation!, 17);
 
           // _mapController.move(currentLocation!, 19);
@@ -1794,23 +1871,41 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
         // Handle case where location cannot be obtained (e.g., permission denied)
         debugPrint('Error: Could not get current location');
       }
+      // Create a custom GPS update mechanism for real-time tracking
+      _gpsUpdateTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) async {
+        try {
+          final position = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.bestForNavigation,
+            ),
+          );
+          
+          final newPosition = LatLng(position.latitude, position.longitude);
+          print("GPS Update: ${position.latitude}, ${position.longitude} at ${DateTime.now().millisecondsSinceEpoch}");
+          
+          // Update marker position immediately for real-time movement
+          if (mounted) {
+            setState(() {
+              _currentAnimatedLocation = newPosition;
+              _previousLocation = newPosition;
+            });
+          }
+          
+          if(_routePoints.isNotEmpty) {
+            _cameraAnimator.animatedMove(newPosition, _mapController.camera.zoom);
+          }
+        } catch (e) {
+          print("GPS Error: $e");
+        }
+      });
+      
+      // Also keep the stream for compatibility
       positionStream = Geolocator.getPositionStream(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.bestForNavigation,
-          distanceFilter: 0,                       // emit for every movement
-          // Highest accuracy setting
-            //intervalDuration : Duration(seconds:1)
-          // Minimum distance (in meters) to trigger location update
+          distanceFilter: 0,
         ),
       );
-      positionStream?.listen((Position position) {
-        // Update current location here
-        if(_routePoints.isNotEmpty) {
-          _cameraAnimator.animatedMove(LatLng(position.latitude, position.longitude), _mapController.camera.zoom);
-
-        }
-        print("New Position: ${position.latitude}, ${position.longitude}"); // Debugging
-      });
       getCtx()!.read<SurveyCubit>().changeCurrentLocation(positionStream!);
     });
   }
