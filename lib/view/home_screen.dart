@@ -130,6 +130,10 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   double _animationProgress = 0.0;
   static const Duration _animationDuration = Duration(milliseconds: 100); // Reduced to 100ms for more responsive movement
 
+  // Polygon opacity control
+  final ValueNotifier<double> _polygonOpacity = ValueNotifier<double>(0.9);
+  bool _showOpacitySlider = false;
+
   Widget _buildBaseTileLayer() {
     final layer = MapLayer.tileLayers[_currentMapStyle]!;
     return TileLayer(
@@ -428,6 +432,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
     _polygonManager?.dispose();
     _mapEvents.close(); // ✅ Dispose stream to preven// t memory leaks
     innerScrollController.dispose();
+    _polygonOpacity.dispose(); // Dispose ValueNotifier
 
     super.dispose();
   }
@@ -1025,38 +1030,66 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                               stream: _polygonManager!.polygonsStream,
                               builder: (context, snapshot) {
                                 // Always provide a default empty list
-                                final List<Polygon<Object>> polygons = snapshot.data ?? [];
-                                currentPolygons = polygons;
+                                final List<Polygon<Object>> sourcePolygons = snapshot.data ?? [];
 
                                 // Skip rendering polygons during rapid zoom changes
                                 if (_isZooming && (_lastZoom - _mapController.camera.zoom).abs() > 2) {
                                   return const SizedBox(); // Don't render polygons during rapid zoom
                                 }
 
-                                return Stack(
-                                  children: [
-                                    PolygonLayer(
-                                      polygons: polygons,
-                                      polygonCulling: true,
-                                    ),
-                                    if (selectedPolygon != null)
-                                      PolygonLayer(
-                                        polygons: [
-                                          Polygon(
-                                            points: selectedPolygon?.points ?? [],
-                                            color: Colors.indigoAccent.withValues(alpha: 0.5),
-                                            borderColor: ColorHelper.biege2,
-                                            label: selectedPolygon?.label,
-                                            labelStyle: TextStyle(color: Colors.deepPurple, fontWeight: FontWeight.w800),
-                                            borderStrokeWidth: 2.0,
-                                          )
-                                        ],
-                                      ),
-                                    if(_mapController.camera.zoom<16)
-                                      PolygonLayer(polygons:   getCtx()!.read<SurveyCubit>().state.sectionLayerPolygons)
-                                  ]
-                                );
+                                return ValueListenableBuilder<double>(
+                                  valueListenable: _polygonOpacity,
+                                  builder: (context, opacityValue, child) {
+                                    // Apply opacity to all polygons
+                                    final List<Polygon<Object>> polygons = sourcePolygons.map((polygon) {
+                                      return Polygon(
+                                        points: polygon.points,
+                                        color: polygon.color!.withValues(alpha: opacityValue),
+                                        borderColor: polygon.borderColor!.withValues(alpha: opacityValue),
+                                        borderStrokeWidth: polygon.borderStrokeWidth,
+                                        label: polygon.label,
+                                        labelStyle: polygon.labelStyle,
+                                      );
+                                    }).toList();
 
+                                    currentPolygons = polygons;
+
+                                    return Stack(
+                                      children: [
+                                        PolygonLayer(
+                                          polygons: polygons,
+                                          polygonCulling: true,
+                                        ),
+                                        if (selectedPolygon != null)
+                                          PolygonLayer(
+                                            polygons: [
+                                              Polygon(
+                                                points: selectedPolygon?.points ?? [],
+                                                color: Colors.indigoAccent.withValues(alpha: 0.5),
+                                                borderColor: ColorHelper.biege2,
+                                                label: selectedPolygon?.label,
+                                                labelStyle: TextStyle(color: Colors.deepPurple, fontWeight: FontWeight.w800),
+                                                borderStrokeWidth: 2.0,
+                                              )
+                                            ],
+                                          ),
+                                        if(_mapController.camera.zoom<16)
+                                          PolygonLayer(
+                                            polygons: getCtx()!.read<SurveyCubit>().state.sectionLayerPolygons.map((polygon) {
+                                              return Polygon(
+                                                points: polygon.points,
+                                                color: polygon.color!.withValues(alpha: opacityValue > 0.44 ? 0.44 : opacityValue),
+                                                borderColor: polygon.borderColor!.withValues(alpha: opacityValue),
+                                                borderStrokeWidth: polygon.borderStrokeWidth,
+                                                label: polygon.label,
+                                                labelStyle: polygon.labelStyle,
+                                              );
+                                            }).toList(),
+                                          )
+                                      ]
+                                    );
+                                  },
+                                );
                               },
                             ),
 
@@ -1261,8 +1294,8 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                           ),
                           // Map style selector
                           Positioned(
-                            top: 50,
-                            bottom: 0,
+                            top:  DeviceType.isMobile(context) ?50 : 0,
+                            bottom:  DeviceType.isMobile(context) ? 0 :30,
                             right: 30,
                             child: Container(
                               decoration: BoxDecoration(
@@ -1419,6 +1452,91 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                             ),
 
                           ),
+                          // Opacity control button
+                          Positioned(
+                            top: DeviceType.isMobile(context) ? 400 : 530,
+                            right: 30,
+                            child: InkWell(
+                              onTap: () {
+                                setState(() {
+                                  _showOpacitySlider = !_showOpacitySlider;
+                                });
+                              },
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: _showOpacitySlider ? Colors.orange : Colors.white,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black26,
+                                      blurRadius: 6,
+                                      offset: Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                                child: Icon(
+                                  Icons.opacity,
+                                  color: _showOpacitySlider ? Colors.white : Colors.black,
+                                  size: 28,
+                                ),
+                              ),
+                            ),
+                          ),
+                          // Opacity slider
+                          if (_showOpacitySlider)
+                            Positioned(
+                              top: DeviceType.isMobile(context) ? 390 : 515,
+                              right: 100,
+                              child: Container(
+                                width:  DeviceType.isMobile(context) ? 200 : 400,
+                                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(25),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black26,
+                                      blurRadius: 6,
+                                      offset: Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: ValueListenableBuilder<double>(
+                                  valueListenable: _polygonOpacity,
+                                  builder: (context, opacityValue, child) {
+                                    return Column(
+                                      children: [
+                                        Text('visibilité', style: TextStyle(fontSize:  DeviceType.isMobile(context) ?20 : 24),),
+                                        Row(
+                                          children: [
+                                            Text(
+                                              '${(opacityValue * 100).round()}',
+                                              style: TextStyle(
+                                                fontSize:  DeviceType.isMobile(context) ?14 : 20,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                            Expanded(
+                                              child: Slider(
+                                                value: opacityValue,
+                                                min: 0.0,
+                                                max: 1.0,
+                                                divisions: 100,
+                                                activeColor: Colors.orange,
+                                                onChanged: (value) {
+                                                  _polygonOpacity.value = value;
+                                                },
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
                           isRouteBottomSheetVisible==true ?
                           Positioned(
                             top: DeviceType.isMobile(context) ? 20 : 35,
