@@ -1242,30 +1242,214 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
 
                           Positioned(
                             top: DeviceType.isMobile(context) ? 90 : 140,
-                            right: 20,
+                            right: 10,
                             child: // use the default compass that is based on the cupertino compass icon
-                                MapCompass(
-                                  icon: Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black26,
-                                      blurRadius: 6,
-                                      offset: Offset(0, 2),
+                                Column(
+                                  children: [
+                                    MapCompass(
+                                      icon: Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black26,
+                                          blurRadius: 6,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
                                     ),
+                                    padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                                    child: Icon(
+                                      Icons.explore, // or use a custom compass icon
+                                      color: Colors.black,
+                                      size: 28,
+                                    ),
+                                                                  ),
+                                                                  hideIfRotatedNorth: false,
+                                                                ),
+
+                                     Container(
+                                        padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 2)),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(Responsive.boxH(context, 10)),
+                                        ),
+                                        child: Column(
+                                          children: [
+                                            FloatingActionButton(
+                                              elevation: 0,
+                                              heroTag: 'zoomIn',
+                                              backgroundColor: Colors.transparent,
+                                              // <-- Change this to any color you want
+                                              mini: true,
+                                              child: Icon(
+                                                Icons.add,
+                                                color: Colors.black,
+                                              ),
+                                              onPressed: () {
+                                                setState(() {
+                                                  zoom += 1;
+                                                  _mapController.move(_mapController.camera.center, zoom);
+                                                });
+                                              },
+                                            ),
+                                            SizedBox(height: Responsive.boxH(context, 0.5)),
+                                            FloatingActionButton(
+                                              elevation: 0,
+                                              heroTag: 'zoomOut',
+                                              backgroundColor: Colors.transparent,
+                                              // <-- Change this to any color you want
+                                              mini: true,
+                                              child: Icon(
+                                                Icons.remove,
+                                                color: Colors.black,
+                                              ),
+                                              onPressed: () {
+                                                setState(() {
+                                                  zoom -= 1;
+                                                  _mapController.move(_mapController.camera.center, zoom);
+                                                });
+                                              },
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+
+                                      Padding(
+                                        padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 2)),
+                                        child: GestureDetector(
+                                          onTap: () async {
+                                            if(state.cadState!=ProcessState.loading){
+                                              var time=DateFormat("yyyy-MM-dd HH:mm:ss").format(DateTime.parse(state.lastPolygonsUpdatedTime??""));
+                                              CadestralSurveyData? newPolygons=await getCtx()!.read<SurveyCubit>().getCadastralParcelsForMapView(filter: time);
+                                              _polygonManager?.buildParcelRTree(newPolygons?.data ?? []);
+                                              _updateVisibleBounds();
+                                            }
+                                          },
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              shape: BoxShape.circle,
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black26,
+                                                  blurRadius: 6,
+                                                  offset: Offset(0, 2),
+                                                ),
+                                              ],
+                                            ),
+                                            padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                                            child: Icon(
+                                              Icons.refresh, // or use a custom compass icon
+                                              color: Colors.black,
+                                              size: 28,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+
+                                    // Map style selector
+                                    Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          shape: BoxShape.circle,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black26,
+                                              blurRadius: 6,
+                                              offset: Offset(0, 2),
+                                            ),
+                                          ],
+                                        ),
+                                        padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                                        child: GestureDetector(
+                                          onTap: () async {
+                                            await showModalBottomSheet(
+                                              context: context,
+                                              backgroundColor: Colors.white,
+                                              shape: const RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                                              ),
+                                              builder: (context) {
+                                                return SafeArea(
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.all(20),
+                                                    child: SizedBox(
+                                                      width: double.infinity,
+                                                      child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                                        mainAxisSize: MainAxisSize.min,
+                                                        children: [
+                                                          const Text("Type de carte", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                                                          const SizedBox(height: 20),
+                                                          Wrap(
+                                                            spacing: 20,
+                                                            runSpacing: 14,
+                                                            children: MapLayer.tileLayers.entries.map((entry) {
+                                                              final type = entry.key;
+                                                              final data = entry.value;
+                                                              return MapStyleWidget(
+                                                                imagePath: data['image'],
+                                                                label: data['name'],
+                                                                isSelected: _currentMapStyle == type,
+                                                                onTap: () {
+                                                                  setState(() => _currentMapStyle = type);
+                                                                  Navigator.pop(context);
+                                                                },
+                                                              );
+                                                            }).toList(),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            );
+
+                                          },
+
+                                          child: const Icon(
+                                            Icons.layers,
+                                            color: Colors.black,
+                                            size: 28,
+                                          ),
+                                        ),
+                                      ),
+
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 2)),
+                                    child: GestureDetector(
+                                          onTap: () {
+                                            setState(() {
+                                              _showOpacitySlider = !_showOpacitySlider;
+                                            });
+                                          },
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: _showOpacitySlider ? Colors.orange : Colors.white,
+                                              shape: BoxShape.circle,
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black26,
+                                                  blurRadius: 6,
+                                                  offset: Offset(0, 2),
+                                                ),
+                                              ],
+                                            ),
+                                            padding: EdgeInsets.all(Responsive.padding(context, 2)),
+                                            child: Icon(
+                                              Icons.opacity,
+                                              color: _showOpacitySlider ? Colors.white : Colors.black,
+                                              size: 28,
+                                            ),
+                                          ),
+                                        ),
+                                  ),
+
                                   ],
                                 ),
-                                padding: EdgeInsets.all(Responsive.padding(context, 2)),
-                                child: Icon(
-                                  Icons.explore, // or use a custom compass icon
-                                  color: Colors.black,
-                                  size: 28,
-                                ),
-                                                              ),
-                                                              hideIfRotatedNorth: false,
-                                                            ),
                           ),
                           // Option 6: Material Design with Elevation
                           Positioned(
@@ -1292,197 +1476,12 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                               ),
                             ),
                           ),
-                          // Map style selector
-                          Positioned(
-                            top:  DeviceType.isMobile(context) ?50 : 0,
-                            bottom:  DeviceType.isMobile(context) ? 0 :30,
-                            right: 30,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black26,
-                                    blurRadius: 6,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              padding: EdgeInsets.all(Responsive.padding(context, 2)),
-                              child: GestureDetector(
-                                onTap: () async {
-                                  await showModalBottomSheet(
-                                    context: context,
-                                    backgroundColor: Colors.white,
-                                    shape: const RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-                                    ),
-                                    builder: (context) {
-                                      return SafeArea(
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(20),
-                                          child: SizedBox(
-                                            width: double.infinity,
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const Text("Type de carte", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-                                                const SizedBox(height: 20),
-                                                Wrap(
-                                                  spacing: 20,
-                                                  runSpacing: 14,
-                                                  children: MapLayer.tileLayers.entries.map((entry) {
-                                                    final type = entry.key;
-                                                    final data = entry.value;
-                                                    return MapStyleWidget(
-                                                      imagePath: data['image'],
-                                                      label: data['name'],
-                                                      isSelected: _currentMapStyle == type,
-                                                      onTap: () {
-                                                        setState(() => _currentMapStyle = type);
-                                                        Navigator.pop(context);
-                                                      },
-                                                    );
-                                                  }).toList(),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  );
 
-                                },
 
-                                child: const Icon(
-                                  Icons.layers,
-                                  color: Colors.black,
-                                  size: 28,
-                                ),
-                              ),
-                            ),
-                          ),
 
-                          Positioned(
-                            top: DeviceType.isMobile(context) ? 150 : 220,
-                            right: 30,
-                            child: Container(
-                              padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 2)),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(Responsive.boxH(context, 10)),
-                              ),
-                              child: Column(
-                                children: [
-                                  FloatingActionButton(
-                                    elevation: 0,
-                                    heroTag: 'zoomIn',
-                                    backgroundColor: Colors.transparent,
-                                    // <-- Change this to any color you want
-                                    mini: true,
-                                    child: Icon(
-                                      Icons.add,
-                                      color: Colors.black,
-                                    ),
-                                    onPressed: () {
-                                      setState(() {
-                                        zoom += 1;
-                                        _mapController.move(_mapController.camera.center, zoom);
-                                      });
-                                    },
-                                  ),
-                                  SizedBox(height: Responsive.boxH(context, 0.5)),
-                                  FloatingActionButton(
-                                    elevation: 0,
-                                    heroTag: 'zoomOut',
-                                    backgroundColor: Colors.transparent,
-                                    // <-- Change this to any color you want
-                                    mini: true,
-                                    child: Icon(
-                                      Icons.remove,
-                                      color: Colors.black,
-                                    ),
-                                    onPressed: () {
-                                      setState(() {
-                                        zoom -= 1;
-                                        _mapController.move(_mapController.camera.center, zoom);
-                                      });
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            top: DeviceType.isMobile(context) ? 270 : 370,
-                            right: 30,
-                            child: // use the default compass that is based on the cupertino compass icon
-
-                            InkWell(
-                              onTap: () async {
-                                if(state.cadState!=ProcessState.loading){
-                                  var time=DateFormat("yyyy-MM-dd HH:mm:ss").format(DateTime.parse(state.lastPolygonsUpdatedTime??""));
-                                  CadestralSurveyData? newPolygons=await getCtx()!.read<SurveyCubit>().getCadastralParcelsForMapView(filter: time);
-                                  _polygonManager?.buildParcelRTree(newPolygons?.data ?? []);
-                                  _updateVisibleBounds();
-                                }
-                              },
-                              child: Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black26,
-                                        blurRadius: 6,
-                                        offset: Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  padding: EdgeInsets.all(Responsive.padding(context, 2)),
-                                  child: Icon(
-                                    Icons.refresh, // or use a custom compass icon
-                                    color: Colors.black,
-                                    size: 28,
-                                  ),
-                                ),
-                            ),
-
-                          ),
                           // Opacity control button
-                          Positioned(
-                            top: DeviceType.isMobile(context) ? 400 : 530,
-                            right: 30,
-                            child: InkWell(
-                              onTap: () {
-                                setState(() {
-                                  _showOpacitySlider = !_showOpacitySlider;
-                                });
-                              },
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: _showOpacitySlider ? Colors.orange : Colors.white,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black26,
-                                      blurRadius: 6,
-                                      offset: Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                padding: EdgeInsets.all(Responsive.padding(context, 2)),
-                                child: Icon(
-                                  Icons.opacity,
-                                  color: _showOpacitySlider ? Colors.white : Colors.black,
-                                  size: 28,
-                                ),
-                              ),
-                            ),
-                          ),
+
+
                           // Opacity slider
                           if (_showOpacitySlider)
                             Positioned(
