@@ -41,7 +41,7 @@ class LoginScreen extends StatelessWidget {
                 Image.asset(
                   'assets/images/logo.png', // Update the path to your image
                   fit: BoxFit.cover,
-                  height: 40, // Set the height of the image
+                  height: DeviceType.isTablet(context) ? 100 : 40,
                 ),
                 SizedBox(
                   height: Responsive.boxH(context, 6),

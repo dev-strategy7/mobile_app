@@ -2,18 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>give permission to access media</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>give permission to access media</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Give location permission to access the location</string>
-	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
-	<dict/>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Give location permission to access the location</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Give location permission to access the location</string>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -36,10 +26,36 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Give location permission to access the location</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Give location permission to access the location</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Give location permission to access the location</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>give permission to access media</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>give permission to access media</string>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
 	<string>Main</string>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+	<key>NSCameraUsageDescription</key>
+    <string>This app requires camera access to take photos.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>This app needs access to your photo library.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>This app uses the microphone for video recording.</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
@@ -53,9 +69,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
-	<key>UIApplicationSupportsIndirectInputEvents</key>
-	<true/>
 </dict>
 </plist>

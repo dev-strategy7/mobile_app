@@ -660,8 +660,7 @@ class ApiHelper {
     //   if (!kIsWeb && Platform.isAndroid) {
     List<ConnectivityResult> connectivityStatus =
         await ConnectivityService().getConnectivityStatus();
-    bool hasInternet = connectivityStatus.contains(ConnectivityResult.wifi) ||
-        connectivityStatus.contains(ConnectivityResult.mobile);
+    bool hasInternet = !connectivityStatus.contains(ConnectivityResult.none);
     if (hasInternet) {
       return await makeReqWithoutSSLChecking(uRl, body,
           method: method, isForm: isForm);

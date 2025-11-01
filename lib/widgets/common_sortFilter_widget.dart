@@ -174,7 +174,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
 
               // Municipality Dropdown
               SizedBox(
-                width: Responsive.boxW(context, DeviceType.isMobile(context) ? 35 : 25),
+                width: Responsive.boxW(context, DeviceType.isMobile(context) ? 35 : 20),
                 height: Responsive.boxH(context,DeviceType.isTablet(context) ? 4.8 : 5.5),
                 child: CustomPopupMenuButton(
                   surfaceTintColor: ColorHelper.biege2,

@@ -235,3 +235,11 @@ class _MyAppState extends State<MyApp> {
     );
   }
 }
+
+
+void hideKeyboard(BuildContext buildContext) {
+  FocusScopeNode currentFocus = FocusScope.of(buildContext);
+  if (!currentFocus.hasPrimaryFocus && currentFocus.focusedChild != null) {
+    FocusManager.instance.primaryFocus?.unfocus();
+  }
+}
