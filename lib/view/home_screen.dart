@@ -1419,7 +1419,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                       ),
 
                                   Padding(
-                                    padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 2)),
+                                    padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 1)),
                                     child: GestureDetector(
                                           onTap: () {
                                             setState(() {
@@ -1447,6 +1447,28 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                           ),
                                         ),
                                   ),
+                                    Padding(
+                                      padding: const EdgeInsets.all(1),
+                                      child: IconButton(
+                                        onPressed: () async {
+                                          if (currentLocation != null) {
+                                            await initMapLoad();
+                                            _mapController.move(currentLocation!, 1);
+                                            _mapController.rotate(0);
+                                          } else {
+                                            debugPrint('Map is still loading initial location');
+                                          }
+                                        },
+                                        icon: Container(
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(Responsive.padding(context, 8)),
+                                          ),
+                                          padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 3 : 2.3)),
+                                          child: const Icon(Icons.location_searching, color: Colors.black),
+                                        ),
+                                      ),
+                                    ),
 
                                   ],
                                 ),
@@ -1476,8 +1498,6 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                               ),
                             ),
                           ),
-
-
 
                           // Opacity control button
 
@@ -1580,29 +1600,29 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                       );
                     }),
 
-                Positioned(
-                  bottom: DeviceType.isMobile(context)?130:180,
-                  right: Responsive.boxW(context, 3), // Adjust for right-side placement
-                  child: IconButton(
-                    onPressed: () async {
-                      if (currentLocation != null) {
-                        await initMapLoad();
-                        _mapController.move(currentLocation!, 1);
-                        _mapController.rotate(0);
-                      } else {
-                        debugPrint('Map is still loading initial location');
-                      }
-                    },
-                    icon: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(Responsive.padding(context, 8)),
-                      ),
-                      padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 3 : 2)),
-                      child: const Icon(Icons.location_searching, color: Colors.black),
-                    ),
-                  ),
-                ),
+                // Positioned(
+                //   bottom: DeviceType.isMobile(context)?130:180,
+                //   right: Responsive.boxW(context, 3), // Adjust for right-side placement
+                //   child: IconButton(
+                //     onPressed: () async {
+                //       if (currentLocation != null) {
+                //         await initMapLoad();
+                //         _mapController.move(currentLocation!, 1);
+                //         _mapController.rotate(0);
+                //       } else {
+                //         debugPrint('Map is still loading initial location');
+                //       }
+                //     },
+                //     icon: Container(
+                //       decoration: BoxDecoration(
+                //         color: Colors.white,
+                //         borderRadius: BorderRadius.circular(Responsive.padding(context, 8)),
+                //       ),
+                //       padding: EdgeInsets.all(Responsive.padding(context, DeviceType.isMobile(context) ? 3 : 2)),
+                //       child: const Icon(Icons.location_searching, color: Colors.black),
+                //     ),
+                //   ),
+                // ),
 
                 GestureDetector(
                   onVerticalDragUpdate: (details) {

@@ -21,7 +21,7 @@ class CustomContainerWidget extends StatelessWidget {
   final String? enterpriseModifyDate;
   final String? status;
   final bool isCadastral;
-  final bool? unSaved;
+  final bool?  unSaved;
   final bool? validated;
   final bool? isMap;
   final bool? isConvertToEnterprise;

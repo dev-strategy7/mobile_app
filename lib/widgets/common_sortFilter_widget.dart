@@ -144,7 +144,7 @@ class _CommonSortFilterWidgetState extends State<CommonSortFilterWidget> {
               ),
               SizedBox(width: Responsive.boxW(context, 2)),
               SizedBox(
-                width: Responsive.boxW(context, DeviceType.isMobile(context) ? 30 : 20),
+                width: Responsive.boxW(context, DeviceType.isMobile(context) ? 30 : 15),
                 height: Responsive.boxH(context, DeviceType.isTablet(context) ? 4.8 : 6),
                 child: CustomPopupMenuButton(
                   color: ColorHelper.chipBorder,

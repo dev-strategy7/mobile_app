@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:REPAE/model/absent_of_activity_model.dart';
 import 'package:REPAE/model/marker_model.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -221,16 +223,23 @@ class _MyAppState extends State<MyApp> {
         BlocProvider(create: (context) => SurveyCubit()),
         BlocProvider(create: (context) => AuthCubit())
       ],
-      child: MaterialApp(
-        navigatorObservers: [NavObserver.instance],
-        initialRoute: landingScreen,
-        onGenerateRoute: generateRoute,
-        theme: lightTheme,
-        navigatorKey: NavObserver.navKey,
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: context.localizationDelegates,
-        supportedLocales: context.supportedLocales,
-        locale: context.locale,
+      child: GestureDetector(
+        onTap: () {
+          if (Platform.isIOS) {
+            hideKeyboard(context);
+          }
+        },
+        child: MaterialApp(
+          navigatorObservers: [NavObserver.instance],
+          initialRoute: landingScreen,
+          onGenerateRoute: generateRoute,
+          theme: lightTheme,
+          navigatorKey: NavObserver.navKey,
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: context.localizationDelegates,
+          supportedLocales: context.supportedLocales,
+          locale: context.locale,
+        ),
       ),
     );
   }

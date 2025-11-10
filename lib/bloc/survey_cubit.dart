@@ -496,6 +496,19 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
+  void clearAbsentOfActivityFiles() {
+    if (state.absentOfActivity == null) return;
+
+    emit(
+      state.copyWith(
+        absentOfActivity: state.absentOfActivity!.copyWith(
+          files: [],
+        ),
+      ),
+    );
+  }
+
+
   void addFileToAbsentOfActivity(FileAttachment file) {
     final current = state.absentOfActivity;
 
@@ -3004,7 +3017,7 @@ class SurveyCubit extends Cubit<SurveyState> {
         "latitude": lat,
         "longitude": long,
         "said":data?.message?.said,
-        "status": "Visitée(s)",
+        "status": "Visitée",
         "survey":
             "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[$long,$lat]}}]}"
       };
