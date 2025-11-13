@@ -20,8 +20,8 @@
   "details": "Details",
   "files": "Files",
   "addressCadastral": "Geolocation of the cadastral parcel",
-  "addCompany": "Add a Control",
-  "addIdentification": "Add an Identification",
+  "addCompany": "Control a company",
+  "addIdentification": "Identify a company",
   "noFile": "No file is associated at this inquiry",
   "enterprise": "Enterprise",
   "videos": "Videos",
@@ -196,7 +196,5 @@
   "toVisit": "To Visit",
   "selectAllSections": "Select all sections to display",
   "filter": "Filter"
-
-
 
 }
