@@ -215,7 +215,12 @@ class _NewScreenState extends State<NewScreen> {
                             child: ValueListenableBuilder(
                               valueListenable: widget.tabIndex,
                               builder: (BuildContext context, tabIndex, Widget? child) {
-                                return ((data.filterOn??false) && cadastralData.isEmpty && data.cadState ==ProcessState.done)
+                                if(data.cadState == ProcessState.loading){
+                                  return Center(
+                                    child: CircularProgressIndicator(),
+                                  );
+                                }
+                                return ((data.filterOn??false) && cadastralData.isEmpty)
                                     ? Center(
                                   child: Text(
                                     tr('noCadastralParcelFound'),
@@ -274,6 +279,7 @@ class _NewScreenState extends State<NewScreen> {
                                     }
 
                                     bool isExpanded = _expandedIndex == index;
+
 
                                     return Column(
                                       children: [

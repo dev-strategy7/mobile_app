@@ -16,12 +16,13 @@ class LinkDropdown extends StatefulWidget {
   final int enterPriseIndex;
   final int formIndex;
   final bool isTab;
+  final Map<String, ValueNotifier<bool>> error;
   const LinkDropdown(
       {required this.field,
       required this.provider,
         this.isTab = false,
       required this.enterPriseIndex,
-      super.key, required this.formIndex});
+      super.key, required this.formIndex, required this.error});
 
   @override
   State<LinkDropdown> createState() => _LinkDropdownState();
@@ -39,7 +40,8 @@ class _LinkDropdownState extends State<LinkDropdown> {
         field: widget.field,
         provider: widget.provider,
         enterPriseIndex: widget.enterPriseIndex,
-        formIndex:widget.formIndex
+        formIndex:widget.formIndex,
+        error:widget.error
       );
     });
   }

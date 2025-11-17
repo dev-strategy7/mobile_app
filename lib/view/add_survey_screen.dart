@@ -257,9 +257,9 @@ class _AddSurveyScreenState extends State<AddSurveyScreen> {
                           children: [
                             Container(
                               padding: EdgeInsets.symmetric( horizontal:
-                Responsive.padding(context, DeviceType.isTablet(context)? 1.5 : 2),
-                vertical:
-                Responsive.padding(context, DeviceType.isTablet(context)? 1 : 1.5)),
+                              Responsive.padding(context, DeviceType.isTablet(context)? 1.5 : 2),
+                              vertical:
+                              Responsive.padding(context, DeviceType.isTablet(context)? 1 : 1.5)),
                               decoration: BoxDecoration(
                                 color: ColorHelper.biege, // Replace with your soft pink/biege
                                 borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),

@@ -164,6 +164,18 @@ class ApiHelper {
       rethrow;
     }
   }
+  getSaidFilterOptions(String region) async {
+    try {
+      var res = await ApiHelper.makeReq(
+          "$baseUrl${ApiConstant.getSaidFilterOptions}", {
+            "region":region
+      },
+          method: Method.get);
+      return res['message'];
+    } catch (e) {
+      rethrow;
+    }
+  }
   getSectionByUser() async {
     try {
       var res = await ApiHelper.makeReq(

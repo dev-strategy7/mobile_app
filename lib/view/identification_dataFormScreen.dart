@@ -29,6 +29,8 @@ class IdentificationDataformscreen extends StatelessWidget {
   int tableCount = 0;
   CadastralData? parcelCadastral;
   int fileCount = 0;
+  Map<String, ValueNotifier<bool>> errorNotifiers = {};
+
 
   IdentificationDataformscreen(LinkedHashMap<dynamic, dynamic>? args,
       {super.key}) {
@@ -67,6 +69,9 @@ class IdentificationDataformscreen extends StatelessWidget {
                 .toLowerCase()
                 .contains("name_or_trade_name1"));
       }).toList();
+      for (var field in filteredFields) {
+        errorNotifiers[field.fieldName ?? ''] = ValueNotifier(false);
+      }
       return Scaffold(
         appBar: AppBar(
           backgroundColor: ColorHelper.biege,
@@ -256,6 +261,7 @@ class IdentificationDataformscreen extends StatelessWidget {
                               .toString()
                               .isEmpty ==
                           true)) {
+                errorNotifiers[field.fieldName]!.value = true;
                 isValid = false;
                 errorMessage = "${field.label ?? ""} ${tr("isRequired")}!";
                 break;
@@ -274,6 +280,7 @@ class IdentificationDataformscreen extends StatelessWidget {
                         .hasMatch(value)) {
                       isValid = false;
                       errorMessage = "${tr("pleaseEnterValid")} ${field.label}";
+                      errorNotifiers[field.fieldName]!.value = true;
                       break;
                     }
                   }
@@ -291,6 +298,7 @@ class IdentificationDataformscreen extends StatelessWidget {
                   if (!isEmailValid(fieldValue ?? "")) {
                     isValid = false;
                     errorMessage = tr("validMail");
+                    errorNotifiers[field.fieldName]!.value = true;
                     break;
                   }
                 }
@@ -301,6 +309,7 @@ class IdentificationDataformscreen extends StatelessWidget {
                       fieldValue.length < 10) {
                     isValid = false;
                     errorMessage = tr("validPhone");
+                    errorNotifiers[field.fieldName]!.value = true;
                     break;
                   }
                 }
@@ -574,41 +583,47 @@ class IdentificationDataformscreen extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: TextFieldWidget(
-            isTab: isTab,
-            fillColor: ColorHelper.white,
-            fill: field.disable == 1 ? false : true,
-            enable: (field.disable == 1 || field.readOnly == 1) ? false : true,
-            readOnly: field.readOnly == 1,
-            controller: _controllers[field.fieldName],
-            labelText: field.label ?? "",
-            inputFormat: inputFormatters,
-            inputType: isNumber
-                ? TextInputType.number
-                : (isPhone ? TextInputType.phone : TextInputType.text),
-            onChange: (value) {
-              if (isPhone) {
-                if (value.isEmpty) {
-                  getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(
-                      enterPriseIndex, field.fieldName ?? "", "");
-                }
-                if (countrycode != null) {
-                  getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(
-                      enterPriseIndex,
-                      field.fieldName ?? "",
-                      "$countrycode-$value");
-                } else {
-                  toast(getCtx()!, tr("pleaseSelectCountryCode"),
-                      isError: true);
-                }
-              } else {
-                getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(
-                      enterPriseIndex,
-                      field.fieldName ?? "",
-                      value.trim(),
-                    );
-              }
-            },
+          child: ValueListenableBuilder(
+            builder: (context, error, _) {
+              return TextFieldWidget(
+                isTab: isTab,
+                fillColor: ColorHelper.white,
+                isValid: !error,
+                fill: field.disable == 1 ? false : true,
+                enable: (field.disable == 1 || field.readOnly == 1) ? false : true,
+                readOnly: field.readOnly == 1,
+                controller: _controllers[field.fieldName],
+                labelText: field.label ?? "",
+                inputFormat: inputFormatters,
+                inputType: isNumber
+                    ? TextInputType.number
+                    : (isPhone ? TextInputType.phone : TextInputType.text),
+                onChange: (value) {
+                  if (isPhone) {
+                    if (value.isEmpty) {
+                      getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(
+                          enterPriseIndex, field.fieldName ?? "", "");
+                    }
+                    if (countrycode != null) {
+                      getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(
+                          enterPriseIndex,
+                          field.fieldName ?? "",
+                          "$countrycode-$value");
+                    } else {
+                      toast(getCtx()!, tr("pleaseSelectCountryCode"),
+                          isError: true);
+                    }
+                  } else {
+                    getCtx()?.read<SurveyCubit>().updateIdentitySurveyData(
+                          enterPriseIndex,
+                          field.fieldName ?? "",
+                          value.trim(),
+                        );
+                    errorNotifiers[field.fieldName]!.value = false;
+                  }
+                },
+              );
+            }, valueListenable: errorNotifiers[field.fieldName]!,
           ),
         ),
         // Add a location button only for specific fields

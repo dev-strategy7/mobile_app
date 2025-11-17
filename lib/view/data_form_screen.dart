@@ -31,7 +31,7 @@ class DataFormScreen extends StatelessWidget {
   int tableCount = 0;
   CadastralData? parcelCadastral;
   int fileCount = 0;
-
+  Map<String, ValueNotifier<bool>> errorNotifiers = {};
   DataFormScreen(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
     if (args != null) {
       if (args.containsKey("index")) {
@@ -63,6 +63,9 @@ class DataFormScreen extends StatelessWidget {
                 .toLowerCase()
                 .contains("name_or_business_name"));
       }).toList();
+      for (var field in filteredFields) {
+        errorNotifiers[field.fieldName ?? ''] = ValueNotifier(false);
+      }
       return Scaffold(
         appBar: AppBar(
           backgroundColor: ColorHelper.biege,
@@ -226,6 +229,7 @@ class DataFormScreen extends StatelessWidget {
                           true)) {
                 isValid = false;
                 errorMessage = "${field.label ?? ""} ${tr("isRequired")}!";
+                errorNotifiers[field.fieldName]!.value = true;
                 break;
               }
               if (field.required == 1 &&
@@ -244,6 +248,7 @@ class DataFormScreen extends StatelessWidget {
                   isValid = false;
                   errorMessage =
                       "${tr("pleaseAdd")} ${rowCount - tableLen} ${tr("moreRows")} ${field.label}.";
+                  errorNotifiers[field.fieldName]!.value = true;
                   break;
                 } else {
                   // Iterate over each row in the table data
@@ -253,6 +258,7 @@ class DataFormScreen extends StatelessWidget {
                           entry.value.toString().isEmpty) {
                         isValid = false;
                         errorMessage = "${tr("pleaseFillAll")} ${field.label}.";
+                        errorNotifiers[field.fieldName]!.value = true;
                         break;
                       }
                     }
@@ -274,6 +280,7 @@ class DataFormScreen extends StatelessWidget {
                         .hasMatch(value)) {
                       isValid = false;
                       errorMessage = "${tr("pleaseEnterValid")} ${field.label}";
+                      errorNotifiers[field.fieldName]!.value = true;
                       break;
                     }
                   }
@@ -298,6 +305,7 @@ class DataFormScreen extends StatelessWidget {
                     if (!isValidFormat || !valid) {
                       isValid = false;
                       errorMessage = "${tr("pleaseEnterValid")} ${field.label}";
+                      errorNotifiers[field.fieldName]!.value = true;
                       break;
                     }
                   }
@@ -313,6 +321,7 @@ class DataFormScreen extends StatelessWidget {
                   if (!isEmailValid(fieldValue ?? "")) {
                     isValid = false;
                     errorMessage = tr("validMail");
+                    errorNotifiers[field.fieldName]!.value = true;
                     break;
                   }
                 }
@@ -332,6 +341,7 @@ class DataFormScreen extends StatelessWidget {
                                   .toString()))) {
                     isValid = false;
                     errorMessage = tr("nccValidate");
+                    errorNotifiers[field.fieldName]!.value = true;
                     break;
                   }
                 }
@@ -341,6 +351,7 @@ class DataFormScreen extends StatelessWidget {
                       fieldValue.length < 10) {
                     isValid = false;
                     errorMessage = tr("validPhone");
+                    errorNotifiers[field.fieldName]!.value = true;
                     break;
                   }
                 }
@@ -349,7 +360,7 @@ class DataFormScreen extends StatelessWidget {
 
             if (!isValid) {
               // Show error message using a SnackBar or any other way
-              toast(context, errorMessage, isError: true);
+               toast(context, errorMessage, isError: true);
             } else {
               // If form is valid, proceed with saving
               if (provider.list![enterPriseIndex].formPostData?['detail']
@@ -428,6 +439,7 @@ class DataFormScreen extends StatelessWidget {
             provider: provider,
             enterPriseIndex: enterPriseIndex,
             formIndex:formIndex,
+            error: errorNotifiers
           );
         }
 
@@ -581,94 +593,100 @@ class DataFormScreen extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: TextFieldWidget(
-            isTab: isTab,
-            fillColor: ColorHelper.white,
-            fill: true,
-            readOnly: field.readOnly == 1,
-            controller: _controllers[field.fieldName],
-            labelText: field.label ?? "",
-            inputFormat: inputFormatters,
-            inputType: isNumber
-                ? TextInputType.number
-                : (isPhone ? TextInputType.phone : TextInputType.text),
-
-            onFieldSubmitted: (value){
-              if(field.fieldName=='turnover'){
-
-                final turnover = int.tryParse(value.replaceAll(',', ''));
-
-                if (turnover != null) {
-                  String? regime;
-
-                  if (turnover <= 5000000) {
-                    regime = "10";
-                  } else if (turnover <= 50000000) {
-                    regime = "7";
-                  } else if (turnover <= 200000000) {
-                    regime = "12";
-                  } else if (turnover <= 500000000) {
-                    regime = "13";
-                  } else {
-                    regime = "14";
+          child: ValueListenableBuilder(
+            builder: (context, error, _) {
+              return TextFieldWidget(
+                isTab: isTab,
+                fillColor: ColorHelper.white,
+                isValid: !error,
+                fill: true,
+                readOnly: field.readOnly == 1,
+                controller: _controllers[field.fieldName],
+                labelText: field.label ?? "",
+                inputFormat: inputFormatters,
+                inputType: isNumber
+                    ? TextInputType.number
+                    : (isPhone ? TextInputType.phone : TextInputType.text),
+              
+                onFieldSubmitted: (value){
+                  if(field.fieldName=='turnover'){
+              
+                    final turnover = int.tryParse(value.replaceAll(',', ''));
+              
+                    if (turnover != null) {
+                      String? regime;
+              
+                      if (turnover <= 5000000) {
+                        regime = "10";
+                      } else if (turnover <= 50000000) {
+                        regime = "7";
+                      } else if (turnover <= 200000000) {
+                        regime = "12";
+                      } else if (turnover <= 500000000) {
+                        regime = "13";
+                      } else {
+                        regime = "14";
+                      }
+                      getCtx()?.read<SurveyCubit>().updateSurveyData(
+                          enterPriseIndex,
+                          "tax_regime",
+                          regime,
+                          isUpdateUI: true
+                      );
+                    }
+              
                   }
-                  getCtx()?.read<SurveyCubit>().updateSurveyData(
-                      enterPriseIndex,
-                      "tax_regime",
-                      regime,
-                      isUpdateUI: true
-                  );
-                }
-
-              }
-            },
-            onChange: (value) {
-
-              if (field.fieldName == "turnover") {
-                final turnover = int.tryParse(value.replaceAll(',', ''));
-
-                if (turnover != null) {
-                  String? regime;
-
-                  if (turnover <= 5000000) {
-                    regime = "10";
-                  } else if (turnover <= 50000000) {
-                    regime = "7";
-                  } else if (turnover <= 200000000) {
-                    regime = "12";
-                  } else if (turnover <= 500000000) {
-                    regime = "13";
-                  } else {
-                    regime = "14";
+                },
+                onChange: (value) {
+              
+                  if (field.fieldName == "turnover") {
+                    final turnover = int.tryParse(value.replaceAll(',', ''));
+              
+                    if (turnover != null) {
+                      String? regime;
+              
+                      if (turnover <= 5000000) {
+                        regime = "10";
+                      } else if (turnover <= 50000000) {
+                        regime = "7";
+                      } else if (turnover <= 200000000) {
+                        regime = "12";
+                      } else if (turnover <= 500000000) {
+                        regime = "13";
+                      } else {
+                        regime = "14";
+                      }
+                      // _controllers[field.fieldName]?.text=regime;
+              
+                    }
                   }
-                  // _controllers[field.fieldName]?.text=regime;
-
-                }
-              }
-
-
-              if (isPhone) {
-                if (value.isEmpty) {
-                  getCtx()?.read<SurveyCubit>().updateSurveyData(
-                      enterPriseIndex, field.fieldName ?? "", "");
-                }
-                if (countrycode != null) {
-                  getCtx()?.read<SurveyCubit>().updateSurveyData(
-                      enterPriseIndex,
-                      field.fieldName ?? "",
-                      "$countrycode-$value");
-                } else {
-                  toast(getCtx()!, tr("pleaseSelectCountryCode"),
-                      isError: true);
-                }
-              } else {
-                getCtx()?.read<SurveyCubit>().updateSurveyData(
-                      enterPriseIndex,
-                      field.fieldName ?? "",
-                      value.trim(),
-                    );
-              }
-            },
+              
+              
+                  if (isPhone) {
+                    if (value.isEmpty) {
+                      getCtx()?.read<SurveyCubit>().updateSurveyData(
+                          enterPriseIndex, field.fieldName ?? "", "");
+                    }
+                    if (countrycode != null) {
+                      getCtx()?.read<SurveyCubit>().updateSurveyData(
+                          enterPriseIndex,
+                          field.fieldName ?? "",
+                          "$countrycode-$value");
+                    } else {
+                      toast(getCtx()!, tr("pleaseSelectCountryCode"),
+                          isError: true);
+                    }
+                  } else {
+                    getCtx()?.read<SurveyCubit>().updateSurveyData(
+                          enterPriseIndex,
+                          field.fieldName ?? "",
+                          value.trim(),
+                        );
+                    errorNotifiers[field.fieldName]!.value = false;
+                  }
+                },
+              );
+            }, valueListenable: errorNotifiers[field.fieldName]!,
           ),
         ),
       ],
@@ -678,267 +696,272 @@ class DataFormScreen extends StatelessWidget {
   Widget buildRadioBottomSheet(Fields field, SurveyState provider, isTab) {
     final selectedValue = provider.list![enterPriseIndex].formPostData?['detail'][field.fieldName ?? ""];
 
-    return InkWell(
-      onTap: () {
-        showModalBottomSheet(
-          backgroundColor: Colors.white,
-          isScrollControlled: true,
-          context: getCtx()!,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
-          ),
-          builder: (context) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Top handle indicator
-                  Container(
-                    height: 5,
-                    width: 50,
-                    margin: const EdgeInsets.only(bottom: 15),
-                    decoration: BoxDecoration(
-                      color: Colors.grey[400],
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-
-                  // Title with close button
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            field.label ?? '',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: isTab ?22 :16,
-                                ),
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
-                          ),
+    return ValueListenableBuilder(
+      valueListenable: errorNotifiers[field.fieldName]!,
+      builder: (context, error, _) {
+        return InkWell(
+          onTap: () {
+            showModalBottomSheet(
+              backgroundColor: Colors.white,
+              isScrollControlled: true,
+              context: getCtx()!,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
+              ),
+              builder: (context) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Top handle indicator
+                      Container(
+                        height: 5,
+                        width: 50,
+                        margin: const EdgeInsets.only(bottom: 15),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[400],
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: Icon(
-                            Icons.close,
-                            color: Colors.black,
-                            size: 28,
-                          ),
+                      ),
+
+                      // Title with close button
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                field.label ?? '',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: isTab ?22 :16,
+                                    ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () => Navigator.pop(context),
+                              child: Icon(
+                                Icons.close,
+                                color: Colors.black,
+                                size: 28,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
+                      ),
 
-                  const SizedBox(height: 20),
+                      const SizedBox(height: 20),
 
-                  // Bottom divider before options
-                  Container(
-                    height: 1,
-                    width: double.infinity,
-                    color: ColorHelper.containerBorder,
-                  ),
+                      // Bottom divider before options
+                      Container(
+                        height: 1,
+                        width: double.infinity,
+                        color: ColorHelper.containerBorder,
+                      ),
 
-                  // Radio options
-                  ...List.generate(field.options?.length ?? 0, (index) {
-                    final option = field.options![index];
-                    return Column(
-                      children: [
-                        RadioListTile<String>(
-                          value: option,
-                          groupValue: selectedValue,
-                          title: Text(option,
-                              style: isTab ?FontHelper.captionStyle(isTab: isTab,color: Colors.black)
-                          : FontHelper.captionStyle(isTab: isTab,color: Colors.black)),
-                          activeColor: ColorHelper.buttonBrown,
-                          controlAffinity: ListTileControlAffinity.leading,
-                          contentPadding:
-                              const EdgeInsets.symmetric(horizontal: 16),
-                          onChanged: (value) async {
-                            Navigator.pop(context);
+                      // Radio options
+                      ...List.generate(field.options?.length ?? 0, (index) {
+                        final option = field.options![index];
+                        return Column(
+                          children: [
+                            RadioListTile<String>(
+                              value: option,
+                              groupValue: selectedValue,
+                              title: Text(option,
+                                  style: isTab ?FontHelper.captionStyle(isTab: isTab,color: Colors.black)
+                              : FontHelper.captionStyle(isTab: isTab,color: Colors.black)),
+                              activeColor: ColorHelper.buttonBrown,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              contentPadding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
+                              onChanged: (value) async {
+                                Navigator.pop(context);
+                                errorNotifiers[field.fieldName]!.value = false;
+                                getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                    enterPriseIndex,
+                                    field.fieldName ?? "",
+                                    value ?? "",
+                                    isUpdateUI: true);
 
-                            getCtx()?.read<SurveyCubit>().updateSurveyData(
-                                enterPriseIndex,
-                                field.fieldName ?? "",
-                                value ?? "",
-                                isUpdateUI: true);
+                                // Custom logic preserved
+                                if (field.fieldName ==
+                                    "ncc_taxpayer_account_number") {
+                                  var tanValue =
+                                      value?.toLowerCase() == "ncc oublié"
+                                          ? "11111111A"
+                                          : value?.toLowerCase() == "ncc inexistant"
+                                              ? "0000000A"
+                                              : "";
 
-                            // Custom logic preserved
-                            if (field.fieldName ==
-                                "ncc_taxpayer_account_number") {
-                              var tanValue =
-                                  value?.toLowerCase() == "ncc oublié"
-                                      ? "11111111A"
-                                      : value?.toLowerCase() == "ncc inexistant"
-                                          ? "0000000A"
-                                          : "";
-
-                              getCtx()?.read<SurveyCubit>().updateSurveyData(
-                                  enterPriseIndex, "ncc_tan", tanValue,
-                                  isUpdateUI: true);
-                            }
-
-                            // if (field.fieldName == "turnover") {
-                            //
-                            //  if(value=="De 0 à 5 000 000 (TC)"){
-                            //    getCtx()?.read<SurveyCubit>().updateSurveyData(
-                            //        enterPriseIndex, "tax_regime","10",
-                            //        isUpdateUI: true);
-                            //  }
-                            //  if(value=="De 5 000 001 à 50 000 000 (TEE)"){
-                            //    getCtx()?.read<SurveyCubit>().updateSurveyData(
-                            //        enterPriseIndex, "tax_regime","7",
-                            //        isUpdateUI: true);
-                            //  }
-                            //  if(value=="De 50 000 001 à 200 000 000 (RME)"){
-                            //    getCtx()?.read<SurveyCubit>().updateSurveyData(
-                            //        enterPriseIndex, "tax_regime","12",
-                            //        isUpdateUI: true);
-                            //  }
-                            //  if(value=="De 200 000 001 à 500 000 000 (RSI)"){
-                            //    getCtx()?.read<SurveyCubit>().updateSurveyData(
-                            //        enterPriseIndex, "tax_regime","13",
-                            //        isUpdateUI: true);
-                            //  }
-                            //  if(value=="À partir de 500 000 001 (RNI)"){
-                            //    getCtx()?.read<SurveyCubit>().updateSurveyData(
-                            //        enterPriseIndex, "tax_regime","14",
-                            //        isUpdateUI: true);
-                            //  }
-                            //
-                            // }
-
-                            if (field.fieldName == "taxpayer_type") {
-                              var taxValue =
-                                  value == "Personne physique" ? "10" : null;
-                              getCtx()
-                                  ?.read<SurveyCubit>()
-                                  .updateFields(value ?? "");
-
-                              await getCtx()
-                                  ?.read<SurveyCubit>()
-                                  .updateSurveyData(
-                                      enterPriseIndex, "legal_form", taxValue,
+                                  getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                      enterPriseIndex, "ncc_tan", tanValue,
                                       isUpdateUI: true);
-                            }
-
-                            if (field.fieldName == "legal_person") {
-                              if (value == "Yes" || value == "Oui") {
-                                await getCtx()
-                                    ?.read<SurveyCubit>()
-                                    .setMandatoryField(
-                                        "rccm_trade_and_personal_property_credit_register",
-                                        true,index: formIndex);
-                              } else {
-                                await getCtx()
-                                    ?.read<SurveyCubit>()
-                                    .setMandatoryField(
-                                        "rccm_trade_and_personal_property_credit_register",
-                                        false,index: formIndex);
-                              }
-                            }
-
-                            if (field.fieldName == "are_you_the_owner") {
-                              if (value == 'Yes' || value == 'Oui') {
-                                await getCtx()
-                                    ?.read<SurveyCubit>()
-                                    .setMandatoryField(
-                                        "annual_rental_value", false,index:formIndex);
-                              } else {
-                                await getCtx()
-                                    ?.read<SurveyCubit>()
-                                    .setMandatoryField(
-                                        "annual_rental_value", true,index: formIndex);
-                              }
-                              if(value=="Yes" || value=="Oui"){
-                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",false,formIndex,isUpdateUi: true,isRemoveMandatory: true);
-                                if( provider.list![enterPriseIndex].formPostData?['detail']["title_deed"]=="Autre"){
-                                  getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isRemoveMandatory:true,isUpdateUi: true);
                                 }
 
-                              }
-                              else{
-                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",true,formIndex,isUpdateUi: true);
-                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true,formIndex,isUpdateUi: true);
+                                // if (field.fieldName == "turnover") {
+                                //
+                                //  if(value=="De 0 à 5 000 000 (TC)"){
+                                //    getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                //        enterPriseIndex, "tax_regime","10",
+                                //        isUpdateUI: true);
+                                //  }
+                                //  if(value=="De 5 000 001 à 50 000 000 (TEE)"){
+                                //    getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                //        enterPriseIndex, "tax_regime","7",
+                                //        isUpdateUI: true);
+                                //  }
+                                //  if(value=="De 50 000 001 à 200 000 000 (RME)"){
+                                //    getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                //        enterPriseIndex, "tax_regime","12",
+                                //        isUpdateUI: true);
+                                //  }
+                                //  if(value=="De 200 000 001 à 500 000 000 (RSI)"){
+                                //    getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                //        enterPriseIndex, "tax_regime","13",
+                                //        isUpdateUI: true);
+                                //  }
+                                //  if(value=="À partir de 500 000 001 (RNI)"){
+                                //    getCtx()?.read<SurveyCubit>().updateSurveyData(
+                                //        enterPriseIndex, "tax_regime","14",
+                                //        isUpdateUI: true);
+                                //  }
+                                //
+                                // }
 
-                              }
-                            }
+                                if (field.fieldName == "taxpayer_type") {
+                                  var taxValue =
+                                      value == "Personne physique" ? "10" : null;
+                                  getCtx()
+                                      ?.read<SurveyCubit>()
+                                      .updateFields(value ?? "");
 
-                            if(field.fieldName=="title_deed" ){
-                              if( value=="Autre"){
-                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isUpdateUi: true,isRemoveMandatory: true);
-                              }
-                              else{
-                                provider.list![enterPriseIndex].formPostData?['detail']['to_specify']="";
-                                getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true,formIndex,isUpdateUi: true);
+                                  await getCtx()
+                                      ?.read<SurveyCubit>()
+                                      .updateSurveyData(
+                                          enterPriseIndex, "legal_form", taxValue,
+                                          isUpdateUI: true);
+                                }
 
-                              }
-                            }
+                                if (field.fieldName == "legal_person") {
+                                  if (value == "Yes" || value == "Oui") {
+                                    await getCtx()
+                                        ?.read<SurveyCubit>()
+                                        .setMandatoryField(
+                                            "rccm_trade_and_personal_property_credit_register",
+                                            true,index: formIndex);
+                                  } else {
+                                    await getCtx()
+                                        ?.read<SurveyCubit>()
+                                        .setMandatoryField(
+                                            "rccm_trade_and_personal_property_credit_register",
+                                            false,index: formIndex);
+                                  }
+                                }
+
+                                if (field.fieldName == "are_you_the_owner") {
+                                  if (value == 'Yes' || value == 'Oui') {
+                                    await getCtx()
+                                        ?.read<SurveyCubit>()
+                                        .setMandatoryField(
+                                            "annual_rental_value", false,index:formIndex);
+                                  } else {
+                                    await getCtx()
+                                        ?.read<SurveyCubit>()
+                                        .setMandatoryField(
+                                            "annual_rental_value", true,index: formIndex);
+                                  }
+                                  if(value=="Yes" || value=="Oui"){
+                                    getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",false,formIndex,isUpdateUi: true,isRemoveMandatory: true);
+                                    if( provider.list![enterPriseIndex].formPostData?['detail']["title_deed"]=="Autre"){
+                                      getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isRemoveMandatory:true,isUpdateUi: true);
+                                    }
+
+                                  }
+                                  else{
+                                    getCtx()!.read<SurveyCubit>().disableEnterpriseFields("title_deed",true,formIndex,isUpdateUi: true);
+                                    getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true,formIndex,isUpdateUi: true);
+
+                                  }
+                                }
+
+                                if(field.fieldName=="title_deed" ){
+                                  if( value=="Autre"){
+                                    getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",false,formIndex,isUpdateUi: true,isRemoveMandatory: true);
+                                  }
+                                  else{
+                                    provider.list![enterPriseIndex].formPostData?['detail']['to_specify']="";
+                                    getCtx()!.read<SurveyCubit>().disableEnterpriseFields("to_specify",true,formIndex,isUpdateUi: true);
+
+                                  }
+                                }
 
 
-                          },
+                              },
+                            ),
+                            // Add divider after each item except the last one
+                            if (index < (field.options?.length ?? 0) - 1)
+                              Container(
+                                height: 1,
+                                width: double.infinity,
+                                color: ColorHelper.containerBorder,
+                                margin: const EdgeInsets.only(left: 70),
+                              ),
+                          ],
+                        );
+                      }),
+
+                      // Bottom bar indicator
+                      const SizedBox(height: 20),
+                      Container(
+                        height: 5,
+                        width: 120,
+                        decoration: BoxDecoration(
+                          color: Colors.black,
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        // Add divider after each item except the last one
-                        if (index < (field.options?.length ?? 0) - 1)
-                          Container(
-                            height: 1,
-                            width: double.infinity,
-                            color: ColorHelper.containerBorder,
-                            margin: const EdgeInsets.only(left: 70),
-                          ),
-                      ],
-                    );
-                  }),
-
-                  // Bottom bar indicator
-                  const SizedBox(height: 20),
-                  Container(
-                    height: 5,
-                    width: 120,
-                    decoration: BoxDecoration(
-                      color: Colors.black,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                );
+              },
             );
           },
-        );
-      },
-      child: Container(
-        padding: EdgeInsets.symmetric(
-            vertical: Responsive.padding(getCtx()!, isTab ? 2 :3),
-            horizontal: Responsive.padding(getCtx()!, 2)),
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.black),
-          borderRadius: BorderRadius.circular(Responsive.boxH(getCtx()!, 0.5)),
-          color: Colors.white,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                selectedValue?.toString() ?? field.label ?? '',
-                style: FontHelper.smallStyle(
-                  isTab: isTab,
-                  color: selectedValue != null ? Colors.black : Colors.grey,
-                ),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 1,
-              ),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+                vertical: Responsive.padding(getCtx()!, isTab ? 2 :3),
+                horizontal: Responsive.padding(getCtx()!, 2)),
+            decoration: BoxDecoration(
+              border: Border.all(color: error ? Colors.red :Colors.black),
+              borderRadius: BorderRadius.circular(Responsive.boxH(getCtx()!, 0.5)),
+              color: Colors.white,
             ),
-            const Icon(Icons.arrow_drop_down, color: Colors.black),
-          ],
-        ),
-      ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    selectedValue?.toString() ?? field.label ?? '',
+                    style: FontHelper.smallStyle(
+                      isTab: isTab,
+                      color: selectedValue != null ? Colors.black : Colors.grey,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
+                ),
+                const Icon(Icons.arrow_drop_down, color: Colors.black),
+              ],
+            ),
+          ),
+        );
+      }
     );
   }
 
@@ -981,117 +1004,123 @@ class DataFormScreen extends StatelessWidget {
       }
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
-      child: ListTile(
-        selected: true,
-        selectedTileColor: ColorHelper.white,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(color: Colors.black),
-          borderRadius:
-              BorderRadius.circular(Responsive.padding(getCtx()!, 1.5)),
-        ),
-        title: Text(
-          field.label ?? "",
-          style: getTextTheme(getCtx()!).bodyLarge?.copyWith(
-              fontSize: Responsive.fontSize(getCtx()!, isTab? 2.5: 3), color: Colors.grey),
-        ),
-        subtitle: Text(
-          dateString != null && dateString.isNotEmpty
-              ? (field.fieldName == "start_of_activity"
-                  ? formatDate(
-                      DateTime.parse(dateString)) // Format full date-time
-                  : formatDateTime(DateTime.parse(
-                      dateString))) // Use DateFormat to parse the date string
-              : tr("selectDate"),
-          style: getTextTheme(getCtx()!)
-              .bodyLarge
-              ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, isTab ? 2.7: 3)),
-        ),
-        trailing: const Icon(
-          Icons.calendar_today,
-          color: ColorHelper.buttonBrown,
-        ),
-        onTap: () async {
-          if (field.fieldName != "date_and_time_of_the_inspection") {
-            DateTime? pickedDate = await showDatePicker(
-              context: getCtx()!,
-              locale: Locale(getCtx()!.locale.languageCode),
-              initialDate: DateTime.now(),
-              firstDate: DateTime(1900),
-              lastDate: DateTime.now(),
-              builder: (context, child) {
-                return Theme(
-                  data: Theme.of(context).copyWith(
-                    colorScheme: const ColorScheme.light(
-                      primary: ColorHelper.buttonBrown, // Header background
-                      onPrimary: Colors.white, // Header text
-                      onSurface: Colors.black, // Body text
-                    ),
-                    textButtonTheme: TextButtonThemeData(
-                      style: TextButton.styleFrom(
-                        foregroundColor:
-                            ColorHelper.buttonBrown, // Button text color
-                      ),
-                    ),
-                  ),
-                  child: child!,
-                );
-              },
-            );
-            if (pickedDate != null) {
-              if (field.fieldName != "start_of_activity") {
-                TimeOfDay? pickedTime = await showTimePicker(
+    return ValueListenableBuilder(
+      valueListenable: errorNotifiers[field.fieldName]!,
+      builder: (context, error, _) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4.0),
+          child: ListTile(
+            selected: true,
+            selectedTileColor: ColorHelper.white,
+            shape: RoundedRectangleBorder(
+              side: BorderSide(color: error ? Colors.red : Colors.black),
+              borderRadius:
+                  BorderRadius.circular(Responsive.padding(getCtx()!, 1.5)),
+            ),
+            title: Text(
+              field.label ?? "",
+              style: getTextTheme(getCtx()!).bodyLarge?.copyWith(
+                  fontSize: Responsive.fontSize(getCtx()!, isTab? 2.5: 3), color: Colors.grey),
+            ),
+            subtitle: Text(
+              dateString != null && dateString.isNotEmpty
+                  ? (field.fieldName == "start_of_activity"
+                      ? formatDate(
+                          DateTime.parse(dateString)) // Format full date-time
+                      : formatDateTime(DateTime.parse(
+                          dateString))) // Use DateFormat to parse the date string
+                  : tr("selectDate"),
+              style: getTextTheme(getCtx()!)
+                  .bodyLarge
+                  ?.copyWith(fontSize: Responsive.fontSize(getCtx()!, isTab ? 2.7: 3)),
+            ),
+            trailing: const Icon(
+              Icons.calendar_today,
+              color: ColorHelper.buttonBrown,
+            ),
+            onTap: () async {
+              if (field.fieldName != "date_and_time_of_the_inspection") {
+                DateTime? pickedDate = await showDatePicker(
                   context: getCtx()!,
-                  initialTime: TimeOfDay.now(),
+                  locale: Locale(getCtx()!.locale.languageCode),
+                  initialDate: DateTime.now(),
+                  firstDate: DateTime(1900),
+                  lastDate: DateTime.now(),
                   builder: (context, child) {
                     return Theme(
                       data: Theme.of(context).copyWith(
                         colorScheme: const ColorScheme.light(
-                          primary: ColorHelper.buttonBrown,
-                          onPrimary: Colors.white,
-                          onSurface: Colors.black,
+                          primary: ColorHelper.buttonBrown, // Header background
+                          onPrimary: Colors.white, // Header text
+                          onSurface: Colors.black, // Body text
                         ),
-                        timePickerTheme: TimePickerThemeData(
-                          dialBackgroundColor: Colors.white,
-                          hourMinuteColor: WidgetStateColor.resolveWith(
-                              (states) => states.contains(WidgetState.selected)
-                                  ? ColorHelper.buttonBrown
-                                  : Colors.grey.shade200),
+                        textButtonTheme: TextButtonThemeData(
+                          style: TextButton.styleFrom(
+                            foregroundColor:
+                                ColorHelper.buttonBrown, // Button text color
+                          ),
                         ),
                       ),
                       child: child!,
                     );
                   },
                 );
+                if (pickedDate != null) {
+                  errorNotifiers[field.fieldName]!.value = false;
+                  if (field.fieldName != "start_of_activity") {
+                    TimeOfDay? pickedTime = await showTimePicker(
+                      context: getCtx()!,
+                      initialTime: TimeOfDay.now(),
+                      builder: (context, child) {
+                        return Theme(
+                          data: Theme.of(context).copyWith(
+                            colorScheme: const ColorScheme.light(
+                              primary: ColorHelper.buttonBrown,
+                              onPrimary: Colors.white,
+                              onSurface: Colors.black,
+                            ),
+                            timePickerTheme: TimePickerThemeData(
+                              dialBackgroundColor: Colors.white,
+                              hourMinuteColor: WidgetStateColor.resolveWith(
+                                  (states) => states.contains(WidgetState.selected)
+                                      ? ColorHelper.buttonBrown
+                                      : Colors.grey.shade200),
+                            ),
+                          ),
+                          child: child!,
+                        );
+                      },
+                    );
 
-                if (pickedTime != null) {
-                  // Combine date and time
-                  DateTime finalDateTime = DateTime(
-                    pickedDate.year,
-                    pickedDate.month,
-                    pickedDate.day,
-                    pickedTime.hour,
-                    pickedTime.minute,
-                  );
-                  // Format the combined date and time as needed
-                  // String formattedDateTime
+                    if (pickedTime != null) {
+                      // Combine date and time
+                      DateTime finalDateTime = DateTime(
+                        pickedDate.year,
+                        pickedDate.month,
+                        pickedDate.day,
+                        pickedTime.hour,
+                        pickedTime.minute,
+                      );
+                      // Format the combined date and time as needed
+                      // String formattedDateTime
 
-                  getCtx()?.read<SurveyCubit>().updateSurveyData(
-                      enterPriseIndex,
-                      field.fieldName ?? "",
-                      finalDateTime.toString(),
-                      isUpdateUI: true);
+                      getCtx()?.read<SurveyCubit>().updateSurveyData(
+                          enterPriseIndex,
+                          field.fieldName ?? "",
+                          finalDateTime.toString(),
+                          isUpdateUI: true);
+                    }
+                  } else {
+                    getCtx()?.read<SurveyCubit>().updateSurveyData(enterPriseIndex,
+                        field.fieldName ?? "", pickedDate.toString(),
+                        isUpdateUI: true);
+                  }
                 }
-              } else {
-                getCtx()?.read<SurveyCubit>().updateSurveyData(enterPriseIndex,
-                    field.fieldName ?? "", pickedDate.toString(),
-                    isUpdateUI: true);
               }
-            }
-          }
-        },
-      ),
+            },
+          ),
+        );
+      }
     );
   }
 

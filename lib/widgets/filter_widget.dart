@@ -16,7 +16,7 @@ import '../helper/dialog_helper.dart';
 import '../helper/responsive_helper.dart';
 
 class MultiFilterWidget extends StatefulWidget {
-  MultiFilterWidget({super.key});
+  const MultiFilterWidget({super.key});
 
   @override
   _MultiFilterWidgetState createState() => _MultiFilterWidgetState();
@@ -225,7 +225,6 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
 
                             },
                             behavior: HitTestBehavior.opaque,
-
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [Text("Section", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
@@ -245,6 +244,53 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                         ],
                       ),
                     ),
+                    GestureDetector(
+                      onTap: () {
+                        String? region = getCtx()!.read<SurveyCubit>().showSelectedRegionFilter();
+                        if((region?? '').isNotEmpty) {
+                          openScreen(
+                            commonSelectedFilter,
+                            args: LinkedHashMap.from({
+                              "data": FilterType.said,
+                              "initialSelection": getCtx()!.read<SurveyCubit>()
+                                  .showSelectedSaidFilter(),
+                            }),
+                          );
+                          getCtx()!.read<SurveyCubit>().getSaidFilterOptions(region!);
+                        }
+                        else{
+                          showOverlayToast(context, "Veuillez sélectionner la municipalité d'abord");
+                        }
+                      },
+                      behavior: HitTestBehavior.opaque,
+                      child: Padding(
+                        padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text("Said", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)),
+                                Icon(Icons.arrow_forward_ios_outlined),
+                              ],
+                            ),
+                            Padding(
+                              padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
+                              child: Text(
+                                getCtx()!.read<SurveyCubit>().showSelectedSaidFilter(),
+                                style: TextStyle(
+                                  fontSize: MediaQuery.of(context).size.width * 0.03,
+                                  color: ColorHelper.text,
+                                ),
+                              ),
+                            ),],
+                        ),
+                      ),
+                    ),
+                    Divider(color: ColorHelper.containerBorder),
+
+
 
                     // Parcel Number Filter
                     Padding(
@@ -316,16 +362,6 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                               children: [Text("Filtrer par date", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)), Icon(Icons.arrow_forward_ios_outlined)],
                             ),
                           ),
-                          // if (creationDateFilter != null)
-                          //   Padding(
-                          //     padding: EdgeInsets.all(Responsive.padding(context, 3)),
-                          //     child: Text(
-                          //         ' ${formatDate(creationDateFilter!.start)} ${tr("to")} ${formatDate(creationDateFilter!.end)}',
-                          //         style: TextStyle(
-                          //             fontSize: MediaQuery.of(context).size.width * 0.03,
-                          //             fontWeight: FontWeight.normal,
-                          //             color: ColorHelper.text)),
-                          //   ),
                           Padding(
                             padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                             child: Text(
@@ -336,6 +372,20 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                               ),
                             ),
                           ),
+                          Divider(color: ColorHelper.containerBorder),
+
+
+
+                          // if (creationDateFilter != null)
+                          //   Padding(
+                          //     padding: EdgeInsets.all(Responsive.padding(context, 3)),
+                          //     child: Text(
+                          //         ' ${formatDate(creationDateFilter!.start)} ${tr("to")} ${formatDate(creationDateFilter!.end)}',
+                          //         style: TextStyle(
+                          //             fontSize: MediaQuery.of(context).size.width * 0.03,
+                          //             fontWeight: FontWeight.normal,
+                          //             color: ColorHelper.text)),
+                          //   ),
                           Divider(color: ColorHelper.containerBorder),
                         ],
                       ),

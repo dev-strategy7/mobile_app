@@ -185,6 +185,16 @@ class SurveyCubit extends Cubit<SurveyState> {
         : '';
   }
 
+  showSelectedSaidFilter() {
+    String selectedMunicipality = state.currentFilter?.firstWhere(
+            (filter) => filter.contains('said'),
+        orElse: () => null)?[2] ??
+        "";
+    return selectedMunicipality != ""
+        ? selectedMunicipality
+        : '';
+  }
+
   showSelectedDateFilter() {
     String selectedDateRange = state.currentFilter
             ?.firstWhere((filter) => filter.contains('created_datetime'),
@@ -432,6 +442,46 @@ class SurveyCubit extends Cubit<SurveyState> {
       } else {
         var res = await ApiHelper().getSectionByUser();
         emit(state.copyWith(userSections: res, cadState: ProcessState.done));
+      }
+    } on ApiFailure catch (e) {
+      debugPrint("user sections error ${e.message.toString()}");
+      if (e.code == 401) {
+        await getCtx()!.read<AuthCubit>().refreshToken();
+        await getUserSections();
+        getCtx();
+      } else if (e.code == 403) {
+        toast(getCtx()!, tr("unauthorized"), isError: false);
+        debugPrint("User do not have permission to access this api");
+        emit(state.copyWith( cadState: ProcessState.done));
+
+      } else {
+        debugPrint("user sections ${e.message.toString()}");
+        getCtx();
+        emit(state.copyWith( cadState: ProcessState.done));
+
+      }
+    } catch (error) {
+      debugPrint("user sections ${error.toString()}");
+      emit(state.copyWith( cadState: ProcessState.done));
+
+    }
+    return [];
+  }
+
+  getSaidFilterOptions(String region) async {
+    try {
+      emit(state.copyWith(cadState: ProcessState.loading, saidFilterOptions: []));
+
+      List<ConnectivityResult> connectivityStatus =
+      await ConnectivityService().getConnectivityStatus();
+
+      if (connectivityStatus.contains(ConnectivityResult.none)) {
+        state.saidFilterOptions = [];
+      } else {
+        var res = await ApiHelper().getSaidFilterOptions(region);
+        emit(state.copyWith(saidFilterOptions: res));
+        await Future.delayed(const Duration(microseconds: 100));
+        emit(state.copyWith(cadState: ProcessState.done));
       }
     } on ApiFailure catch (e) {
       debugPrint("user sections error ${e.message.toString()}");
@@ -3095,6 +3145,7 @@ class SurveyState {
   bool isTokenValid = false;
   bool? filterOn;
   List? municipalitiesRegions;
+  List? saidFilterOptions;
   List? parcelNumbers;
   List<PlatformFile>? userCameraData;
   List<PlatformFile>? identityUserCameraData;
@@ -3163,6 +3214,7 @@ class SurveyState {
       this.filterOn,
       this.cadastralMapEnterpriseData,
       this.userCameraData,
+        this.saidFilterOptions,
       this.municipalitiesRegions,
       this.identityUserCameraData,
       this.currentFilter,
@@ -3216,6 +3268,7 @@ class SurveyState {
           List<PlatformFile>? userCameraData,
           bool isTokenValid = false,
           List? municipalitiesRegions,
+            List? saidFilterOptions,
           Map<String, dynamic>? regionCounts,
           int? selectedForm,
           List<Polygon>? geoPolygons,
@@ -3294,6 +3347,7 @@ class SurveyState {
         userCameraData: userCameraData ?? this.userCameraData,
         municipalitiesRegions:
             municipalitiesRegions ?? this.municipalitiesRegions,
+        saidFilterOptions: saidFilterOptions ?? this.saidFilterOptions,
         filterOn: filterOn ?? this.filterOn,
         identityUserCameraData:
             identityUserCameraData ?? this.identityUserCameraData,

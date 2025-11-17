@@ -178,7 +178,7 @@ class TextFieldWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(borderRadius ?? 3),
         ),
         focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.black),
+          borderSide: BorderSide(color: isValid ? Colors.black : Colors.red),
           borderRadius: BorderRadius.circular(borderRadius ?? 3),
         ),
         disabledBorder: OutlineInputBorder(

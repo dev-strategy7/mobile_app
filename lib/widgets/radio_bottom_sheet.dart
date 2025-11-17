@@ -15,13 +15,14 @@ class RadioBottomSheet extends StatefulWidget {
   final int enterPriseIndex;
   final int formIndex;
   final bool isTab;
+  final Map<String, ValueNotifier<bool>> error;
 
   const RadioBottomSheet(
       {required this.field,
         this.isTab = false,
       required this.provider,
       required this.enterPriseIndex,
-      super.key, required this.formIndex});
+      super.key, required this.formIndex, required this.error});
 
   @override
   State<RadioBottomSheet> createState() => _RadioBottomSheetState();
@@ -69,36 +70,42 @@ class _RadioBottomSheetState extends State<RadioBottomSheet> {
             ? getDisplayTextFromValue(selectedValue, items) ?? selectedValue
             : widget.field.label ?? tr('select');
 
-        return GestureDetector(
-          onTap: () {
-            _showBottomSheet(context, items ?? [], selectedValue);
-          },
-          child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: Responsive.padding(context, 3),
-              vertical: Responsive.padding(context, widget.isTab ? 2 : 3),
-            ),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.black),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    displayText,
-                    style: TextStyle(
-                      color: selectedValue == null ? Colors.grey : Colors.black,
-                      fontSize: Responsive.fontSize(context, widget.isTab ? 2.5:3),
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+        return ValueListenableBuilder(
+          valueListenable: widget.error[widget.field.fieldName]!,
+          builder: (context, error, _) {
+            return GestureDetector(
+              onTap: () {
+                _showBottomSheet(context, items ?? [], selectedValue);
+                widget.error[widget.field.fieldName]!.value = false;
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: Responsive.padding(context, 3),
+                  vertical: Responsive.padding(context, widget.isTab ? 2 : 3),
                 ),
-                Icon(Icons.arrow_drop_down, color: Colors.grey),
-              ],
-            ),
-          ),
+                decoration: BoxDecoration(
+                  border: Border.all(color: error? Colors.red: Colors.black),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        displayText,
+                        style: TextStyle(
+                          color: selectedValue == null ? Colors.grey : Colors.black,
+                          fontSize: Responsive.fontSize(context, widget.isTab ? 2.5:3),
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Icon(Icons.arrow_drop_down, color: Colors.grey),
+                  ],
+                ),
+              ),
+            );
+          }
         );
       },
     );

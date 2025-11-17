@@ -33,6 +33,7 @@ class EnterpriseDetailScreen extends StatefulWidget {
   EnterPriseData enterPriseData = EnterPriseData();
   int index = 0;
   CadastralData parcelCadastral = CadastralData();
+  final ValueNotifier<bool> error = ValueNotifier(false);
   SurveyStatus status = SurveyStatus.pendingVerification;
   Polygon? selectedPolygon;
   List<Polygon<Object>> polygons = [];
@@ -663,6 +664,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                   setState(() {
                                     data.selectedForm = index;
                                   });
+                                  widget.error.value = false;
                                 },
                                 tabs: [
                                   Tab(text: tr("identityForm")),
@@ -702,28 +704,33 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                                     ),
                                                   ],
                                                 ),
-                                                TextField(
-                                                  style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
-                                                  controller: TextEditingController(text: data.list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"] ?? ""),
-                                                  decoration: InputDecoration(
-                                                    hintText: 'Nom ou raison sociale',
-                                                    hintStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black38, fontWeight: FontWeight.w400),
-                                                    focusedBorder: OutlineInputBorder(
-                                                      borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
-                                                      borderRadius: BorderRadius.circular(8),
-                                                    ),
-                                                    enabledBorder: OutlineInputBorder(
-                                                      borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
-                                                      borderRadius: BorderRadius.circular(8),
-                                                    ),
-                                                    border: OutlineInputBorder(
-                                                      borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
-                                                      borderRadius: BorderRadius.circular(8),
-                                                    ),
-                                                  ),
-                                                  onChanged: (value) {
-                                                    getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(widget.index, 'name_or_trade_name', value.trim());
-                                                  },
+                                                ValueListenableBuilder<bool>(
+                                                  builder: (context, error, _) {
+                                                    return TextField(
+                                                      style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                                                      controller: TextEditingController(text: data.list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"] ?? ""),
+                                                      decoration: InputDecoration(
+                                                        hintText: 'Nom ou raison sociale',
+                                                        hintStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black38, fontWeight: FontWeight.w400),
+                                                        focusedBorder: OutlineInputBorder(
+                                                          borderSide: BorderSide(color: error ? Colors.red :ColorHelper.buttonBrown, width: 2),
+                                                          borderRadius: BorderRadius.circular(8),
+                                                        ),
+                                                        enabledBorder: OutlineInputBorder(
+                                                          borderSide: BorderSide(color: error ? Colors.red : ColorHelper.buttonBrown, width: 1),
+                                                          borderRadius: BorderRadius.circular(8),
+                                                        ),
+                                                        border: OutlineInputBorder(
+                                                          borderSide: BorderSide(color: error ? Colors.red : ColorHelper.buttonBrown, width: 1),
+                                                          borderRadius: BorderRadius.circular(8),
+                                                        ),
+                                                      ),
+                                                      onChanged: (value) {
+                                                        widget.error.value = false;
+                                                        getCtx()!.read<SurveyCubit>().updateIdentitySurveyData(widget.index, 'name_or_trade_name', value.trim());
+                                                      },
+                                                    );
+                                                  }, valueListenable: widget.error,
                                                 ),
                                                 buildAttachmentSection(
                                                   enterpriseIndex: widget.index,
@@ -819,29 +826,34 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                             ],
                                           ),
 
-                                          TextField(
-                                            style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
-                                            controller: TextEditingController(text: data.list![widget.index].formPostData?['detail']["name_or_business_name"] ?? ""),
-                                            autofocus: false,
-                                            decoration: InputDecoration(
-                                              hintText: 'Nom ou raison sociale',
-                                              hintStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black38, fontWeight: FontWeight.w400),
-                                              focusedBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 2),
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                              enabledBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                              border: OutlineInputBorder(
-                                                borderSide: BorderSide(color: ColorHelper.buttonBrown, width: 1),
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                            ),
-                                            onChanged: (value) {
-                                              getCtx()!.read<SurveyCubit>().updateSurveyData(widget.index, 'name_or_business_name', value.trim());
-                                            },
+                                          ValueListenableBuilder(
+                                            builder: (context, error, _) {
+                                              return TextField(
+                                                style: FontHelper.smallStyle(color: Colors.black, fontWeight: FontWeight.w400),
+                                                controller: TextEditingController(text: data.list![widget.index].formPostData?['detail']["name_or_business_name"] ?? ""),
+                                                autofocus: false,
+                                                decoration: InputDecoration(
+                                                  hintText: 'Nom ou raison sociale',
+                                                  hintStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: Colors.black38, fontWeight: FontWeight.w400),
+                                                  focusedBorder: OutlineInputBorder(
+                                                    borderSide: BorderSide(color: error ? Colors.red :ColorHelper.buttonBrown, width: 2),
+                                                    borderRadius: BorderRadius.circular(8),
+                                                  ),
+                                                  enabledBorder: OutlineInputBorder(
+                                                    borderSide: BorderSide(color: error ? Colors.red : ColorHelper.buttonBrown, width: 1),
+                                                    borderRadius: BorderRadius.circular(8),
+                                                  ),
+                                                  border: OutlineInputBorder(
+                                                    borderSide: BorderSide(color: error ? Colors.red : ColorHelper.buttonBrown, width: 1),
+                                                    borderRadius: BorderRadius.circular(8),
+                                                  ),
+                                                ),
+                                                onChanged: (value) {
+                                                  widget.error.value = false;
+                                                  getCtx()!.read<SurveyCubit>().updateSurveyData(widget.index, 'name_or_business_name', value.trim());
+                                                },
+                                              );
+                                            }, valueListenable: widget.error,
                                           ),
 
                                           // SizedBox(height: Responsive.boxH(context, 2)),
@@ -1005,6 +1017,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                         if (data.list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"] == null || data.list![widget.index].identifyFormPostData?['detail']["name_or_trade_name"].toString().isEmpty == true) {
                                           isValid = false;
                                           errorMessage = "Enterprise name is required";
+                                          widget.error.value = true;
                                           break;
                                         }
                                         if (field.required == 1 && (data.list![widget.index].identifyFormPostData?['detail'][field.fieldName ?? ""] == null || data.list![widget.index].identifyFormPostData?['detail'][field.fieldName ?? ""].toString().isEmpty == true)) {
@@ -1051,6 +1064,7 @@ class _EnterpriseDetailScreenState extends State<EnterpriseDetailScreen> with Wi
                                         if (data.list![widget.index].formPostData?['detail']["name_or_business_name"] == null || data.list![widget.index].formPostData?['detail']["name_or_business_name"].toString().isEmpty == true) {
                                           isValid = false;
                                           errorMessage = "Le nom de l’entreprise est obligatoire";
+                                          widget.error.value = true;
                                           break;
                                         }
                                         if (field.required == 1 && (data.list![widget.index].formPostData?['detail'][field.fieldName ?? ""] == null || data.list![widget.index].formPostData?['detail'][field.fieldName ?? ""].toString().isEmpty == true)) {
