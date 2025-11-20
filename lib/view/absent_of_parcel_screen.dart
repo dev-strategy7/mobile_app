@@ -307,7 +307,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
                   }
 
                   if (allowedExtensions.isEmpty) {
-                    toast(context, "Maximum files reached", isError: true);
+                    toast(context, tr("maximumFilesReached"), isError: true);
                     return;
                   }
 
@@ -470,7 +470,7 @@ class AbsentOfParcelScreen extends StatelessWidget {
               if (state.createAbsentOfActivityState == ProcessState.done) {
                 back(); // navigate only when done
               } else if (state.createAbsentOfActivityState == ProcessState.error) {
-                toast(context, "Failed to upload", isError: true);
+                toast(context, tr("failedToUpload"), isError: true);
               }
             },
             child: BlocBuilder<SurveyCubit, SurveyState>(
@@ -777,24 +777,18 @@ class AbsentOfParcelScreen extends StatelessWidget {
                                           );
                                         },
                                         onSave: () async {
-
                                           String errorMessage = "";
-      
                                           await getCtx()!.read<SurveyCubit>().addAbsentOfActivity();
-      
                                           if ((state.absentOfActivity?.files ?? []).isEmpty ||
                                               (state.absentOfActivity?.detail?.details ?? "").isEmpty) {
                                             errorMessage = "${tr("pleaseAddAllRequiredField")}/${tr("files")}";
                                             isValid = false;
                                           }
-      
                                           if (!isValid) {
                                             toast(context, errorMessage, isError: true);
                                             return;
                                           }
-      
                                      await getCtx()!.read<SurveyCubit>().createAbsentOfActivityDetails(parcelCadastral);
-      
                                    },
                                      areAllFieldsFilled:true  )
                                ],

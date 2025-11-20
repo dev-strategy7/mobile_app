@@ -130,7 +130,7 @@ class _NewScreenState extends State<NewScreen> {
         ["region", "like", region]
       ];
 
-      await getCtx()!.read<SurveyCubit>().getCadastralParcels(filters: filters);
+      await getCtx()!.read<SurveyCubit>().getCadastralParcels(filters: filters, isFirst: true);
     } catch (e) {
       debugPrint("Error fetching data: ${e.toString()}");
     } finally {
@@ -215,7 +215,7 @@ class _NewScreenState extends State<NewScreen> {
                             child: ValueListenableBuilder(
                               valueListenable: widget.tabIndex,
                               builder: (BuildContext context, tabIndex, Widget? child) {
-                                if(data.cadState == ProcessState.loading){
+                                if(data.cadState1 == ProcessState.loading){
                                   return Center(
                                     child: CircularProgressIndicator(),
                                   );

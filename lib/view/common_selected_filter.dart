@@ -18,7 +18,8 @@ enum FilterType {
   sections,
   dateRange,
   parcelNumbers,
-  said
+  said,
+  surveyType
 
 }
 
@@ -58,7 +59,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   String? _selectedSortOption;
   String? _selectedRegion;
   String? _selectedMunicipality;
-  String? _selectedSaid;
+  List<String>? _selectedSaid = [];
+  String? _selectedSurveyType;
   List? _selectedParcelNumbers;
   List<String>? _selectedSections = [];
   DateTime? _fromDate;
@@ -80,7 +82,9 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         case FilterType.sections:
           _selectedSections = widget.initialSelections;
         case FilterType.said:
-          _selectedSaid = widget.initialSelections.split(':').last.trim();
+          _selectedSaid = widget.initialSelections;
+        case FilterType.surveyType:
+          _selectedSurveyType = widget.initialSelections;
         case FilterType.parcelNumbers:
           _selectedParcelNumbers=widget.initialSelections;
 
@@ -299,7 +303,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
     );
   }
 
-  Widget _buildSaidFilter() {
+  Widget _buildSaidFilter(){
 
     return BlocBuilder<SurveyCubit, SurveyState>(
       builder: (context,state) {
@@ -336,7 +340,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                       activeColor: ColorHelper.buttonBrown,
                       title: Text(municipality,style:FontHelper.captionStyle(isTab: DeviceType.isTablet(context),fontWeight: FontWeight.w400,
                           color: ColorHelper.textTitle),),
-                      value: _selectedSaid == municipality,
+                      value: _selectedSaid?.contains(municipality),
                       onChanged: (bool? value) {
                         var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
                         filterData?.removeWhere((f) => f[0] == 'section');
@@ -344,9 +348,9 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
 
                         setState(() {
                           if (value == true) {
-                            _selectedSaid = municipality;
+                            _selectedSaid?.add(municipality);
                           } else {
-                            _selectedSaid = '';
+                            _selectedSaid?.remove(municipality);
                             var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
                             filterData?.removeWhere((f) => f[0] == 'said');
                             getCtx()!.read<SurveyCubit>().updateFilter();
@@ -365,6 +369,46 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
     );
   }
 
+  Widget _buildSurveyTypeFilter() {
+    var municipalities = ['Business Control Survey', 'Business Identification Survey', 'Absence of economic activity on the cadastral parcel'];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
+          child: Text(
+            "Sélectionnez la commune à afficher",
+            style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
+          ),
+        ),
+        ...municipalities.map((municipality) {
+          return Column(
+            children: [
+              Padding(
+                padding:  EdgeInsets.symmetric(vertical: DeviceType.isTablet(context)? 16 : 0),
+                child: CheckboxListTile(
+                  activeColor: ColorHelper.buttonBrown,
+                  title: Text(municipality,style:FontHelper.captionStyle(isTab: DeviceType.isTablet(context),fontWeight: FontWeight.w400,
+                      color: ColorHelper.textTitle),),
+                  value: _selectedSurveyType == municipality,
+                  onChanged: (bool? value) {
+                    setState(() {
+                      if (value == true) {
+                        _selectedSurveyType = municipality;
+                      } else {
+                        _selectedMunicipality = '';
+                      }
+                    });
+                  },
+                ),
+              ),
+              const Divider(height: 1, thickness: 1),
+            ],
+          );
+        }),
+      ],
+    );
+  }
 
   Widget _buildSectionsFilter() {
     if (sectionsData == null) {
@@ -483,42 +527,78 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                 initiallyExpanded: filteredMunicipalities.length == 1,
                 title: Text(
                   municipality,
-                  style:
-                  FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
+                  style: FontHelper.bodyStyle(
+                    isTab: DeviceType.isTablet(context),
+                    color: ColorHelper.textTitle,
+                  ),
                 ),
-                children: filteredSections.map((section) {
-                  return Column(
-                    children: [
-                      CheckboxListTile(
-                        title: Text(section,style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),fontWeight: FontWeight.w400, color: ColorHelper.textTitle,)),
-                        value: _selectedSections?.contains(section),
-                        activeColor: ColorHelper.buttonBrown,
-                        onChanged: (bool? value) {
-                          setState(() {
-                            if (value == true) {
-                              _selectedSections?.add(section);
-                            } else {
-                              _selectedSections?.remove(section);
-                              if ((_selectedSections ?? []).isEmpty) {
-                                var filterData = getCtx()!
-                                    .read<SurveyCubit>()
-                                    .state
-                                    .currentFilter;
-                                filterData?.removeWhere(
-                                        (f) => f[0] == 'section');
-                                getCtx()!
-                                    .read<SurveyCubit>()
-                                    .updateFilter();
-                              }
-                            }
-                          });
-                        },
+
+                children: [
+                  CheckboxListTile(
+                    title: Text(
+                      "Tout sélectionner",
+                      style: FontHelper.captionStyle(
+                        isTab: DeviceType.isTablet(context),
+                        fontWeight: FontWeight.bold,
+                        color: ColorHelper.textTitle,
                       ),
-                      const Divider(height: 1, thickness: 1),
-                    ],
-                  );
-                }).toList(),
+                    ),
+
+                    value: filteredSections.every(
+                          (s) => _selectedSections?.contains(s) ?? false,
+                    ),
+                    activeColor: ColorHelper.buttonBrown,
+
+                    onChanged: (bool? value) {
+                      setState(() {
+                        if (value == true) {
+                          for (var s in filteredSections) {
+                            if (!(_selectedSections?.contains(s) ?? false)) {
+                              _selectedSections?.add(s);
+                            }
+                          }
+                        } else {
+                          for (var s in filteredSections) {
+                            _selectedSections?.remove(s);
+                          }
+                        }
+                      });
+                    },
+                  ),
+
+                  const Divider(height: 1, thickness: 1),
+
+                  ...filteredSections.map((section) {
+                    return Column(
+                      children: [
+                        CheckboxListTile(
+                          title: Text(
+                            '$municipality - $section',
+                            style: FontHelper.captionStyle(
+                              isTab: DeviceType.isTablet(context),
+                              fontWeight: FontWeight.w400,
+                              color: ColorHelper.textTitle,
+                            ),
+                          ),
+                          value: _selectedSections?.contains(section),
+                          activeColor: ColorHelper.buttonBrown,
+                          onChanged: (bool? value) {
+                            setState(() {
+                              if (value == true) {
+                                _selectedSections?.add(section);
+                              } else {
+                                _selectedSections?.remove(section);
+                              }
+                            });
+                          },
+                        ),
+                        const Divider(height: 1, thickness: 1),
+                      ],
+                    );
+                  }).toList(),
+                ],
               );
+
             },
           )
               :  Center(child: Text("Aucune section disponible",style:  FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),)),
@@ -740,6 +820,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         return _buildParcelNumbers();
       case FilterType.dateRange:
         return _buildDateRangeFilter();
+      case FilterType.surveyType:
+        return _buildSurveyTypeFilter();
       case null:
         // TODO: Handle this case.
         throw UnimplementedError();
@@ -783,7 +865,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               filter.length >= 3 &&
               filter[0] == 'said');
         }
-        if((_selectedSaid??"").isNotEmpty) {
+        if((_selectedSaid??[]).isNotEmpty) {
           currentFilters?.add(["said", "=", _selectedSaid]);
 
           // getCtx()!.read<SurveyCubit>().updateFilter(filter: ["municipality", "like", _selectedMunicipality]);
@@ -835,7 +917,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
 
           ]);
 
-
+      case FilterType.surveyType:
+        getCtx()!.read<SurveyCubit>().updateSurveyType(_selectedSurveyType ?? '');
       case null:
         throw UnimplementedError();
     }

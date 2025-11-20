@@ -195,11 +195,10 @@
   "visited": "Visitée",
   "toVisit": "À visiter",
   "selectAllSections": "Sélectionnez toutes les sections à afficher",
-  "filter": "Filtre"
-
-
-
-
+  "filter": "Filtre",
+  "locationNotAvailable": "Localisation indisponible",
+  "maximumFilesReached" :"Nombre maximal de fichiers atteint",
+  "failedToUpload": "Échec du téléchargement"
 
 
 

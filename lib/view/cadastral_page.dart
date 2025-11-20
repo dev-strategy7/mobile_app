@@ -88,7 +88,7 @@ class CadastralPage extends StatelessWidget {
                             final Position? position =
                                 snapshot.hasData ? snapshot.data : null;
                             if (position ==null) {
-                              toast(context, 'Location not available');
+                              toast(context, tr('locationNotAvailable'));
                             } else {}
                             return FlutterMap(
                               options: MapOptions(
@@ -115,7 +115,7 @@ class CadastralPage extends StatelessWidget {
                                   tileProvider: CachedTileProvider(
                                     store: HiveCacheStore(
                                       cacheDirectory,
-                                    ), // Cache duration (optional)
+                                    ),
                                   ),
                                 ),
                                 Stack(

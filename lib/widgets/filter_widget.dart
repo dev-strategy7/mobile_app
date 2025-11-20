@@ -278,7 +278,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                             Padding(
                               padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                               child: Text(
-                                getCtx()!.read<SurveyCubit>().showSelectedSaidFilter(),
+                                getCtx()!.read<SurveyCubit>().showSelectedSaidFilter().join(', '),
                                 style: TextStyle(
                                   fontSize: MediaQuery.of(context).size.width * 0.03,
                                   color: ColorHelper.text,
@@ -372,8 +372,6 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                               ),
                             ),
                           ),
-                          Divider(color: ColorHelper.containerBorder),
-
 
 
                           // if (creationDateFilter != null)
@@ -387,6 +385,87 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                           //             color: ColorHelper.text)),
                           //   ),
                           Divider(color: ColorHelper.containerBorder),
+                          GestureDetector(
+                            onTap: () {
+                              openScreen(
+                                commonSelectedFilter,
+                                args: LinkedHashMap.from({
+                                  "data": FilterType.surveyType,
+                                  "initialSelection": getCtx()!.read<SurveyCubit>().state.selectedSurveyType,
+                                }),
+                              );
+                            },
+                            behavior: HitTestBehavior.opaque,
+
+                            child: Padding(
+                              padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text("Survey type", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)),
+                                      Icon(Icons.arrow_forward_ios_outlined),
+                                    ],
+                                  ),
+                                  Padding(
+                                    padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
+                                    child: Text(
+                                      getCtx()!.read<SurveyCubit>().state.selectedSurveyType ?? '',
+                                      style: TextStyle(
+                                        fontSize: MediaQuery.of(context).size.width * 0.03,
+                                        color: ColorHelper.text,
+                                      ),
+                                    ),
+                                  ),
+                                  Divider(color: ColorHelper.containerBorder),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          GestureDetector(
+                            onTap: () {
+                              openScreen(
+                                commonSelectedFilter,
+                                args: LinkedHashMap.from({
+                                  "data": FilterType.surveyType,
+                                  "initialSelection": getCtx()!.read<SurveyCubit>().state.selectedSurveyType,
+                                }),
+                              );
+                            },
+                            behavior: HitTestBehavior.opaque,
+
+                            child: Padding(
+                              padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text("Survey type", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)),
+                                      Icon(Icons.arrow_forward_ios_outlined),
+                                    ],
+                                  ),
+                                  Padding(
+                                    padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
+                                    child: Text(
+                                      getCtx()!.read<SurveyCubit>().state.selectedSurveyType ?? '',
+                                      style: TextStyle(
+                                        fontSize: MediaQuery.of(context).size.width * 0.03,
+                                        color: ColorHelper.text,
+                                      ),
+                                    ),
+                                  ),
+                                  Divider(color: ColorHelper.containerBorder),
+                                ],
+                              ),
+                            ),
+                          ),
+
+
                         ],
                       ),
                     ),
@@ -421,6 +500,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                       getCtx()!.read<SurveyCubit>().state.currentFilter = [];
                       getCtx()!.read<SurveyCubit>().state.filterOn=false;
                       getCtx()!.read<SurveyCubit>().state.selectedSortOption=null;
+                      getCtx()!.read<SurveyCubit>().state.selectedSurveyType=null;
                       getCtx()!.read<SurveyCubit>().getCadastralParcels();
                       Navigator.pop(context);
                     },

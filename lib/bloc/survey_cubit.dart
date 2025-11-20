@@ -165,6 +165,12 @@ class SurveyCubit extends Cubit<SurveyState> {
     emit(state.copyWith(currentFilter: filterData??state.currentFilter,selectedSortOption: sort));
   }
 
+  updateSurveyType(String type){
+    emit(state.copyWith(selectedSurveyType: type));
+  }
+
+
+
   showSelectedRegionFilter() {
     String selectedRegion = state.currentFilter?.firstWhere(
             (filter) => filter.contains('region'),
@@ -185,14 +191,14 @@ class SurveyCubit extends Cubit<SurveyState> {
         : '';
   }
 
+
+
   showSelectedSaidFilter() {
-    String selectedMunicipality = state.currentFilter?.firstWhere(
+    List<String> selectedMunicipality = state.currentFilter?.firstWhere(
             (filter) => filter.contains('said'),
         orElse: () => null)?[2] ??
-        "";
-    return selectedMunicipality != ""
-        ? selectedMunicipality
-        : '';
+        [];
+    return selectedMunicipality;
   }
 
   showSelectedDateFilter() {
@@ -526,7 +532,6 @@ class SurveyCubit extends Cubit<SurveyState> {
     if(state.connectionStatus==ConnectivityStatus.online){
       RouteResponse responseRoute=await ApiHelper().getRouteMaps(profile, start, end);
       emit(state.copyWith(routesResponses: responseRoute));
-
     }
 
   }
@@ -544,6 +549,25 @@ class SurveyCubit extends Cubit<SurveyState> {
         ),
       );
     }
+  }
+
+  isAbsence(){
+    if(state.selectedSurveyType == 'Absence of economic activity on the cadastral parcel'){
+      return 'Yes';
+    }
+    return 'No';
+  }
+  isIdentification(){
+    if(state.selectedSurveyType == 'Business Identification Survey'){
+      return '1';
+    }
+    return '0';
+  }
+  isBusinessControl(){
+    if(state.selectedSurveyType == 'Business Control Survey'){
+      return '1';
+    }
+    return '0';
   }
 
   void clearAbsentOfActivityFiles() {
@@ -1281,7 +1305,7 @@ class SurveyCubit extends Cubit<SurveyState> {
   Future<CadestralSurveyData?> getCadastralParcelsWithFilters(
       {limitStart}) async {
     try {
-      emit(state.copyWith(cadState: ProcessState.loading));
+      emit(state.copyWith(cadState1: ProcessState.loading));
       List<ConnectivityResult> connectivityStatus =
           await ConnectivityService().getConnectivityStatus();
 
@@ -1299,12 +1323,12 @@ class SurveyCubit extends Cubit<SurveyState> {
 
         if (surveyData != null) {
           emit(state.copyWith(
-              cadState: ProcessState.done, cadastralParcel: surveyData));
+              cadState1: ProcessState.done, cadastralParcel: surveyData));
         } else {
           toast(getCtx(getCtx())!, tr("noInternet"), isError: true);
         }
       } else {
-        emit(state.copyWith(cadState: ProcessState.loading));
+        emit(state.copyWith(cadState1: ProcessState.loading));
         // Map<String, String>? queryParameters;
         // bool? containsFilter = state.currentFilter?.any((filter) =>
         // filter.contains('region') ||
@@ -1319,6 +1343,9 @@ class SurveyCubit extends Cubit<SurveyState> {
           'filters': jsonEncode(state.currentFilter),
           'user': user,
           'limit_start': limitStart??'0',
+          'is_absence_of_economic_activity' : isAbsence(),
+          'enterprise':isBusinessControl(),
+          'enterprise_identification': isIdentification(),
           'limit_page_length': '5',
           'order_by': state.selectedSortOption == "ascending" ? 'creation asc' : 'creation desc',
           // Add the filters to query parameters
@@ -1327,10 +1354,10 @@ class SurveyCubit extends Cubit<SurveyState> {
           queryParams['visited'] = state.isVisited.toString();
         }
         var res = await ApiHelper().getSurveyData(queryParams);
-        emit(state.copyWith(cadState: ProcessState.done, cadastralParcel: res));
+        emit(state.copyWith(cadState1: ProcessState.done, cadastralParcel: res));
       }
     } on ApiFailure catch (e) {
-      emit(state.copyWith(cadState: ProcessState.error));
+      emit(state.copyWith(cadState1: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 401) {
         await getCtx()!.read<AuthCubit>().refreshToken();
@@ -1344,14 +1371,16 @@ class SurveyCubit extends Cubit<SurveyState> {
     } catch (error) {
       debugPrint("cadastralParcel ${error.toString()}");
     } finally {
-      emit(state.copyWith(cadState: ProcessState.error));
+      emit(state.copyWith(cadState1: ProcessState.error));
     }
     return null;
   }
 
-  Future<CadestralSurveyData?> getCadastralParcels({filters}) async {
+  Future<CadestralSurveyData?> getCadastralParcels({filters,isFirst = false}) async {
     try {
-      emit(state.copyWith(cadState: ProcessState.loading));
+      if( !isFirst) {
+        emit(state.copyWith(cadState1: ProcessState.loading));
+      }
       List<ConnectivityResult> connectivityStatus =
           await ConnectivityService().getConnectivityStatus();
 
@@ -1369,12 +1398,14 @@ class SurveyCubit extends Cubit<SurveyState> {
 
         if (surveyData != null) {
           emit(state.copyWith(
-              cadState: ProcessState.done, cadastralParcel: surveyData));
+              cadState1: ProcessState.done, cadastralParcel: surveyData));
         } else {
           toast(getCtx(getCtx())!, tr("noInternet"), isError: true);
         }
       } else {
-        emit(state.copyWith(cadState: ProcessState.loading));
+        if(!isFirst) {
+          emit(state.copyWith(cadState1: ProcessState.loading));
+        }
         Map<String, dynamic> queryParameters;
         var user = getCtx()?.read<AuthCubit>().state.userData?.data?.name == 'Administrator' ? getCtx()?.read<AuthCubit>().state.userData?.data?.name : getCtx()?.read<AuthCubit>().state.userData?.data?.email;
 
@@ -1391,10 +1422,10 @@ class SurveyCubit extends Cubit<SurveyState> {
         }
         var res = await ApiHelper().getSurveyData(queryParameters);
         await DbHelper().setSurveyList(res);
-        emit(state.copyWith(cadState: ProcessState.done, cadastralParcel: res));
+        emit(state.copyWith(cadState1: ProcessState.done, cadastralParcel: res));
       }
     } on ApiFailure catch (e) {
-      emit(state.copyWith(cadState: ProcessState.error));
+      emit(state.copyWith(cadState1: ProcessState.error));
       debugPrint("cadastralParcel error ${e.message.toString()}");
       if (e.code == 401) {
         await getCtx()!.read<AuthCubit>().refreshToken();
@@ -1408,7 +1439,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     } catch (error) {
       debugPrint("cadastralParcel ${error.toString()}");
     } finally {
-      emit(state.copyWith(cadState: ProcessState.error));
+      emit(state.copyWith(cadState1: ProcessState.error));
     }
     return null;
   }
@@ -1447,6 +1478,9 @@ class SurveyCubit extends Cubit<SurveyState> {
           'fields': jsonEncode(['*']),
           'filters': jsonEncode([ ["region", "like", region], ...(state.currentFilter ?? []) ]),
           'user': user,
+          'is_absence_of_economic_activity' : isAbsence(),
+          'enterprise':isBusinessControl(),
+          'enterprise_identification': isIdentification(),
           'limit_start': limitStart,
           'limit_page_length': '5',
           'order_by': 'creation desc',
@@ -3121,6 +3155,12 @@ enum ProcessState {
   error,
 }
 
+enum SurveyType{
+  absenceOfActivity,
+  identification,
+  control
+}
+
 enum ConnectivityStatus { online, offline }
 
 enum MarkerLoading { loading, done, none }
@@ -3150,9 +3190,11 @@ class SurveyState {
   List<PlatformFile>? userCameraData;
   List<PlatformFile>? identityUserCameraData;
   List? currentFilter=[];
+  String? selectedSurveyType;
   LatLng? currentLocation;
   List<dynamic>? list = [];
   ProcessState? cadState;
+  ProcessState? cadState1;
   ProcessState? enterPriseLoadingState;
   ProcessState? getTemplateProcessState;
   ProcessState? createSurveyProcessState;
@@ -3218,7 +3260,9 @@ class SurveyState {
       this.municipalitiesRegions,
       this.identityUserCameraData,
       this.currentFilter,
+        this.selectedSurveyType,
       this.cadState = ProcessState.none,
+      this.cadState1 = ProcessState.none,
       this.geoPolygons = const [],
       this.enterPriseLoadingState = ProcessState.none,
       this.getTemplateProcessState = ProcessState.none,
@@ -3276,12 +3320,14 @@ class SurveyState {
           // EnterpriseMapData? mapEnterpriseIdentificationData,
           EnterpriseMapData? cadastralMapEnterpriseData,
           List? currentFilter,
+            String? selectedSurveyType,
           List? parcelNumbers,
           int? cadCount,
           List<PlatformFile>? identityUserCameraData,
           LatLng? currentLocation,
           LinkedHashMap<String, dynamic>? subtitle,
           ProcessState? cadState,
+          ProcessState? cadState1,
           IdentityTemplate? identificationTemplateData,
           Template? templateData,
           EnterPriseLegalForm? dataRes,
@@ -3352,12 +3398,14 @@ class SurveyState {
         identityUserCameraData:
             identityUserCameraData ?? this.identityUserCameraData,
         currentFilter: currentFilter ?? this.currentFilter,
+        selectedSurveyType: selectedSurveyType ?? this.selectedSurveyType,
         geoPolygons: geoPolygons ?? this.geoPolygons,
         cadCount: cadCount ?? this.cadCount,
         dataRes: dataRes ?? this.dataRes,
         mainActivityRes: mainActivityRes ?? this.mainActivityRes,
         currentLocation: currentLocation ?? this.currentLocation,
         cadState: cadState ?? this.cadState,
+        cadState1: cadState1 ?? this.cadState1,
         templateData: templateData ?? this.templateData,
         geoSpatialData: geoSpatialData ?? this.geoSpatialData,
         cadastralCadPlot: cadastralCadPlot ?? this.cadastralCadPlot,

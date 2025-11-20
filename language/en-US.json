@@ -195,6 +195,9 @@
   "visited": "Visited",
   "toVisit": "To Visit",
   "selectAllSections": "Select all sections to display",
-  "filter": "Filter"
+  "filter": "Filter",
+  "locationNotAvailable": "Location not available",
+  "maximumFilesReached" :"Maximum files reached",
+  "failedToUpload": "Failed to upload"
 
 }
