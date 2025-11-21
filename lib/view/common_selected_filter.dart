@@ -885,6 +885,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               filter is List && filter.length >= 3 && filter[0] == 'region');
         }
         currentFilters?.add(["region", "like", _selectedRegion]);
+        getCtx()!.read<SurveyCubit>().state.saidList?.clear();
         // getCtx()!.read<SurveyCubit>().updateFilter(filter: ["region", "like", _selectedRegion]);
 
 
@@ -904,14 +905,6 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
       }
 
       case FilterType.said:
-        final currentFilters = getCtx()!.read<SurveyCubit>().state.currentFilter;
-
-        if (currentFilters != null) {
-          currentFilters.removeWhere((filter) =>
-          filter is List &&
-              filter.length >= 3 &&
-              filter[0] == 'said');
-        }
         if((_selectedSaid??[]).isNotEmpty) {
           getCtx()!.read<SurveyCubit>().addSaidList(_selectedSaid ?? []);
 
@@ -965,7 +958,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
           ]);
 
       case FilterType.surveyType:
-        getCtx()!.read<SurveyCubit>().updateSurveyType(_selectedSurveyType!);
+        getCtx()!.read<SurveyCubit>().updateSurveyType(_selectedSurveyType);
       case FilterType.surveyStatus:
         getCtx()!.read<SurveyCubit>().updateSurveyStatus(_selectedType);
 

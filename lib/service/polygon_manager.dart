@@ -331,6 +331,9 @@ class PolygonManager {
         // Filter parcels inside polygon
         final parcelsInPolygon = <CadastralData>[];
         bool? isAbsentOfActivity;
+        var gtx = getCtx()!.read<SurveyCubit>();
+        var surveyType = gtx.state.selectedSurveyType;
+        var surveyStatus= gtx.state.selectedSurveyStatus;
         for (final datum in candidateParcels??[]) {
           final data = datum.value;
           final lat = double.tryParse(data.latitude ?? "");
@@ -342,38 +345,36 @@ class PolygonManager {
             parcelsInPolygon.add(data);
           }
         }
-        var gtx = getCtx()!.read<SurveyCubit>();
-        var surveyType = gtx.state.selectedSurveyType;
+
         if(surveyType != null) {
-          switch(surveyType){
-            case SurveyType.control:
-              bool hasAbsentOfActivity = parcelsInPolygon.any(
-                      (parcel) => (parcel.enterpriseCount??0) >=1
-              );
-              if (!hasAbsentOfActivity) {
-                continue; // Skip this polygon
-              }
-              break;
-            case SurveyType.identification:
-              bool hasAbsentOfActivity = parcelsInPolygon.any(
-                      (parcel) => (parcel.enterpriseIdentificationCount??0) >= 1
-              );
-              if (!hasAbsentOfActivity) {
-                continue;
-              }
-              break;
-            case SurveyType.absenceOfActivity:
+          if(surveyType==SurveyType.absenceOfActivity){
+
               bool hasAbsentOfActivity = parcelsInPolygon.any(
                       (parcel) => parcel.isAbsenceOfEconomicActivity == "Yes"
               );
               if (!hasAbsentOfActivity) {
                 continue; // Skip this polygon
               }
-              break;
           }
 
         }
-        // Determine polygon color
+        // if((surveyStatus??"").isEmpty || surveyStatus!="Toutes"){
+        //   if(surveyStatus=="Visitees"){
+        //     bool isVisited = parcelsInPolygon.any(
+        //             (parcel) => ((parcel.enterpriseIdentificationCount??0)>0 || (parcel.enterpriseCount??0)>0 || parcel.isAbsenceOfEconomicActivity == "Yes")
+        //     );
+        //     if(isVisited)continue;
+        //   }
+        //   else{
+        //       bool isVisited = parcelsInPolygon.any(
+        //               (parcel) => ((parcel.enterpriseIdentificationCount??0)>0 || (parcel.enterpriseCount??0)>0 || parcel.isAbsenceOfEconomicActivity == "Yes")
+        //       );
+        //       if(!isVisited)continue;
+        //
+        //   }
+        //
+        // }
+
         Color polygonColor;
 
         if (parcelsInPolygon.isEmpty) {
