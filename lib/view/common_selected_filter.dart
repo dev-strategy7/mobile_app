@@ -83,7 +83,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         case FilterType.sections:
           _selectedSections = widget.initialSelections;
         case FilterType.said:
-          _selectedSaid = widget.initialSelections;
+          _selectedSaid = List<String>.from(widget.initialSelections);
         case FilterType.surveyType:
           _selectedSurveyType = widget.initialSelections;
         case FilterType.surveyStatus:
@@ -388,18 +388,12 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                           color: ColorHelper.textTitle),),
                       value: _selectedSaid?.contains(municipality),
                       onChanged: (bool? value) {
-                        var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
-                        filterData?.removeWhere((f) => f[0] == 'section');
-                        getCtx()!.read<SurveyCubit>().updateFilter();
 
                         setState(() {
                           if (value == true) {
                             _selectedSaid?.add(municipality);
                           } else {
                             _selectedSaid?.remove(municipality);
-                            var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
-                            filterData?.removeWhere((f) => f[0] == 'said');
-                            getCtx()!.read<SurveyCubit>().updateFilter();
                           }
                         });
                       },
@@ -910,6 +904,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
       }
 
       case FilterType.said:
+        final currentFilters = getCtx()!.read<SurveyCubit>().state.currentFilter;
 
         if (currentFilters != null) {
           currentFilters.removeWhere((filter) =>
@@ -918,7 +913,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
               filter[0] == 'said');
         }
         if((_selectedSaid??[]).isNotEmpty) {
-          currentFilters?.add(["said", "=", _selectedSaid]);
+          getCtx()!.read<SurveyCubit>().addSaidList(_selectedSaid ?? []);
 
           // getCtx()!.read<SurveyCubit>().updateFilter(filter: ["municipality", "like", _selectedMunicipality]);
 

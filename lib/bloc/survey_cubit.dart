@@ -194,15 +194,15 @@ class SurveyCubit extends Cubit<SurveyState> {
         : '';
   }
 
-
-
-  showSelectedSaidFilter() {
-    List<String> selectedMunicipality = state.currentFilter?.firstWhere(
-            (filter) => filter.contains('said'),
-        orElse: () => null)?[2] ??
-        [];
-    return selectedMunicipality;
+  void addSaidList(List<String> saidList) {
+    state.saidList?.clear();
+    emit(
+      state.copyWith(
+        saidList: List.from(saidList),
+      ),
+    );
   }
+
 
   showSelectedDateFilter() {
     String selectedDateRange = state.currentFilter
@@ -1363,6 +1363,7 @@ class SurveyCubit extends Cubit<SurveyState> {
           'enterprise_identification': isIdentification(),
           'limit_page_length': '5',
           'order_by': state.selectedSortOption == "ascending" ? 'creation asc' : 'creation desc',
+            'said': state.saidList,
           'visited' : getSurveyStatus()
           // Add the filters to query parameters
         };
@@ -1373,6 +1374,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             'user': user,
             'limit_start': limitStart??'0',
             'limit_page_length': '5',
+            'said': jsonEncode(state.saidList),
             'order_by': state.selectedSortOption == "ascending" ? 'creation asc' : 'creation desc',
             'visited' : getSurveyStatus()
             // Add the filters to query parameters
@@ -1442,6 +1444,7 @@ class SurveyCubit extends Cubit<SurveyState> {
           'filters': jsonEncode(filters ?? []),
           'user': user,
           'limit_start': '0',
+          'said': state.saidList,
           'limit_page_length': '5',
           'order_by': 'creation desc',
         };
@@ -1510,6 +1513,7 @@ class SurveyCubit extends Cubit<SurveyState> {
           'enterprise':isBusinessControl(),
           'enterprise_identification': isIdentification(),
           'limit_start': limitStart,
+          'said': state.saidList,
           'limit_page_length': '5',
           'order_by': 'creation desc',
         };
@@ -3228,6 +3232,7 @@ class SurveyState {
   bool? filterOn;
   List? municipalitiesRegions;
   List? saidFilterOptions;
+  List? saidList;
   List? parcelNumbers;
   List<PlatformFile>? userCameraData;
   List<PlatformFile>? identityUserCameraData;
@@ -3285,6 +3290,7 @@ class SurveyState {
        required this.spatialTree,
       this.seenCadastralsCount,
       this.conductedCadastralsCount,
+        this.saidList,
       this.cadastralsVisitedCount,
       this.allCadastralsCount,
       this.selectedForm,
@@ -3335,6 +3341,7 @@ class SurveyState {
   SurveyState copyWith(
           {List<dynamic>? list,
           bool? filterOn,
+            List? saidList,
             AbsentOfActivity? absentOfActivity,
           double? startupProgress,
             Map<String,dynamic>? userSections,
@@ -3439,6 +3446,7 @@ class SurveyState {
         municipalitiesRegions:
             municipalitiesRegions ?? this.municipalitiesRegions,
         saidFilterOptions: saidFilterOptions ?? this.saidFilterOptions,
+        saidList: saidList ?? this.saidList,
         filterOn: filterOn ?? this.filterOn,
         identityUserCameraData:
             identityUserCameraData ?? this.identityUserCameraData,

@@ -252,8 +252,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                             commonSelectedFilter,
                             args: LinkedHashMap.from({
                               "data": FilterType.said,
-                              "initialSelection": getCtx()!.read<SurveyCubit>()
-                                  .showSelectedSaidFilter(),
+                              "initialSelection": getCtx()!.read<SurveyCubit>().state.saidList
                             }),
                           );
                           getCtx()!.read<SurveyCubit>().getSaidFilterOptions(region!);
@@ -278,7 +277,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                             Padding(
                               padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                               child: Text(
-                                getCtx()!.read<SurveyCubit>().showSelectedSaidFilter().join(', '),
+                                (getCtx()!.read<SurveyCubit>().state.saidList?? []).join(', '),
                                 style: TextStyle(
                                   fontSize: MediaQuery.of(context).size.width * 0.03,
                                   color: ColorHelper.text,
@@ -507,6 +506,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                     gradient: LinearGradient(colors: [Colors.transparent, Colors.transparent]),
                     onPressed: () {
                       getCtx()!.read<SurveyCubit>().state.currentFilter = [];
+                      getCtx()!.read<SurveyCubit>().state.saidList = [];
                       getCtx()!.read<SurveyCubit>().state.filterOn=false;
                       getCtx()!.read<SurveyCubit>().state.selectedSortOption=null;
                       getCtx()!.read<SurveyCubit>().state.selectedSurveyType=null;
