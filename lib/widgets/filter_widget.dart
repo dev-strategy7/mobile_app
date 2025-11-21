@@ -405,14 +405,14 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text("Survey type", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)),
+                                      Text(tr("surveyType"), style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)),
                                       Icon(Icons.arrow_forward_ios_outlined),
                                     ],
                                   ),
                                   Padding(
                                     padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                                     child: Text(
-                                      getCtx()!.read<SurveyCubit>().state.selectedSurveyType ?? '',
+                                      getCtx()!.read<SurveyCubit>().state.selectedSurveyType?.label ?? '',
                                       style: TextStyle(
                                         fontSize: MediaQuery.of(context).size.width * 0.03,
                                         color: ColorHelper.text,
@@ -445,14 +445,14 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text("Survey type", style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)),
+                                      Text(tr("surveyStatus"), style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle)),
                                       Icon(Icons.arrow_forward_ios_outlined),
                                     ],
                                   ),
                                   Padding(
                                     padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                                     child: Text(
-                                      getCtx()!.read<SurveyCubit>().state.selectedSurveyType ?? '',
+                                      getCtx()!.read<SurveyCubit>().state.selectedSurveyType?.label ?? '',
                                       style: TextStyle(
                                         fontSize: MediaQuery.of(context).size.width * 0.03,
                                         color: ColorHelper.text,

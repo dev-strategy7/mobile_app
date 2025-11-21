@@ -342,6 +342,37 @@ class PolygonManager {
             parcelsInPolygon.add(data);
           }
         }
+        var gtx = getCtx()!.read<SurveyCubit>();
+        var surveyType = gtx.state.selectedSurveyType;
+        if(surveyType != null) {
+          switch(surveyType){
+            case SurveyType.control:
+              bool hasAbsentOfActivity = parcelsInPolygon.any(
+                      (parcel) => (parcel.enterpriseCount??0) >=1
+              );
+              if (!hasAbsentOfActivity) {
+                continue; // Skip this polygon
+              }
+              break;
+            case SurveyType.identification:
+              bool hasAbsentOfActivity = parcelsInPolygon.any(
+                      (parcel) => (parcel.enterpriseIdentificationCount??0) >= 1
+              );
+              if (!hasAbsentOfActivity) {
+                continue;
+              }
+              break;
+            case SurveyType.absenceOfActivity:
+              bool hasAbsentOfActivity = parcelsInPolygon.any(
+                      (parcel) => parcel.isAbsenceOfEconomicActivity == "Yes"
+              );
+              if (!hasAbsentOfActivity) {
+                continue; // Skip this polygon
+              }
+              break;
+          }
+
+        }
         // Determine polygon color
         Color polygonColor;
 

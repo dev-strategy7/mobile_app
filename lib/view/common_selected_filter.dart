@@ -60,7 +60,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   String? _selectedRegion;
   String? _selectedMunicipality;
   List<String>? _selectedSaid = [];
-  String? _selectedSurveyType;
+  SurveyType? _selectedSurveyType;
   List? _selectedParcelNumbers;
   List<String>? _selectedSections = [];
   DateTime? _fromDate;
@@ -370,7 +370,11 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   }
 
   Widget _buildSurveyTypeFilter() {
-    var municipalities = ['Business Control Survey', 'Business Identification Survey', 'Absence of economic activity on the cadastral parcel'];
+    final List<SurveyType> surveyTypes = [
+      SurveyType.control,
+      SurveyType.identification,
+      SurveyType.absenceOfActivity,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -381,14 +385,14 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
           ),
         ),
-        ...municipalities.map((municipality) {
+        ...surveyTypes.map((municipality) {
           return Column(
             children: [
               Padding(
                 padding:  EdgeInsets.symmetric(vertical: DeviceType.isTablet(context)? 16 : 0),
                 child: CheckboxListTile(
                   activeColor: ColorHelper.buttonBrown,
-                  title: Text(municipality,style:FontHelper.captionStyle(isTab: DeviceType.isTablet(context),fontWeight: FontWeight.w400,
+                  title: Text(municipality.label,style:FontHelper.captionStyle(isTab: DeviceType.isTablet(context),fontWeight: FontWeight.w400,
                       color: ColorHelper.textTitle),),
                   value: _selectedSurveyType == municipality,
                   onChanged: (bool? value) {
@@ -396,7 +400,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                       if (value == true) {
                         _selectedSurveyType = municipality;
                       } else {
-                        _selectedMunicipality = '';
+                        _selectedSurveyType = null;
                       }
                     });
                   },
@@ -918,7 +922,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
           ]);
 
       case FilterType.surveyType:
-        getCtx()!.read<SurveyCubit>().updateSurveyType(_selectedSurveyType ?? '');
+        getCtx()!.read<SurveyCubit>().updateSurveyType(_selectedSurveyType!);
       case null:
         throw UnimplementedError();
     }

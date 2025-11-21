@@ -198,10 +198,8 @@
   "filter": "Filtre",
   "locationNotAvailable": "Localisation indisponible",
   "maximumFilesReached" :"Nombre maximal de fichiers atteint",
-  "failedToUpload": "Échec du téléchargement"
-
-
-
-
+  "failedToUpload": "Échec du téléchargement",
+  "surveyType": "Type d’enquête",
+  "surveyStatus": "Statut du sondage"
 }
 

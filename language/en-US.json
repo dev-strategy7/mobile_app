@@ -198,6 +198,8 @@
   "filter": "Filter",
   "locationNotAvailable": "Location not available",
   "maximumFilesReached" :"Maximum files reached",
-  "failedToUpload": "Failed to upload"
+  "failedToUpload": "Failed to upload",
+  "surveyType": "Survey Type",
+  "surveyStatus": "Survey Status"
 
 }

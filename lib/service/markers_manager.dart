@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:REPAE/bloc/survey_cubit.dart';
+import 'package:REPAE/model/cadestral_survey_model.dart';
 import 'package:REPAE/model/marker_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -126,6 +127,15 @@ class MarkerTileStorage {
 
       print('Getting markers for ${tiles.length} tiles at zoom $zoomLevel');
 
+      // Get cadastral data to check the filter
+      var cadastralData = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data;
+
+      // Get survey cubit for filters
+      var gtx = getCtx()!.read<SurveyCubit>();
+      var surveyType = gtx.state.selectedSurveyType;
+
+      // Get filters similar to polygon manager
+
       for (final tile in tiles) {
         final key = '$zoomLevel-${tile.x}-${tile.y}';
         final markerTile = tileBox.get(key) as MarkerTile?;
@@ -137,8 +147,41 @@ class MarkerTileStorage {
                 marker.latitude <= bounds.north &&
                 marker.longitude >= bounds.west &&
                 marker.longitude <= bounds.east) {
-              allMarkers.add(marker);
 
+              // Find the corresponding cadastral parcel
+              CadastralData? parcel;
+              try {
+                parcel = cadastralData?.firstWhere(
+                      (parcel) => parcel.name == marker.cadastralParent,
+                );
+              } catch (e) {
+                parcel = null;
+              }
+
+              // Skip if no parcel found
+              if (parcel == null) continue;
+
+
+
+              // Apply survey type filter
+              if (surveyType != null) {
+                bool shouldInclude = false;
+
+                switch (surveyType) {
+                  case SurveyType.control:
+                    shouldInclude = (parcel.enterpriseCount ?? 0) >= 1;
+                    break;
+                  case SurveyType.identification:
+                    shouldInclude = (parcel.enterpriseIdentificationCount ?? 0) >= 1;
+                    break;
+                  case SurveyType.absenceOfActivity:
+                    shouldInclude = parcel.isAbsenceOfEconomicActivity == "Yes";
+                    break;
+                }
+                if (!shouldInclude) continue;
+              }
+              print("---------- $marker");
+              allMarkers.add(marker);
             }
           }
         }

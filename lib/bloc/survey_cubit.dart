@@ -165,10 +165,9 @@ class SurveyCubit extends Cubit<SurveyState> {
     emit(state.copyWith(currentFilter: filterData??state.currentFilter,selectedSortOption: sort));
   }
 
-  updateSurveyType(String type){
+  void updateSurveyType(SurveyType type) {
     emit(state.copyWith(selectedSurveyType: type));
   }
-
 
 
   showSelectedRegionFilter() {
@@ -551,24 +550,23 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
   }
 
-  isAbsence(){
-    if(state.selectedSurveyType == 'Absence of economic activity on the cadastral parcel'){
-      return 'Yes';
-    }
-    return 'No';
+  String isAbsence() {
+    return state.selectedSurveyType == SurveyType.absenceOfActivity
+        ? 'Yes'
+        : 'No';
   }
-  isIdentification(){
-    if(state.selectedSurveyType == 'Business Identification Survey'){
-      return '1';
-    }
-    return '0';
+  String isIdentification() {
+    return state.selectedSurveyType == SurveyType.identification
+        ? '1'
+        : '0';
   }
-  isBusinessControl(){
-    if(state.selectedSurveyType == 'Business Control Survey'){
-      return '1';
-    }
-    return '0';
+
+  String isBusinessControl() {
+    return state.selectedSurveyType == SurveyType.control
+        ? '1'
+        : '0';
   }
+
 
   void clearAbsentOfActivityFiles() {
     if (state.absentOfActivity == null) return;
@@ -1348,6 +1346,7 @@ class SurveyCubit extends Cubit<SurveyState> {
           'enterprise_identification': isIdentification(),
           'limit_page_length': '5',
           'order_by': state.selectedSortOption == "ascending" ? 'creation asc' : 'creation desc',
+          // 'visited' : 'true'
           // Add the filters to query parameters
         };
         if (state.isVisited != null) {
@@ -3155,6 +3154,19 @@ enum ProcessState {
   error,
 }
 
+extension SurveyTypeExt on SurveyType {
+  String get label {
+    switch (this) {
+      case SurveyType.control:
+        return 'Business Control Survey';
+      case SurveyType.identification:
+        return 'Business Identification Survey';
+      case SurveyType.absenceOfActivity:
+        return 'Absence of economic activity on the cadastral parcel';
+    }
+  }
+}
+
 enum SurveyType{
   absenceOfActivity,
   identification,
@@ -3190,7 +3202,7 @@ class SurveyState {
   List<PlatformFile>? userCameraData;
   List<PlatformFile>? identityUserCameraData;
   List? currentFilter=[];
-  String? selectedSurveyType;
+  SurveyType? selectedSurveyType;
   LatLng? currentLocation;
   List<dynamic>? list = [];
   ProcessState? cadState;
@@ -3320,7 +3332,7 @@ class SurveyState {
           // EnterpriseMapData? mapEnterpriseIdentificationData,
           EnterpriseMapData? cadastralMapEnterpriseData,
           List? currentFilter,
-            String? selectedSurveyType,
+            SurveyType? selectedSurveyType,
           List? parcelNumbers,
           int? cadCount,
           List<PlatformFile>? identityUserCameraData,
