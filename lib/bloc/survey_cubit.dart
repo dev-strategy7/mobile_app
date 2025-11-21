@@ -169,6 +169,10 @@ class SurveyCubit extends Cubit<SurveyState> {
     emit(state.copyWith(selectedSurveyType: type));
   }
 
+  updateSurveyStatus(String? status){
+    emit(state.copyWith(selectedSurveyStatus:status ));
+  }
+
 
   showSelectedRegionFilter() {
     String selectedRegion = state.currentFilter?.firstWhere(
@@ -560,6 +564,18 @@ class SurveyCubit extends Cubit<SurveyState> {
         ? '1'
         : '0';
   }
+
+  getSurveyStatus(){
+    switch(state.selectedSurveyStatus){
+      case 'Toutes':
+        return null;
+        case 'Visitees':
+         return 'true';
+       case 'A Visiter':
+         return 'false';
+    }
+  }
+
 
   String isBusinessControl() {
     return state.selectedSurveyType == SurveyType.control
@@ -1336,7 +1352,8 @@ class SurveyCubit extends Cubit<SurveyState> {
 
 
         var queryParams;
-        queryParams = {
+        if(state.selectedSurveyType != null) {
+          queryParams = {
           'fields': jsonEncode(['*']),
           'filters': jsonEncode(state.currentFilter),
           'user': user,
@@ -1346,9 +1363,21 @@ class SurveyCubit extends Cubit<SurveyState> {
           'enterprise_identification': isIdentification(),
           'limit_page_length': '5',
           'order_by': state.selectedSortOption == "ascending" ? 'creation asc' : 'creation desc',
-          // 'visited' : 'true'
+          'visited' : getSurveyStatus()
           // Add the filters to query parameters
         };
+        }else{
+          queryParams = {
+            'fields': jsonEncode(['*']),
+            'filters': jsonEncode(state.currentFilter),
+            'user': user,
+            'limit_start': limitStart??'0',
+            'limit_page_length': '5',
+            'order_by': state.selectedSortOption == "ascending" ? 'creation asc' : 'creation desc',
+            'visited' : getSurveyStatus()
+            // Add the filters to query parameters
+          };
+        }
         if (state.isVisited != null) {
           queryParams['visited'] = state.isVisited.toString();
         }
@@ -3181,6 +3210,7 @@ class SurveyState {
   final double startupProgress;
   int? conductedCadastralsCount;
   String? selectedSortOption;
+  String? selectedSurveyStatus;
   RTree<CadastralData>spatialTree;
   AbsentOfActivity? absentOfActivity;
   bool? isVisited;
@@ -3259,6 +3289,7 @@ class SurveyState {
       this.allCadastralsCount,
       this.selectedForm,
       this.subtitle,
+        this.selectedSurveyStatus,
       this.reportData,
       this.regionCounts,
       this.mapEnterpriseData,
@@ -3313,6 +3344,7 @@ class SurveyState {
           List<LatLng>? enterprisePoints,
             String? lastPolygonsUpdatedTime,
           Map? reportData,
+          String? selectedSurveyStatus,
           CadastralData? markerCadastralDetails,
           int? conductedCadastralsCount,
           int? expandedIndex,
@@ -3369,6 +3401,7 @@ class SurveyState {
         seenCadastralsCount: seenCadastralsCount ?? this.seenCadastralsCount,
         absentOfActivity: absentOfActivity ?? this.absentOfActivity,
         selectedSortOption: selectedSortOption ?? this.selectedSortOption,
+        selectedSurveyStatus: selectedSurveyStatus ?? this.selectedSurveyStatus,
         markerCadastralDetails:
             markerCadastralDetails ?? this.markerCadastralDetails,
         userSections: userSections??this.userSections,

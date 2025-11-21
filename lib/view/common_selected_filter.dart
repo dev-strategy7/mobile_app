@@ -19,8 +19,8 @@ enum FilterType {
   dateRange,
   parcelNumbers,
   said,
-  surveyType
-
+  surveyType,
+  surveyStatus
 }
 
 class CommonSelectedFilter extends StatefulWidget {
@@ -59,6 +59,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
   String? _selectedSortOption;
   String? _selectedRegion;
   String? _selectedMunicipality;
+  String? _selectedType;
   List<String>? _selectedSaid = [];
   SurveyType? _selectedSurveyType;
   List? _selectedParcelNumbers;
@@ -85,6 +86,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
           _selectedSaid = widget.initialSelections;
         case FilterType.surveyType:
           _selectedSurveyType = widget.initialSelections;
+        case FilterType.surveyStatus:
+          _selectedType = widget.initialSelections;
         case FilterType.parcelNumbers:
           _selectedParcelNumbers=widget.initialSelections;
 
@@ -290,6 +293,49 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
                          var filterData=getCtx()!.read<SurveyCubit>().state.currentFilter;
                          filterData?.removeWhere((f) => f[0] == 'municipality');
                         getCtx()!.read<SurveyCubit>().updateFilter();
+                      }
+                    });
+                  },
+                ),
+              ),
+              const Divider(height: 1, thickness: 1),
+            ],
+          );
+        }),
+      ],
+    );
+  }
+
+  Widget _buildSurveyStatusFilter() {
+    final municipalities =
+        ['Toutes', 'Visitees', 'A Visiter'];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
+          child: Text(
+            "Sélectionnez la commune à afficher",
+            style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
+          ),
+        ),
+        ...municipalities.map((municipality) {
+          return Column(
+            children: [
+              Padding(
+                padding:  EdgeInsets.symmetric(vertical: DeviceType.isTablet(context)? 16 : 0),
+                child: CheckboxListTile(
+                  activeColor: ColorHelper.buttonBrown,
+                  title: Text(municipality,style:FontHelper.captionStyle(isTab: DeviceType.isTablet(context),fontWeight: FontWeight.w400,
+                      color: ColorHelper.textTitle),),
+                  value: _selectedType == municipality,
+                  onChanged: (bool? value) {
+                    setState(() {
+                      if (value == true) {
+                        _selectedType = municipality;
+                      } else {
+                        _selectedType = '';
                       }
                     });
                   },
@@ -826,6 +872,8 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         return _buildDateRangeFilter();
       case FilterType.surveyType:
         return _buildSurveyTypeFilter();
+      case FilterType.surveyStatus:
+        return _buildSurveyStatusFilter();
       case null:
         // TODO: Handle this case.
         throw UnimplementedError();
@@ -923,6 +971,9 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
 
       case FilterType.surveyType:
         getCtx()!.read<SurveyCubit>().updateSurveyType(_selectedSurveyType!);
+      case FilterType.surveyStatus:
+        getCtx()!.read<SurveyCubit>().updateSurveyStatus(_selectedType);
+
       case null:
         throw UnimplementedError();
     }

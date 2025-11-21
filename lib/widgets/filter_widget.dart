@@ -387,6 +387,8 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                           Divider(color: ColorHelper.containerBorder),
                           GestureDetector(
                             onTap: () {
+                            String? region = getCtx()!.read<SurveyCubit>().showSelectedRegionFilter();
+                            if((region?? '').isNotEmpty) {
                               openScreen(
                                 commonSelectedFilter,
                                 args: LinkedHashMap.from({
@@ -394,6 +396,9 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                   "initialSelection": getCtx()!.read<SurveyCubit>().state.selectedSurveyType,
                                 }),
                               );
+                            }else{
+                              showOverlayToast(context, "Veuillez sélectionner la municipalité d'abord");
+                            }
                             },
                             behavior: HitTestBehavior.opaque,
 
@@ -427,13 +432,19 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
 
                           GestureDetector(
                             onTap: () {
+                            String? region = getCtx()!.read<SurveyCubit>().showSelectedRegionFilter();
+                            if((region?? '').isNotEmpty) {
                               openScreen(
                                 commonSelectedFilter,
                                 args: LinkedHashMap.from({
-                                  "data": FilterType.surveyType,
-                                  "initialSelection": getCtx()!.read<SurveyCubit>().state.selectedSurveyType,
+                                  "data": FilterType.surveyStatus,
+                                  "initialSelection": getCtx()!.read<
+                                      SurveyCubit>().state.selectedSurveyStatus,
                                 }),
                               );
+                            }else{
+                              showOverlayToast(context, "Veuillez sélectionner la municipalité d'abord");
+                            }
                             },
                             behavior: HitTestBehavior.opaque,
 
@@ -452,7 +463,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                                   Padding(
                                     padding: EdgeInsets.only(top: Responsive.padding(context, 2)),
                                     child: Text(
-                                      getCtx()!.read<SurveyCubit>().state.selectedSurveyType?.label ?? '',
+                                      getCtx()!.read<SurveyCubit>().state.selectedSurveyStatus ?? '',
                                       style: TextStyle(
                                         fontSize: MediaQuery.of(context).size.width * 0.03,
                                         color: ColorHelper.text,
@@ -464,8 +475,6 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                               ),
                             ),
                           ),
-
-
                         ],
                       ),
                     ),
@@ -501,6 +510,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                       getCtx()!.read<SurveyCubit>().state.filterOn=false;
                       getCtx()!.read<SurveyCubit>().state.selectedSortOption=null;
                       getCtx()!.read<SurveyCubit>().state.selectedSurveyType=null;
+                      getCtx()!.read<SurveyCubit>().state.selectedSurveyStatus=null;
                       getCtx()!.read<SurveyCubit>().getCadastralParcels();
                       Navigator.pop(context);
                     },
