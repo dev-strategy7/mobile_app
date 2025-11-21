@@ -127,10 +127,10 @@ class MarkerTileStorage {
 
       print('Getting markers for ${tiles.length} tiles at zoom $zoomLevel');
 
-      // Get cadastral data to check the filter
-      var cadastralData = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data;
-
-      // Get survey cubit for filters
+      // // Get cadastral data to check the filter
+      // var cadastralData = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data;
+      //
+      // // Get survey cubit for filters
       var gtx = getCtx()!.read<SurveyCubit>();
       var surveyType = gtx.state.selectedSurveyType;
 
@@ -148,20 +148,18 @@ class MarkerTileStorage {
                 marker.longitude >= bounds.west &&
                 marker.longitude <= bounds.east) {
 
-              // Find the corresponding cadastral parcel
-              CadastralData? parcel;
-              try {
-                parcel = cadastralData?.firstWhere(
-                      (parcel) => parcel.name == marker.cadastralParent,
-                );
-              } catch (e) {
-                parcel = null;
-              }
-
+              // // Find the corresponding cadastral parcel
+              // CadastralData? parcel;
+              // try {
+              //   parcel = cadastralData?.firstWhere(
+              //         (parcel) => parcel.name == marker.cadastralParent,
+              //   );
+              // } catch (e) {
+              //   parcel = null;
+              // }
+              //
               // Skip if no parcel found
-              if (parcel == null) continue;
-
-
+              // if (parcel == null) continue;
 
               // Apply survey type filter
               if (surveyType != null) {
@@ -169,19 +167,27 @@ class MarkerTileStorage {
 
                 switch (surveyType) {
                   case SurveyType.control:
-                    shouldInclude = (parcel.enterpriseCount ?? 0) >= 1;
+                    shouldInclude = !marker.name.contains("IDN");
                     break;
                   case SurveyType.identification:
-                    shouldInclude = (parcel.enterpriseIdentificationCount ?? 0) >= 1;
+                    shouldInclude = marker.name.contains("IDN");
                     break;
                   case SurveyType.absenceOfActivity:
-                    shouldInclude = parcel.isAbsenceOfEconomicActivity == "Yes";
+                    // shouldInclude = parcel.isAbsenceOfEconomicActivity == "Yes";
                     break;
                 }
-                if (!shouldInclude) continue;
+                if (shouldInclude) {
+                  allMarkers.add(marker);
+                }
+
               }
-              print("---------- $marker");
-              allMarkers.add(marker);
+              else{
+                allMarkers.add(marker);
+
+              }
+
+
+
             }
           }
         }

@@ -165,7 +165,7 @@ class SurveyCubit extends Cubit<SurveyState> {
     emit(state.copyWith(currentFilter: filterData??state.currentFilter,selectedSortOption: sort));
   }
 
-  void updateSurveyType(SurveyType type) {
+  void updateSurveyType(SurveyType? type) {
     emit(state.copyWith(selectedSurveyType: type));
   }
 
@@ -1363,8 +1363,8 @@ class SurveyCubit extends Cubit<SurveyState> {
           'enterprise_identification': isIdentification(),
           'limit_page_length': '5',
           'order_by': state.selectedSortOption == "ascending" ? 'creation asc' : 'creation desc',
-            'said': state.saidList,
-          'visited' : getSurveyStatus()
+            'said': jsonEncode(state.saidList),
+          // 'visited' : getSurveyStatus()
           // Add the filters to query parameters
         };
         }else{
@@ -1376,7 +1376,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             'limit_page_length': '5',
             'said': jsonEncode(state.saidList),
             'order_by': state.selectedSortOption == "ascending" ? 'creation asc' : 'creation desc',
-            'visited' : getSurveyStatus()
+            // 'visited' : getSurveyStatus()
             // Add the filters to query parameters
           };
         }
@@ -1438,16 +1438,32 @@ class SurveyCubit extends Cubit<SurveyState> {
         }
         Map<String, dynamic> queryParameters;
         var user = getCtx()?.read<AuthCubit>().state.userData?.data?.name == 'Administrator' ? getCtx()?.read<AuthCubit>().state.userData?.data?.name : getCtx()?.read<AuthCubit>().state.userData?.data?.email;
-
-        queryParameters = {
-          'fields': jsonEncode(['*']),
-          'filters': jsonEncode(filters ?? []),
-          'user': user,
-          'limit_start': '0',
-          'said': state.saidList,
-          'limit_page_length': '5',
-          'order_by': 'creation desc',
-        };
+        if(state.selectedSurveyType != null) {
+          queryParameters = {
+            'fields': jsonEncode(['*']),
+            'filters': jsonEncode(filters ?? []),
+            'user': user,
+            'limit_start': '0',
+            'said': jsonEncode(state.saidList),
+            'is_absence_of_economic_activity': isAbsence(),
+            'enterprise': isBusinessControl(),
+            'enterprise_identification': isIdentification(),
+            'limit_page_length': '5',
+            'order_by': 'creation desc',
+            // 'visited': state.isVisited.toString().isEmpty? state.isVisited.toString() : getSurveyStatus()
+          };
+        }else{
+          queryParameters = {
+            'fields': jsonEncode(['*']),
+            'filters': jsonEncode(filters ?? []),
+            'user': user,
+            'limit_start': '0',
+            'said': state.saidList,
+            'limit_page_length': '5',
+            'order_by': 'creation desc',
+            // 'visited': state.isVisited.toString().isEmpty? state.isVisited.toString() : getSurveyStatus()
+          };
+        }
         if (state.isVisited != null) {
           queryParameters['visited'] = state.isVisited.toString();
         }
@@ -1513,7 +1529,7 @@ class SurveyCubit extends Cubit<SurveyState> {
           'enterprise':isBusinessControl(),
           'enterprise_identification': isIdentification(),
           'limit_start': limitStart,
-          'said': state.saidList,
+          'said': jsonEncode(state.saidList),
           'limit_page_length': '5',
           'order_by': 'creation desc',
         };
