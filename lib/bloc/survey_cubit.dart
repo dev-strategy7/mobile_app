@@ -1363,7 +1363,7 @@ class SurveyCubit extends Cubit<SurveyState> {
           'enterprise_identification': isIdentification(),
           'limit_page_length': '5',
           'order_by': state.selectedSortOption == "ascending" ? 'creation asc' : 'creation desc',
-            'said': jsonEncode(state.saidList),
+            'said': state.saidList != null ? jsonEncode(state.saidList) :[],
           // 'visited' : getSurveyStatus()
           // Add the filters to query parameters
         };
@@ -1374,7 +1374,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             'user': user,
             'limit_start': limitStart??'0',
             'limit_page_length': '5',
-            'said': jsonEncode(state.saidList),
+            'said': state.saidList != null ? jsonEncode(state.saidList) :[],
             'order_by': state.selectedSortOption == "ascending" ? 'creation asc' : 'creation desc',
             // 'visited' : getSurveyStatus()
             // Add the filters to query parameters
@@ -1384,7 +1384,7 @@ class SurveyCubit extends Cubit<SurveyState> {
           queryParams['visited'] = state.isVisited.toString();
         }
         var res = await ApiHelper().getSurveyData(queryParams);
-        emit(state.copyWith(cadState1: ProcessState.done, cadastralParcel: res));
+        emit(state.copyWith(cadState1: ProcessState.done, cadastralParcel: res, toVisitCount: res.toVisitCount, visitedCount: res.visitedCount, cpTotalCount: res.cpTotalCount ));
       }
     } on ApiFailure catch (e) {
       emit(state.copyWith(cadState1: ProcessState.error));
@@ -1444,7 +1444,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             'filters': jsonEncode(filters ?? []),
             'user': user,
             'limit_start': '0',
-            'said': jsonEncode(state.saidList),
+            'said': state.saidList != null ? jsonEncode(state.saidList) :[],
             'is_absence_of_economic_activity': isAbsence(),
             'enterprise': isBusinessControl(),
             'enterprise_identification': isIdentification(),
@@ -1458,7 +1458,7 @@ class SurveyCubit extends Cubit<SurveyState> {
             'filters': jsonEncode(filters ?? []),
             'user': user,
             'limit_start': '0',
-            'said': state.saidList,
+            'said': state.saidList != null ? jsonEncode(state.saidList) :[],
             'limit_page_length': '5',
             'order_by': 'creation desc',
             // 'visited': state.isVisited.toString().isEmpty? state.isVisited.toString() : getSurveyStatus()
@@ -1529,7 +1529,7 @@ class SurveyCubit extends Cubit<SurveyState> {
           'enterprise':isBusinessControl(),
           'enterprise_identification': isIdentification(),
           'limit_start': limitStart,
-          'said': jsonEncode(state.saidList),
+          'said': state.saidList != null ? jsonEncode(state.saidList) :[],
           'limit_page_length': '5',
           'order_by': 'creation desc',
         };
@@ -3207,11 +3207,11 @@ extension SurveyTypeExt on SurveyType {
   String get label {
     switch (this) {
       case SurveyType.control:
-        return 'Business Control Survey';
+        return tr('businessControlSurvey');
       case SurveyType.identification:
-        return 'Business Identification Survey';
+        return  tr('businessIdentificationSurvey');
       case SurveyType.absenceOfActivity:
-        return 'Absence of economic activity on the cadastral parcel';
+        return  tr('absenceOfEconomicActivity');
     }
   }
 }
@@ -3242,6 +3242,9 @@ class SurveyState {
   List<LatLng>? enterprisePoints;
   Set<Polygon>? polygonsWithAssignedParcels;
   int? selectedForm;
+  int? toVisitCount;
+  int? visitedCount;
+  int? cpTotalCount;
   LinkedHashMap<String, dynamic>? subtitle;
   Map<String, dynamic>? regionCounts;
   bool isTokenValid = false;
@@ -3294,6 +3297,9 @@ class SurveyState {
       {this.list,
          required this.sectionLayerPolygons,
       this.startupProgress = 0.0,
+        this.toVisitCount,
+        this.visitedCount,
+        this.cpTotalCount,
       this.polygonsWithAssignedParcels,
       this.markerCadastralDetails,
         this.userSections,
@@ -3375,7 +3381,9 @@ class SurveyState {
             int? cadastralsVisitedCount,
           int? allCadastralsCount,
           int? seenCadastralsCount,
-          int? unseenCadastralsCount,
+          int? unseenCadastralsCount,  int? toVisitCount,
+          int? visitedCount,
+          int? cpTotalCount,
           List<PlatformFile>? userCameraData,
           bool isTokenValid = false,
           List? municipalitiesRegions,
@@ -3494,6 +3502,9 @@ class SurveyState {
         sectionLayerPolygons: sectionLayerPolygons?? this.sectionLayerPolygons,
         createSurveyProcessState:
             createSurveyProcessState ?? this.createSurveyProcessState,
-          createAbsentOfActivityState: createAbsentOfActivityState ?? this.createAbsentOfActivityState
+          createAbsentOfActivityState: createAbsentOfActivityState ?? this.createAbsentOfActivityState,
+          toVisitCount: toVisitCount ?? this.toVisitCount,
+          visitedCount: visitedCount ?? this.visitedCount,
+          cpTotalCount: cpTotalCount ?? this.cpTotalCount
       );
 }

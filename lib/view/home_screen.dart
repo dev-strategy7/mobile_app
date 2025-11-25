@@ -1689,18 +1689,22 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                     ),
                                   ),
                                   // Tab bar with fixed height
-                                  TabBar(
-                                    dividerColor: ColorHelper.containerBorder,
-                                    labelColor: ColorHelper.buttonBrown,
-                                    indicatorColor: ColorHelper.buttonBrown,
-                                    unselectedLabelColor: Colors.grey,
-                                    labelStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.buttonBrown, fontWeight: FontWeight.bold),
-                                    unselectedLabelStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.buttonBrown, fontWeight: FontWeight.bold),
-                                    tabs: [
-                                      Tab(text: 'Toutes (${(context.read<SurveyCubit>().state.reportData?['cp_assigned'] ?? 0).toString()})'),
-                                      Tab(text: 'Visitées (${(context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0).toString()})'),
-                                      Tab(text: 'À visiter (${((context.read<SurveyCubit>().state.reportData?['cp_assigned'] ?? 0) - (context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0)).toString()})'),
-                                    ],
+                                  BlocBuilder<SurveyCubit,SurveyState>(
+                                    builder: (context, state) {
+                                      return TabBar(
+                                        dividerColor: ColorHelper.containerBorder,
+                                        labelColor: ColorHelper.buttonBrown,
+                                        indicatorColor: ColorHelper.buttonBrown,
+                                        unselectedLabelColor: Colors.grey,
+                                        labelStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.buttonBrown, fontWeight: FontWeight.bold),
+                                        unselectedLabelStyle: FontHelper.smallStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.buttonBrown, fontWeight: FontWeight.bold),
+                                        tabs: [
+                                          Tab(text: 'Toutes (${(state.cpTotalCount ?? state.reportData?['cp_assigned'] ?? 0).toString()})'),
+                                          Tab(text: 'Visitées (${(state.visitedCount ?? state.reportData?['cp_visited'] ?? 0).toString()})'),
+                                          Tab(text: 'À visiter (${((state.toVisitCount ?? (state.reportData?['cp_assigned'] ?? 0) - (context.read<SurveyCubit>().state.reportData?['cp_visited'] ?? 0))).toString()})'),
+                                        ],
+                                      );
+                                    }
                                   ),
                                   // Tab Views with Expanded
                                   Expanded(
@@ -1928,45 +1932,49 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
               builder: (context, state) {
                 if (state.status == MarkerLoading.loading) {
                   return Center(
-                    child: Card(
-                      elevation: 6,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      color: Colors.white.withValues(alpha: 0.95),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.map, color: Colors.green, size: 28),
-                                SizedBox(width: 8),
-                                Text(
-                                  "Loading...",
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            SizedBox(
-                              width: 220,
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
-                                child: LinearProgressIndicator(
-                                  value: state.startupProgress,
-                                  minHeight: 6,
-                                  backgroundColor: Colors.grey[300],
-                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
+                    child: SizedBox(
+                      width: MediaQuery.of(context).size.width * 0.73,
+                      child: Card(
+                        margin: EdgeInsets.all(30),
+                        elevation: 6,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        color: Colors.white.withValues(alpha: 0.95),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.map, color: Colors.green, size: 28),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    "Loading...",
+                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              SizedBox(
+                                width: 220,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: LinearProgressIndicator(
+                                    value: state.startupProgress,
+                                    minHeight: 6,
+                                    backgroundColor: Colors.grey[300],
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              "${(state.startupProgress * 100).toStringAsFixed(0)}% complete",
-                              style: const TextStyle(fontSize: 14, color: Colors.black54),
-                            ),
-                          ],
+                              const SizedBox(height: 12),
+                              Text(
+                                "${(state.startupProgress * 100).toStringAsFixed(0)}% complete",
+                                style: const TextStyle(fontSize: 14, color: Colors.black54),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

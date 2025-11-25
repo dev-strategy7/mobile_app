@@ -308,7 +308,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
 
   Widget _buildSurveyStatusFilter() {
     final municipalities =
-        ['Toutes', 'Visitees', 'A Visiter'];
+        ['Toutes', 'Visitées', 'À visiter'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,7 +316,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
           child: Text(
-            "Sélectionnez la commune à afficher",
+            "Sélectionner le statut de la parcelle cadastrale à afficher",
             style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
           ),
         ),
@@ -421,7 +421,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
           child: Text(
-            "Sélectionnez la commune à afficher",
+            "Sélectionner le type d'enquête à afficher",
             style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
           ),
         ),

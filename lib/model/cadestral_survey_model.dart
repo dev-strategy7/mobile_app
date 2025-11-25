@@ -7,8 +7,11 @@ class CadestralSurveyData {
   @HiveField(0)
   List<CadastralData>? data;
   dynamic? totalCount;
+  int? toVisitCount;
+  int? visitedCount;
+  int? cpTotalCount;
 
-  CadestralSurveyData({this.data,this.totalCount});
+  CadestralSurveyData({this.data,this.totalCount, this.toVisitCount, this.visitedCount, this.cpTotalCount});
 
   CadestralSurveyData.fromJson(json) {
     if (json['message'] != null) {
@@ -19,6 +22,15 @@ class CadestralSurveyData {
     }
     if(json['total_count']!=null){
       totalCount=json['total_count'];
+    }
+    if(json['to_visit_count']!=null){
+      toVisitCount=json['to_visit_count'];
+    }
+    if(json['visited_count']!=null){
+      visitedCount=json['visited_count'];
+    }
+    if(json['cp_total']!=null){
+      cpTotalCount=json['cp_total'];
     }
     if (json['data'] != null) {
       data = <CadastralData>[];
@@ -137,6 +149,9 @@ class CadastralData {
   int? enterpriseCount;
 
   List? attachments;
+  int? toVisitCount;
+  int? visitedCount;
+  int? cpTotalCount;
 
 
   CadastralData(
@@ -166,7 +181,10 @@ class CadastralData {
       this.cadastralParcelNumber,
       this.enterpriseCount,
       this.enterpriseIdentificationCount,
-        this.attachments
+        this.attachments,
+        this.toVisitCount,
+        this.visitedCount,
+        this.cpTotalCount,
       });
 
   CadastralData.fromJson(Map<String, dynamic> json) {
@@ -197,6 +215,11 @@ class CadastralData {
     enterpriseCount = json['enterprise_count'];
     enterpriseIdentificationCount = json['enterprise_identification_count'];
     attachments = json['attachments'];
+    toVisitCount=json['to_visit_count'];
+    visitedCount=json['visited_count'];
+    cpTotalCount=json['cp_total'];
+
+
   }
 
   Map<String, dynamic> toJson() {

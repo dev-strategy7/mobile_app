@@ -200,6 +200,9 @@
   "maximumFilesReached" :"Maximum files reached",
   "failedToUpload": "Failed to upload",
   "surveyType": "Survey Type",
-  "surveyStatus": "Survey Status"
+  "surveyStatus": "Survey Status",
+  "businessControlSurvey" :"Business control survey",
+  "businessIdentificationSurvey" :"Business identification survey",
+  "absenceOfEconomicActivity" :"Absence of economic activity on the cadastral parcel"
 
 }
