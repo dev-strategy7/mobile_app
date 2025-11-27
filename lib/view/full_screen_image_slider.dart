@@ -1,14 +1,17 @@
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+
 import '../model/absent_of_activity_model.dart';
 
 class FullScreenImageSlider extends StatefulWidget {
   List<dynamic>? mediaData;
   int? initialIndex;
+  bool isBase64 = false;
 
   FullScreenImageSlider(
       LinkedHashMap<dynamic, dynamic>? args, {
@@ -23,16 +26,21 @@ class FullScreenImageSlider extends StatefulWidget {
       if (args.containsKey("index")) {
         initialIndex = args['index'];
       }
+      if (args.containsKey("isBase64")) {
+        isBase64 = args['isBase64'] ?? false;
+      }
     }
   }
 
   @override
-  State<FullScreenImageSlider> createState() => _FullScreenImageSliderState();
+  State<FullScreenImageSlider> createState() =>
+      _FullScreenImageSliderState();
 }
 
 class _FullScreenImageSliderState extends State<FullScreenImageSlider> {
   late PageController _pageController;
   late int _currentIndex;
+
   final Map<int, VideoPlayerController> _videoControllers = {};
 
   @override
@@ -45,11 +53,12 @@ class _FullScreenImageSliderState extends State<FullScreenImageSlider> {
   @override
   void dispose() {
     _pageController.dispose();
-    for (var controller in _videoControllers.values) {
-      controller.dispose();
+    for (var c in _videoControllers.values) {
+      c.dispose();
     }
     super.dispose();
   }
+
 
   bool _isVideo(String fileName) {
     final lower = fileName.toLowerCase();
@@ -59,45 +68,64 @@ class _FullScreenImageSliderState extends State<FullScreenImageSlider> {
         lower.endsWith(".mkv");
   }
 
-  /// Build widget depending on type
+
+  String _normalizeUrl(String raw) {
+    if (raw.startsWith("http")) return raw;
+    if (raw.contains("base64")) return raw;
+    return "https://portail.groupstrategy7.com$raw";
+  }
+
+
   Widget _buildMediaWidget(dynamic mediaData, int index) {
+    // 1️⃣ Case: FileAttachment (base64 or file)
     if (mediaData is FileAttachment) {
       if (_isVideo(mediaData.fileName)) {
         return _buildVideoWidget(mediaData, index);
-      } else {
+      }
+
+      try {
+        final bytes = base64Decode(mediaData.fileData);
+        return Image.memory(
+          bytes,
+          fit: BoxFit.contain,
+        );
+      } catch (_) {
+        return const Icon(Icons.error, color: Colors.white, size: 50);
+      }
+    }
+
+
+    if (mediaData is String) {
+      // Base64?
+      if (mediaData.contains("base64") || mediaData.length > 5000) {
         try {
-          final bytes = base64Decode(mediaData.fileData);
           return Image.memory(
-            bytes,
+            base64Decode(mediaData.split(",").last),
             fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) =>
-            const Icon(Icons.error, color: Colors.white, size: 50),
           );
         } catch (_) {
           return const Icon(Icons.error, color: Colors.white, size: 50);
         }
       }
-    } else if (mediaData is String) {
-      if (_isVideo(mediaData)) {
-        return _buildVideoWidget(mediaData, index);
-      } else if (mediaData.startsWith('http')) {
-        return CachedNetworkImage(
-          imageUrl: mediaData,
-          fit: BoxFit.contain,
-          placeholder: (_, __) =>
-          const Center(child: CircularProgressIndicator(color: Colors.white)),
-          errorWidget: (_, __, ___) =>
-          const Icon(Icons.error, color: Colors.white, size: 50),
-        );
-      } else {
-        return Image.file(
-          File(mediaData),
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) =>
-          const Icon(Icons.error, color: Colors.white, size: 50),
-        );
+
+      final url = _normalizeUrl(mediaData);
+
+      // Video
+      if (_isVideo(url)) {
+        return _buildVideoWidget(url, index);
       }
+
+      // Image
+      return CachedNetworkImage(
+        imageUrl: url,
+        fit: BoxFit.contain,
+        placeholder: (_, __) =>
+        const Center(child: CircularProgressIndicator(color: Colors.white)),
+        errorWidget: (_, __, ___) =>
+        const Icon(Icons.error, color: Colors.white, size: 50),
+      );
     }
+
     return const Icon(Icons.error, color: Colors.white, size: 50);
   }
 
@@ -112,17 +140,17 @@ class _FullScreenImageSliderState extends State<FullScreenImageSlider> {
         final file = File("${Directory.systemTemp.path}/${mediaData.fileName}")
           ..writeAsBytesSync(bytes);
         controller = VideoPlayerController.file(file);
-      } else if (mediaData is String && mediaData.startsWith("http")) {
-        controller = VideoPlayerController.networkUrl(Uri.parse(mediaData));
+      } else if (mediaData is String) {
+        final url = _normalizeUrl(mediaData);
+        controller = VideoPlayerController.networkUrl(Uri.parse(url));
       } else {
-        controller = VideoPlayerController.file(File(mediaData));
+        return const Icon(Icons.error, color: Colors.white, size: 50);
       }
 
       controller.initialize().then((_) {
-        setState(() {});
+        if (mounted) setState(() {});
       });
 
-      // 👇 Listen for changes in position & play/pause state
       controller.addListener(() {
         if (mounted) setState(() {});
       });
@@ -130,22 +158,22 @@ class _FullScreenImageSliderState extends State<FullScreenImageSlider> {
       _videoControllers[index] = controller;
     }
 
-    String _formatDuration(Duration d) {
-      String twoDigits(int n) => n.toString().padLeft(2, "0");
-      final minutes = twoDigits(d.inMinutes.remainder(60));
-      final seconds = twoDigits(d.inSeconds.remainder(60));
-      return "$minutes:$seconds";
+    if (!controller.value.isInitialized) {
+      return const Center(
+        child: CircularProgressIndicator(color: Colors.white),
+      );
     }
 
-    return controller.value.isInitialized
-        ? Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+    String _fmt(Duration d) {
+      return "${d.inMinutes.remainder(60).toString().padLeft(2, '0')}:${d.inSeconds.remainder(60).toString().padLeft(2, '0')}";
+    }
+
+    return Column(
       children: [
-        // Video area
         Expanded(
           child: Center(
             child: FittedBox(
-              fit: BoxFit.cover, // or BoxFit.cover if you want to crop and fill
+              fit: BoxFit.contain,
               child: SizedBox(
                 width: controller.value.size.width,
                 height: controller.value.size.height,
@@ -155,65 +183,43 @@ class _FullScreenImageSliderState extends State<FullScreenImageSlider> {
           ),
         ),
 
-
         // Progress bar + time
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            children: [
-              Text(
-                _formatDuration(controller.value.position),
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+        Row(
+          children: [
+            const SizedBox(width: 12),
+            Text(_fmt(controller.value.position),
+                style: const TextStyle(color: Colors.white)),
+            Expanded(
+              child: VideoProgressIndicator(
+                controller,
+                allowScrubbing: true,
               ),
-              Expanded(
-                child: VideoProgressIndicator(
-                  controller,
-                  allowScrubbing: true,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  colors: VideoProgressColors(
-                    playedColor: Colors.red,
-                    bufferedColor: Colors.white54,
-                    backgroundColor: Colors.white24,
-                  ),
-                ),
-              ),
-              Text(
-                _formatDuration(controller.value.duration),
-                style: const TextStyle(color: Colors.white, fontSize: 12),
-              ),
-            ],
-          ),
+            ),
+            Text(_fmt(controller.value.duration),
+                style: const TextStyle(color: Colors.white)),
+            const SizedBox(width: 12),
+          ],
         ),
 
-        // Play / Pause button
+        // Play/Pause Button
         Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.all(8.0),
           child: IconButton(
             icon: Icon(
               controller.value.isPlaying
-                  ? Icons.pause_circle_filled
-                  : Icons.play_circle_fill,
-              size: 56,
+                  ? Icons.pause_circle
+                  : Icons.play_circle,
+              size: 60,
               color: Colors.white,
             ),
-            onPressed: () {
-              if (controller.value.isPlaying) {
-                controller.pause();
-              } else {
-                controller.play();
-              }
-            },
+            onPressed: () => controller.value.isPlaying
+                ? controller.pause()
+                : controller.play(),
           ),
         ),
       ],
-    )
-        : const Center(
-      child: CircularProgressIndicator(color: Colors.white),
     );
   }
-
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -224,46 +230,46 @@ class _FullScreenImageSliderState extends State<FullScreenImageSlider> {
           children: [
             PageView.builder(
               controller: _pageController,
-              itemCount: widget.mediaData?.length,
+              itemCount: widget.mediaData?.length ?? 0,
               onPageChanged: (index) {
                 setState(() => _currentIndex = index);
 
-                // Pause all other videos when swiping
-                _videoControllers.forEach((i, controller) {
-                  if (i != index && controller.value.isPlaying) {
-                    controller.pause();
-                  }
+                // Pause all videos except current
+                _videoControllers.forEach((i, c) {
+                  if (i != index && c.value.isPlaying) c.pause();
                 });
               },
-
               itemBuilder: (context, index) {
-                final item = widget.mediaData?[index];
+                final mediaItem = widget.mediaData?[index];
                 return InteractiveViewer(
-                  child: _buildMediaWidget(item, index),
+                  child: _buildMediaWidget(mediaItem, index),
                 );
               },
             ),
+
             Positioned(
+              left: 12,
               top: MediaQuery.of(context).padding.top + 12,
+              child: IconButton(
+                icon: const Icon(Icons.close, color: Colors.white, size: 28),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+
+            Positioned(
               right: 12,
+              top: MediaQuery.of(context).padding.top + 12,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   color: Colors.black54,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  "${_currentIndex + 1} / ${widget.mediaData?.length}",
+                  "${_currentIndex + 1} / ${widget.mediaData?.length ?? 0}",
                   style: const TextStyle(color: Colors.white, fontSize: 14),
                 ),
-              ),
-            ),
-            Positioned(
-              top: MediaQuery.of(context).padding.top + 12,
-              left: 12,
-              child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.grey, size: 28),
-                onPressed: () => Navigator.pop(context),
               ),
             ),
           ],

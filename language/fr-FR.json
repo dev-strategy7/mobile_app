@@ -200,6 +200,9 @@
   "maximumFilesReached" :"Nombre maximal de fichiers atteint",
   "failedToUpload": "Échec du téléchargement",
   "surveyType": "Type d’enquête",
-  "surveyStatus": "Statut du sondage"
+  "surveyStatus": "Statut de la parcelle cadastrale",
+  "businessControlSurvey" :"Enquête de contrôle des entreprises",
+  "businessIdentificationSurvey" :"Enquête d'identification des entreprises",
+  "absenceOfEconomicActivity" :"Absence d'activité économique sur la parcelle cadastrale"
 }
 

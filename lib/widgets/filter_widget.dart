@@ -511,6 +511,9 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                       getCtx()!.read<SurveyCubit>().state.selectedSortOption=null;
                       getCtx()!.read<SurveyCubit>().state.selectedSurveyType=null;
                       getCtx()!.read<SurveyCubit>().state.selectedSurveyStatus=null;
+                      getCtx()!.read<SurveyCubit>().state.toVisitCount=null;
+                      getCtx()!.read<SurveyCubit>().state.cpTotalCount=null;
+                      getCtx()!.read<SurveyCubit>().state.visitedCount=null;
                       getCtx()!.read<SurveyCubit>().getCadastralParcels();
                       Navigator.pop(context);
                     },

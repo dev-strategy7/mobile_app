@@ -70,156 +70,179 @@ class VerifiedEnterprise extends StatelessWidget {
                         ),
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.3,
-                          child: StreamBuilder<Position>(
-                              stream: getCtx()!
-                                  .read<SurveyCubit>()
-                                  .state
-                                  .currentPosition,
-                              builder: (context, snapshot) {
-                                final Position? position =
-                                    snapshot.hasData ? snapshot.data : null;
-                                if (!snapshot.hasData) {
-                                  // toast(context, 'Location not available');
-                                } else {}
-                                return FlutterMap(
-                                  options: MapOptions(
-                                    initialCenter: LatLng(
-                                      double.parse(
-                                          (cadastralData.latitude ?? '0')
-                                              .toString()),
-                                      double.parse(
-                                          (cadastralData.longitude ?? '0')
-                                              .toString()),
-                                    ),
-                                    interactionOptions:
-                                        const InteractionOptions(
-                                            flags: InteractiveFlag.none),
-                                    initialZoom: 20,
-                                    keepAlive: true,
-                                    minZoom: 2,
-                                  ),
-                                  children: [
-                                    TileLayer(
-                                      urlTemplate:
-                                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                      userAgentPackageName: "com.example.REPAE",
-                                      additionalOptions: {
-                                        'User-Agent': 'com.example.REPAE/1.0 (phanindra.softsuave@gmail.com)',
-                                      },
-                                      tileProvider: CachedTileProvider(
-                                        store: HiveCacheStore(
-                                          cacheDirectory,
-                                        ), // Cache duration (optional)
+                          child: Stack(
+                            children: [
+                              StreamBuilder<Position>(
+                                  stream: getCtx()!
+                                      .read<SurveyCubit>()
+                                      .state
+                                      .currentPosition,
+                                  builder: (context, snapshot) {
+                                    final Position? position =
+                                        snapshot.hasData ? snapshot.data : null;
+                                    if (!snapshot.hasData) {
+                                      // toast(context, 'Location not available');
+                                    } else {}
+                                    return FlutterMap(
+                                      options: MapOptions(
+                                        initialCenter: LatLng(
+                                          double.parse(
+                                              (cadastralData.latitude ?? '0')
+                                                  .toString()),
+                                          double.parse(
+                                              (cadastralData.longitude ?? '0')
+                                                  .toString()),
+                                        ),
+                                        interactionOptions:
+                                            const InteractionOptions(
+                                                flags: InteractiveFlag.none),
+                                        initialZoom: 20,
+                                        keepAlive: true,
+                                        minZoom: 2,
                                       ),
-                                    ),
-                                    Stack(
                                       children: [
-                                        PolygonLayer(
-                                          polygons: polygons,
-                                        ),
-                                        if (selectedPolygon != null)
-                                          PolygonLayer(
-                                            polygons: [
-                                              Polygon(
-                                                points:
-                                                    selectedPolygon?.points ??
-                                                        [],
-                                                color: ColorHelper.biege
-                                                    .withValues(alpha: 0.8),
-                                                label: selectedPolygon?.label,
-                                                labelStyle: TextStyle(
-                                                    color: Colors.deepPurple,
-                                                    fontWeight:
-                                                        FontWeight.w800),
-                                                borderColor: Colors.deepPurple,
-                                                borderStrokeWidth: 2.0,
-                                              )
-                                            ],
+                                        TileLayer(
+                                          urlTemplate:
+                                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                          userAgentPackageName: "com.example.REPAE",
+                                          additionalOptions: {
+                                            'User-Agent': 'com.example.REPAE/1.0 (phanindra.softsuave@gmail.com)',
+                                          },
+                                          tileProvider: CachedTileProvider(
+                                            store: HiveCacheStore(
+                                              cacheDirectory,
+                                            ), // Cache duration (optional)
                                           ),
-                                      ],
-                                    ),
-                                    MarkerLayer(
-                                      markers: [
-                                        ...(getCtx()!
-                                                    .read<SurveyCubit>()
-                                                    .state
-                                                    .cadastralMapEnterpriseData
-                                                    ?.message ??
-                                                [])
-                                            .map((element) {
-                                          var status = getSurveyStatus(
-                                              element.status ?? "");
-                                          Random random = Random();
-
-                                          double baseLat = double.tryParse(element
-                                                      .cadastralParentDetails?[
-                                                          0]
-                                                      .latitude ??
-                                                  '0') ??
-                                              0.0;
-                                          double baseLon = double.tryParse(element
-                                                      .cadastralParentDetails?[
-                                                          0]
-                                                      .longitude ??
-                                                  '0') ??
-                                              0.0;
-
-                                          double latOffset =
-                                              (random.nextDouble() - 0.5) *
-                                                  0.000180; // ±5 meters
-                                          double lonOffset =
-                                              (random.nextDouble() - 0.5) *
-                                                  0.000180; // ±5 meters
-
-                                          return Marker(
-                                            point: LatLng(baseLat + latOffset,
-                                                baseLon + lonOffset),
-                                            child: CircleAvatar(
-                                              backgroundColor:
-                                                  Colors.transparent,
-                                              child: Container(
-                                                decoration: BoxDecoration(
-                                                  color: getSurveyStatusColor(
-                                                      status),
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                  border: Border.all(
-                                                      color: (status ==
-                                                                  SurveyStatus
-                                                                      .supervisorRejected ||
-                                                              status ==
-                                                                  SurveyStatus
-                                                                      .saidCheifRejected)
-                                                          ? Colors.red
-                                                          : Colors.white,
-                                                      width:
-                                                          3), // Thin white border
-                                                ),
-                                                height: Responsive.padding(
-                                                    context, 4),
-                                                width: Responsive.padding(
-                                                    context, 4),
-                                              ),
+                                        ),
+                                        Stack(
+                                          children: [
+                                            PolygonLayer(
+                                              polygons: polygons,
                                             ),
-                                          );
-                                        }),
-                                        Marker(
-                                          point: LatLng(
-                                            double.parse((position?.latitude ??
-                                                    userLocation.latitude)
-                                                .toString()),
-                                            double.parse((position?.longitude ??
-                                                    userLocation.longitude)
-                                                .toString()),
-                                          ),
-                                          child: const Icon(Icons.location_pin,
-                                              color: Colors.red),
+                                            if (selectedPolygon != null)
+                                              PolygonLayer(
+                                                polygons: [
+                                                  Polygon(
+                                                    points:
+                                                        selectedPolygon?.points ??
+                                                            [],
+                                                    color: ColorHelper.biege
+                                                        .withValues(alpha: 0.8),
+                                                    label: selectedPolygon?.label,
+                                                    labelStyle: TextStyle(
+                                                        color: Colors.deepPurple,
+                                                        fontWeight:
+                                                            FontWeight.w800),
+                                                    borderColor: Colors.deepPurple,
+                                                    borderStrokeWidth: 2.0,
+                                                  )
+                                                ],
+                                              ),
+                                          ],
                                         ),
+                                        MarkerLayer(
+                                          markers: [
+                                            ...(getCtx()!
+                                                        .read<SurveyCubit>()
+                                                        .state
+                                                        .cadastralMapEnterpriseData
+                                                        ?.message ??
+                                                    [])
+                                                .map((element) {
+                                              var status = getSurveyStatus(
+                                                  element.status ?? "");
+                                              Random random = Random();
+
+                                              double baseLat = double.tryParse(element
+                                                          .cadastralParentDetails?[
+                                                              0]
+                                                          .latitude ??
+                                                      '0') ??
+                                                  0.0;
+                                              double baseLon = double.tryParse(element
+                                                          .cadastralParentDetails?[
+                                                              0]
+                                                          .longitude ??
+                                                      '0') ??
+                                                  0.0;
+
+                                              double latOffset =
+                                                  (random.nextDouble() - 0.5) *
+                                                      0.000180; // ±5 meters
+                                              double lonOffset =
+                                                  (random.nextDouble() - 0.5) *
+                                                      0.000180; // ±5 meters
+
+                                              return Marker(
+                                                point: LatLng(baseLat + latOffset,
+                                                    baseLon + lonOffset),
+                                                child: CircleAvatar(
+                                                  backgroundColor:
+                                                      Colors.transparent,
+                                                  child: Container(
+                                                    decoration: BoxDecoration(
+                                                      color: getSurveyStatusColor(
+                                                          status),
+                                                      borderRadius:
+                                                          BorderRadius.circular(10),
+                                                      border: Border.all(
+                                                          color: (status ==
+                                                                      SurveyStatus
+                                                                          .supervisorRejected ||
+                                                                  status ==
+                                                                      SurveyStatus
+                                                                          .saidCheifRejected)
+                                                              ? Colors.red
+                                                              : Colors.white,
+                                                          width:
+                                                              3), // Thin white border
+                                                    ),
+                                                    height: Responsive.padding(
+                                                        context, 4),
+                                                    width: Responsive.padding(
+                                                        context, 4),
+                                                  ),
+                                                ),
+                                              );
+                                            }),
+                                            Marker(
+                                              point: LatLng(
+                                                double.parse((position?.latitude ??
+                                                        userLocation.latitude)
+                                                    .toString()),
+                                                double.parse((position?.longitude ??
+                                                        userLocation.longitude)
+                                                    .toString()),
+                                              ),
+                                              child: const Icon(Icons.location_pin,
+                                                  color: Colors.red),
+                                            ),
+                                          ],
+                                        )
                                       ],
-                                    )
-                                  ],
-                                );
-                              }),
+                                    );
+                                  }),
+                              Positioned(child:Padding(
+                                padding: EdgeInsets.all(Responsive.padding(context, 3)),
+                                child: Container(
+                                      padding: EdgeInsets.symmetric( horizontal:
+                                      Responsive.padding(context, DeviceType.isTablet(context)? 1.5 : 2),
+                                          vertical:
+                                          Responsive.padding(context, DeviceType.isTablet(context)? 1 : 1.5)),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white, // White background for the second tag
+                                        borderRadius: BorderRadius.circular(Responsive.fontSize(context, 2)),
+                                      ),
+                                      child: Text(
+                                        'Identifié',
+                                        style: FontHelper.smallStyle(
+                                          color: Colors.black,
+                                          isTab: DeviceType.isTablet(context),
+                                          fontWeight: FontWeight.bold,
+                                        ),)))
+                                ),
+                            ],
+                          ),
                         ),
                         _buildKeyValueRow("Adresse de l'entreprise",
                             cadastralData.cadastralParcelAddress),

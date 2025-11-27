@@ -31,7 +31,7 @@ class CommonSelectedFilter extends StatefulWidget {
   var initialSelections;
   bool? isFilterApply;
 
-  CommonSelectedFilter(LinkedHashMap<dynamic, dynamic>? args,
+    CommonSelectedFilter(LinkedHashMap<dynamic, dynamic>? args,
       {super.key,
       this.filterType,
       // this.onApply,
@@ -308,7 +308,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
 
   Widget _buildSurveyStatusFilter() {
     final municipalities =
-        ['Toutes', 'Visitees', 'A Visiter'];
+        ['Toutes', 'Visitées', 'À visiter'];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,7 +316,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
           child: Text(
-            "Sélectionnez la commune à afficher",
+            "Sélectionner le statut de la parcelle cadastrale à afficher",
             style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
           ),
         ),
@@ -421,7 +421,7 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
           child: Text(
-            "Sélectionnez la commune à afficher",
+            "Sélectionner le type d'enquête à afficher",
             style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
           ),
         ),
@@ -657,6 +657,13 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
     final parcelNumbers =
         getCtx()!.read<SurveyCubit>().state.parcelNumbers ?? [];
 
+    // Extract only the right-side number ("123" from "ABC-123")
+    final parsedNumbers = parcelNumbers
+        .map((e) => e.split("-")[1])
+        .toList();
+
+    final bool isAllSelected = parsedNumbers.isNotEmpty &&
+        parsedNumbers.every((n) => _selectedParcelNumbers?.contains(n) ?? false);
 
     return SingleChildScrollView(
       child: Column(
@@ -666,34 +673,84 @@ class _CommonSelectedFilterState extends State<CommonSelectedFilter> {
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
             child: Text(
               "Sélectionner le numéro de parcelle",
-              style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: ColorHelper.textTitle),
+              style: FontHelper.bodyStyle(
+                  isTab: DeviceType.isTablet(context),
+                  color: ColorHelper.textTitle),
             ),
           ),
+
+
+          if (parcelNumbers.isNotEmpty)
+            Column(
+              children: [
+                CheckboxListTile(
+                  activeColor: ColorHelper.buttonBrown,
+                  title: Text(
+                    "Tout sélectionner",
+                    style: FontHelper.captionStyle(
+                      isTab: DeviceType.isTablet(context),
+                      fontWeight: FontWeight.bold,
+                      color: ColorHelper.textTitle,
+                    ),
+                  ),
+                  value: isAllSelected,
+                  onChanged: (bool? value) {
+                    setState(() {
+                      if (value == true) {
+                        _selectedParcelNumbers = [...parsedNumbers];
+                      } else {
+                        _selectedParcelNumbers?.clear();
+
+                        var filterData = getCtx()!
+                            .read<SurveyCubit>()
+                            .state
+                            .currentFilter;
+                        filterData?.removeWhere(
+                                (f) => f[0] == 'cadastral_parcel_number');
+                      }
+                    });
+                  },
+                ),
+                const Divider(height: 1, thickness: 1),
+              ],
+            ),
+
           ...parcelNumbers.map((number) {
+            final right = number.split("-")[1];
+
             return Column(
               children: [
                 Padding(
-                  padding:  EdgeInsets.symmetric(vertical: DeviceType.isTablet(context)? 16 : 0),
+                  padding: EdgeInsets.symmetric(
+                      vertical: DeviceType.isTablet(context) ? 16 : 0),
                   child: CheckboxListTile(
                     activeColor: ColorHelper.buttonBrown,
-                    title: Text(number.toString(),style: FontHelper.captionStyle(isTab: DeviceType.isTablet(context),fontWeight:FontWeight.w400,color: ColorHelper.textTitle)),
-                    value: _selectedParcelNumbers?.contains(number.split("-")[1]),
+                    title: Text(
+                      number.toString(),
+                      style: FontHelper.captionStyle(
+                        isTab: DeviceType.isTablet(context),
+                        fontWeight: FontWeight.w400,
+                        color: ColorHelper.textTitle,
+                      ),
+                    ),
+                    value: _selectedParcelNumbers?.contains(right),
                     onChanged: (bool? value) {
                       setState(() {
                         if (value == true) {
-                          _selectedParcelNumbers?.add(number.split("-")[1]);
+                          _selectedParcelNumbers?.add(right);
                         } else {
-                          _selectedParcelNumbers?.remove(number.split("-")[1]);
-                          if((_selectedParcelNumbers??[]).isEmpty){
-                            var filterData =
-                                getCtx()!.read<SurveyCubit>().state.currentFilter;
+                          _selectedParcelNumbers?.remove(right);
+
+                          if ((_selectedParcelNumbers ?? []).isEmpty) {
+                            var filterData = getCtx()!
+                                .read<SurveyCubit>()
+                                .state
+                                .currentFilter;
                             filterData?.removeWhere(
                                     (f) => f[0] == 'cadastral_parcel_number');
                           }
                         }
                       });
-
-                      // update cubit filter if you want to sync
                     },
                   ),
                 ),
