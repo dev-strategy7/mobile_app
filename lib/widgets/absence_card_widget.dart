@@ -1,6 +1,8 @@
 
+import 'dart:collection';
 import 'dart:convert';
 
+import 'package:REPAE/helper/nav_helper.dart';
 import 'package:REPAE/widgets/thumbnail_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -90,21 +92,38 @@ class AbsenceCardWidget extends StatelessWidget {
                     child: SizedBox(
                       width: 70,
                       height: 70,
-                      child: isBase64 == true
-                          ? (isVideo
-                          ? const Icon(Icons.videocam, size: 30) // Optional: handle video in base64 if needed
-                          : Image.memory(
-                        decodeBase64Image(rawUrl),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.image, size: 30),
-                      ))
-                          : (isVideo
-                          ? VideoThumbnailWidget(videoUrl: fullUrl, radius: borderRadius)
-                          : Image.network(
-                        fullUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.image, size: 30),
-                      )),
+                      child: GestureDetector(
+                        onTap: () {
+                          openScreen(
+                            fullScreenSlider,
+                            args: LinkedHashMap.from({
+                              "images": urls,
+                              "index": index,
+                              "isBase64": isBase64 ?? false,
+                            }),
+                          );
+                        },
+                        child: isBase64 == true
+                            ? (isVideo
+                            ? const Icon(Icons.videocam, size: 30)
+                            : Image.memory(
+                          decodeBase64Image(rawUrl),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.image, size: 30),
+                        ))
+                            : (isVideo
+                            ? VideoThumbnailWidget(
+                          videoUrl: fullUrl,
+                          radius: borderRadius,
+                        )
+                            : Image.network(
+                          fullUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.image, size: 30),
+                        )),
+                      ),
                     ),
                   );
                 },
