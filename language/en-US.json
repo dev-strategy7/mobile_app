@@ -203,6 +203,13 @@
   "surveyStatus": "Survey Status",
   "businessControlSurvey" :"Business control survey",
   "businessIdentificationSurvey" :"Business identification survey",
-  "absenceOfEconomicActivity" :"Absence of economic activity on the cadastral parcel"
+  "absenceOfEconomicActivity" :"Absence of economic activity on the cadastral parcel",
+  "Investigator Assessment Agent" : "Investigator Assessment Agent",
+  "Investigator": "Investigator",
+  "SAID Chief": "SAID Chief",
+  "Survey Admin": "Survey Admin",
+  "Assessment Agent": "Assessment Agent",
+  "Observer": "Observer",
+  "Supervisor": "Supervisor"
 
 }

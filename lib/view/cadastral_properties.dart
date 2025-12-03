@@ -21,6 +21,7 @@ import '../helper/dependency.dart';
 import '../helper/responsive_helper.dart';
 import '../model/cadestral_survey_model.dart';
 import '../widgets/textfield_widget.dart';
+import 'full_screen_image_slider.dart';
 
 class CadastralProperties extends StatefulWidget {
   CadastralProperties(LinkedHashMap<dynamic, dynamic>? args, {super.key}) {
@@ -537,7 +538,6 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
                         Text(
                           "Médias liés",
                           style: FontHelper.bodyStyle(isTab: DeviceType.isTablet(context),color: Colors.black)
@@ -556,16 +556,29 @@ class _CadastralPropertiesState extends State<CadastralProperties> {
                           itemBuilder: (context, index) {
                             final file = widget.files![index];
                             final String fullUrl = 'https://portail.groupstrategy7.com$file';
+
                             final bool isVideo = file.toLowerCase().endsWith('.mp4') ||
                                 file.toLowerCase().endsWith('.mov') ||
                                 file.toLowerCase().endsWith('.avi') ||
                                 file.toLowerCase().endsWith('.mkv');
 
-                            return FileItemWidget(
-                              url: fullUrl,
-                              isVideo: isVideo,
+                            return GestureDetector(
+                              onTap: () {
+                                openScreen(
+                                  fullScreenSlider,
+                                  args: LinkedHashMap.from({
+                                    "images": widget.files,  // pass entire list
+                                    "index": index,
+                                    "isBase64": false,
+                                  }),
+                                );
+                              },
+                              child: isVideo
+                                  ? VideoThumbnailWidget(videoUrl: fullUrl, radius: BorderRadius.circular(10),)
+                                  : Image.network(fullUrl, fit: BoxFit.cover),
                             );
-                          },
+                          }
+                          ,
                         )
 
 

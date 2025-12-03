@@ -220,8 +220,28 @@ class ApiHelper {
     }
   }
 
+  Future<List<String>> getUserRole(String username) async {
+    try {
+      var res = await ApiHelper.makeReq(
+        "$baseUrl${ApiConstant.getUserRole(username)}",
+        {},
+        method: Method.get,
+      );
+
+      // Extract roles list safely
+      final roles = (res['message']['roles'] as List)
+          .map((item) => item['role'] as String)
+          .toList();
+
+      return roles;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+
   enterPriseTaxRegime(String? fields, fieldName) async {
-    // Encode the body manual
+    // Encode the body manual0 = {_Map} size = 12
     try {
       var res = await ApiHelper.makeReq(
           "$baseUrl${ApiConstant.enterPriseTaxRegime}$fieldName${fields ?? ""}",

@@ -203,6 +203,13 @@
   "surveyStatus": "Statut de la parcelle cadastrale",
   "businessControlSurvey" :"Enquête de contrôle des entreprises",
   "businessIdentificationSurvey" :"Enquête d'identification des entreprises",
-  "absenceOfEconomicActivity" :"Absence d'activité économique sur la parcelle cadastrale"
+  "absenceOfEconomicActivity" :"Absence d'activité économique sur la parcelle cadastrale",
+  "Investigator Assessment Agent" : "Agent d’évaluation des enquêteurs",
+  "Investigator": "Enquêteur",
+  "SAID Chief": "SAID Chef",
+  "Survey Admin" : "Administrateur de sondage",
+  "Assessment Agent": "Agent d’évaluation",
+  "Observer": "Observateur",
+  "Supervisor": "Superviseur"
 }
 

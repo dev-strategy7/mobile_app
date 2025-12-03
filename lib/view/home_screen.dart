@@ -160,6 +160,9 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
     initMapLoad();
     _listenToMapEvents();
     showRegionscount();
+    getCtx()!.read<AuthCubit>().getUserRole(
+      getCtx()!.read<AuthCubit>().state.userData?.data?.email ?? '',
+    );
     _controller = DraggableScrollableController();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_controller.isAttached) {

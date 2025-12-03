@@ -48,6 +48,18 @@ class ProfileScreen extends StatelessWidget {
                     SizedBox(
                       height: Responsive.boxH(context, 2),
                     ),
+                    if((state.userRole?? '' ).isNotEmpty)...[
+                      Text(
+                        tr(state.userRole!),
+                        style: getTextTheme(context)
+                            .bodyLarge
+                            ?.copyWith(fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 3.5 : 4)),
+                      ),
+                      SizedBox(
+                        height: Responsive.boxH(context, 2),
+                      ),
+                    ],
+
                     MyButton(
                         width: double.maxFinite,
                         borderRadius:
@@ -69,7 +81,7 @@ class ProfileScreen extends StatelessWidget {
                     //   height: Responsive.boxH(context, 35),
                     // ),
                     Expanded(child: Container()),
-                    Text(tr("Version 13.8"), style: TextStyle(
+                    Text(tr("Version 13.9"), style: TextStyle(
                         fontSize: DeviceType.isTablet(context) ? 20: null,),)
                   ],
                 ),

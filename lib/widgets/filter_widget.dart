@@ -296,7 +296,7 @@ class _MultiFilterWidgetState extends State<MultiFilterWidget> {
                       padding: EdgeInsets.all(Responsive.padding(getCtx()!, 1)),
                       child: BlocBuilder<SurveyCubit, SurveyState>(
                         builder: (context, state) {
-                          var parcelNumbers =getCtx()!.read<SurveyCubit>().showSelectedParcelNumberFilter();
+                          var parcelNumbers = getCtx()!.read<SurveyCubit>().showSelectedParcelNumberFilter();
 
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

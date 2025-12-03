@@ -45,6 +45,8 @@ class ApiConstant {
   static const getSectionByUser='/api/method/strategy_custom_app.strategy_custom_app.api.custom.get_section_by_current_user';
   static const getSaidFilterOptions = '/api/method/strategy_custom_app.strategy_custom_app.api.dashboard.get_all_said_names';
 
+  static getUserRole(username) => '/api/method/frappe.client.get?doctype=User&name=$username&fields=["roles"]';
+
   //MAPS
   static const getRoute="https://api.openrouteservice.org/v2/directions/";
   static const apiKey="eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjlkYzhlMGIyM2E3ZTRlZDE5YmIwYjc1ZWJkODk1M2MwIiwiaCI6Im11cm11cjY0In0=";

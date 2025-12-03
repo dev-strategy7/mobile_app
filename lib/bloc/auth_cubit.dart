@@ -135,6 +135,26 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  getUserRole(String username) async{
+    try{
+      const List<String> rolesList = ['Investigator', 'Investigator Assessment Agent', 'SAID Chief', 'Survey Admin', 'Assessment Agent', 'Observer', 'Supervisor' ];
+
+      var userRole = await ApiHelper().getUserRole(username);
+      String? matchedRole = userRole.firstWhere(
+            (role) => rolesList.contains(role),
+        orElse: () => '',
+      );
+      emit(state.copyWith(userRole: matchedRole));
+    }
+    on ApiFailure catch(e){
+      toast(getCtx()!, e.message.toString(), isError: true);
+
+    } catch (e) {
+      toast(getCtx()!, e.toString(), isError: true);
+      debugPrint("refreshToken error ${e.toString()}");
+    }
+  }
+
   logout() {
     SharedPreferenceHelper().logout();
   }
@@ -145,14 +165,17 @@ enum Auth { none, loading, authenticated, error }
 class AuthState {
   Auth? authState;
   UserData? userData;
+  String? userRole;
 
-  AuthState({this.userData, this.authState = Auth.none});
+  AuthState({this.userData, this.authState = Auth.none, this.userRole});
 
   AuthState copyWith({
     Auth? authState,
     UserData? userData,
+    String? userRole
   }) =>
       AuthState(
           authState: authState ?? this.authState,
+          userRole: userRole ?? this.userRole,
           userData: userData ?? this.userData);
 }
