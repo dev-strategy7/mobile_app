@@ -46,14 +46,14 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     // const Spacer(),
                     SizedBox(
-                      height: Responsive.boxH(context, 2),
+                      height: Responsive.boxH(context, 1.5),
                     ),
                     if((state.userRole?? '' ).isNotEmpty)...[
                       Text(
                         tr(state.userRole!),
                         style: getTextTheme(context)
                             .bodyLarge
-                            ?.copyWith(fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 3.5 : 4)),
+                            ?.copyWith(fontSize: Responsive.fontSize(context, DeviceType.isTablet(context) ? 3.5 : 4),fontWeight: FontWeight.bold),
                       ),
                       SizedBox(
                         height: Responsive.boxH(context, 2),

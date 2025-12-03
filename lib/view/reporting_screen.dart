@@ -78,7 +78,7 @@ class _ReportingScreenState extends State<ReportingScreen> {
           children: [
             // Date Picker at the top
             Padding(
-              padding: EdgeInsets.all(16),
+              padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 8),
               child: GestureDetector(
                 onTap: () => _pickDateRange(context),
                 child: Container(
@@ -108,17 +108,10 @@ class _ReportingScreenState extends State<ReportingScreen> {
 
             Expanded(
               child: state.cadState == ProcessState.loading
-                  ? ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: state.reportData?.entries.length ?? 0,
-                itemBuilder: (_, index) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 16),
-                  child: ListRowSkeleton(),
-                ),
-              )
+                  ? PieChartSkeleton()
                   : (state.reportData?.entries.isNotEmpty ?? false)
                   ? Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0, bottom: 16.0),
                 child:ReportingPieChart(
                   data: state.reportData!.map(
                         (key, value) => MapEntry(key.toString(), value),
