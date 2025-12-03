@@ -24,7 +24,7 @@ class _ReportingPieChartState extends State<ReportingPieChart> {
     );
 
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         SizedBox(
           height: 260,
@@ -51,6 +51,7 @@ class _ReportingPieChartState extends State<ReportingPieChart> {
         const SizedBox(height: 20),
 
         Wrap(
+          direction: Axis.vertical,
           spacing: 12,
           runSpacing: 12,
           children: List.generate(widget.data.length, (index) {
@@ -70,18 +71,21 @@ class _ReportingPieChartState extends State<ReportingPieChart> {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  "${tr(entry.key)} (${percent.toStringAsFixed(1)}%)",
-                  style: TextStyle(
-                      fontSize: DeviceType.isTablet(context) ? 20 : 14),
-                )
+                Flexible(
+                  child: Text(
+                    "${tr(entry.key)} (${percent.toStringAsFixed(1)}%)",
+                    softWrap: true,
+                    overflow: TextOverflow.visible,
+                  ),
+                ),
               ],
             );
+
           }),
         ),
 
         if (touchedIndex != -1) ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: 30),
           _buildSelectedValue(total),
         ],
       ],
@@ -92,9 +96,12 @@ class _ReportingPieChartState extends State<ReportingPieChart> {
     return List.generate(widget.data.length, (index) {
       final entry = widget.data[index];
       final value = double.tryParse(entry.value.toString()) ?? 0;
-      final percentage = total == 0 ? 0 : (value / total * 100);
+
+      final angle = _sliceAngle(value, total);
+      final fontSize = _fontSizeForAngle(angle);
 
       final isTouched = index == touchedIndex;
+      final percentage = total == 0 ? 0 : (value / total * 100);
 
       return PieChartSectionData(
         color: _generateColor(index),
@@ -103,7 +110,7 @@ class _ReportingPieChartState extends State<ReportingPieChart> {
         titleStyle: TextStyle(
           color: Colors.white,
           fontWeight: FontWeight.bold,
-          fontSize: isTouched ? 18 : 14,
+          fontSize: isTouched ? fontSize + 4 : fontSize,
         ),
         value: value,
       );
@@ -112,33 +119,18 @@ class _ReportingPieChartState extends State<ReportingPieChart> {
 
   Widget _buildSelectedValue(double total) {
     final entry = widget.data[touchedIndex];
-    final value = double.tryParse(entry.value.toString()) ?? 0;
-    final percent = total == 0 ? 0 : (value / total * 100);
+
 
     return Column(
       children: [
         Text(
-          tr(entry.key),
+          '${tr(entry.key)} : ${entry.value}',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 6),
-        Text(
-          "Value: $value",
-          style: TextStyle(
-            fontSize: 18,
-            color: Colors.black54,
-          ),
-        ),
-        Text(
-          "Percentage: ${percent.toStringAsFixed(1)}%",
-          style: TextStyle(
-            fontSize: 18,
-            color: Colors.black45,
-          ),
-        ),
       ],
     );
   }
@@ -158,6 +150,19 @@ class _ReportingPieChartState extends State<ReportingPieChart> {
 
     return colors[index % colors.length];
   }
+
+  double _sliceAngle(double value, double total) {
+    if (total == 0) return 0;
+    return (value / total) * 360;
+  }
+
+  double _fontSizeForAngle(double angle) {
+    if (angle > 40) return 16;  // big slice
+    if (angle > 20) return 12;  // medium slice
+    if (angle > 10) return 10;  // small slice
+    return 8;                   // tiny slice
+  }
+
 }
 
 
