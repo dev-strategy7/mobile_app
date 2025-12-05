@@ -2,7 +2,6 @@ import 'package:REPAE/bloc/survey_cubit.dart';
 import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/dependency.dart';
 import 'package:REPAE/helper/font_helper.dart';
-import 'package:REPAE/widgets/charts.dart';
 import 'package:REPAE/widgets/list_row_shimmer.dart';
 import 'package:REPAE/widgets/shimmer.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -35,24 +34,24 @@ class _ReportingScreenState extends State<ReportingScreen> {
       lastDate: DateTime.now(),
       builder: (context, child) {
         return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
-              primary: ColorHelper.buttonBrown,
-              onPrimary: Colors.white,
-              surface: Colors.white,
-              onSurface: Colors.black,
-            ),
-            textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(
-                // textStyle: TextStyle(fontSize: DeviceType.isTablet(context) ?  22 : null),
-                foregroundColor: ColorHelper.buttonBrown,
+            data: Theme.of(context).copyWith(
+              colorScheme: ColorScheme.light(
+                primary: ColorHelper.buttonBrown,
+                onPrimary: Colors.white,
+                surface: Colors.white,
+                onSurface: Colors.black,
+              ),
+              textButtonTheme: TextButtonThemeData(
+                style: TextButton.styleFrom(
+                  // textStyle: TextStyle(fontSize: DeviceType.isTablet(context) ?  22 : null),
+                  foregroundColor: ColorHelper.buttonBrown,
+                ),
               ),
             ),
-          ),
-          child: MediaQuery(
-            data: MediaQuery.of(context).copyWith(
+            child: MediaQuery(
+              data: MediaQuery.of(context).copyWith(
                 textScaler: TextScaler.linear(DeviceType.isTablet(context) ? 2 : 1),), child: child!,
-        ));
+            ));
       },
     );
 
@@ -78,7 +77,7 @@ class _ReportingScreenState extends State<ReportingScreen> {
           children: [
             // Date Picker at the top
             Padding(
-              padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 8),
+              padding: EdgeInsets.all(16),
               child: GestureDetector(
                 onTap: () => _pickDateRange(context),
                 child: Container(
@@ -108,18 +107,80 @@ class _ReportingScreenState extends State<ReportingScreen> {
 
             Expanded(
               child: state.cadState == ProcessState.loading
-                  ? PieChartSkeleton()
-                  : (state.reportData?.entries.isNotEmpty ?? false)
-                  ? Padding(
-                padding: const EdgeInsets.only(left: 16.0, right: 16.0, top: 8.0, bottom: 16.0),
-                child:ReportingPieChart(
-                  data: state.reportData!.map(
-                        (key, value) => MapEntry(key.toString(), value),
-                  ).entries.toList(),
+                  ? ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: state.reportData?.entries.length ?? 0,
+                itemBuilder: (_, index) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 16),
+                  child: ListRowSkeleton(),
                 ),
-
               )
-                  : Center(child: Text("No Data"),),
+                  : (state.reportData?.entries.isNotEmpty ?? false)
+                  ? ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: state.reportData?.entries.length ?? 0,
+                separatorBuilder: (_, __) => const SizedBox(height: 20),
+                itemBuilder: (context, index) {
+                  final entry = state.reportData?.entries.elementAt(index);
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                      horizontal: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: ColorHelper.containerBorder),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 2,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            tr(entry?.key.toString() ?? ""),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w400,
+                              fontSize: DeviceType.isTablet(context)? 22:FontHelper.small,
+                              color: Colors.black,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.visible,
+                            softWrap: true,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 4,
+                            horizontal: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: ColorHelper.biege2,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            entry?.value.toString() ?? "",
+                            style: TextStyle(
+                              fontSize:DeviceType.isTablet(context)? 22:  FontHelper.small,
+                              color: Colors.black45,
+                              fontWeight: FontWeight.w400,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              )
+                  : Container(),
             )
 
 
