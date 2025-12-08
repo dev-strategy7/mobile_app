@@ -81,7 +81,7 @@ class ProfileScreen extends StatelessWidget {
                     //   height: Responsive.boxH(context, 35),
                     // ),
                     Expanded(child: Container()),
-                    Text(tr("Version 14.0"), style: TextStyle(
+                    Text(tr("Version 14.1"), style: TextStyle(
                         fontSize: DeviceType.isTablet(context) ? 20: null,),)
                   ],
                 ),

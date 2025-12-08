@@ -107,8 +107,10 @@ class LocationDetailsSheet extends StatelessWidget {
             children: [
               Padding(
                 padding:  EdgeInsets.only(top: 6),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  alignment: WrapAlignment.center,
                   children: [
                     MyButton(
                         height: DeviceType.isMobile(context)?40:49,
@@ -127,6 +129,66 @@ class LocationDetailsSheet extends StatelessWidget {
                           ],
                         )
                     ),
+                    MyButton(
+                        height: DeviceType.isMobile(context)?40:49,
+                        gradient: LinearGradient(colors: [ColorHelper.biege,ColorHelper.biege]),
+                        borderColor: ColorHelper.text ,
+                        onPressed:() async {
+                          double selectedValue = 0;
+
+                          await showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                            ),
+                            builder: (context) {
+                              return StatefulBuilder(
+                                builder: (context, setState) {
+                                  return Padding(
+                                    padding: const EdgeInsets.all(20),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+
+                                        Text(
+                                          "Diviser la parcelle cadastrale en : ${selectedValue.toStringAsFixed(0)}",
+                                          style: FontHelper.bodyStyle(
+                                              color: Colors.black, fontWeight: FontWeight.bold),
+                                        ),
+                                        Slider(
+                                          activeColor:  Colors.orange,
+                                          value: selectedValue,
+                                          min: 0,
+                                          max: 10,
+                                          divisions: 10,
+                                          label: selectedValue.toStringAsFixed(0),
+                                          onChanged: (v) => setState(() => selectedValue = v),
+                                        ),
+
+                                        SizedBox(height: 20),
+
+                                        ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                              backgroundColor: ColorHelper.darkGreen,
+                                              minimumSize: Size(double.infinity, 45)),
+                                          onPressed: () {
+                                            Navigator.pop(context);
+                                            print("Selected split value: $selectedValue");
+                                            // If needed, pass this value to a callback
+                                          },
+                                          child: Text("Soumettre", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                                        ),
+
+                                      ],
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                          );
+                        },
+                        child: Text("Diviser",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle())),
                   ],
                 ),
               ),
@@ -175,7 +237,7 @@ class LocationDetailsSheet extends StatelessWidget {
                                   text: cadastralData?.ilots,
                                   style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle()
                               ),
-                            ]
+                            ] 
                         )
                     ),
                     Text.rich(

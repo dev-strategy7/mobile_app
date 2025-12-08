@@ -433,7 +433,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
     _animationTimer?.cancel();
     _gpsUpdateTimer?.cancel(); // Cancel GPS update timer
     _polygonManager?.dispose();
-    _mapEvents.close(); // ✅ Dispose stream to preven// t memory leaks
+    _mapEvents.close(); //  Dispose stream to preven// t memory leaks✅
     innerScrollController.dispose();
     _polygonOpacity.dispose(); // Dispose ValueNotifier
 
@@ -1268,10 +1268,9 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                       color: Colors.black,
                                       size: 28,
                                     ),
-                                                                  ),
-                                                                  hideIfRotatedNorth: false,
-                                                                ),
-
+                                      ),
+                                      hideIfRotatedNorth: false,
+                                    ),
                                      Container(
                                         padding: EdgeInsets.symmetric(vertical: Responsive.padding(context, 2)),
                                         decoration: BoxDecoration(
@@ -1324,7 +1323,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                         child: GestureDetector(
                                           onTap: () async {
                                             if(state.cadState!=ProcessState.loading){
-                                              var time=DateFormat("yyyy-MM-dd HH:mm:ss").format(DateTime.parse(state.lastPolygonsUpdatedTime??""));
+                                              var time = DateFormat("yyyy-MM-dd HH:mm:ss").format(DateTime.parse(state.lastPolygonsUpdatedTime??""));
                                               CadestralSurveyData? newPolygons=await getCtx()!.read<SurveyCubit>().getCadastralParcelsForMapView(filter: time);
                                               _polygonManager?.buildParcelRTree(newPolygons?.data ?? []);
                                               _updateVisibleBounds();
