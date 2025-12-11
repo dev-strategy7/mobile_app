@@ -1181,9 +1181,24 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                               ],
                             ),
                           // Split parcel polygons (displayed as separate parcels - persisted across selections)
+                          // Apply opacity to split polygons using ValueListenableBuilder
                           if (_currentSplitPolygons.isNotEmpty)
-                            PolygonLayer(
-                              polygons: _currentSplitPolygons,
+                            ValueListenableBuilder<double>(
+                              valueListenable: _polygonOpacity,
+                              builder: (context, opacityValue, child) {
+                                return PolygonLayer(
+                                  polygons: _currentSplitPolygons.map((polygon) {
+                                    return Polygon(
+                                      points: polygon.points,
+                                      color: polygon.color?.withValues(alpha: opacityValue) ?? Colors.green.withValues(alpha: opacityValue),
+                                      borderColor: polygon.borderColor.withValues(alpha: opacityValue),
+                                      borderStrokeWidth: polygon.borderStrokeWidth,
+                                      label: polygon.label,
+                                      labelStyle: polygon.labelStyle,
+                                    );
+                                  }).toList(),
+                                );
+                              },
                             ),
                           // Current location marker
                           MarkerLayer(markers: [
@@ -1847,6 +1862,9 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                     cadastralData: getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull,
                     position: _destination??LatLng(0.0, 0.0),
                     selectedPolygon: selectedPolygon,
+                    hasSplitPolygons: _allSplitParcelPolygons.containsKey(
+                      getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull?.name ?? ""
+                    ),
                     onViewCadastralParcelClick: (position) async {
                       var cadData = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull;
                       if (cadData == null) {
@@ -1897,6 +1915,19 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                         isRouteBottomSheetVisible = false; // Close the bottom sheet
                         _destination = null;
                         _routePoints = [];
+                      });
+                    },
+                    onRemoveSplit: () {
+                      // Get the parcel name
+                      String? parcelName = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull?.name;
+
+                      setState(() {
+                        // Remove split polygons from the map
+                        if (parcelName != null && parcelName.isNotEmpty) {
+                          _allSplitParcelPolygons.remove(parcelName);
+                        }
+                        // Update the combined list
+                        _updateCurrentSplitPolygons();
                       });
                     },
                   )

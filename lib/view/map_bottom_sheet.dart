@@ -2,7 +2,6 @@ import 'package:REPAE/helper/color_helper.dart';
 import 'package:REPAE/helper/responsive_helper.dart';
 import 'package:REPAE/model/cadestral_survey_model.dart';
 import 'package:REPAE/view/map_route_planner_sheet.dart';
-import 'package:REPAE/view/path_distance_time.dart';
 import 'package:REPAE/widgets/elevated_button.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -22,13 +21,15 @@ class LocationDetailsSheet extends StatelessWidget {
    Function(LatLng position,String profile) onGetRouteMapClick;
    Function(List<Polygon> splitPolygons, int numberOfSplits)? onParcelSplit;
    VoidCallback? onCloseBottomSheet;
+   VoidCallback? onRemoveSplit;
    final CadastralData? cadastralData;
    final Polygon? selectedPolygon;
+   final bool hasSplitPolygons;
    bool? isRoute;
    String? distance;
    String? duration;
 
-   LocationDetailsSheet({super.key, required this.position,required this.onViewCadastralParcelClick,required this.onGetRouteMapClick, this.onParcelSplit, this.onCloseBottomSheet, this.cadastralData, this.selectedPolygon, this.isRoute,this.duration,this.distance});
+   LocationDetailsSheet({super.key, required this.position,required this.onViewCadastralParcelClick,required this.onGetRouteMapClick, this.onParcelSplit, this.onCloseBottomSheet, this.onRemoveSplit, this.cadastralData, this.selectedPolygon, this.hasSplitPolygons = false, this.isRoute,this.duration,this.distance});
 
   // Colors for split polygons - alternating colors for better visibility
   static const List<Color> _splitColors = [
@@ -71,9 +72,11 @@ class LocationDetailsSheet extends StatelessWidget {
         if (subPolygonPoints.length >= 3) {
           splitPolygons.add(Polygon(
             points: subPolygonPoints,
+            color: Color(0xff87eaa2),
+
             // color: _splitColors[i % _splitColors.length],
             borderColor: Colors.black,
-            borderStrokeWidth: 2.0,
+            borderStrokeWidth: 1.0,
             label: "${polygon.label ?? ''}-${i + 1}",
           ));
         }
@@ -89,9 +92,10 @@ class LocationDetailsSheet extends StatelessWidget {
         if (subPolygonPoints.length >= 3) {
           splitPolygons.add(Polygon(
             points: subPolygonPoints,
+            color: Color(0xff87eaa2),
             // color: _splitColors[i % _splitColors.length],
             borderColor: Colors.black,
-            borderStrokeWidth: 2.0,
+            borderStrokeWidth: 1.0,
             label: "${polygon.label ?? ''}-${i + 1}",
           ));
         }
@@ -109,9 +113,11 @@ class LocationDetailsSheet extends StatelessWidget {
         if (subPolygonPoints.length >= 3) {
           splitPolygons.add(Polygon(
             points: subPolygonPoints,
+            color: Color(0xff87eaa2),
+
             // color: _splitColors[i % _splitColors.length],
             borderColor: Colors.black,
-            borderStrokeWidth: 2.0,
+            borderStrokeWidth: 1.0,
             label: "${polygon.label ?? ''}-${i + 1}",
           ));
         }
@@ -671,6 +677,55 @@ class LocationDetailsSheet extends StatelessWidget {
                           );
                         },
                         child: Text("Diviser",style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.black):FontHelper.extraSmallStyle())),
+                    // Remove split button - only visible when there are split polygons for this parcel
+                    if (hasSplitPolygons)
+                      MyButton(
+                          height: DeviceType.isMobile(context)?40:49,
+                          gradient: LinearGradient(colors: [Colors.red.shade100, Colors.red.shade100]),
+                          borderColor: Colors.red,
+                          onPressed: () async {
+                            // Show confirmation dialog
+                            bool? confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (dialogContext) => AlertDialog(
+                                title: Text("Supprimer la division", style: FontHelper.bodyStyle(color: Colors.black, fontWeight: FontWeight.bold)),
+                                content: Text("Êtes-vous sûr de vouloir supprimer la division de cette parcelle?", style: FontHelper.smallStyle(color: Colors.black)),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(dialogContext, false),
+                                    child: Text("Annuler", style: TextStyle(color: Colors.grey)),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(dialogContext, true),
+                                    child: Text("Supprimer", style: TextStyle(color: Colors.red)),
+                                  ),
+                                ],
+                              ),
+                            );
+
+                            if (confirm == true) {
+                              // Delete split polygons from storage
+                              await context.read<SurveyCubit>().deleteSplitParcels(cadastralData?.name ?? "");
+
+                              // Notify parent to remove from UI
+                              if (onRemoveSplit != null) {
+                                onRemoveSplit!();
+                              }
+
+                              // Close the bottom sheet
+                              if (onCloseBottomSheet != null) {
+                                onCloseBottomSheet!();
+                              }
+                            }
+                          },
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.delete_outline, color: Colors.red, size: 18),
+                              SizedBox(width: 4),
+                              Text("Supprimer division", style: DeviceType.isMobile(context)?FontHelper.smallStyle(color: Colors.red):FontHelper.extraSmallStyle(color: Colors.red)),
+                            ],
+                          )),
                   ],
                 ),
               ),
