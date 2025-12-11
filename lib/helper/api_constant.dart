@@ -39,7 +39,7 @@ class ApiConstant {
   static const reportMenuData =
       '/api/method/strategy_custom_app.strategy_custom_app.api.dashboard.mobile_dashboard';
   static const mapEnterpriseStatus =
-      '/api/method/strategy_custom_app.strategy_custom_app.api.custom.enterprise_with_cadastrals';
+      '/api/method/strategy_custom_app.strategy_custom_app.api.custom.enterprise_with_cadastrals_v2';
   static const cadastralConductedVisited =
       '/api/method/strategy_custom_app.strategy_custom_app.api.custom.get_cadastral_parcel_user_activity';
   static const getSectionByUser='/api/method/strategy_custom_app.strategy_custom_app.api.custom.get_section_by_current_user';

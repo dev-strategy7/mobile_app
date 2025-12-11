@@ -134,6 +134,10 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
   final ValueNotifier<double> _polygonOpacity = ValueNotifier<double>(0.9);
   bool _showOpacitySlider = false;
 
+  // Split parcel polygons - map of parcel name to split polygons for persistence
+  Map<String, List<Polygon>> _allSplitParcelPolygons = {};
+  List<Polygon> _currentSplitPolygons = [];
+
   Widget _buildBaseTileLayer() {
     final layer = MapLayer.tileLayers[_currentMapStyle]!;
     return TileLayer(
@@ -176,6 +180,9 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
       _isManagerReady = true;
       _updateVisibleBounds(); // load initial visible area
     });
+
+    // Load all saved split polygons from local storage
+    _loadAllSavedSplitPolygons();
 
     // Listen to map events with improved debouncing
     _mapController.mapEventStream.listen((event) {
@@ -438,6 +445,62 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
     _polygonOpacity.dispose(); // Dispose ValueNotifier
 
     super.dispose();
+  }
+
+  /// Load all saved split polygons from local storage
+  Future<void> _loadAllSavedSplitPolygons() async {
+    try {
+      List<String> parcelNames = await DbHelper().getAllSplitPolygonParcelNames();
+
+      for (String parcelName in parcelNames) {
+        List<Polygon> savedPolygons = await getCtx()!.read<SurveyCubit>().getSplitPolygons(parcelName);
+        if (savedPolygons.isNotEmpty) {
+          _allSplitParcelPolygons[parcelName] = savedPolygons;
+        }
+      }
+
+      // Build combined list of all split polygons for display
+      _updateCurrentSplitPolygons();
+
+      if (mounted) {
+        setState(() {});
+      }
+
+      debugPrint("Loaded split polygons for ${_allSplitParcelPolygons.length} parcels");
+    } catch (e) {
+      debugPrint("Error loading all split polygons: $e");
+    }
+  }
+
+  /// Update the current split polygons list from all saved splits
+  void _updateCurrentSplitPolygons() {
+    _currentSplitPolygons = [];
+    for (var polygons in _allSplitParcelPolygons.values) {
+      _currentSplitPolygons.addAll(polygons);
+    }
+  }
+
+  /// Load saved split polygons for a parcel from local storage
+  Future<void> _loadSplitPolygonsForParcel(String? parcelName) async {
+    if (parcelName == null || parcelName.isEmpty) return;
+
+    try {
+      // Check if already loaded in memory
+      if (_allSplitParcelPolygons.containsKey(parcelName)) {
+        return; // Already loaded
+      }
+
+      List<Polygon> savedPolygons = await getCtx()!.read<SurveyCubit>().getSplitPolygons(parcelName);
+
+      if (savedPolygons.isNotEmpty && mounted) {
+        setState(() {
+          _allSplitParcelPolygons[parcelName] = savedPolygons;
+          _updateCurrentSplitPolygons();
+        });
+      }
+    } catch (e) {
+      debugPrint("Error loading split polygons: $e");
+    }
   }
 
   void _listenToMapEvents() {
@@ -910,7 +973,11 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                 isRouteBottomSheetVisible = false;
                                 _destination=null;
                                 _routePoints=[];
+                                // Don't clear split polygons - they persist across selections
                               });
+
+                              // Load saved split polygons for this parcel if any exist
+                              _loadSplitPolygonsForParcel(tappedPolygon.label);
                               // Show a toast with the polygon label
                               toast(context, "${tr("cadastral")} : ${tappedPolygon.label}");
                               // You can add additional handling here
@@ -1112,6 +1179,11 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                   pattern: StrokePattern.dotted(), // this enables dotted line
                                 ),
                               ],
+                            ),
+                          // Split parcel polygons (displayed as separate parcels - persisted across selections)
+                          if (_currentSplitPolygons.isNotEmpty)
+                            PolygonLayer(
+                              polygons: _currentSplitPolygons,
                             ),
                           // Current location marker
                           MarkerLayer(markers: [
@@ -1586,6 +1658,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                                         _routePoints=[];
                                         isRouteBottomSheetVisible=false;
                                         _destination=null;
+                                        // Don't clear split polygons - they persist
                                       });
                                     },
                                   ),
@@ -1773,6 +1846,7 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                     distance: destinationDistance,
                     cadastralData: getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull,
                     position: _destination??LatLng(0.0, 0.0),
+                    selectedPolygon: selectedPolygon,
                     onViewCadastralParcelClick: (position) async {
                       var cadData = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull;
                       if (cadData == null) {
@@ -1802,6 +1876,28 @@ class MyMapState extends State<MyMap> with TickerProviderStateMixin {
                         _mapController.rotate(0);
                       });
 
+                    },
+                    onParcelSplit: (splitPolygons, numberOfSplits) {
+                      // Get the parcel name to use as key
+                      String? parcelName = getCtx()!.read<SurveyCubit>().state.mapCadastralParcel?.data?.firstOrNull?.name;
+
+                      setState(() {
+                        // Add new split polygons to the persistent map
+                        if (parcelName != null && parcelName.isNotEmpty) {
+                          _allSplitParcelPolygons[parcelName] = splitPolygons;
+                        }
+                        // Update the combined list
+                        _updateCurrentSplitPolygons();
+                        selectedPolygon = null; // Clear selected polygon to show split ones
+                      });
+                    },
+                    onCloseBottomSheet: () {
+                      setState(() {
+                        selectedPolygon = null;
+                        isRouteBottomSheetVisible = false; // Close the bottom sheet
+                        _destination = null;
+                        _routePoints = [];
+                      });
                     },
                   )
 

@@ -3194,6 +3194,157 @@ class SurveyCubit extends Cubit<SurveyState> {
     }
     // return null;
   }
+
+  /// Splits a cadastral parcel into the specified number of sub-parcels
+  /// and saves them to local Hive storage
+  Future<List<CadastralData>> splitCadastralParcel({
+    required CadastralData parentParcel,
+    required int numberOfSplits,
+  }) async {
+    if (numberOfSplits < 2) {
+      toast(getCtx()!, tr("minimumSplitNumber"), isError: true);
+      return [];
+    }
+
+    try {
+      List<CadastralData> splitParcels = [];
+      final now = DateTime.now().toIso8601String();
+
+      // Get total enterprise counts from parent
+      int totalEnterpriseCount = parentParcel.enterpriseCount ?? 0;
+      int totalIdentificationCount = parentParcel.enterpriseIdentificationCount ?? 0;
+      int totalEnterprises = totalEnterpriseCount + totalIdentificationCount;
+
+      // Distribute enterprises among splits
+      // Example: 4 enterprises split into 2 = 2 each
+      // Example: 3 enterprises split into 2 = 2 and 1
+      // Example: 5 enterprises split into 2 = 3 and 2 (first gets extra)
+      List<int> enterpriseDistribution = _distributeEnterprisesAmongSplits(totalEnterpriseCount, numberOfSplits);
+      List<int> identificationDistribution = _distributeEnterprisesAmongSplits(totalIdentificationCount, numberOfSplits);
+
+      for (int i = 1; i <= numberOfSplits; i++) {
+        // Create a new cadastral parcel for each split
+        final splitParcel = CadastralData(
+          name: "${parentParcel.name}_SPLIT_$i",
+          owner: parentParcel.owner,
+          creation: now,
+          modified: now,
+          modifiedBy: getCtx()?.read<AuthCubit>().state.userData?.data?.email,
+          docstatus: 0,
+          idx: i,
+          section: parentParcel.section,
+          said: parentParcel.said,
+          ilots: parentParcel.ilots,
+          lots: parentParcel.lots,
+          cadastralParcel: "${parentParcel.cadastralParcel}-$i",
+          cadastralParcelAddress: parentParcel.cadastralParcelAddress,
+          user: getCtx()?.read<AuthCubit>().state.userData?.data?.email,
+          latitude: parentParcel.latitude,
+          longitude: parentParcel.longitude,
+          createdDatetime: now,
+          status: "Draft",
+          survey: parentParcel.survey,
+          region: parentParcel.region,
+          municipality: parentParcel.municipality,
+          details: "Split $i of ${parentParcel.cadastralParcel}",
+          isAbsenceOfEconomicActivity: null,
+          cadastralParcelNumber: "${parentParcel.cadastralParcelNumber}-$i",
+          enterpriseCount: enterpriseDistribution[i - 1],
+          enterpriseIdentificationCount: identificationDistribution[i - 1],
+        );
+
+        splitParcels.add(splitParcel);
+      }
+
+      // Save to local Hive storage
+      await DbHelper().saveSplitParcels(parentParcel.name ?? "", splitParcels);
+
+      toast(getCtx()!, "${tr("parcelSplitSuccess")} $numberOfSplits", isError: false);
+
+      return splitParcels;
+    } catch (e) {
+      debugPrint("Error splitting parcel: $e");
+      toast(getCtx()!, tr("parcelSplitError"), isError: true);
+      return [];
+    }
+  }
+
+  /// Distribute enterprises among split parcels
+  /// Example: 4 enterprises split into 2 = [2, 2]
+  /// Example: 3 enterprises split into 2 = [2, 1]
+  /// Example: 5 enterprises split into 3 = [2, 2, 1]
+  /// Example: 5 enterprises split into 2 = [3, 2]
+  List<int> _distributeEnterprisesAmongSplits(int totalEnterprises, int numberOfSplits) {
+    List<int> distribution = List.filled(numberOfSplits, 0);
+
+    if (totalEnterprises <= 0) {
+      return distribution;
+    }
+
+    // Calculate base amount each split gets
+    int baseAmount = totalEnterprises ~/ numberOfSplits;
+    int remainder = totalEnterprises % numberOfSplits;
+
+    for (int i = 0; i < numberOfSplits; i++) {
+      distribution[i] = baseAmount;
+      // Distribute remainder to first splits (so first ones get extra)
+      if (i < remainder) {
+        distribution[i]++;
+      }
+    }
+
+    return distribution;
+  }
+
+  /// Get all split parcels for a parent parcel from local storage
+  Future<List<CadastralData>> getSplitParcelsForParent(String parentParcelName) async {
+    return await DbHelper().getSplitParcels(parentParcelName);
+  }
+
+  /// Delete split parcels for a parent parcel
+  Future<void> deleteSplitParcels(String parentParcelName) async {
+    await DbHelper().deleteSplitParcels(parentParcelName);
+    await DbHelper().deleteSplitLines(parentParcelName);
+    await DbHelper().deleteSplitPolygons(parentParcelName);
+  }
+
+  /// Save split polygons for a parcel
+  Future<void> saveSplitPolygons(String parentParcelName, List<Polygon> polygons) async {
+    // Convert Polygon to Map for storage
+    List<Map<String, dynamic>> polygonsData = polygons.map((polygon) {
+      return {
+        'points': polygon.points.map((point) => {
+          'lat': point.latitude,
+          'lng': point.longitude,
+        }).toList(),
+        'label': polygon.label,
+        'color': polygon.color?.value,
+        'borderColor': polygon.borderColor.value,
+        'borderStrokeWidth': polygon.borderStrokeWidth,
+      };
+    }).toList();
+
+    await DbHelper().saveSplitPolygons(parentParcelName, polygonsData);
+  }
+
+  /// Get split polygons for a parcel
+  Future<List<Polygon>> getSplitPolygons(String parentParcelName) async {
+    List<Map<String, dynamic>> polygonsData = await DbHelper().getSplitPolygons(parentParcelName);
+
+    return polygonsData.map((data) {
+      List<LatLng> points = (data['points'] as List).map((point) {
+        return LatLng(point['lat'], point['lng']);
+      }).toList();
+
+      return Polygon(
+        points: points,
+        label: data['label'],
+        color: data['color'] != null ? Color(data['color']) : Colors.green.withValues(alpha: 0.5),
+        borderColor: data['borderColor'] != null ? Color(data['borderColor']) : Colors.black,
+        borderStrokeWidth: (data['borderStrokeWidth'] as num?)?.toDouble() ?? 2.0,
+      );
+    }).toList();
+  }
 }
 
 enum ProcessState {

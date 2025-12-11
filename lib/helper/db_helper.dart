@@ -433,6 +433,133 @@ class DbHelper {
 
 
   }
-  
+
+  // Split Parcel Methods
+  Future<void> saveSplitParcels(String parentParcelName, List<CadastralData> splitParcels) async {
+    var box = Hive.box("splitParcels");
+
+    // Convert CadastralData list to JSON-serializable format
+    List<Map<String, dynamic>> parcelsJson = splitParcels.map((parcel) => parcel.toJson()).toList();
+
+    await box.put(parentParcelName, parcelsJson);
+    print("Split parcels saved for parent: $parentParcelName");
+  }
+
+  Future<List<CadastralData>> getSplitParcels(String parentParcelName) async {
+    var box = Hive.box("splitParcels");
+    var data = await box.get(parentParcelName, defaultValue: <dynamic>[]);
+
+    if (data is List && data.isNotEmpty) {
+      return data.map<CadastralData>((json) => CadastralData.fromJson(Map<String, dynamic>.from(json))).toList();
+    }
+    return [];
+  }
+
+  Future<Map<String, List<CadastralData>>> getAllSplitParcels() async {
+    var box = Hive.box("splitParcels");
+    Map<String, List<CadastralData>> allSplitParcels = {};
+
+    for (var key in box.keys) {
+      var data = box.get(key);
+      if (data is List && data.isNotEmpty) {
+        allSplitParcels[key.toString()] = data
+            .map<CadastralData>((json) => CadastralData.fromJson(Map<String, dynamic>.from(json)))
+            .toList();
+      }
+    }
+    return allSplitParcels;
+  }
+
+  Future<void> deleteSplitParcels(String parentParcelName) async {
+    var box = Hive.box("splitParcels");
+    await box.delete(parentParcelName);
+    print("Split parcels deleted for parent: $parentParcelName");
+  }
+
+  /// Save split lines (polylines) for a parcel
+  Future<void> saveSplitLines(String parentParcelName, List<List<Map<String, double>>> linesData) async {
+    var box = Hive.box("splitParcels");
+
+    // Get existing data or create new
+    Map<String, dynamic> existingData = Map<String, dynamic>.from(
+      box.get("${parentParcelName}_lines", defaultValue: {}) ?? {}
+    );
+
+    existingData['lines'] = linesData;
+    existingData['timestamp'] = DateTime.now().toIso8601String();
+
+    await box.put("${parentParcelName}_lines", existingData);
+    print("Split lines saved for parent: $parentParcelName");
+  }
+
+  /// Get split lines for a parcel
+  Future<List<List<Map<String, double>>>> getSplitLines(String parentParcelName) async {
+    var box = Hive.box("splitParcels");
+    var data = box.get("${parentParcelName}_lines", defaultValue: {});
+
+    if (data is Map && data.containsKey('lines')) {
+      List<dynamic> lines = data['lines'];
+      return lines.map<List<Map<String, double>>>((line) {
+        return (line as List).map<Map<String, double>>((point) {
+          return Map<String, double>.from(point);
+        }).toList();
+      }).toList();
+    }
+    return [];
+  }
+
+  /// Delete split lines for a parcel
+  Future<void> deleteSplitLines(String parentParcelName) async {
+    var box = Hive.box("splitParcels");
+    await box.delete("${parentParcelName}_lines");
+    print("Split lines deleted for parent: $parentParcelName");
+  }
+
+  /// Save split polygons for a parcel
+  Future<void> saveSplitPolygons(String parentParcelName, List<Map<String, dynamic>> polygonsData) async {
+    var box = Hive.box("splitParcels");
+
+    Map<String, dynamic> data = {
+      'polygons': polygonsData,
+      'timestamp': DateTime.now().toIso8601String(),
+    };
+
+    await box.put("${parentParcelName}_polygons", data);
+    print("Split polygons saved for parent: $parentParcelName");
+  }
+
+  /// Get split polygons for a parcel
+  Future<List<Map<String, dynamic>>> getSplitPolygons(String parentParcelName) async {
+    var box = Hive.box("splitParcels");
+    var data = box.get("${parentParcelName}_polygons", defaultValue: {});
+
+    if (data is Map && data.containsKey('polygons')) {
+      List<dynamic> polygons = data['polygons'];
+      return polygons.map<Map<String, dynamic>>((polygon) {
+        return Map<String, dynamic>.from(polygon);
+      }).toList();
+    }
+    return [];
+  }
+
+  /// Delete split polygons for a parcel
+  Future<void> deleteSplitPolygons(String parentParcelName) async {
+    var box = Hive.box("splitParcels");
+    await box.delete("${parentParcelName}_polygons");
+    print("Split polygons deleted for parent: $parentParcelName");
+  }
+
+  /// Get all split polygon parcel names
+  Future<List<String>> getAllSplitPolygonParcelNames() async {
+    var box = Hive.box("splitParcels");
+    List<String> parcelNames = [];
+
+    for (var key in box.keys) {
+      if (key.toString().endsWith('_polygons')) {
+        parcelNames.add(key.toString().replaceAll('_polygons', ''));
+      }
+    }
+    return parcelNames;
+  }
 
 }

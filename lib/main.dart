@@ -79,7 +79,8 @@ void main() async {
     Hive.openBox("saveIdentitySurveyData"),
     Hive.openBox("polygon_tiles"),
     Hive.openBox('marker_tiles'),
-    Hive.openBox("economicActivity")
+    Hive.openBox("economicActivity"),
+    Hive.openBox("splitParcels"),
   ]);
 
   isSyncInProgress = false;
