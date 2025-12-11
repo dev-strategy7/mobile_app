@@ -73,8 +73,6 @@ class LocationDetailsSheet extends StatelessWidget {
           splitPolygons.add(Polygon(
             points: subPolygonPoints,
             color: Color(0xff87eaa2),
-
-            // color: _splitColors[i % _splitColors.length],
             borderColor: Colors.black,
             borderStrokeWidth: 1.0,
             label: "${polygon.label ?? ''}-${i + 1}",
@@ -274,139 +272,98 @@ class LocationDetailsSheet extends StatelessWidget {
     double minLng,
     double maxLng,
   ) {
-    List<LatLng> subPolygon = [];
-
     double width = maxLng - minLng;
     double height = maxLat - minLat;
     double diagonal = width + height;
 
-    // Find intersections with start diagonal line
-    List<LatLng> startIntersections = _findDiagonalLineIntersections(
-      polygonPoints, startOffset, minLat, maxLat, minLng, maxLng,
+    // Calculate the diagonal value for a point
+    double getDiagonalValue(LatLng p) {
+      return ((p.longitude - minLng) + (p.latitude - minLat)) / diagonal;
+    }
+
+    // Clip polygon to the diagonal band using Sutherland-Hodgman style clipping
+    // First clip against the start line (keep points where diag >= startOffset)
+    List<LatLng> clippedByStart = _clipPolygonByDiagonalLine(
+      polygonPoints, startOffset, minLat, minLng, diagonal, true
     );
 
-    // Find intersections with end diagonal line
-    List<LatLng> endIntersections = _findDiagonalLineIntersections(
-      polygonPoints, endOffset, minLat, maxLat, minLng, maxLng,
+    if (clippedByStart.length < 3) return [];
+
+    // Then clip against the end line (keep points where diag <= endOffset)
+    List<LatLng> clippedByEnd = _clipPolygonByDiagonalLine(
+      clippedByStart, endOffset, minLat, minLng, diagonal, false
     );
 
-    // Get original polygon points that fall within this diagonal band
-    List<LatLng> pointsInBand = [];
-    for (var p in polygonPoints) {
-      double pointDiagValue = (p.longitude - minLng) + (p.latitude - minLat);
-      double pointOffset = pointDiagValue / diagonal;
-      if (pointOffset >= startOffset - 0.0001 && pointOffset <= endOffset + 0.0001) {
-        pointsInBand.add(p);
-      }
-    }
-
-    // Build sub-polygon by collecting points in order
-    List<LatLng> allPoints = [];
-
-    // Add start line intersections
-    allPoints.addAll(startIntersections);
-
-    // Add polygon points that are in the band, following polygon order
-    int n = polygonPoints.length;
-    for (int i = 0; i < n; i++) {
-      LatLng p = polygonPoints[i];
-      if (pointsInBand.contains(p)) {
-        allPoints.add(p);
-      }
-    }
-
-    // Add end line intersections in reverse
-    allPoints.addAll(endIntersections.reversed);
-
-    // Sort points to form a proper polygon (convex hull approach)
-    if (allPoints.length >= 3) {
-      subPolygon = _sortPointsClockwise(allPoints);
-    }
-
-    return _removeDuplicates(subPolygon);
+    return _removeDuplicates(clippedByEnd);
   }
 
-  /// Sort points in clockwise order around their centroid
-  List<LatLng> _sortPointsClockwise(List<LatLng> points) {
-    if (points.length < 3) return points;
-
-    // Calculate centroid
-    double centLat = points.map((p) => p.latitude).reduce((a, b) => a + b) / points.length;
-    double centLng = points.map((p) => p.longitude).reduce((a, b) => a + b) / points.length;
-
-    // Sort by angle from centroid
-    List<LatLng> sorted = List.from(points);
-    sorted.sort((a, b) {
-      double angleA = _atan2(a.latitude - centLat, a.longitude - centLng);
-      double angleB = _atan2(b.latitude - centLat, b.longitude - centLng);
-      return angleA.compareTo(angleB);
-    });
-
-    return sorted;
-  }
-
-  double _atan2(double y, double x) {
-    return (y.isNaN || x.isNaN) ? 0 : (x == 0 && y == 0) ? 0 :
-           (x >= 0 ? (y >= 0 ? y / (x + y.abs() + 0.0001) : -y / (x + y.abs() + 0.0001) + 4) :
-           (y >= 0 ? 2 - y / (-x + y.abs() + 0.0001) : 2 + y / (-x + y.abs() + 0.0001)));
-  }
-
-  /// Find intersection points of a diagonal line with polygon edges
-  /// The diagonal line is defined by: (lng - minLng) + (lat - minLat) = offset * diagonal
-  List<LatLng> _findDiagonalLineIntersections(
-    List<LatLng> polygonPoints,
-    double offset,
+  /// Clip polygon by a diagonal line using Sutherland-Hodgman algorithm
+  /// keepAbove = true: keep points where diagonal value >= threshold
+  /// keepAbove = false: keep points where diagonal value <= threshold
+  List<LatLng> _clipPolygonByDiagonalLine(
+    List<LatLng> polygon,
+    double threshold,
     double minLat,
-    double maxLat,
     double minLng,
-    double maxLng,
+    double diagonal,
+    bool keepAbove,
   ) {
-    List<LatLng> intersections = [];
+    if (polygon.isEmpty) return [];
 
-    double width = maxLng - minLng;
-    double height = maxLat - minLat;
-    double diagonal = width + height;
-    double targetSum = offset * diagonal;
+    List<LatLng> output = [];
 
-    // The diagonal line equation: (lng - minLng) + (lat - minLat) = targetSum
-    // This means: lat + lng = targetSum + minLat + minLng = constant
+    double getDiagValue(LatLng p) {
+      return ((p.longitude - minLng) + (p.latitude - minLat)) / diagonal;
+    }
 
-    double lineConstant = targetSum + minLat + minLng;
+    bool isInside(LatLng p) {
+      double val = getDiagValue(p);
+      return keepAbove ? val >= threshold - 0.0001 : val <= threshold + 0.0001;
+    }
 
-    // Find intersections with each polygon edge
-    for (int i = 0; i < polygonPoints.length; i++) {
-      LatLng p1 = polygonPoints[i];
-      LatLng p2 = polygonPoints[(i + 1) % polygonPoints.length];
+    LatLng? getIntersection(LatLng p1, LatLng p2) {
+      double d1 = getDiagValue(p1);
+      double d2 = getDiagValue(p2);
 
-      // Edge line: p1 to p2
-      // Parametric form: P = p1 + t * (p2 - p1), where t in [0, 1]
-      // lat = p1.lat + t * (p2.lat - p1.lat)
-      // lng = p1.lng + t * (p2.lng - p1.lng)
-      //
-      // Diagonal line: lat + lng = lineConstant
-      // Substituting: p1.lat + t*(p2.lat-p1.lat) + p1.lng + t*(p2.lng-p1.lng) = lineConstant
-      // (p1.lat + p1.lng) + t * ((p2.lat - p1.lat) + (p2.lng - p1.lng)) = lineConstant
-      // t = (lineConstant - p1.lat - p1.lng) / ((p2.lat - p1.lat) + (p2.lng - p1.lng))
+      if ((d1 - threshold).abs() < 0.0001) return p1;
+      if ((d2 - threshold).abs() < 0.0001) return p2;
+      if ((d2 - d1).abs() < 0.0001) return null;
 
-      double denom = (p2.latitude - p1.latitude) + (p2.longitude - p1.longitude);
+      double t = (threshold - d1) / (d2 - d1);
+      if (t < 0 || t > 1) return null;
 
-      if (denom.abs() < 1e-10) {
-        // Edge is parallel to diagonal line
-        continue;
-      }
+      return LatLng(
+        p1.latitude + t * (p2.latitude - p1.latitude),
+        p1.longitude + t * (p2.longitude - p1.longitude),
+      );
+    }
 
-      double t = (lineConstant - p1.latitude - p1.longitude) / denom;
+    for (int i = 0; i < polygon.length; i++) {
+      LatLng current = polygon[i];
+      LatLng next = polygon[(i + 1) % polygon.length];
 
-      if (t >= 0 && t <= 1) {
-        double intersectLat = p1.latitude + t * (p2.latitude - p1.latitude);
-        double intersectLng = p1.longitude + t * (p2.longitude - p1.longitude);
-        intersections.add(LatLng(intersectLat, intersectLng));
+      bool currentInside = isInside(current);
+      bool nextInside = isInside(next);
+
+      if (currentInside) {
+        output.add(current);
+        if (!nextInside) {
+          // Exiting the region
+          LatLng? intersection = getIntersection(current, next);
+          if (intersection != null) {
+            output.add(intersection);
+          }
+        }
+      } else if (nextInside) {
+        // Entering the region
+        LatLng? intersection = getIntersection(current, next);
+        if (intersection != null) {
+          output.add(intersection);
+        }
       }
     }
 
-    // Sort intersections along the diagonal line direction
-    intersections.sort((a, b) => a.longitude.compareTo(b.longitude));
-    return intersections;
+    return output;
   }
 
   Widget _buildDirectionOption({
