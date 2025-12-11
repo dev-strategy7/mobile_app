@@ -210,6 +210,8 @@
   "Survey Admin": "Survey Admin",
   "Assessment Agent": "Assessment Agent",
   "Observer": "Observer",
-  "Supervisor": "Supervisor"
-
+  "Supervisor": "Supervisor",
+  "minimumSplitNumber": "Number of splits must be at least 2",
+  "parcelSplitSuccess": "Parcel successfully split into",
+  "parcelSplitError": "Error splitting parcel"
 }

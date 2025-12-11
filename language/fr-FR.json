@@ -204,12 +204,15 @@
   "businessControlSurvey" :"Enquête de contrôle des entreprises",
   "businessIdentificationSurvey" :"Enquête d'identification des entreprises",
   "absenceOfEconomicActivity" :"Absence d'activité économique sur la parcelle cadastrale",
-  "Investigator Assessment Agent" : "Agent d’évaluation des enquêteurs",
+  "Investigator Assessment Agent" : "Agent d'évaluation des enquêteurs",
   "Investigator": "Enquêteur",
   "SAID Chief": "SAID Chef",
   "Survey Admin" : "Administrateur de sondage",
-  "Assessment Agent": "Agent d’évaluation",
+  "Assessment Agent": "Agent d'évaluation",
   "Observer": "Observateur",
-  "Supervisor": "Superviseur"
+  "Supervisor": "Superviseur",
+  "minimumSplitNumber": "Le nombre de divisions doit être au moins 2",
+  "parcelSplitSuccess": "Parcelle divisée avec succès en",
+  "parcelSplitError": "Erreur lors de la division de la parcelle"
 }
 
